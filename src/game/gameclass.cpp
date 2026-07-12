@@ -17671,7 +17671,7 @@ static const double DAT_007880d0 = -0.0;
 void gameclass::transformscene(graphicsclass &param_1_ref)
 
 // Rotate every level-geometry point by the camera yaw/pitch, then perspective-
-// project it into the screen-space int arrays at self+0x49f8 (x) / +0x4b4b0 (y).
+// project it into the screen-space int arrays gc->screenx[i] / gc->screeny[i].
 // NB the local scratch int that Ghidra folded into one register (orig iVar3) is
 // split below into point_count/angle/pitch/stage/fov: each successive reuse is
 // fully dead before the next is assigned, so this is a pure rename, not a
@@ -17686,7 +17686,6 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   int depth_off;      // accumulated integer depth/zoom offset for this point
   char *zptr;         // walking pointer into the per-point z/depth array (self+0x3be8)
   int i;              // point index
-  char *screenptr;    // walking pointer into the per-point screen-int arrays (self+0x49f8 / +0x4b0)
   double zdiv;        // perspective-divide denominator (|z| or 0.1 fallback)
   double z;           // this point's transformed z/depth value
   double camz;         // camera-depth offset subtracted from the y-screen calc
@@ -17696,7 +17695,6 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   gc->field_542c = point_count;
   if (0 < point_count) {
     int angle = gc->seekangle_cur;
-    screenptr = self + 0x49f8;
     zptr = self + 0x3be8;
     i = 0;
     do {
@@ -17769,15 +17767,14 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         *(double *)zptr = z;
         zdiv = z;
       }
-      i = i + 1;
       zptr = zptr + 8;
-      *(int *)screenptr =
+      gc->screenx[i] =
            (int)(((double)*(int *)(param_1 + 8) - *(double *)(&gc->_pc1[2400])) +
                 ((wx + 0.0) * gc->projsx) / zdiv);
-      *(int *)(screenptr + 0x4b0) =
+      gc->screeny[i] =
            (int)(((double)gfx->gfield_c - camz) +
                 ((wy + 0.0) * gc->projsy) / zdiv);
-      screenptr = screenptr + 4;
+      i = i + 1;
     } while (i < gc->field_542c);
   }
   return;
