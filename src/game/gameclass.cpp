@@ -213,10 +213,10 @@ gameclass::gameclass() {
     gc->compl_b[1] = 0;
     gc->compl_b[2] = 0;
     gc->enemy_count = 0;
-    *(unsigned long *)(&gc->_pc1[2400]) = 0;
-    *(unsigned long *)(&gc->_pc1[2408]) = 0;
-    *(int *)(&gc->_pc1[2416]) = 0;
-    *(int *)(&gc->_pc1[2420]) = 0;
+    gc->field_5358 = 0;
+    gc->field_5360 = 0;
+    gc->field_5368 = 0;
+    gc->field_536c = 0;
     gc->compl_a[0] = 1;
     gc->compl_a[1] = 1;
     gc->compl_a[2] = 1;
@@ -17690,7 +17690,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   double z;           // this point's transformed z/depth value
   double camz;         // camera-depth offset subtracted from the y-screen calc
 
-  *(unsigned long *)(&gc->_pc1[2408]) = 0;
+  gc->field_5360 = 0;
   int point_count = gc->field_5418 + gc->field_541c + gc->field_5420;
   gc->field_542c = point_count;
   if (0 < point_count) {
@@ -17718,7 +17718,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         if ((gc->graphicsmode == 3) || (gc->field_550c != (char)0x0)) {
           gc->field_55ac = 1000;
           depth_off = 1000;
-          *(unsigned long *)(&gc->_pc1[2408]) = 0xc082c00000000000;
+          gc->field_5360 = -600.0;
           camz = DAT_00788070;
         }
         else {
@@ -17727,19 +17727,19 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
           *(double *)zptr = DAT_00788080 + *(double *)zptr;
           rotatepointy(i,-0x37);
           depth_off = gc->field_55ac;
-          camz = *(double *)(&gc->_pc1[2408]);
+          camz = gc->field_5360;
         }
       }
       else if (stage == -2) {
         rotatepointx(i,-gc->_p1e[0]);
         int fov = gfx->gfield_114;
         depth_off = gc->field_55ac;
-        *(double *)(&gc->_pc1[2408]) = (double)-fov;
+        gc->field_5360 = (double)-fov;
         camz = (double)-fov;
       }
       else {
         depth_off = 0;
-        camz = *(double *)(&gc->_pc1[2408]);
+        camz = gc->field_5360;
       }
       angle = gc->seekangle_cur;
       if (0xfa < gc->start_camera) {
@@ -17769,7 +17769,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       }
       zptr = zptr + 8;
       gc->screenx[i] =
-           (int)(((double)gfx->gfield_8 - *(double *)(&gc->_pc1[2400])) +
+           (int)(((double)gfx->gfield_8 - gc->field_5358) +
                 ((wx + 0.0) * gc->projsx) / zdiv);
       gc->screeny[i] =
            (int)(((double)gfx->gfield_c - camz) +
