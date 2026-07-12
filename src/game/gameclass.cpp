@@ -342,13 +342,11 @@ gameclass::gameclass() {
 // the score I/O code below). External linkage — it lives in its own TU.
 void getUserDir(char *buf);
 
-// Geometry-buffer access (the double array unioned at this+0x8, indexed
-// dynamically: x @+0x524, y @+0x650, z @+0x77c in elements). Indexing the
-// nominal size-1 `pts8[k]` array this far out of bounds is UB a modern host
-// g++ acts on — it deletes/merges the x/y stores (setpoint lost both,
-// translatepoint folded all three writes into z), which renders the 3D scene
-// empty. Explicit offset arithmetic off `this` sidesteps the array bound.
-#define PTS8(k) (*(double *)((char *)(&this->pts8[0]) + (long)(k) * 8))
+// Geometry buffers geom_x/geom_y/geom_z (300 transformed vertices each) are
+// accessed directly by member. They used to be reached as `pts8[i + 0x524..]`
+// off a nominal size-1 array at this+0x8 -- out-of-bounds indexing that modern
+// g++ treats as UB and elides (blanking the 3D scene); the proper in-bounds
+// member access is both correct and layout-independent.
 
 void gameclass::switchtoarcademode() {
     compl_a[0] = 1;
@@ -451,16 +449,16 @@ int gameclass::sec(int n) {
 // The geometry buffers live in a big double array unioned at offset 0x8; these
 // helpers set / nudge the three coordinate sub-arrays (0x524, 0x650, 0x77c into it).
 void gameclass::setpoint(int i, double d1, double d2, double d3, int last) {
-    PTS8(i + 0x524L) = d1;
+    geom_x[i] = d1;
     lastflags[i] = last;
-    PTS8(i + 0x650L) = d2;
-    PTS8(i + 0x77cL) = d3;
+    geom_y[i] = d2;
+    geom_z[i] = d3;
 }
 
 void gameclass::translatepoint(int i, double dx, double dy, double dz) {
-    PTS8(i + 0x524L) += dx;
-    PTS8(i + 0x650L) += dy;
-    PTS8(i + 0x77cL) += dz;
+    geom_x[i] += dx;
+    geom_y[i] += dy;
+    geom_z[i] += dz;
 }
 
 void gameclass::nullotisrotate() {
@@ -17809,13 +17807,13 @@ void gameclass::rotatepointx(int i, int angle) {
     double *tc = sintable.data();
     double *ts = costable.data();
     field_5378 = geom_y[i];
-    double x = PTS8(i + 0x524L), z = PTS8(i + 0x77cL);
+    double x = geom_x[i], z = geom_z[i];
     field_5370 = x;
     field_5380 = z;
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
-    PTS8(i + 0x524L) = c * z + s * x;
-    PTS8(i + 0x77cL) = z * s - x * c;
+    geom_x[i] = c * z + s * x;
+    geom_z[i] = z * s - x * c;
 }
 
 // rotate geometry point i around the X axis (y @+0x650, z @+0x77c).
@@ -17823,27 +17821,27 @@ void gameclass::rotatepointy(int i, int angle) {
     double *tc = sintable.data();
     double *ts = costable.data();
     field_5370 = geom_x[i];
-    double y = PTS8(i + 0x650L), z = PTS8(i + 0x77cL);
+    double y = geom_y[i], z = geom_z[i];
     field_5378 = y;
     field_5380 = z;
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
-    PTS8(i + 0x77cL) = c * y + s * z;
-    PTS8(i + 0x650L) = y * s - z * c;
+    geom_z[i] = c * y + s * z;
+    geom_y[i] = y * s - z * c;
 }
 
 // rotate geometry point i around the Z axis (x @+0x524, y @+0x650).
 void gameclass::rotatepointz(int i, int angle) {
     double *tc = sintable.data();
     double *ts = costable.data();
-    double x = PTS8(i + 0x524L), y = PTS8(i + 0x650L);
+    double x = geom_x[i], y = geom_y[i];
     field_5370 = x;
     field_5378 = y;
     field_5380 = geom_z[i];
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
-    PTS8(i + 0x524L) = c * y + s * x;
-    PTS8(i + 0x650L) = y * s - x * c;
+    geom_x[i] = c * y + s * x;
+    geom_y[i] = y * s - x * c;
 }
 // ===== gameclass_winlevel.inl (merged in place) =====
 
@@ -19132,7 +19130,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
         // color1 reused as a text width here, not a color.
-        color1 = gfx->len((*(std::string *)((char *)(&gfx->gametext[0]) + ((long)gc->_p_110[0] * 8))),1);
+        color1 = gfx->len(gfx->gametext[gc->_p_110[0]],1);
         gc->field_118 = color1;
         iVar3 = gfx->_pad0a[45] + gc->pulse_decay_timer;
         gfx->print(iVar3,gfx->_pad0a[32],(gc->str_108),0xff,0xff,0xff, 0);
