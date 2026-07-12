@@ -111,13 +111,26 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
       form-as-`ofxHttpForm` cast (real ofxHttpForm 0x80/action@0x8 ≠ the
       reconstruction's field model). Un-modelable by a rename; revisit for the
       "no reinterpret_cast" last mile. Gate: MATCH-900 ×3, stage3 f364.
-- [ ] `superhex` — 48 raw sites; header is one `char _m[0x3ecd8-0x18]` blob.
-      Sub-objects (gameclass/graphicsclass/musicclass/helpclass/deviceclass) are
-      placement-new'd — keep those raw or name as typed sub-objects carefully;
-      the POD tail (`mouseX/Y`, `int[100]@0x3e930`, `double@0x3ecc8`) is easy.
-- [ ] `graphicsclass` — 1787 raw sites, 13 pad blobs, ~68 members already named.
-      Do in sub-regions, gate between regions.
-- [ ] `gameclass` — 6707 raw sites, 18 pad blobs, ~81 members already named.
-      Biggest; embeds `scoreclass` @0x5760. Do last, region by region, gate each.
+- [ ] `graphicsclass` — ~150 casts (1787 offset refs), 13 pad blobs, ~68 members
+      already named. Self-contained, header sizeof already MATCHES (0x14848), and
+      it's oracle-validated (rendering). **Do next.** Sub-regions, gate each.
+- [ ] `gameclass` — the keystone. ~700+ casts (6707 offset refs), 18 pad blobs,
+      ~81 members named. Header is INCOMPLETE: `sizeof==0x5458` but the object is
+      0xc1c0 — it reaches far past its declared end via raw offsets. Completing
+      the header to 0xc1c0 (all fields named) both cleans gameclass AND unblocks
+      superhex. Embeds `scoreclass` @0x5760 (now a complete typed class ✓ — name
+      it). Do region by region, gate each.
+- [ ] `helpclass` — already mostly named but header `sizeof==0x40` vs reserved
+      0x48 (8 bytes short — one missing member/pad). Small fix; needed before
+      superhex can type its `help` sub-object.
+- [ ] `superhex` — DO LAST (blocked). 737 casts, but **702 reach into the
+      gameclass region** (superhex reads gameclass fields by raw offset) and can
+      only be named once gameclass's header is complete. Sub-object sizeof check:
+      graphicsclass/musicclass/deviceclass MATCH (nameable as typed members now);
+      gameclass (0x5458≠0xc1c0) + helpclass (0x40≠0x48) must be completed first.
+      Then: name all 5 sub-objects (drop the manual placement-new, mind ctor
+      order + the two ofBaseApp vptrs @0x0/0x8), name the POD tail
+      (`mouseX/Y`, `int[100]@0x3e930`, `double@0x3ecc8`). Header is one
+      `char _m[0x3ecd8-0x18]` blob today.
 
 Keep this file's checkboxes current as classes land.
