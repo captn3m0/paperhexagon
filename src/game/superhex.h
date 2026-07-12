@@ -23,9 +23,25 @@
 // mis-inferred field layout.
 #pragma once
 #include "ofMain.h"
+#include <cstddef>
+#include "gameclass.h"
+#include "graphicsclass.h"
+#include "musicclass.h"
+#include "helpclass.h"
+#include "deviceclass.h"
 
 class superhex : public ofBaseApp {
 public:
+    // The five sub-objects are real members at their fixed offsets (all
+    // size-matched: gameclass 0xc1c0, graphicsclass 0x14848, musicclass 0x1d708,
+    // helpclass 0x48, deviceclass 0xb0), followed by the POD tail.
+    gameclass     _gc;                    // 0x18
+    graphicsclass _gfx;                   // 0xc1d8
+    musicclass    _music;                 // 0x20a20
+    helpclass     _help;                  // 0x3e128
+    deviceclass   _device;                // 0x3e170
+    char          _tail[0x3ecd8 - 0x3e220]; // 0x3e220 POD tail
+
     superhex();
     ~superhex();
 
@@ -50,9 +66,11 @@ public:
     void gameinput();
     void generickeypoll();
 
-    // raw storage after the two vptrs + mouseX/mouseY (offset 0x18); real
-    // members live at fixed offsets inside this blob (see table above).
-    char _m[0x3ecd8 - 0x18];
 };
 
-typedef char _superhex_chk_sz[(sizeof(superhex) == 0x3ecd8) ? 1 : -1];
+static_assert(offsetof(superhex, _gc)     == 0x18,    "_gc");
+static_assert(offsetof(superhex, _gfx)    == 0xc1d8,  "_gfx");
+static_assert(offsetof(superhex, _music)  == 0x20a20, "_music");
+static_assert(offsetof(superhex, _help)   == 0x3e128, "_help");
+static_assert(offsetof(superhex, _device) == 0x3e170, "_device");
+static_assert(sizeof(superhex) == 0x3ecd8, "superhex size");
