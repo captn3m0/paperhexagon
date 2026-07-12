@@ -47,7 +47,9 @@ public:
     char usejoypad;                       // 0x98
     char _p_99[0xb0 - 0x99];              // 0x99
     std::string str_b0;                   // 0xb0
-    char _p_b8[0xd0 - 0xb8];              // 0xb8
+    char _p_b8[0xc8 - 0xb8];              // 0xb8
+    int  field_c8;                        // 0xc8  (secretending/visualeffects timer)
+    char _p_cc[0xd0 - 0xcc];              // 0xcc
     std::string str_d0;                   // 0xd0
     char _p_d8[0xe4 - 0xd8];              // 0xd8
     int  start_pulse;                     // 0xe4  (start() sets 50)

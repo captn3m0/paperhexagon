@@ -275,7 +275,7 @@ void gameclass::start(musicclass&) {
 }
 
 static void generatewave_addenemy(char *self, int p1, int p2, int p3, int p4) {
-    reinterpret_cast<gameclass *>(self)->addenemy(p1, p2, p3, p4);
+    static_cast<gameclass *>(static_cast<void *>(self))->addenemy(p1, p2, p3, p4);
 }
 
 #define addenemy generatewave_addenemy
@@ -686,9 +686,8 @@ void gameclass::addenemy(int p1, int p2, int p3, int p4) {
 
 void gameclass::cleanup() {
     int last = enemy_count - 1;
-    char *base = reinterpret_cast<char *>(this);
 
-    if (last < 0 || base[0x160 + last * 0x14] != 0) {
+    if (last < 0 || enemies[last].active != 0) {
         return;
     }
 
@@ -699,7 +698,7 @@ void gameclass::cleanup() {
         if (last == -1) {
             break;
         }
-    } while (base[0x160 + last * 0x14] == 0);
+    } while (enemies[last].active == 0);
 
     enemy_count = keep;
 }
@@ -746,14 +745,12 @@ void gameclass::otisrotate() {
 }
 
 void gameclass::stageselect() {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
 
     curstage = -2;
     for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
 
     enemy_count = 0;
@@ -778,15 +775,13 @@ void gameclass::stageselect() {
 }
 
 void gameclass::secretending(graphicsclass &g, musicclass &m) {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
 
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) = 10;
+    field_c8 = 10;
     curstage = 4;
     for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
 
     enemy_count = 0;
@@ -821,12 +816,10 @@ void gameclass::secretending(graphicsclass &g, musicclass &m) {
 }
 
 void gameclass::restart() {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
     for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
 
     enemy_count = 0;
@@ -846,12 +839,10 @@ void gameclass::restart() {
 }
 
 void gameclass::restarthyper() {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
     for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
 
     enemy_count = 0;
@@ -869,14 +860,12 @@ void gameclass::restarthyper() {
 }
 
 void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
 
     if (stage_kind == 0) {
         for (int i = 0; i < 500; i++) {
-            *reinterpret_cast<int *>(slot) = 0;
-            *reinterpret_cast<int *>(slot + 4) = 0;
-            slot[12] = 0;
-            slot += 0x14;
+            enemies[i].distance = 0;
+            enemies[i].width = 0;
+            enemies[i].active = 0;
         }
 
         enemy_count = 0;
@@ -922,16 +911,15 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         }
 
         field_5574 = 2;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) = 5;
+        field_c8 = 5;
         return;
     }
 
     if (stage_kind == 1) {
         for (int i = 0; i < 500; i++) {
-            *reinterpret_cast<int *>(slot) = 0;
-            *reinterpret_cast<int *>(slot + 4) = 0;
-            slot[12] = 0;
-            slot += 0x14;
+            enemies[i].distance = 0;
+            enemies[i].width = 0;
+            enemies[i].active = 0;
         }
 
         enemy_count = 0;
@@ -975,15 +963,15 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         }
 
         field_557c = 1;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) = 5;
+        field_c8 = 5;
     }
 }
 
 void gameclass::updatevisualeffects(helpclass &h) {
-    unsigned char *help = reinterpret_cast<unsigned char *>(&h);
+    unsigned char *help = (unsigned char *)&h;
 
-    if (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) > 0) {
-        (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200))--;
+    if (field_c8 > 0) {
+        (field_c8)--;
     }
     if (damage_flash_timer > 0) {
         damage_flash_timer--;
@@ -1013,7 +1001,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
                     visual_pulse_state = 0;
                     visual_pulse_value = 0;
                     visual_override_value =
-                        *reinterpret_cast<int *>(reinterpret_cast<char *>(this));
+                        state8;
                 }
             }
         }
@@ -1059,7 +1047,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
                 visual_sweep_value = 0;
                 visual_sweep_timer = 0;
                 visual_override_value =
-                    *reinterpret_cast<int *>(reinterpret_cast<char *>(this));
+                    state8;
             }
         } else if (flash_state == 2) {
             int amt = visual_sweep_value;
@@ -1087,7 +1075,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
                 visual_sweep_value = 0;
                 visual_sweep_timer = 0;
                 visual_override_value =
-                    *reinterpret_cast<int *>(reinterpret_cast<char *>(this));
+                    state8;
             }
         } else if (flash_state == 3) {
             int amt = visual_sweep_value + 2;
@@ -1109,7 +1097,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
                 visual_sweep_value = 0;
                 visual_sweep_timer = 0;
                 visual_override_value =
-                    *reinterpret_cast<int *>(reinterpret_cast<char *>(this));
+                    state8;
             }
         }
     }
@@ -1309,23 +1297,22 @@ std::string gameclass::stagename(int stage) {
 // (this+0x14) is set, project each point through the graphicsclass 2D transform.
 void gameclass::drawgui3dquad(graphicsclass &g, double x1, double y1, double x2, double y2,
                               double x3, double y3, double x4, double y4, int colour) {
-    char *gg = ((char*)&g);
-    ofxShapeBatchRenderer *rend = *reinterpret_cast<ofxShapeBatchRenderer **>(gg + 0x12430);
+    ofxShapeBatchRenderer *rend = g.batch;
 
     if (colour == -1) {
         rend->setColor(0, 0, 0, 0xff);
     } else {
-        int *light_r = reinterpret_cast<int *>(gg + 0x2978);
-        int *light_g = reinterpret_cast<int *>(gg + 0x29a0);
-        int *light_b = reinterpret_cast<int *>(gg + 0x29c8);
+        int *light_r = g.light_r;
+        int *light_g = g.light_g;
+        int *light_b = g.light_b;
         rend->setColor(light_r[colour], light_g[colour], light_b[colour], 0xff);
     }
 
-    if (*(reinterpret_cast<char *>(this) + 0x14)) {  // 3D-projection enabled
-        double sx = *reinterpret_cast<double *>(gg + 0x20);
-        double sy = *reinterpret_cast<double *>(gg + 0x28);
-        double ox = *reinterpret_cast<double *>(gg + 0x30);
-        double oy = *reinterpret_cast<double *>(gg + 0x38);
+    if (fullscreen) {  // 3D-projection enabled
+        double sx = g.sx;
+        double sy = g.sy;
+        double ox = g.ox;
+        double oy = g.oy;
         x1 = x1 * sx + ox; x2 = x2 * sx + ox; x3 = x3 * sx + ox; x4 = x4 * sx + ox;
         y1 = y1 * sy + oy; y2 = y2 * sy + oy; y3 = y3 * sy + oy; y4 = y4 * sy + oy;
     }
@@ -1343,13 +1330,12 @@ void gameclass::drawgui3dquad(graphicsclass &g, double x1, double y1, double x2,
 // NB the local names tc/ts predate the table probe: tc reads the SIN table
 // and ts the COS table; the formulas below are hybrid-verified as-is.
 void gameclass::rotatepointx(int i, int angle) {
-    char *self = reinterpret_cast<char *>(this);
-    double *tc = *reinterpret_cast<double **>(self + 0x98c0);
-    double *ts = *reinterpret_cast<double **>(self + 0x98d8);
-    *reinterpret_cast<double *>(self + 0x5378) = *reinterpret_cast<double *>(self + 0x3288 + (long)i * 8);
+    double *tc = sintable.data();
+    double *ts = costable.data();
+    field_5378 = geom_y[i];
     double x = PTS8(i + 0x524L), z = PTS8(i + 0x77cL);
-    *reinterpret_cast<double *>(self + 0x5370) = x;
-    *reinterpret_cast<double *>(self + 0x5380) = z;
+    field_5370 = x;
+    field_5380 = z;
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
     PTS8(i + 0x524L) = c * z + s * x;
@@ -1358,13 +1344,12 @@ void gameclass::rotatepointx(int i, int angle) {
 
 // rotate geometry point i around the X axis (y @+0x650, z @+0x77c).
 void gameclass::rotatepointy(int i, int angle) {
-    char *self = reinterpret_cast<char *>(this);
-    double *tc = *reinterpret_cast<double **>(self + 0x98c0);
-    double *ts = *reinterpret_cast<double **>(self + 0x98d8);
-    *reinterpret_cast<double *>(self + 0x5370) = *reinterpret_cast<double *>(self + 0x2928 + (long)i * 8);
+    double *tc = sintable.data();
+    double *ts = costable.data();
+    field_5370 = geom_x[i];
     double y = PTS8(i + 0x650L), z = PTS8(i + 0x77cL);
-    *reinterpret_cast<double *>(self + 0x5378) = y;
-    *reinterpret_cast<double *>(self + 0x5380) = z;
+    field_5378 = y;
+    field_5380 = z;
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
     PTS8(i + 0x77cL) = c * y + s * z;
@@ -1373,13 +1358,12 @@ void gameclass::rotatepointy(int i, int angle) {
 
 // rotate geometry point i around the Z axis (x @+0x524, y @+0x650).
 void gameclass::rotatepointz(int i, int angle) {
-    char *self = reinterpret_cast<char *>(this);
-    double *tc = *reinterpret_cast<double **>(self + 0x98c0);
-    double *ts = *reinterpret_cast<double **>(self + 0x98d8);
+    double *tc = sintable.data();
+    double *ts = costable.data();
     double x = PTS8(i + 0x524L), y = PTS8(i + 0x650L);
-    *reinterpret_cast<double *>(self + 0x5370) = x;
-    *reinterpret_cast<double *>(self + 0x5378) = y;
-    *reinterpret_cast<double *>(self + 0x5380) = *reinterpret_cast<double *>(self + 0x3be8 + (long)i * 8);
+    field_5370 = x;
+    field_5378 = y;
+    field_5380 = geom_z[i];
     int a = (angle + 0x168) % 0x168;
     double c = tc[a], s = ts[a];
     PTS8(i + 0x524L) = c * y + s * x;

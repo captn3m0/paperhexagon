@@ -4,7 +4,7 @@
 void gameclass::generatewave(int param_1)
 
 {
-  char *self = reinterpret_cast<char *>(this);
+  char *self = (char *)this;
   int iVar1;
   int iVar2;
   int iVar3;
