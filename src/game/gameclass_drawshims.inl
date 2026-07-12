@@ -1,8 +1,8 @@
 // Shims that let the Ghidra-decompiled .inl bodies call gameclass draw methods
 // on a `char *self` (gameclass) with a `char *g` (graphicsclass). Defined once,
 // after the real method definitions, so ordinary member calls are unaffected.
-#define GC(s) reinterpret_cast<gameclass *>(s)
-#define GX(g) (*reinterpret_cast<graphicsclass *>(g))
+#define GC(s) static_cast<gameclass *>(static_cast<void *>(s))
+#define GX(g) (*static_cast<graphicsclass *>(static_cast<void *>(g)))
 
 static void drawbox(char *s, char *g, int a, int b, int c, int d, int e, int f) { GC(s)->drawbox(GX(g), a, b, c, d, e, f); }
 static void drawline(char *s, char *g, int a, int b, int c, int d, int e) { GC(s)->drawline(GX(g), a, b, c, d, e); }

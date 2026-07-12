@@ -3,7 +3,7 @@
 // leaderboard client, XmlSettings), and build the per-degree sin/cos tables.
 // Defined first in the TU so its ios_base::Init static ctor is named after it.
 gameclass::gameclass() {
-    char *self = reinterpret_cast<char *>(this);
+    char *self = (char *)this;
 
     // --- scalar field defaults --------------------------------------------
     *(unsigned long *)(self + 0x5550) = 0;
@@ -308,5 +308,5 @@ gameclass::gameclass() {
     // counter @0x5568 once each. The credits screen is out of scope; only the
     // counter is observed at frame 0, so set it directly (the push_backs proved
     // unstable in the relink).
-    *reinterpret_cast<int *>(self + 0x5568) = 22;
+    field_5568 = 22;
 }
