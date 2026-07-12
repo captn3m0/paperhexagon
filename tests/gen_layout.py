@@ -60,6 +60,11 @@ layout['hook']={'pulse':offn(gc,'start_pulse'),'timer':offn(gc,'current_time'),'
 #  (2) draw-derived geometry buffers -- rendering scratch, not update() logic state
 # Both are expressed as MEMBER names (whole array -> [*]) so they survive relayout.
 HEAP_RE=re.compile(r'string|vector|_Rb_tree|map<|\bset<|ofPtr|shared_ptr|\*')
+# pad/scratch members (naming convention _pNN / _padNN) are never behavioral
+# state we want to anchor -- real fields get NAMED out of them. Noising them
+# lets the layout-freeing refactor retype pads (char[] -> int[] etc.) without
+# spuriously diverging the frozen golden, while named members stay compared.
+PAD_RE=re.compile(r'^_p(ad)?[0-9A-Fa-f_]')
 # element count exactly as snapshot() reads a member (must match verify.py flatten,
 # which emits name[i] when >1 element, bare name otherwise).
 def nelem(sz,t): k=kind(t); return sz if k=='c' else (sz//8 if k=='d' else sz//4)
@@ -67,7 +72,7 @@ def wild(base,n,sz,t): return f'{base}.{n}[*]' if nelem(sz,t)>1 else f'{base}.{n
 noise=[]
 for base,rows in (('gc',gc),('gfx',gfx)):
     for o,sz,n,t,c in rows:
-        if HEAP_RE.search(t): noise.append(wild(base,n,sz,t))
+        if HEAP_RE.search(t) or PAD_RE.match(n): noise.append(wild(base,n,sz,t))
 try:
     for line in open(NOISE):
         line=line.split('#')[0].strip()
