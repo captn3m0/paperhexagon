@@ -54,7 +54,7 @@ public:
     int  gfield_10c;  int  gfield_110;  int  gfield_114;  int  gfield_118;
     int  gfield_11c;  int  gfield_120;  int  gfield_124;  int  gfield_128;
     int  gfield_12c;  int  gfield_130;  int  gfield_134;                   // -> 0x138
-    char _pad0a_138[0x140 - 0x138];       // 0x138 (double punned as int; C-cast)
+    int _pad0a_138[(0x140 - 0x138)/4];       // 0x138 (double punned as int; C-cast)
     int  gfield_140;  int  gfield_144;  int  gfield_148;  int  gfield_14c; // 0x140
     int  gfield_150;  int  gfield_154;  int  gfield_158;  int  gfield_15c;
     int  gfield_160;  int  gfield_164;  int  gfield_168;  int  gfield_16c;
@@ -63,9 +63,9 @@ public:
     char   _pad0a[0x2140 - 0x184];        // 0x184
     std::string timerstr;                 // 0x2140
     int    timer_val;                     // 0x2148 (ctor: -1)
-    char   _pad0b[0x2170 - 0x214c];
+    int   _pad0b[(0x2170 - 0x214c)/4];
     ofTrueTypeFont fonts[5];              // 0x2170 (stride 0x168, ends 0x2878)
-    char   _pad0c[0x2884 - 0x2878];
+    int   _pad0c[(0x2884 - 0x2878)/4];
     char   attached;                      // 0x2884
     char   _pad1[0x2888 - 0x2885];
     int    start_r[10];                   // 0x2888
@@ -78,7 +78,7 @@ public:
     int    light_g[10];                   // 0x29a0
     int    light_b[10];                   // 0x29c8
     int    changepal_flag;                // 0x29f0
-    char   _pad3[0x29f8 - 0x29f4];
+    int   _pad3[(0x29f8 - 0x29f4)/4];
     int    changepal_val;                 // 0x29f8
     char   _pad4[0x2a08 - 0x29fc];
     char   fully_detached;                // 0x2a08

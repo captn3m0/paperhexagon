@@ -24,7 +24,7 @@ class helpclass;
 
 class gameclass {
 public:
-    char _p0[0x8];
+    int _p0[(0x8)/4];
     union {                               // 0x8
         struct {
             int state8;                   // 0x8
@@ -47,7 +47,7 @@ public:
     char usejoypad;                       // 0x98
     char _p_99[0xb0 - 0x99];              // 0x99
     std::string str_b0;                   // 0xb0
-    char _p_b8[0xc8 - 0xb8];              // 0xb8
+    int _p_b8[(0xc8 - 0xb8)/4];              // 0xb8
     int  field_c8;                        // 0xc8  (secretending/visualeffects timer)
     char _p_cc[0xd0 - 0xcc];              // 0xcc
     std::string str_d0;                   // 0xd0
@@ -56,45 +56,45 @@ public:
     char _p1b[0xec - 0xe8];               // 0xe8
     int  field_ec;                        // 0xec
     int  start_camera;                    // 0xf0  (start() sets 320)
-    char _p1c[0xfc - 0xf4];
+    int _p1c[(0xfc - 0xf4)/4];
     int  start_divisor;                   // 0xfc  (180 / this)
-    char _p_100[0x108 - 0x100];           // 0x100
+    int _p_100[(0x108 - 0x100)/4];           // 0x100
     std::string str_108;                  // 0x108
-    char _p_110[0x114 - 0x110];           // 0x110
+    int _p_110[(0x114 - 0x110)/4];           // 0x110
     int  field_114;                       // 0x114
     int  field_118;                       // 0x118
-    char _p_11c[0x120 - 0x11c];           // 0x11c
+    int _p_11c[(0x120 - 0x11c)/4];           // 0x11c
     int  field_120;                       // 0x120
     int  field_124;                       // 0x124
-    char _p_128[0x12c - 0x128];           // 0x128
+    int _p_128[(0x12c - 0x128)/4];           // 0x128
     int  field_12c;                       // 0x12c
     int  field_130;                       // 0x130
     int  field_134;                       // 0x134
     double field_138;                     // 0x138
     int  field_140;                       // 0x140
-    char _p_144[0x14c - 0x144];           // 0x144
+    int _p_144[(0x14c - 0x144)/4];           // 0x144
     int  field_14c;                       // 0x14c
     enemyclass enemies[500];              // 0x150  (stride 0x14 -> 0x2860)
     int  enemy_count;                     // 0x2860
     int  next_level_time;                 // 0x2864
     int  wave_delay;                      // 0x2868
     int  waves_generated;                 // 0x286c
-    char _p1d1[0x2874 - 0x2870];
+    int _p1d1[(0x2874 - 0x2870)/4];
     int  wave_kind_flag;                  // 0x2874
     int  field_2878;                      // 0x2878
-    char _p1d2[0x2884 - 0x287c];          // 0x287c
+    int _p1d2[(0x2884 - 0x287c)/4];          // 0x287c
     int  start_val_a;                     // 0x2884
     int  start_val_b;                     // 0x2888
-    char _p1e[0x2890 - 0x288c];           // 0x288c
+    int _p1e[(0x2890 - 0x288c)/4];           // 0x288c
     int  field_2890;                      // 0x2890
     int  field_2894;                      // 0x2894
     int  check_collisions_flag;           // 0x2898  (start() sets 1)
-    char _p1f[0x28a0 - 0x289c];
+    int _p1f[(0x28a0 - 0x289c)/4];
     int  besttimes[6];                    // 0x28a0
     int  current_time;                    // 0x28b8
     int  field_28bc;                      // 0x28bc
     int  field_28c0;                      // 0x28c0
-    char _pa[0x28c8 - 0x28c4];            // 0x28c4
+    int _pa[(0x28c8 - 0x28c4)/4];            // 0x28c4
     int  damage_flash_timer;              // 0x28c8
     int  levelup_flag;                    // 0x28cc  (levelup sets 90)
     int  pulse_decay_timer;               // 0x28d0
@@ -103,7 +103,7 @@ public:
     int  field_28dc;                      // 0x28dc
     char _pb[0x28e4 - 0x28e0];            // 0x28e0
     int  wave_pattern_seed;               // 0x28e4
-    char _pc0[0x2928 - 0x28e8];           // 0x28e8
+    unsigned long _pc0[(0x2928 - 0x28e8)/8];           // 0x28e8
     double geom_x[300];                   // 0x2928  transformed vertex X buffer
     double geom_y[300];                   // 0x3288  transformed vertex Y buffer
     double geom_z[300];                   // 0x3be8  transformed vertex Z buffer
@@ -130,10 +130,10 @@ public:
     int  rotation_effect_timer;           // 0x53ac
     int  stage_transition_state;          // 0x53b0
     int  pulse_cooldown;                  // 0x53b4
-    char _pd2[0x53bc - 0x53b8];
+    int _pd2[(0x53bc - 0x53b8)/4];
     int  curstage;                        // 0x53bc
     int  rotation;                        // 0x53c0
-    char _pe[0x53c8 - 0x53c4];
+    int _pe[(0x53c8 - 0x53c4)/4];
     int  compl_a[3];                      // 0x53c8, 0x53cc, 0x53d0
     char _pf[0x53e0 - 0x53d4];
     int  compl_b[3];                      // 0x53e0, 0x53e4, 0x53e8
@@ -162,18 +162,18 @@ public:
     int  bar_cur;                         // 0x5450
     char _p_5454[0x5458 - 0x5454];
     std::string levelnames[20];           // 0x5458  level/menu name strings
-    char _p_54f8[0x54fc - 0x54f8];
+    int _p_54f8[(0x54fc - 0x54f8)/4];
     int  graphicsmode;                    // 0x54fc  (initfov: mode select)
     int  camdepth;                        // 0x5500  (initfov: camera depth)
-    char _p_5504[0x5508 - 0x5504];
+    int _p_5504[(0x5508 - 0x5504)/4];
     int  field_5508;                      // 0x5508  (initfov mode-6 factor)
     char field_550c;                      // 0x550c  (initfov mode-6 flag)
     char _p_550d[0x5518 - 0x550d];
     int  tutorialflag;                    // 0x5518  (VARIABLES:tutorialflag)
     int  field_551c;                      // 0x551c
-    char _p_5520[0x5524 - 0x5520];        // 0x5520
+    int _p_5520[(0x5524 - 0x5520)/4];        // 0x5520
     int  field_5524;                      // 0x5524
-    char _p_5528[0x5530 - 0x5528];
+    int _p_5528[(0x5530 - 0x5528)/4];
     double field_5530;                    // 0x5530
     char _p_5538[0x5550 - 0x5538];
     std::vector<std::string> credits;     // 0x5550  credits list
@@ -191,7 +191,7 @@ public:
     char _p_5598[0x55b0 - 0x5598];
     int  field_55b0;                      // 0x55b0
     int  field_55b4;                      // 0x55b4
-    char _p_55b8[0x55bc - 0x55b8];
+    int _p_55b8[(0x55bc - 0x55b8)/4];
     int  field_55bc;                      // 0x55bc
     std::string arcadenames[30];          // 0x55c0  arcade leaderboard names
     int  arcadetimes[6][5];               // 0x56b0  (row stride 0x14 -> 0x5728)
@@ -202,7 +202,7 @@ public:
     int  field_5748;                      // 0x5748
     int  field_574c;                      // 0x574c
     std::string field_5750;               // 0x5750
-    char _p_5758[0x5760 - 0x5758];
+    int _p_5758[(0x5760 - 0x5758)/4];
     scoreclass sc;                        // 0x5760  (embedded scoreclass, 0x4160)
     std::vector<double> sintable;         // 0x98c0  per-degree sin table
     std::vector<double> costable;         // 0x98d8  per-degree cos table

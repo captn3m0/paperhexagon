@@ -43,8 +43,8 @@ gameclass::gameclass() {
     *(unsigned long *)((char *)(&gc->costable) + 16) = 0;
     gc->field_c1a8 = 1;
     *(int *)(&gc->_p_c1ac[0]) = 0;
-    *(int *)(&gc->_p0[0]) = 0xdac;   // default max wall-render distance
-    *(int *)(&gc->_p0[4]) = 1;       // recovered 2026-07-04: dropped ctor store
+    gc->_p0[0] = 0xdac;   // default max wall-render distance
+    gc->_p0[1] = 1;       // recovered 2026-07-04: dropped ctor store
     *(int *)(&gc->_p_2d[3]) = 0;
     gc->field_38 = 0;
     *(int *)(&gc->_p_99[3]) = 0;
@@ -52,60 +52,60 @@ gameclass::gameclass() {
     gc->profile = 0;
     gc->field_ec = 0;
     gc->start_camera = 0x28;
-    *(int *)(&gc->_p1c[0]) = 0;
-    *(int *)(&gc->_p1c[4]) = 0;
+    gc->_p1c[0] = 0;
+    gc->_p1c[1] = 0;
     gc->start_divisor = 6;
-    *(int *)(&gc->_p_100[0]) = 6;
-    *(int *)(&gc->_p_110[0]) = 0;
+    gc->_p_100[0] = 6;
+    gc->_p_110[0] = 0;
     *(unsigned long *)(&gc->field_138) = 0;
     gc->field_140 = 0;
-    *(int *)(&gc->_p_144[0]) = 0;
-    *(int *)(&gc->_p_144[4]) = 0;
+    gc->_p_144[0] = 0;
+    gc->_p_144[1] = 0;
     gc->field_14c = 0;
     gc->wave_kind_flag = 0;
     gc->field_2878 = 0x19;
     gc->start_val_a = 0;
     gc->start_val_b = 0;
-    *(int *)(&gc->_p1e[0]) = 0;
+    gc->_p1e[0] = 0;
     gc->field_2890 = 7;
     gc->field_2894 = 0;
     gc->check_collisions_flag = 0;
-    *(int *)(&gc->_p1f[0]) = 0;
+    gc->_p1f[0] = 0;
     gc->field_28c0 = 0;
     gc->pulse_decay_timer = 0;
     gc->cur_stage_num = 0;
     gc->field_28d8 = 0;
     gc->field_28dc = 0;
-    *(int *)(&gc->_p_b8[4]) = 0;
-    *(int *)(&gc->_p_b8[8]) = 0;
-    *(int *)(&gc->_p_b8[12]) = 0;
+    gc->_p_b8[1] = 0;
+    gc->_p_b8[2] = 0;
+    gc->_p_b8[3] = 0;
     gc->field_114 = 0;
     gc->field_118 = 0;
     gc->field_120 = 0;
     gc->field_124 = 0;
-    *(int *)(&gc->_p_128[0]) = 0;
+    gc->_p_128[0] = 0;
     gc->field_130 = 0;
     gc->field_134 = 0;
     gc->next_level_time = 0;
     gc->wave_delay = 0;
     gc->waves_generated = 0;
-    *(int *)(&gc->_p1d1[0]) = 0;
-    *(int *)(&gc->_p1d2[0]) = 0;
-    *(int *)(&gc->_p1d2[4]) = 0;
+    gc->_p1d1[0] = 0;
+    gc->_p1d2[0] = 0;
+    gc->_p1d2[1] = 0;
     gc->current_time = 0;
     gc->field_28bc = 0;
-    *(int *)(&gc->_pa[0]) = 0;
+    gc->_pa[0] = 0;
     gc->damage_flash_timer = 0;
     gc->levelup_flag = 0;
     gc->wave_pattern_seed = 0;
-    *(unsigned long *)(&gc->_pc0[0]) = 0;
-    *(unsigned long *)(&gc->_pc0[8]) = 0;
-    *(unsigned long *)(&gc->_pc0[16]) = 0;
-    *(unsigned long *)(&gc->_pc0[24]) = 0;
-    *(unsigned long *)(&gc->_pc0[32]) = 0;
-    *(unsigned long *)(&gc->_pc0[40]) = 0;
-    *(unsigned long *)(&gc->_pc0[48]) = 0;
-    *(unsigned long *)(&gc->_pc0[56]) = 0;
+    gc->_pc0[0] = 0;
+    gc->_pc0[1] = 0;
+    gc->_pc0[2] = 0;
+    gc->_pc0[3] = 0;
+    gc->_pc0[4] = 0;
+    gc->_pc0[5] = 0;
+    gc->_pc0[6] = 0;
+    gc->_pc0[7] = 0;
     *(unsigned long *)(&gc->field_5370) = 0;
     *(unsigned long *)(&gc->field_5378) = 0;
     *(unsigned long *)(&gc->field_5380) = 0;
@@ -127,10 +127,10 @@ gameclass::gameclass() {
     gc->rotation_effect_timer = 0;
     gc->stage_transition_state = 0;
     gc->pulse_cooldown = 0;
-    *(int *)(&gc->_pd2[0]) = 0;
+    gc->_pd2[0] = 0;
     gc->curstage = -1;   // curstage: boot to title (-1); recovered 2026-07-04
     gc->rotation = 0;
-    *(int *)(&gc->_pe[0]) = 0;
+    gc->_pe[0] = 0;
     gc->field_53f8 = 0;
     *(int *)(&gc->_pg1[0]) = 0;
     *(int *)(&gc->_pg1[4]) = 0;
@@ -147,9 +147,9 @@ gameclass::gameclass() {
     *(int *)(&gc->_p_550d[3]) = 0;
     *(int *)(&gc->_p_550d[7]) = 0;
     gc->tutorialflag = 0;
-    *(int *)(&gc->_p_5528[0]) = 0;
+    gc->_p_5528[0] = 0;
     gc->field_551c = 0;
-    *(int *)(&gc->_p_5520[0]) = 0;
+    gc->_p_5520[0] = 0;
     gc->field_5524 = 0;
     gc->field_5530 = 0.479425538604203;  // sin(0.5) skew scale
                                                      // (ctor store dropped in decomp)
@@ -165,12 +165,12 @@ gameclass::gameclass() {
     *(int *)(&gc->_p_5598[4]) = 0;
     gc->field_55b0 = 0;
     gc->field_55b4 = 0;
-    *(int *)(&gc->_p_55b8[0]) = 0;
+    gc->_p_55b8[0] = 0;
     gc->field_55bc = 0;
     gc->field_5744 = 0;
     gc->field_5748 = -1;   // recovered 2026-07-04: dropped ctor store
     gc->field_574c = 0;
-    *(int *)(&gc->_p_5758[0]) = 0;
+    gc->_p_5758[0] = 0;
     gc->start_pulse = 0;
     *(int *)(&gc->_p_c1ac[8]) = 0;
     *(int *)(&gc->_p_c1ac[12]) = 0;
@@ -179,7 +179,7 @@ gameclass::gameclass() {
     *(char *)(&gc->_p_99[15]) = 1;     // recovered 2026-07-04: dropped ctor store
     *(int *)(&gc->_p_99[19]) = 0;
     *(char *)(&gc->_p_d8[0]) = 1;     // recovered 2026-07-04: dropped ctor store
-    *(int *)(&gc->_p_b8[0]) = 0;
+    gc->_p_b8[0] = 0;
     gc->start_pulse = 0;
     // visual_override_value (compose3dframe's per-wall render-distance
     // cutoff) defaults to the same value set at offset 0 above; missing
@@ -187,7 +187,7 @@ gameclass::gameclass() {
     // silently skip vertex generation entirely (no tunnel geometry ever
     // built). initcredits() itself (credits-screen text setup) is not
     // called here — that's out of scope per PORT.md.
-    gc->visual_override_value = *(int *)(&gc->_p0[0]);
+    gc->visual_override_value = gc->_p0[0];
     gc->levelthresh[0] = 600;
     gc->levelthresh[1] = 1200;  // levelthresh: recovered 2026-07-04 (dropped ctor stores;
     gc->levelthresh[2] = 0x708;
@@ -16653,7 +16653,7 @@ void gameclass::drawlevel(graphicsclass &g, int x, int y, int kind, int angle, i
     int &saved_a1 = field_124;
     int &saved_a2 = field_12c;
     int &saved_a3 = field_130;
-    int &graphics_scale = (*(int *)(&g._pad0b[28]));
+    int &graphics_scale = (g._pad0b[7]);
     int &graphics_inner = g.gfield_124;
 
     kind += 1;
@@ -17225,7 +17225,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 9;
-        if ((*(int *)(&g._pad3[0])) != 9) {
+        if ((g._pad3[0]) != 9) {
             g.setpal(9, false);
         }
 
@@ -17279,7 +17279,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 7;
-        if ((*(int *)(&g._pad3[0])) != 6) {
+        if ((g._pad3[0]) != 6) {
             g.setpal(6, false);
         }
 
@@ -17731,7 +17731,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         }
       }
       else if (stage == -2) {
-        rotatepointx(i,-*(int *)(&gc->_p1e[0]));
+        rotatepointx(i,-gc->_p1e[0]);
         int fov = gfx->gfield_114;
         depth_off = *(int *)(&gc->_p_5598[20]);
         *(double *)(&gc->_pc1[2408]) = (double)-fov;
@@ -18328,7 +18328,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
                             *(int *)(&gc->_pg1[4]) * -8 + 0x19,
                             gfx->gfield_8 + gc->field_114,
-                            *(int *)(&gc->_pg1[4]) * -8 + 0x10 + *(int *)(&gfx->_pad0a_138[0]),1);
+                            *(int *)(&gc->_pg1[4]) * -8 + 0x10 + gfx->_pad0a_138[0],1);
       }
       drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
@@ -18342,19 +18342,19 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       if (gc->damage_flash_timer < 1) {
         if (gc->cur_stage_num < 5) {
           iVar2 = gc->field_28d8 + 6;
-          *(int *)(&gc->_p_110[0]) = iVar2;
+          gc->_p_110[0] = iVar2;
         }
         else if (gc->current_time ==
                  *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) + iVar12
                                             ) * 4 + 0x28a0)) {
-          *(int *)(&gc->_p_110[0]) = 2;
+          gc->_p_110[0] = 2;
           gc->bar_start = 0;
           iVar2 = 2;
           gc->bar_end = gc->current_time;
         }
         else {
           iVar2 = gfx->hudint1;
-          *(int *)(&gc->_p_110[0]) = 3;
+          gc->_p_110[0] = 3;
           if (iVar2 == 3) {
             iVar2 = 3;
           }
@@ -18367,7 +18367,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               gfx->flag14844 = (char)0x0;
               cached = best;
             }
-            iVar2 = *(int *)(&gc->_p_110[0]);
+            iVar2 = gc->_p_110[0];
           }
         }
         text_w = gfx->len((gfx->gametext[iVar2]),1);
@@ -18713,7 +18713,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   if (0 < gc->field_551c) {
     drawskewpoly_left(self,param_1,0,gfx->gfield_d0 + -5,gfx->gfield_0,
                       gfx->gfield_d4 + gfx->gfield_6c);
-    if (0x3b < *(int *)(&gc->_p_5520[0])) {
+    if (0x3b < gc->_p_5520[0]) {
       iVar2 = gfx->len((gc->levelnames[5]),1);
       gc->field_114 = iVar2 / 2 + 0x14;
       iVar3 = gfx->gfield_8;
@@ -18974,7 +18974,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
                               *(int *)(&gc->_pg1[4]) * -8 + 0x19,
                               gfx->gfield_8 + gc->field_114,
-                              *(int *)(&gfx->_pad0a_138[0]) + *(int *)(&gc->_pg1[4]) * -8,1);
+                              gfx->_pad0a_138[0] + *(int *)(&gc->_pg1[4]) * -8,1);
           iVar3 = 0;
           gfx->print(0,*(int *)(&gfx->_pad0a[240]) + *(int *)(&gc->_pg1[4]) * -8, (gc->levelnames[3]),0xff,0xff,0xff,1);
           iVar3 = 0;
@@ -18993,31 +18993,31 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           if ((int)*(unsigned int *)(&gc->damage_flash_timer) < 1) {
             if (gc->cur_stage_num < 5) {
               iVar3 = gc->field_28d8 + 6;
-              *(int *)(&gc->_p_110[0]) = iVar3;
+              gc->_p_110[0] = iVar3;
             }
             else if (gc->current_time ==
                      *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
                                                 gc->curstage) * 4 + 0x28a0)) {
-              *(int *)(&gc->_p_110[0]) = 2;
+              gc->_p_110[0] = 2;
               gc->bar_start = 0;
               iVar3 = 2;
               gc->bar_end = gc->current_time;
             }
             else {
               iVar3 = gfx->hudint1;
-              *(int *)(&gc->_p_110[0]) = 3;
+              gc->_p_110[0] = 3;
               if (iVar3 == 3) {
                 iVar3 = 3;
               }
               else {
                 gfx->setgametext(3,(std::string("BEST: ") + (gc->levelnames[4])));
-                iVar3 = *(int *)(&gc->_p_110[0]);
+                iVar3 = gc->_p_110[0];
               }
             }
             // color1 reused as a text width here, not a color.
             color1 = gfx->len((gfx->gametext[iVar3]),1);
             gc->field_118 = color1;
-            gfx->updatetopleft(*(int *)(&gc->_p_110[0]),gc->pulse_decay_timer);
+            gfx->updatetopleft(gc->_p_110[0],gc->pulse_decay_timer);
           }
           else if ((*(unsigned int *)(&gc->damage_flash_timer) & 8) == 0) {
             gfx->updatebigtopleft(0xd,2);
@@ -19132,7 +19132,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
         // color1 reused as a text width here, not a color.
-        color1 = gfx->len((*(std::string *)((char *)(&gfx->gametext[0]) + ((long)*(int *)(&gc->_p_110[0]) * 8))),1);
+        color1 = gfx->len((*(std::string *)((char *)(&gfx->gametext[0]) + ((long)gc->_p_110[0] * 8))),1);
         gc->field_118 = color1;
         iVar3 = *(int *)(&gfx->_pad0a[180]) + gc->pulse_decay_timer;
         gfx->print(iVar3,*(int *)(&gfx->_pad0a[128]),(gc->str_108),0xff,0xff,0xff, 0);
@@ -19605,7 +19605,7 @@ LAB_00439a18:
       gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff,0xff);
       iVar3 = 0;
       gfx->print(0,gfx->gfield_4 - gfx->gfield_6c,std::string("THANK YOU FOR PLAYING"),0xff, 0xff,0xff,1);
-      if ((*(int *)(&gc->_p_54f8[0]) != 0) && (iVar3 = gc->graphicsmode, iVar3 != 6)) {
+      if ((gc->_p_54f8[0] != 0) && (iVar3 = gc->graphicsmode, iVar3 != 6)) {
         if (iVar3 == 3) {
           if (*(int *)(&gc->_pg1[0]) == 0) {
             gfx->rprint(gfx->gfield_148,
@@ -20353,9 +20353,9 @@ LAB_00439a18:
         iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1448]));
         gfx->print(iVar3,gfx->gfield_e0,std::string("LAST"),0xff,0xff,0xff,0);
         iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[476]));
-        gfx->rbigprint(iVar3,gfx->gfield_e0 - *(int *)(&gfx->_pad0a_138[4]), (gc->str_108),0xd7,0xd7,0xd7,0,2);
+        gfx->rbigprint(iVar3,gfx->gfield_e0 - gfx->_pad0a_138[1], (gc->str_108),0xd7,0xd7,0xd7,0,2);
         iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[460]));
-        gfx->print(iVar3, (gfx->gfield_e0 + gfx->gfield_bc) - *(int *)(&gfx->_pad0a_138[4]), std::string(":") + ofToString<std::string>(help->twodigits(t % 0x3c)),0xd7,0xd7,0xd7,0);
+        gfx->print(iVar3, (gfx->gfield_e0 + gfx->gfield_bc) - gfx->_pad0a_138[1], std::string(":") + ofToString<std::string>(help->twodigits(t % 0x3c)),0xd7,0xd7,0xd7,0);
       }
       // ---- "BEST m:ss" / "NEW RECORD" / "NEW HIGH SCORE" (0x43a1e0..0x43a4cd) ----
       if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
@@ -20367,10 +20367,10 @@ LAB_00439a18:
           iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1320]));
           gfx->print(iVar3,gfx->gfield_e8,std::string("BEST"),0xff,0xff,0xff ,0);
           iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[356]));
-          gfx->rbigprint(iVar3,gfx->gfield_e8 - *(int *)(&gfx->_pad0a_138[4]), (gc->str_108),0xd7,0xd7,0xd7,0,2);
+          gfx->rbigprint(iVar3,gfx->gfield_e8 - gfx->_pad0a_138[1], (gc->str_108),0xd7,0xd7,0xd7,0,2);
           iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[340]));
           gfx->print(iVar3, (gfx->gfield_e8 + gfx->gfield_bc) -
-                     *(int *)(&gfx->_pad0a_138[4]),std::string(":") + ofToString<std::string>(help->twodigits(tb % 0x3c)),0xd7,0xd7,0xd7,0);
+                     gfx->_pad0a_138[1],std::string(":") + ofToString<std::string>(help->twodigits(tb % 0x3c)),0xd7,0xd7,0xd7,0);
         }
         else {
           iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1240]));
@@ -20601,7 +20601,7 @@ LAB_00439a18:
         iVar3 = 0;
         gfx->bigprint(0,gc->field_118,std::string("GAME COMPLETE"),color1,color1,color1,1,2) ;
       }
-      if (*(int *)(&gc->_p_5520[0]) < 0x3c) {
+      if (gc->_p_5520[0] < 0x3c) {
         return;
       }
       // bottom prompt string @0x5480 (black on stage 2, else white)
