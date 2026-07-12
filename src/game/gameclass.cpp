@@ -881,7 +881,8 @@ LAB_0042b071:
               pgVar5->fieldc = 0;
               pgVar5->active = 1;
               wave_delay = 0x46;
-              goto LAB_0041a550;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
             if (iVar2 == 1) {
               fVar11 = (float)ofRandom(4.0f);
@@ -1008,7 +1009,8 @@ LAB_0042dce9:
               pgVar5->fieldc = 0;
               pgVar5->active = 1;
               wave_delay = 0x55;
-              goto LAB_0041a550;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
             if (iVar2 == 2) {
               fVar11 = (float)ofRandom(4.0f);
@@ -1197,10 +1199,14 @@ LAB_0042ee09:
               pgVar5->fieldc = 0;
               pgVar5->active = 1;
               wave_delay = 0x55;
-              goto LAB_0041a550;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
             if (iVar2 != 3) {
-              if (iVar2 != 4) goto LAB_0041a550;
+              if (iVar2 != 4) {
+                wave_delay = (wave_delay * 0x14) / field_2878;
+                return;
+              }
               fVar11 = (float)ofRandom(4.0f);
               iVar3 = (int)fVar11;
               iVar2 = enemy_count;
@@ -1657,7 +1663,8 @@ LAB_0042ee09:
               enemies[(long)iVar2].fieldc = 0;
               enemies[(long)iVar2].active = 1;
               wave_delay = 0xfa;
-              goto LAB_0041a550;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
             fVar11 = (float)ofRandom(4.0f);
             iVar1 = (int)fVar11;
@@ -1897,7 +1904,10 @@ LAB_0042ee09:
               }
               else {
                 if (param_1 < 0x191) {
-                  if (param_1 != 0x12e) goto LAB_0041a550;
+                  if (param_1 != 0x12e) {
+                    wave_delay = (wave_delay * 0x14) / field_2878;
+                    return;
+                  }
                   fVar11 = (float)ofRandom(4.0f);
                   iVar2 = (int)fVar11;
                   wave_pattern_seed = iVar2;
@@ -2013,7 +2023,10 @@ LAB_0042ee09:
                   }
                   if (iVar2 != 1) {
                     if (iVar2 != 2) {
-                      if (iVar2 != 3) goto LAB_0041a550;
+                      if (iVar2 != 3) {
+                        wave_delay = (wave_delay * 0x14) / field_2878;
+                        return;
+                      }
                       fVar11 = (float)ofRandom(3.0f);
                       iVar1 = (int)fVar11;
                       iVar2 = enemy_count;
@@ -2421,7 +2434,10 @@ LAB_0042ee09:
                   }
                 }
                 else {
-                  if (param_1 != 0x192) goto LAB_0041a550;
+                  if (param_1 != 0x192) {
+                    wave_delay = (wave_delay * 0x14) / field_2878;
+                    return;
+                  }
                   iVar2 = enemy_count;
                   if (iVar2 == 0) {
                     enemy_count = 1;
@@ -3027,9 +3043,13 @@ LAB_0042e819:
                   pgVar5->fieldc = 0;
                   pgVar5->active = 1;
                   wave_delay = 0x3c;
-                  goto LAB_0041a550;
+                  wave_delay = (wave_delay * 0x14) / field_2878;
+                  return;
                 }
-                if (iVar2 != 3) goto LAB_0041a550;
+                if (iVar2 != 3) {
+                  wave_delay = (wave_delay * 0x14) / field_2878;
+                  return;
+                }
                 fVar11 = (float)ofRandom(6.0f);
                 iVar1 = (int)fVar11;
                 iVar2 = enemy_count;
@@ -3384,7 +3404,10 @@ LAB_0041b378:
                           }
                           goto LAB_0042d8cb;
                         }
-                        if (iVar2 != 5) goto LAB_0041a550;
+                        if (iVar2 != 5) {
+                          wave_delay = (wave_delay * 0x14) / field_2878;
+                          return;
+                        }
                         fVar11 = (float)ofRandom(6.0f);
                         iVar1 = (int)fVar11;
                         wave_pattern_seed = iVar1;
@@ -3899,10 +3922,14 @@ LAB_0041b378:
                 pgVar5->fieldc = 0;
                 pgVar5->active = 1;
                 wave_delay = 0x3c;
-                goto LAB_0041a550;
+                wave_delay = (wave_delay * 0x14) / field_2878;
+                return;
               }
               if (param_1 != 0xcd) {
-                if (param_1 != 300) goto LAB_0041a550;
+                if (param_1 != 300) {
+                  wave_delay = (wave_delay * 0x14) / field_2878;
+                  return;
+                }
                 fVar11 = (float)ofRandom(5.0f);
                 iVar2 = (int)fVar11;
                 wave_pattern_seed = iVar2;
@@ -4204,7 +4231,10 @@ LAB_0041b378:
                       goto LAB_0042e819;
                     }
                     if (iVar2 != 3) {
-                      if (iVar2 != 4) goto LAB_0041a550;
+                      if (iVar2 != 4) {
+                        wave_delay = (wave_delay * 0x14) / field_2878;
+                        return;
+                      }
                       fVar11 = (float)ofRandom(5.0f);
                       iVar1 = (int)fVar11;
                       iVar2 = enemy_count;
@@ -4570,7 +4600,8 @@ LAB_0041b378:
                       enemies[(long)iVar1].fieldc = 0;
                       enemies[(long)iVar1].active = 1;
                       wave_delay = 0xa0;
-                      goto LAB_0041a550;
+                      wave_delay = (wave_delay * 0x14) / field_2878;
+                      return;
                     }
                     fVar11 = (float)ofRandom(5.0f);
                     iVar1 = (int)fVar11;
@@ -4849,7 +4880,10 @@ LAB_0041b36c:
                 if (iVar2 == -1) goto LAB_0042bc28;
                 goto LAB_0041b378;
               }
-              if (iVar2 != 1) goto LAB_0041a550;
+              if (iVar2 != 1) {
+                wave_delay = (wave_delay * 0x14) / field_2878;
+                return;
+              }
               fVar11 = (float)ofRandom(6.0f);
               iVar1 = (int)fVar11;
               iVar2 = enemy_count;
@@ -5149,7 +5183,8 @@ LAB_0041b383:
           enemies[(long)iVar2].fieldc = 0;
           enemies[(long)iVar2].active = 1;
           wave_delay = 300;
-          goto LAB_0041a550;
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
         }
         if (0x1f6 < param_1) {
           if (param_1 == 0x259) {
@@ -5733,7 +5768,8 @@ LAB_0041b383:
             enemies[(long)iVar2].fieldc = 0;
             enemies[(long)iVar2].active = 1;
             wave_delay = 0x78;
-            goto LAB_0041a550;
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
           }
           if (0x259 < param_1) {
             if (param_1 == 1000) {
@@ -5911,9 +5947,13 @@ LAB_0041b383:
               enemies[(long)iVar2].fieldc = 0;
               enemies[(long)iVar2].active = 1;
               wave_delay = 0x4b0;
-              goto LAB_0041a550;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
-            if (param_1 != 0x3e9) goto LAB_0041a550;
+            if (param_1 != 0x3e9) {
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
+            }
             iVar2 = enemy_count;
             if (iVar2 == 0) {
               enemy_count = 1;
@@ -6087,9 +6127,13 @@ LAB_0041b383:
             enemies[lVar9].fieldc = 0;
             enemies[lVar9].active = 1;
             wave_delay = 0x32;
-            goto LAB_0041a550;
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
           }
-          if (param_1 != 600) goto LAB_0041a550;
+          if (param_1 != 600) {
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
+          }
           iVar2 = enemy_count;
           if (iVar2 == 0) {
             enemy_count = 1;
@@ -6266,7 +6310,8 @@ LAB_00418abc:
           pgVar5->fieldc = 0;
           pgVar5->active = 1;
           wave_delay = 0x78;
-          goto LAB_0041a550;
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
         }
         if (param_1 == 0x197) {
           iVar2 = enemy_count;
@@ -6938,7 +6983,10 @@ LAB_00418abc:
               pgVar5->field0 = iVar1 % 5;
               goto LAB_00418abc;
             }
-            if (param_1 != 0x1f5) goto LAB_0041a550;
+            if (param_1 != 0x1f5) {
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
+            }
             fVar11 = (float)ofRandom(100.0f);
             if ((int)fVar11 < 0x33) {
               fVar11 = (float)ofRandom(4.0f);
@@ -7287,9 +7335,13 @@ LAB_00427655:
             enemies[lVar9].fieldc = 0;
             enemies[lVar9].active = 1;
             wave_delay = 0xa0;
-            goto LAB_0041a550;
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
           }
-          if (param_1 != 0x196) goto LAB_0041a550;
+          if (param_1 != 0x196) {
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
+          }
           iVar2 = enemy_count;
           if (iVar2 == 0) {
             enemy_count = 1;
@@ -7671,7 +7723,8 @@ LAB_00427655:
       pgVar5->active = 1;
       wave_delay = 5;
       field_5414 = 1;
-      goto LAB_0041a550;
+      wave_delay = (wave_delay * 0x14) / field_2878;
+      return;
     }
     if (param_1 == 0x6c) {
       fVar11 = (float)ofRandom(6.0f);
@@ -8117,7 +8170,8 @@ LAB_00427655:
       enemies[(long)iVar1].fieldc = 0;
       enemies[(long)iVar1].active = 1;
       wave_delay = 200;
-      goto LAB_0041a550;
+      wave_delay = (wave_delay * 0x14) / field_2878;
+      return;
     }
     if (param_1 < 0x6d) {
       if (param_1 == 0x67) {
@@ -8138,7 +8192,8 @@ LAB_00427655:
         addenemy((wave_pattern_seed + 5) % 6,0x960,300,0);
         addenemy((wave_pattern_seed + 4) % 6,0xc80,300,0);
         wave_delay = 0xf0;
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
       if (param_1 < 0x68) {
         if (param_1 == 100) {
@@ -8232,7 +8287,8 @@ LAB_00427655:
           addenemy((wave_pattern_seed + 4) % 6,0xc80,400,0);
           wave_delay = 0xdc;
         }
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
       if (param_1 == 0x69) {
         fVar11 = (float)ofRandom(6.0f);
@@ -8736,7 +8792,8 @@ LAB_00427655:
         enemies[(long)iVar2].fieldc = 0;
         enemies[(long)iVar2].active = 1;
         wave_delay = 300;
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
       if (param_1 < 0x69) {
         visual_pulse_trigger = 1;
@@ -8927,7 +8984,8 @@ LAB_00427655:
         enemies[(long)iVar3].fieldc = 0;
         enemies[(long)iVar3].active = 1;
         wave_delay = 0xf0;
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
       if (param_1 == 0x6a) {
         fVar11 = (float)ofRandom(6.0f);
@@ -9431,9 +9489,13 @@ LAB_00427655:
         enemies[(long)iVar2].fieldc = 0;
         enemies[(long)iVar2].active = 1;
         wave_delay = 200;
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
-      if (param_1 != 0x6b) goto LAB_0041a550;
+      if (param_1 != 0x6b) {
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
+      }
       fVar11 = (float)ofRandom(6.0f);
       iVar3 = (int)fVar11;
       wave_pattern_seed = iVar3;
@@ -9731,7 +9793,8 @@ LAB_00427655:
       enemies[(long)iVar2].fieldc = 0;
       enemies[(long)iVar2].active = 1;
       wave_delay = 200;
-      goto LAB_0041a550;
+      wave_delay = (wave_delay * 0x14) / field_2878;
+      return;
     }
     if (param_1 == 0x71) {
       iVar2 = enemy_count;
@@ -11173,7 +11236,10 @@ LAB_0041da4c:
         else {
           if (0x6d < param_1) {
             if (param_1 != 0x6f) {
-              if (param_1 != 0x70) goto LAB_0041a550;
+              if (param_1 != 0x70) {
+                wave_delay = (wave_delay * 0x14) / field_2878;
+                return;
+              }
               iVar2 = enemy_count;
               visual_pulse_trigger = 1;
               if (iVar2 == 0) {
@@ -13177,7 +13243,8 @@ LAB_0041daa0:
         enemies[(long)iVar3].fieldc = 0;
         enemies[(long)iVar3].active = 1;
         wave_delay = 0xb4;
-        goto LAB_0041a550;
+        wave_delay = (wave_delay * 0x14) / field_2878;
+        return;
       }
       if (param_1 == 0x79) {
         fVar11 = (float)ofRandom(6.0f);
@@ -14380,9 +14447,13 @@ LAB_0041b640:
             enemies[(long)iVar2].fieldc = 0;
             enemies[(long)iVar2].active = 1;
             wave_delay = 0x15e;
-            goto LAB_0041a550;
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
           }
-          if (param_1 != 0x7d) goto LAB_0041a550;
+          if (param_1 != 0x7d) {
+            wave_delay = (wave_delay * 0x14) / field_2878;
+            return;
+          }
           fVar11 = (float)ofRandom(6.0f);
           iVar1 = (int)fVar11;
           wave_pattern_seed = iVar1;
@@ -15088,9 +15159,13 @@ LAB_0041b640:
           enemies[(long)iVar1].fieldc = 0;
           enemies[(long)iVar1].active = 1;
           wave_delay = 0xdc;
-          goto LAB_0041a550;
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
         }
-        if (param_1 != 0x78) goto LAB_0041a550;
+        if (param_1 != 0x78) {
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
+        }
         fVar11 = (float)ofRandom(6.0f);
         iVar1 = (int)fVar11;
         wave_pattern_seed = iVar1;
@@ -15798,7 +15873,8 @@ LAB_0041976c:
     pgVar5->fieldc = 0;
     pgVar5->active = 1;
     wave_delay = 200;
-    goto LAB_0041a550;
+    wave_delay = (wave_delay * 0x14) / field_2878;
+    return;
   }
   fVar11 = (float)ofRandom(11.0f);
   iVar1 = (int)fVar11;
@@ -16489,7 +16565,6 @@ LAB_0041b389:
   pgVar5->fieldc = 0;
   pgVar5->active = 1;
   wave_delay = 0x3c;
-LAB_0041a550:
   wave_delay = (wave_delay * 0x14) / field_2878;
   return;
 }
