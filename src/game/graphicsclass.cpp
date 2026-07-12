@@ -1282,7 +1282,7 @@ LAB_004502d0:
   if (param_2) {
     updatepal(self,0);
   }
-  *(int *)(self + 0x29f4) = param_1;
+  *(int *)(&gfx->_pad3[0]) = param_1;
   return;
 }
 
@@ -1379,6 +1379,7 @@ void graphicsclass::draw3dscene_ending(gameclass &param_1) {
 static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *param_2)
 
 {
+    graphicsclass *gfx = (graphicsclass *)self;
     gameclass *gc = (gameclass *)param_1;
   // Note: this is a straight decompile, so several locals below are reused as
   // scratch storage for more than one quantity across the function (the
@@ -1730,7 +1731,7 @@ LAB_0044d9cb:
         parityFlag = gc->start_divisor;  // reused here as side count for the wallSide compare below
         gc->field_124 = wallAngle;
         wallSide = *(int *)(wallPtr + -4);
-        *(int *)(self + 0x2878) = wallSide;
+        *(int *)(&gfx->_pad0c[0]) = wallSide;
         if (wallSide < parityFlag) {
           if (-1 < wallSide) {
             vertIdx = wallAngle;
@@ -1742,7 +1743,7 @@ LAB_0044d9cb:
             } while (stepsLeft != -1);
             gc->field_124 = vertIdx;
             gc->field_120 = prevAngleSlot;
-            *(int *)(self + 0x2878) = 0xffffffff;
+            *(int *)(&gfx->_pad0c[0]) = 0xffffffff;
           }
           if (wallSide == parityFlag + -1) {
             gc->field_124 = wallAngle;
@@ -1854,6 +1855,7 @@ void graphicsclass::compose3dframe(gameclass &param_1, helpclass &param_2) {
 static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, char *param_2)
 
 {
+    graphicsclass *gfx = (graphicsclass *)self;
     gameclass *gc = (gameclass *)param_1;
   // Note: this is a straight decompile, so several locals below are reused as
   // scratch storage for more than one quantity across the function (the
@@ -2116,7 +2118,7 @@ LAB_0044edf0:
         sideCount = gc->start_divisor;
         gc->field_124 = parityFlag;
         wallSide = *(int *)(wallPtr + -4);
-        *(int *)(self + 0x2878) = wallSide;
+        *(int *)(&gfx->_pad0c[0]) = wallSide;
         if (wallSide < sideCount) {
           if (-1 < wallSide) {
             vertIdx = parityFlag;
@@ -2128,7 +2130,7 @@ LAB_0044edf0:
             } while (stepsLeft != -1);
             gc->field_124 = vertIdx;
             gc->field_120 = prevAngleSlot;
-            *(int *)(self + 0x2878) = 0xffffffff;
+            *(int *)(&gfx->_pad0c[0]) = 0xffffffff;
           }
           if (wallSide == sideCount + -1) {
             gc->field_124 = parityFlag;
@@ -2751,8 +2753,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   gfx->fontsizes[1] = 0;
   gfx->fontsizes[2] = 0;
   gfx->fontsizes[3] = 0;
-  *(int *)(self + 0x2a00) = devicemode;
-  *(int *)(self + 0x2a04) = mode;
+  *(int *)(&gfx->_pad4[4]) = devicemode;
+  *(int *)(&gfx->_pad4[8]) = mode;
   i = 0;
   gfx->fontsizes[4] = 0;
   do {
@@ -2833,8 +2835,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 300) = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
-    *(int *)(self + 0x138) = 0x46;
-    *(int *)(self + 0x13c) = 3;
+    *(int *)(&gfx->_pad0a_138[0]) = 0x46;
+    *(int *)(&gfx->_pad0a_138[4]) = 3;
     gfx->gfield_140 = 0;
     gfx->gfield_144 = 10;
     gfx->gfield_148 = 0xb4;
@@ -2916,8 +2918,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 300) = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
-    *(int *)(self + 0x138) = 0x46;
-    *(int *)(self + 0x13c) = 3;
+    *(int *)(&gfx->_pad0a_138[0]) = 0x46;
+    *(int *)(&gfx->_pad0a_138[4]) = 3;
     gfx->gfield_140 = 0;
     gfx->gfield_144 = 0;
     gfx->gfield_148 = 0x78;
@@ -2999,8 +3001,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 300) = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
-    *(int *)(self + 0x138) = 0x46;
-    *(int *)(self + 0x13c) = 3;
+    *(int *)(&gfx->_pad0a_138[0]) = 0x46;
+    *(int *)(&gfx->_pad0a_138[4]) = 3;
     gfx->gfield_140 = 0;
     gfx->gfield_144 = 0;
     gfx->gfield_148 = 0xf0;
@@ -3082,8 +3084,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 300) = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
-    *(int *)(self + 0x138) = 0x46;
-    *(int *)(self + 0x13c) = 3;
+    *(int *)(&gfx->_pad0a_138[0]) = 0x46;
+    *(int *)(&gfx->_pad0a_138[4]) = 3;
     gfx->gfield_140 = 0;
     gfx->gfield_144 = 0;
     gfx->gfield_148 = 0xa0;
@@ -3165,8 +3167,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 300) = 2;
     gfx->gfield_130 = 0x2c;
     gfx->gfield_134 = 4;
-    *(int *)(self + 0x138) = 100;
-    *(int *)(self + 0x13c) = 3;
+    *(int *)(&gfx->_pad0a_138[0]) = 100;
+    *(int *)(&gfx->_pad0a_138[4]) = 3;
     gfx->gfield_140 = 0xffffffc4;
     gfx->gfield_144 = 0x14;
     gfx->gfield_148 = 0xf0;
@@ -3204,7 +3206,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       scale = (double)(adj >> 5) / dVar16;
       *(int *)(self + 8) = (int)((double)devh * half);
       gfx->gfield_c = (int)((double)devh * half);
-      *(double *)(self + 0x2a20) = scale;
+      *(double *)(&gfx->_pad4b[23]) = scale;
     }
     else {
       gfx->gfield_0 = devw;
@@ -3216,7 +3218,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       square = false;
       scale = (double)devh / dVar16;
       *(int *)(self + 8) = (int)((double)devw * half);
-      *(double *)(self + 0x2a20) = scale;
+      *(double *)(&gfx->_pad4b[23]) = scale;
       gfx->gfield_c = (int)((double)devh * half);
     }
     dVar10 = DAT_007881e8;
@@ -3321,8 +3323,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     dVar12 = DAT_007882c8 * scale;
     dVar15 = DAT_007882d0 * scale;
     gfx->gfield_130 = (int)dVar14;
-    *(int *)(self + 0x138) = (int)dVar12;
-    *(int *)(self + 0x13c) = (int)dVar15;
+    *(int *)(&gfx->_pad0a_138[0]) = (int)dVar12;
+    *(int *)(&gfx->_pad0a_138[4]) = (int)dVar15;
     gfx->gfield_144 = (int)(scale * dVar13);
     dVar14 = DAT_007882e8;
     dVar12 = DAT_007882e0;
@@ -3339,7 +3341,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       gfx->gfield_150 = (int)dVar20;
     }
     dVar14 = DAT_00788300;
-    scale = *(double *)(self + 0x2a20);   // reload; same value stored at 0x2a20 above
+    scale = *(double *)(&gfx->_pad4b[23]);   // reload; same value stored at 0x2a20 above
     dVar20 = DAT_007882f8 * scale;
     tmp = (int)(dVar10 * scale);
     gfx->gfield_158 = (int)(dVar12 * scale);
