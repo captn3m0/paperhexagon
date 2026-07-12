@@ -78,11 +78,11 @@ void superhex::setup() {
             ofSoundSetVolume(0.0f);
     }
 
-    (*(int *)(&_gc._p_99[11])) = 0;
+    (_gc.field_a4) = 0;
     gc->start(_music);
     _gc.field_38 = 2;
-    (*(char *)(&_gc._p_5598[0])) = 1;
-    (*(int *)(&_gc._p_5598[4])) = 0x2d;
+    (_gc.field_5598) = 1;
+    (_gc.field_559c) = 0x2d;
 
     prepareGame();
     // Boot to the title (curstage=-1, as the ctor sets) — the original renders
@@ -161,7 +161,7 @@ void superhex::prepareGame() {
     dev->init(0, 0);
     gfx->init(*dev);
 
-    (*(int *)(&_gc._p_5538[0])) = _gfx.gfield_8;
+    (_gc.field_5538) = _gfx.gfield_8;
 
     static int gfxResume = 0;
     if (gfxResume == 0) {
@@ -196,8 +196,8 @@ void superhex::prepareGame() {
 
     gc->initfov();
 
-    (*(int *)(&_gc._p_15[7])) = gfxW;
-    (*(int *)(&_gc._p_15[11])) = gfxH;
+    (_gc.field_1c) = gfxW;
+    (_gc.field_20) = gfxH;
     gfx->updategraphicsmode(*gc, false);
 
     if (_gc.fullscreen != 0)
@@ -299,14 +299,14 @@ void superhex::gamelogic() {
     /* SCOPE-CUT: score — scoreclass::updatescoreapi() */
 
     // Splash-icon fade-out flag/timer set by setup() (0x55b0/0x55b4).
-    if ((*(char *)(&_gc._p_5598[0]))) {
-        if ((*(int *)(&_gc._p_5598[4])) < 1) {
-            (*(char *)(&_gc._p_5598[0])) = 0;
+    if ((_gc.field_5598)) {
+        if ((_gc.field_559c) < 1) {
+            (_gc.field_5598) = 0;
             // orig 0x45cfc6: the title "begin" chime fires when the countdown
             // expires (frame 45); the call itself is traced game logic.
             (&_music)->playef(15);
         } else {
-            ((*(int *)(&_gc._p_5598[4])))--;
+            ((_gc.field_559c))--;
         }
     }
 
@@ -335,7 +335,7 @@ void superhex::gamelogic() {
         // Level-up ramp: five thresholds (bar_start..bar_cur-ish fields at
         // 0x5448/0x544c/0x5450/0x5454/0x5458/0x545c) advance this+0x28f0
         // 0->6, each calling gc->levelup(n); the fifth calls gc->winlevel().
-        if (!(*(char *)(&_gc._p_550d[0])) && _gc.curstage >= -1 &&
+        if (!(_gc.field_550d) && _gc.curstage >= -1 &&
             _gc.field_5408 < 2 &&
             _gc.curstage < 4) {
             int best = gc->getbesttime_stage();
@@ -415,11 +415,11 @@ void superhex::gamelogic() {
             if (iVar1 == 10) {
                 // orig 0x45c33c: run-end sting + arcade highscore check fire
                 // at pulse tick 10 (the network reporting above stays cut).
-                if (!(*(char *)(&_gc._p_550d[0])) &&
+                if (!(_gc.field_550d) &&
                     _gc.field_551c == 0) {
                     if (!_gc.arcademode) {
-                        if ((*(char *)(&_gc._p_c1ac[4]))) {
-                            (*(char *)(&_gc._p_c1ac[4])) = 0;
+                        if ((_gc.field_c1b0)) {
+                            (_gc.field_c1b0) = 0;
                         } else {
                             (&_music)->playef(2);
                         }
@@ -437,7 +437,7 @@ void superhex::gamelogic() {
         // at the source — gameclass::updatevisualeffects — so the phase now
         // spins faithfully with no per-frame overwrite.)
         if (iVar1 > 0x3b) {
-            if (!(*(char *)(&_gc._p_550d[0]))) {
+            if (!(_gc.field_550d)) {
                 int z = _gc.start_camera + 0x14;
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
@@ -480,8 +480,8 @@ void superhex::gamelogic() {
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
                 if (z > 0xa0) {
-                    (*(int *)(&_gc._p_550d[3])) = 2;
-                    (*(int *)(&_gc._p_550d[7])) = 0;
+                    (_gc.field_5510) = 2;
+                    (_gc.field_5514) = 0;
                     gc->restart();
                     iVar1 = _gc.start_pulse;
                 }
@@ -520,7 +520,7 @@ void superhex::gamelogic() {
                         // rejected for the frame). Dropping the 0x28a0 store
                         // let the port rotate through walls (7°/frame drift
                         // from frame 349 of steer_and_die).
-                        (*(int *)(&_gc._p_5538[8])) = 0;
+                        (_gc.field_5540) = 0;
                         angle = _gc.start_val_a;
                         _gc.start_val_b = angle;
                         _gc.field_114 = angle / degPerSide;
@@ -620,7 +620,7 @@ void superhex::gamelogic() {
             iVar7 = (_gc._p1d1[0]);
             goto tick_dispatch;
         }
-        if (!(*(char *)(&_gc._p_550d[0])))
+        if (!(_gc.field_550d))
             (&_music)->fadeout();  // orig 0x45d075
         (&_music)->playef(4);
         (_gc._pb[2]) = 0;
@@ -771,7 +771,7 @@ void superhex::gamelogic() {
             _gc.wave_delay = c;
         }
         if (c < 1) gc->generatewave(1000);
-    } else if (!(*(char *)(&_gc._p_550d[0]))) {
+    } else if (!(_gc.field_550d)) {
         // Per-difficulty wave-generation cadence + pattern selection.
         if (iVar1 == 0) {
             if (_gc.start_pulse == 0) {
@@ -1340,28 +1340,28 @@ void superhex::gamelogic() {
         _gc.current_time = 0;
         if (_gc.start_pulse == 0) {
             gc->seekangle(0x1e);
-            int st = (*(int *)(&_gc._p_550d[3]));
+            int st = (_gc.field_5510);
             if (st == 0) {
                 (*(int *)(&_gc._pg1[4])) = 10;
-                (*(int *)(&_gc._p_550d[3])) = 1;
-                (*(int *)(&_gc._p_550d[7])) = 0;
+                (_gc.field_5510) = 1;
+                (_gc.field_5514) = 0;
             } else if (st == 1) {
-                int &cnt = (*(int *)(&_gc._p_550d[7]));
+                int &cnt = (_gc.field_5514);
                 if (cnt > 2) {
                     cnt++;
                     if (cnt > 0x3b) {
                         int v = (*(int *)(&_gc._pg1[4])) + 2;
                         (*(int *)(&_gc._pg1[4])) = v;
                         if (v > 10) {
-                            (*(int *)(&_gc._p_550d[3])) = 2;
-                            (*(int *)(&_gc._p_550d[7])) = 0;
+                            (_gc.field_5510) = 2;
+                            (_gc.field_5514) = 0;
                         }
                     }
                 }
             } else if (st == 2) {
                 _gc.field_2878 = 0x12;
-                int cnt = (*(int *)(&_gc._p_550d[7])) + 1;
-                (*(int *)(&_gc._p_550d[7])) = cnt;
+                int cnt = (_gc.field_5514) + 1;
+                (_gc.field_5514) = cnt;
                 int spawnTimer = _gc.wave_delay;
                 if (_gc.field_5414 == 0) {
                     spawnTimer--;
@@ -1369,32 +1369,32 @@ void superhex::gamelogic() {
                 }
                 if (spawnTimer < 1) {
                     gc->generatewave(0xcd);
-                    cnt = (*(int *)(&_gc._p_550d[7]));
+                    cnt = (_gc.field_5514);
                 }
                 if (cnt > 299) {
                     int v = (*(int *)(&_gc._pg1[4])) + 2;
                     (*(int *)(&_gc._pg1[4])) = v;
                     if (v > 10) {
-                        (*(int *)(&_gc._p_550d[3])) = 3;
-                        (*(int *)(&_gc._p_550d[7])) = 0;
+                        (_gc.field_5510) = 3;
+                        (_gc.field_5514) = 0;
                     }
                 }
             } else if (st == 3) {
-                int cnt = (*(int *)(&_gc._p_550d[7]));
+                int cnt = (_gc.field_5514);
                 _gc.field_2878 = 0x16;
-                (*(int *)(&_gc._p_550d[7])) = cnt + 1;
+                (_gc.field_5514) = cnt + 1;
                 if (cnt + 1 > 0x77) {
                     int v = (*(int *)(&_gc._pg1[4])) + 2;
                     (*(int *)(&_gc._pg1[4])) = v;
                     if (v > 10) {
-                        (*(int *)(&_gc._p_550d[3])) = 4;
-                        (*(int *)(&_gc._p_550d[7])) = 0;
+                        (_gc.field_5510) = 4;
+                        (_gc.field_5514) = 0;
                     }
                 }
             } else if (st == 4) {
-                (*(char *)(&_gc._p_550d[0])) = 0;
-                (*(int *)(&_gc._p_550d[7])) = 0;
-                (*(int *)(&_gc._p_550d[3])) = 0;
+                (_gc.field_550d) = 0;
+                (_gc.field_5514) = 0;
+                (_gc.field_5510) = 0;
                 _gc.tutorialflag = 1;
                 /* SCOPE-CUT: score — gameclass::savescore() */
                 gfx->detach();
@@ -1445,11 +1445,11 @@ void superhex::gameinput() {
     // Debounce so holding Tab doesn't repeatedly re-trigger while its
     // one-shot action (below) is still pending.
     if ((_gc._p_3c[0])) {
-        if (!(*(char *)(&_gc._p_2d[0])) && !_gc.assigned[7])
+        if (!(_gc.field_2d) && !_gc.assigned[7])
             (_gc._p_3c[0]) = 0;
         else {
             _gc.assigned[7] = 0;
-            (*(char *)(&_gc._p_2d[0])) = 0;
+            (_gc.field_2d) = 0;
         }
     }
 
@@ -1462,14 +1462,14 @@ void superhex::gameinput() {
        transitioned into. */
 
     // Stage-select left/right debounce (mouse-drag vs single-press lock).
-    if ((*(char *)(&_gc._p_550d[0])) && (*(int *)(&_gc._p_550d[3])) == 1) {
-        int st = (*(int *)(&_gc._p_550d[7]));
+    if ((_gc.field_550d) && (_gc.field_5510) == 1) {
+        int st = (_gc.field_5514);
         if (st == 0) {
-            if (_gc.assigned[2]) (*(int *)(&_gc._p_550d[7])) = 1;
-            if (_gc.assigned[3]) (*(int *)(&_gc._p_550d[7])) = 2;
+            if (_gc.assigned[2]) (_gc.field_5514) = 1;
+            if (_gc.assigned[3]) (_gc.field_5514) = 2;
         } else {
             bool hit = (st == 1) ? _gc.assigned[3] : (st == 2) ? _gc.assigned[2] : false;
-            if (hit) (*(int *)(&_gc._p_550d[7])) = 3;
+            if (hit) (_gc.field_5514) = 3;
         }
     }
 
@@ -1488,21 +1488,21 @@ void superhex::gameinput() {
                 // 0x28a4 without reading input). Gating the whole machine
                 // on the cooldown made held-key wedge cycling take 18
                 // frames instead of the original's 10.
-                bool cooldown = (*(int *)(&_gc._p_99[3])) > 0;
+                bool cooldown = (_gc.field_9c) > 0;
                 if (cooldown)
-                    ((*(int *)(&_gc._p_99[3])))--;
+                    ((_gc.field_9c))--;
                 int spin = _gc.field_5404;
                 int angle;
                 if (spin == 0) {
                     if (!cooldown) {
                         if (!_gc.assigned[2] && _gc.assigned[3]) {
                             _gc.field_5404 = 10;
-                            (*(int *)(&_gc._p_99[3])) = 8;
+                            (_gc.field_9c) = 8;
                             (&_music)->playef(12);  // orig 0x45a8a6
                             spin = 10;
                         } else if (_gc.assigned[2]) {
                             _gc.field_5404 = -10;
-                            (*(int *)(&_gc._p_99[3])) = 8;
+                            (_gc.field_9c) = 8;
                             (&_music)->playef(12);  // orig 0x45ae72
                             spin = -10;
                         }
@@ -1573,7 +1573,7 @@ void superhex::gameinput() {
                        segfaulting. Score reporting is out of scope anyway. */
                 }
                 if (_gc.field_118 == 0) {
-                    (*(int *)(&_gc._p_99[3])) = 0;
+                    (_gc.field_9c) = 0;
                     (_gc.field_c8) = 5;
                     (_gc._p_b8[3]) = 10;
                     _gc.start_camera = 0x140;
@@ -1584,14 +1584,14 @@ void superhex::gameinput() {
             // Tab from the wheel -> leaderboard view (state 5); leaderboard
             // content itself is SCOPE-CUT (score), but the state transition
             // is kept so Esc can navigate back out cleanly.
-            if ((*(int *)(&_gc._p_c1ac[8])) == 0 && _gc.assigned[7] &&
+            if ((_gc.field_c1b4) == 0 && _gc.assigned[7] &&
                 !_gc.arcademode) {
                 (&_music)->playef(5);  // orig 0x45a146
                 _gc.curstage = -1;
                 gfx->setpal(100, true);
                 _gc.seekangle_cur = 0;
                 _gc.field_53f8 = 5;
-                (*(int *)(&_gc._p_c1ac[12])) = 0;
+                (_gc.field_c1b8) = 0;
                 _gc.start_pulse = 0x3c;
                 _gc.check_collisions_flag = 1;
                 _gc.start_camera = 300;
@@ -1611,14 +1611,14 @@ void superhex::gameinput() {
             int angle = 0, wedge = 0;
             if (!_gc.assigned[2] && _gc.assigned[3]) {
                 angle = _gc.start_val_a - _gc.field_2890;
-                (*(int *)(&_gc._p_5538[8])) = -1;
+                (_gc.field_5540) = -1;
                 wedge = (_gc._p1e[0]) + 1;
                 (_gc._p1e[0]) = wedge;
                 _gc.start_val_b = angle;
                 goto rot_clamp;
             } else if (_gc.assigned[2]) {
                 angle = _gc.start_val_a + _gc.field_2890;
-                (*(int *)(&_gc._p_5538[8])) = 1;
+                (_gc.field_5540) = 1;
                 wedge = (_gc._p1e[0]) - 1;
                 (_gc._p1e[0]) = wedge;
                 _gc.start_val_b = angle;
@@ -1629,7 +1629,7 @@ void superhex::gameinput() {
             } else {
                 // Idle: gently ease this+0x28a0 back to the resting phase
                 // (a period-6 slot pattern derived from the wall spacing).
-                if ((*(char *)(&_gc._p_5538[4]))) {
+                if ((_gc.field_553c)) {
                     int period = (int)(6.0 / (double)(_gc.start_divisor -
                                                        _gc.field_138));
                     int cur = _gc.start_val_a;
@@ -1637,7 +1637,7 @@ void superhex::gameinput() {
                     (_gc._p_144[0]) = period;
                     int half = period / 2;
                     if (phase != half) {
-                        int lock = (*(int *)(&_gc._p_5538[8]));
+                        int lock = (_gc.field_5540);
                         if (lock <= 0) {
                             if (lock != 0) {
                                 cur -= _gc.field_2890;
@@ -1676,7 +1676,7 @@ void superhex::gameinput() {
             if (_gc.field_34) return;
             _gc.field_2894 = 2;
             _gc.field_34 = 1;
-            (*(char *)(&_gc._p_c1ac[4])) = 1;  // pause-menu trigger
+            (_gc.field_c1b0) = 1;  // pause-menu trigger
             return;
         }
     }
@@ -1692,7 +1692,7 @@ void superhex::gameinput() {
             timer++;
             if (timer < 0x3c) return;
             if (splash == 1) {
-                if (!_gc.assigned[4] || (*(char *)(&_gc._p_99[16]))) return;
+                if (!_gc.assigned[4] || (_gc.field_a9)) return;
                 _gc.field_551c = 0;
                 (_gc._p_5520[0]) = 0;
                 (&_music)->playef(5);  // orig 0x45a2cb
@@ -1706,13 +1706,13 @@ void superhex::gameinput() {
                 _music.replaycount = 0;
                 _gc.field_38 = 1;
                 _gc.field_53f8 = 0;
-                (*(int *)(&_gc._p_c1ac[12])) = 0;
+                (_gc.field_c1b8) = 0;
                 _gc.start_val_b =
                     (*(int *)(&_gc._pg1[0])) * 0x3c + 0x1e;
                 return;
             }
             if (splash != 2) return;
-            if (!_gc.assigned[4] || (*(char *)(&_gc._p_99[16]))) return;
+            if (!_gc.assigned[4] || (_gc.field_a9)) return;
             _gc.field_551c = 0;
             (_gc._p_5520[0]) = 0;
             (&_music)->playef(5);  // orig 0x459c0c
@@ -1756,24 +1756,24 @@ void superhex::gameinput() {
         if (menu == 0) {
             // Title: 3 rows on this+0xc1d0 (0=start,1=options,2=mode2),
             // left/right cycle, this+0xb4 is the button-bounce cooldown.
-            if ((*(int *)(&_gc._p_99[3])) > 0) {
-                ((*(int *)(&_gc._p_99[3])))--;
+            if ((_gc.field_9c) > 0) {
+                ((_gc.field_9c))--;
             } else {
                 if (_gc.assigned[2]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
-                    (*(int *)(&_gc._p_c1ac[12])) =
-                        ((*(int *)(&_gc._p_c1ac[12])) + 2) % 3;
+                    (_gc.field_9c) = 8;
+                    (_gc.field_c1b8) =
+                        ((_gc.field_c1b8) + 2) % 3;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
-                    (*(int *)(&_gc._p_c1ac[12])) =
-                        ((*(int *)(&_gc._p_c1ac[12])) + 1) % 3;
+                    (_gc.field_9c) = 8;
+                    (_gc.field_c1b8) =
+                        ((_gc.field_c1b8) + 1) % 3;
                     (&_music)->playef(12);
                 }
             }
             if (_gc.assigned[4]) {
-                int row = (*(int *)(&_gc._p_c1ac[12]));
+                int row = (_gc.field_c1b8);
                 if (row == 0) {
                     // START: open the mode-select wheel. stageselect() sets
                     // curstage=-2 AND resets this+0xfc to 0, re-arming the
@@ -1782,10 +1782,10 @@ void superhex::gameinput() {
                     (*(int *)(&_gc._pg1[0])) = 0;
                     (&_music)->playef(11);
                     _gc.field_53f8 = 0;
-                    (*(int *)(&_gc._p_c1ac[12])) = 0;
+                    (_gc.field_c1b8) = 0;
                 } else if (row == 1) {
                     _gc.field_53f8 = 4;
-                    (*(int *)(&_gc._p_c1ac[12])) = 0;
+                    (_gc.field_c1b8) = 0;
                     _gc.field_34 = 1;
                     (&_music)->playef(11);
                     (*(int *)(&_gc._pg1[0])) = 0;
@@ -1803,17 +1803,17 @@ void superhex::gameinput() {
         } else if (menu == 1) {
             // mode2 screen: 3 items on this+0x5414, left/right cycle; OK has
             // no keyboard action here in the original (touch/C-key only).
-            if ((*(int *)(&_gc._p_99[3])) > 0) {
-                ((*(int *)(&_gc._p_99[3])))--;
+            if ((_gc.field_9c) > 0) {
+                ((_gc.field_9c))--;
             } else {
                 if (_gc.assigned[2]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
+                    (_gc.field_9c) = 8;
                     (*(int *)(&_gc._pg1[0])) =
                         ((*(int *)(&_gc._pg1[0])) + 2) % 3;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
+                    (_gc.field_9c) = 8;
                     (*(int *)(&_gc._pg1[0])) =
                         ((*(int *)(&_gc._pg1[0])) + 1) % 3;
                     (&_music)->playef(12);
@@ -1822,7 +1822,7 @@ void superhex::gameinput() {
             if (_gc.assigned[6] && !_gc.field_34) {
                 (&_music)->playef(5);
                 _gc.field_53f8 = 0;
-                (*(int *)(&_gc._p_c1ac[12])) = 2;
+                (_gc.field_c1b8) = 2;
                 _gc.field_34 = 1;
                 _gc.field_38 = 2;
             }
@@ -1830,19 +1830,19 @@ void superhex::gameinput() {
                (menu 2, setpal(101)). */
         } else if (menu == 4) {
             // Options: 6 rows on this+0xc1d0, left|up / right|down cycle.
-            if ((*(int *)(&_gc._p_99[3])) > 0) {
-                ((*(int *)(&_gc._p_99[3])))--;
+            if ((_gc.field_9c) > 0) {
+                ((_gc.field_9c))--;
             } else {
                 if (_gc.assigned[2] || _gc.assigned[0]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
-                    (*(int *)(&_gc._p_c1ac[12])) =
-                        ((*(int *)(&_gc._p_c1ac[12])) + 5) % 6;
+                    (_gc.field_9c) = 8;
+                    (_gc.field_c1b8) =
+                        ((_gc.field_c1b8) + 5) % 6;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3] || _gc.assigned[1]) {
-                    (*(int *)(&_gc._p_99[3])) = 8;
-                    (*(int *)(&_gc._p_c1ac[12])) =
-                        ((*(int *)(&_gc._p_c1ac[12])) + 1) % 6;
+                    (_gc.field_9c) = 8;
+                    (_gc.field_c1b8) =
+                        ((_gc.field_c1b8) + 1) % 6;
                     (&_music)->playef(12);
                 }
             }
@@ -1854,7 +1854,7 @@ void superhex::gameinput() {
             if (_gc.assigned[6] && !_gc.field_34) {
                 (&_music)->playef(5);
                 _gc.field_53f8 = 0;
-                (*(int *)(&_gc._p_c1ac[12])) = 1;
+                (_gc.field_c1b8) = 1;
                 _gc.field_34 = 1;
                 _gc.field_38 = 2;
             }
@@ -1874,7 +1874,7 @@ void superhex::gameinput() {
                 gfx->setpal(100, true);
                 _gc.seekangle_cur = 0;
                 _gc.field_53f8 = 0;
-                (*(int *)(&_gc._p_c1ac[12])) = 0;
+                (_gc.field_c1b8) = 0;
                 _gc.start_pulse = 0x3c;
                 _gc.check_collisions_flag = 1;
                 _gc.start_camera = 300;
@@ -1887,7 +1887,7 @@ void superhex::gameinput() {
                 (6 - ((_gc.hyperflag == 0 ? 0 : 3) + state)) % 6;
             gc->stageselect();
             _gc.field_53f8 = 0;
-            (*(int *)(&_gc._p_c1ac[12])) = 0;
+            (_gc.field_c1b8) = 0;
             (_gc.field_c8) = 5;
             (_gc._p_b8[3]) = 10;
             _gc.start_divisor = 6;
@@ -1898,7 +1898,7 @@ void superhex::gameinput() {
         }
     }
 
-    if ((*(int *)(&_gc._p_c1ac[8])) == 0 && _gc.assigned[7] &&
+    if ((_gc.field_c1b4) == 0 && _gc.assigned[7] &&
         _gc.start_camera == 0x140 &&
         _gc.field_53f8 < 5 && !_gc.arcademode) {
         (&_music)->playef(5);  // orig 0x45a3a8
@@ -1906,7 +1906,7 @@ void superhex::gameinput() {
         gfx->setpal(100, true);
         _gc.seekangle_cur = 0;
         _gc.field_53f8 = 5;
-        (*(int *)(&_gc._p_c1ac[12])) = 0;
+        (_gc.field_c1b8) = 0;
         _gc.start_pulse = 0x3c;
         _gc.check_collisions_flag = 1;
         _gc.start_camera = 300;
@@ -1920,7 +1920,7 @@ void superhex::gameinput() {
     // (0x45964f: test/js) requires curstage >= 0 — the wheel's own OK handler
     // above sets curstage=0/1/2 first, then THIS fires on the same frame's
     // fall-through. (A previous >= -1 bound here made it fire at the title.)
-    if ((_gc.assigned[0] || _gc.assigned[4]) && !(*(char *)(&_gc._p_99[16])) &&
+    if ((_gc.assigned[0] || _gc.assigned[4]) && !(_gc.field_a9) &&
         _gc.start_camera == 0x140 &&
         _gc.curstage >= 0) {
         _gc.field_38 = 0;
@@ -1938,13 +1938,13 @@ void superhex::gameinput() {
 
         int state = _gc.curstage;
         if (state < -1 || _gc.tutorialflag != 0) {
-            if (!(*(char *)(&_gc._p_550d[0]))) {
+            if (!(_gc.field_550d)) {
                 gfx->detach();
                 state = _gc.curstage;
             }
         } else {
-            (*(char *)(&_gc._p_550d[0])) = 1;
-            (*(int *)(&_gc._p_550d[3])) = 0;
+            (_gc.field_550d) = 1;
+            (_gc.field_5510) = 0;
         }
         /* SCOPE-CUT: score — scoreclass::getleaderboard() */
 

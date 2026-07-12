@@ -34,9 +34,14 @@ public:
     };
     char _p_10[0x14 - 0x10];              // 0x10
     char fullscreen;                      // 0x14
-    char _p_15[0x25 - 0x15];              // 0x15
+    char _p_15[7];
+    int field_1c;
+    int field_20;
+    char _p_24[1];
     char assigned[8];                     // 0x25  per-control "bound" flags (0x2a unused)
-    char _p_2d[0x34 - 0x2d];              // 0x2d
+    char field_2d;
+    char _p_2e[2];
+    int field_30;
     unsigned char field_34;               // 0x34
     char _p_35[0x38 - 0x35];              // 0x35
     int  field_38;                        // 0x38
@@ -45,13 +50,23 @@ public:
     int  joyidx[7];                       // 0x78  parsed joypad indices (same order)
     int  profile;                         // 0x94
     char usejoypad;                       // 0x98
-    char _p_99[0xb0 - 0x99];              // 0x99
+    char field_99;
+    char _p_9a[2];
+    int field_9c;
+    int field_a0;
+    int field_a4;
+    char field_a8;
+    char field_a9;
+    char _p_aa[2];
+    int field_ac;
     std::string str_b0;                   // 0xb0
     int _p_b8[(0xc8 - 0xb8)/4];              // 0xb8
     int  field_c8;                        // 0xc8  (secretending/visualeffects timer)
     char _p_cc[0xd0 - 0xcc];              // 0xcc
     std::string str_d0;                   // 0xd0
-    char _p_d8[0xe4 - 0xd8];              // 0xd8
+    char field_d8;
+    char _p_d9[7];
+    int field_e0;
     int  start_pulse;                     // 0xe4  (start() sets 50)
     char _p1b[0xec - 0xe8];               // 0xe8
     int  field_ec;                        // 0xec
@@ -168,14 +183,22 @@ public:
     int _p_5504[(0x5508 - 0x5504)/4];
     int  field_5508;                      // 0x5508  (initfov mode-6 factor)
     char field_550c;                      // 0x550c  (initfov mode-6 flag)
-    char _p_550d[0x5518 - 0x550d];
+    char field_550d;
+    char _p_550e[2];
+    int field_5510;
+    int field_5514;
     int  tutorialflag;                    // 0x5518  (VARIABLES:tutorialflag)
     int  field_551c;                      // 0x551c
     int _p_5520[(0x5524 - 0x5520)/4];        // 0x5520
     int  field_5524;                      // 0x5524
     int _p_5528[(0x5530 - 0x5528)/4];
     double field_5530;                    // 0x5530
-    char _p_5538[0x5550 - 0x5538];
+    int field_5538;
+    char field_553c;
+    char _p_553d[3];
+    int field_5540;
+    int field_5544;
+    char _p_5548[8];
     std::vector<std::string> credits;     // 0x5550  credits list
     int  field_5568;                      // 0x5568
     unsigned char field_556c;             // 0x556c
@@ -188,7 +211,13 @@ public:
     char _p_5584[0x5588 - 0x5584];
     double projsx;                        // 0x5588  (initfov projection scale)
     double projsy;                        // 0x5590
-    char _p_5598[0x55b0 - 0x5598];
+    char field_5598;
+    char _p_5599[3];
+    int field_559c;
+    int field_55a0;
+    int field_55a4;
+    int field_55a8;
+    int field_55ac;
     int  field_55b0;                      // 0x55b0
     int  field_55b4;                      // 0x55b4
     int _p_55b8[(0x55bc - 0x55b8)/4];
@@ -214,7 +243,12 @@ public:
     char _p_9a91[0xc1a4 - 0x9a91];        // (interior offsets named as files convert)
     int  field_c1a4;                      // 0xc1a4
     int  field_c1a8;                      // 0xc1a8
-    char _p_c1ac[0xc1c0 - 0xc1ac];        // -> 0xc1c0
+    int field_c1ac;
+    char field_c1b0;
+    char _p_c1b1[3];
+    int field_c1b4;
+    int field_c1b8;
+    char _p_c1bc[4];
 
     int   converttohundreth(int n);
     void  updatestate(musicclass&);

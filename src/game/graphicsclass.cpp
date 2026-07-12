@@ -2539,7 +2539,7 @@ graphicsclass::graphicsclass() {
     this->changepal_val = 0;
     ((char*)this)[0x29fc] = 0;
     this->fully_detached = 0;
-    (*(long *)(&this->_pad4b[7])) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
+    (this->field_2a10) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
     batch = new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1);
     hudint0 = -1;
     hudint1 = -1;
@@ -2751,8 +2751,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   gfx->fontsizes[1] = 0;
   gfx->fontsizes[2] = 0;
   gfx->fontsizes[3] = 0;
-  *(int *)(&gfx->_pad4[4]) = devicemode;
-  *(int *)(&gfx->_pad4[8]) = mode;
+  gfx->field_2a00 = devicemode;
+  gfx->field_2a04 = mode;
   i = 0;
   gfx->fontsizes[4] = 0;
   do {
@@ -3204,7 +3204,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       scale = (double)(adj >> 5) / dVar16;
       gfx->gfield_8 = (int)((double)devh * half);
       gfx->gfield_c = (int)((double)devh * half);
-      *(double *)(&gfx->_pad4b[23]) = scale;
+      gfx->field_2a20 = scale;
     }
     else {
       gfx->gfield_0 = devw;
@@ -3216,7 +3216,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       square = false;
       scale = (double)devh / dVar16;
       gfx->gfield_8 = (int)((double)devw * half);
-      *(double *)(&gfx->_pad4b[23]) = scale;
+      gfx->field_2a20 = scale;
       gfx->gfield_c = (int)((double)devh * half);
     }
     dVar10 = DAT_007881e8;
@@ -3339,7 +3339,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       gfx->gfield_150 = (int)dVar20;
     }
     dVar14 = DAT_00788300;
-    scale = *(double *)(&gfx->_pad4b[23]);   // reload; same value stored at 0x2a20 above
+    scale = gfx->field_2a20;   // reload; same value stored at 0x2a20 above
     dVar20 = DAT_007882f8 * scale;
     tmp = (int)(dVar10 * scale);
     gfx->gfield_158 = (int)(dVar12 * scale);

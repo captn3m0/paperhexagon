@@ -80,9 +80,15 @@ public:
     int    changepal_flag;                // 0x29f0
     int   _pad3[(0x29f8 - 0x29f4)/4];
     int    changepal_val;                 // 0x29f8
-    char   _pad4[0x2a08 - 0x29fc];
+    char field_29fc;
+    char _p_29fd[3];
+    int field_2a00;
+    int field_2a04;
     char   fully_detached;                // 0x2a08
-    char   _pad4b[0x2a28 - 0x2a09];
+    char _p_2a09[7];
+    long field_2a10;
+    char _p_2a18[8];
+    double field_2a20;
     int    vdata[3000];                   // 0x2a28 (vertex attribute buffer, ends 0x5908)
     double verts[1500];                   // 0x5908 (vertex position buffer, ends 0x87e8)
     int    vcount;                        // 0x87e8 (running vertex counter)
