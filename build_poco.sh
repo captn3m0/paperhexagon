@@ -17,9 +17,11 @@
 # 2012 pre-C++11-ABI builds with old-model TLS; they crash the linked binary
 # before main and their std::string symbols don't resolve against our objects.
 #
-# ABI: -D_GLIBCXX_USE_CXX11_ABI=0 MUST match build.ninja's game/OF objects (the
-# raw-offset game classes assume the old 8-byte COW std::string). -std=gnu++03:
-# Poco 1.4 uses dynamic exception specs (throw(...)), removed in C++17.
+# ABI: modern (default _GLIBCXX_USE_CXX11_ABI=1) to match build.ninja's game/OF
+# objects. The game classes are now fully by-member (no raw-offset code assuming
+# the old 8-byte COW std::string), so the whole tree uses the modern ABI.
+# -std=gnu++03: Poco 1.4 uses dynamic exception specs (throw(...)), removed in
+# C++17; the CXX11 std::string ABI is independent of the -std level.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -34,7 +36,7 @@ JOBS=${JOBS:-$(nproc)}
       --omit=Data,Crypto,NetSSL_OpenSSL,Zip,PageCompiler,Util,XML \
       --prefix="$OUT" >/dev/null
   make -s -j"$JOBS" libexecs \
-      CXXFLAGS="-std=gnu++03 -O2 -w -fpermissive -DHAVE_MEMMOVE -D_GLIBCXX_USE_CXX11_ABI=0" \
+      CXXFLAGS="-std=gnu++03 -O2 -w -fpermissive -DHAVE_MEMMOVE" \
       CFLAGS="-std=gnu89 -O2 -w -DHAVE_MEMMOVE"
 )
 

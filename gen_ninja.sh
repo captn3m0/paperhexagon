@@ -59,14 +59,14 @@ for c in "$OFROOT"/libs/tess2/Sources/*.c; do CC_SRCS="$CC_SRCS $c"; done
 
 # --- flags ------------------------------------------------------------------
 #
-# _GLIBCXX_USE_CXX11_ABI=0 : every raw-offset class in src/game assumes the old
-#   (pre-C++11) COW std::string with sizeof==8, matching the original 2012 GCC
-#   4.7.2 binary. The host default (SSO, 32-byte) would corrupt every member
-#   offset past the first std::string.
-# -fno-strict-aliasing : the decompiled code puns types through raw-offset
-#   reinterpret_casts; without this the optimizer can drop "dead" stores.
+# Modern std::string ABI (host default, SSO/32-byte): the game classes are now
+#   fully by-member with no raw-offset code assuming the old 8-byte COW string,
+#   so the whole tree (game + OF-from-source + Poco) uses the modern ABI.
+# -fno-strict-aliasing : a few self-relative type puns remain (POD _tail views,
+#   vector data-pointer reads, a char view of an int); kept until those are
+#   cleaned, then dropped for UBSAN.
 DEFS="-DOF_SOUND_PLAYER_OPENAL \
- -DOF_SOUNDSTREAM_PORTAUDIO -D_GLIBCXX_USE_CXX11_ABI=0"
+ -DOF_SOUNDSTREAM_PORTAUDIO"
 
 # The Poco include is OF's bundled Poco 1.4.3 header tree (-I .../poco/include):
 # it is the exact version OF 0.7.1 targets. Poco 1.4.5 (the oldest upstream git
