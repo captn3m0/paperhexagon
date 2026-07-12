@@ -18370,7 +18370,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             iVar2 = *(int *)(&gc->_p_110[0]);
           }
         }
-        text_w = gfx->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
+        text_w = gfx->len((gfx->gametext[iVar2]),1);
         gc->field_118 = text_w;
         drawguipoly(self,param_1,
                     *(int *)(&gfx->_pad0a[240]) + gc->field_118 + *(int *)(&gfx->_pad0a[212]) +
@@ -19015,7 +19015,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               }
             }
             // color1 reused as a text width here, not a color.
-            color1 = gfx->len((*(std::string *)(param_1 + (long)iVar3 * 8 + 0x143a0)),1);
+            color1 = gfx->len((gfx->gametext[iVar3]),1);
             gc->field_118 = color1;
             gfx->updatetopleft(*(int *)(&gc->_p_110[0]),gc->pulse_decay_timer);
           }
@@ -19091,12 +19091,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           // idx reused as a texture-frame byte offset here, unrelated to the
           // credits-loop counter role documented at its declaration.
           idx = (long)(gc->current_time % 0x3c) * 0x50;
-          ((ofTexture *)(param_1 + idx + 0x12dc0))->draw((float)dVar21, (float)drawy);
+          ((ofTexture *)((char *)(&gfx->glyphs[0]) + (idx)))->draw((float)dVar21, (float)drawy);
           return;
         }
         // idx reused as a texture-frame byte offset here too (see above).
         idx = (long)(gc->current_time % 0x3c) * 0x50;
-        ((ofTexture *)(param_1 + idx + 0x12dc0))->draw((float)(*(int *)(&gfx->hud[0])), (float)(*(int *)((char *)(&gfx->hud[0]) + 4)));
+        ((ofTexture *)((char *)(&gfx->glyphs[0]) + (idx)))->draw((float)(*(int *)(&gfx->hud[0])), (float)(*(int *)((char *)(&gfx->hud[0]) + 4)));
         return;
       }
       ofSetColor(0xff,0xff,0xff);
@@ -19132,7 +19132,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
         // color1 reused as a text width here, not a color.
-        color1 = gfx->len((*(std::string *)(param_1 + (long)*(int *)(&gc->_p_110[0]) * 8 + 0x143a0)),1);
+        color1 = gfx->len((*(std::string *)((char *)(&gfx->gametext[0]) + ((long)*(int *)(&gc->_p_110[0]) * 8))),1);
         gc->field_118 = color1;
         iVar3 = *(int *)(&gfx->_pad0a[180]) + gc->pulse_decay_timer;
         gfx->print(iVar3,*(int *)(&gfx->_pad0a[128]),(gc->str_108),0xff,0xff,0xff, 0);
@@ -20148,21 +20148,21 @@ LAB_00439a18:
               if (uVar16 == uVar15) {
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
-                gfx->rprint(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14))), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
-                gfx->print(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8))), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
                 iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
-                gfx->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),gc->converttotimer(*(int *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 0x10), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
                 iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
-                gfx->rprint(iVar9, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar15 + 0x576) * 0x10 + 0x14)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14))),0xc0, 0xc0,0xc0);
                 iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
-                gfx->print(iVar9, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar15 + 0x576) * 0x10 + 8)),0xc0, 0xc0,0xc0,0);
+                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8))),0xc0, 0xc0,0xc0,0);
                 iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
-                gfx->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),gc->converttotimer(*(int *)(self + ((long)(int)uVar15 + 0x576) * 0x10 + 0x10), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
               uVar16 = *(unsigned int *)(&gc->_p_c1ac[12]);
             }
@@ -20202,21 +20202,21 @@ LAB_00439a18:
               if (uVar15 == uVar16) {
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
-                gfx->rprint(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14 + 0x1f40))), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
-                gfx->print(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8 + 0x1f40))), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
                 iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
-                gfx->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),gc->converttotimer(*(int *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 0x10), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
                 iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
-                gfx->rprint(iVar9, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar16 + 0x76a) * 0x10 + 0x14)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14 + 0x1f40))),0xc0, 0xc0,0xc0);
                 iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
-                gfx->print(iVar9, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar16 + 0x76a) * 0x10 + 8)),0xc0, 0xc0,0xc0,0);
+                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8 + 0x1f40))),0xc0, 0xc0,0xc0,0);
                 iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
-                gfx->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4 + 0x1fc),gc->converttotimer(*(int *)(self + ((long)(int)uVar16 + 0x76a) * 0x10 + 0x10), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - *(int *)(&gc->_p_c1ac[12])) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
             }
             uVar16 = uVar16 + 1;
@@ -20309,7 +20309,7 @@ LAB_00439a18:
           } while (keych != '[');
           iVar3 = *(int *)(&gfx->_pad0a[6952]);
           gfx->print(iVar3,*(int *)(&gfx->_pad0a[1440]),std::string(" "),0xd7,0xd7, 0xd7,0);  // PORT: space-bar key
-          iVar3 = *(int *)(param_1 + (long)(gfx->gfield_0 + -0x14) * 4 + 0x119c);
+          iVar3 = *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(gfx->gfield_0 + -0x14) * 4) + 0x1018);
           gfx->rprint(iVar3,*(int *)(&gfx->_pad0a[1560]),std::string("DEL  END"),0xd7,0xd7, 0xd7);
         }
         else {
@@ -20361,7 +20361,7 @@ LAB_00439a18:
       if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
         iVar3 = gc->curstage;
         iVar7 = (gc->hyperflag == (char)0x0) ? 0 : 3;
-        int tb = *(int *)(self + (long)(iVar3 + iVar7) * 4 + 0x28a0);
+        int tb = gc->besttimes[(iVar3 + iVar7)];
         if (gc->current_time != tb) {
           gc->str_108 = ofToString<int>(tb / 0x3c);
           iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1320]));
@@ -20436,7 +20436,7 @@ LAB_00439a18:
               dVar21 = gc->field_5530;
               iVar6 = gfx->len(std::string("W"),1);
               rowy = (int)((((double)(local_98 * 0x1b) * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)iVar6) - DAT_007880b8);
-              gfx->rprint(rowy,local_98 * 0x1b + iVar8,(*(std::string *)(self + (long)(iVar7 + gc->field_574c) * 8 + 0x55c0)) + "  ",color3,color2,color1 );
+              gfx->rprint(rowy,local_98 * 0x1b + iVar8,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color3,color2,color1 );
             }
             else {
               color2 = gfx->light_r[6];
@@ -20447,7 +20447,7 @@ LAB_00439a18:
               dVar21 = gc->field_5530;
               iVar5 = gfx->len(std::string("W"),1);
               rowy = (int)((((double)iVar6 * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)iVar5) - DAT_007880b8);
-              gfx->rprint(rowy,iVar8 + iVar6,(*(std::string *)(self + (long)(iVar7 + gc->field_574c) * 8 + 0x55c0)) + "  ",color2,color3,color1);
+              gfx->rprint(rowy,iVar8 + iVar6,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color2,color3,color1);
               color1 = gfx->light_g[6];
               color2 = gfx->light_r[6];
               color3 = gfx->light_b[6];
@@ -20459,15 +20459,15 @@ LAB_00439a18:
             color2 = gfx->light_r[6];
             color3 = gfx->light_b[6];
             rowy = (int)((double)(*(int *)(&gc->_pg1[4]) * -0x3c + 0x148) + (double)local_98 * gc->field_5530);
-            gfx->rprint(rowy,local_98 + gfx->gfield_e0,gc->converttotimer(*(int *)(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0), *(helpclass *)(param_2)),color2, color1,color3);
+            gfx->rprint(rowy,local_98 + gfx->gfield_e0,gc->converttotimer(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0, *(helpclass *)(param_2)),color2, color1,color3);
           }
           else {
             // disasm 0x43c290..0x43c39c: name @ 0x55c0[idx] (white), time from
             // score array @ 0x56b0[idx] (gray)
             rowy = (int)((double)(*(int *)(&gc->_pg1[4]) * -0x3c + 0xc6) + (double)iVar9 * gc->field_5530);
-            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,(*(std::string *)(self + (long)(iVar7 + gc->field_574c) * 8 + 0x55c0)),0xff,0xff, 0xff);
+            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,(gc->arcadenames[(iVar7 + gc->field_574c)]),0xff,0xff, 0xff);
             rowy = (int)((double)(*(int *)(&gc->_pg1[4]) * -0x3c + 0x148) + (double)iVar9 * gc->field_5530);
-            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,gc->converttotimer(*(int *)(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0), *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
+            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,gc->converttotimer(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0, *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
           }
           iVar7 = iVar7 + 1;
           iVar9 = iVar9 + 0x1b;

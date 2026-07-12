@@ -2756,17 +2756,17 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   i = 0;
   gfx->fontsizes[4] = 0;
   do {
-    *(int *)(self + i + 0x6c) = 0;
+    *(int *)((char *)(&gfx->gfield_6c) + (i)) = 0;
     i = i + 4;
   } while (i != 400);
   i = 0;
   do {
-    *(int *)(self + i * 4 + 0x1fc) = (int)i;
+    *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x78) = (int)i;
     i = i + 1;
   } while (i != 1000);
   i = 0;
   do {
-    *(int *)(self + i * 4 + 0x119c) = (int)i;
+    *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x1018) = (int)i;
     dVar16 = DAT_00788320;
     i = i + 1;
   } while (i != 1000);
@@ -3359,14 +3359,14 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_180 = (int)dVar10;
     i = 0;
     do {
-      *(int *)(self + i * 4 + 0x1fc) = (int)((double)(int)i * scale);
+      *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x78) = (int)((double)(int)i * scale);
       i = i + 1;
     } while (i != 1000);
     // reassigned for a second, width-normalized scale used only by the next table
     double wscale = (double)devp->width / DAT_00788318;
     i = 0;
     do {
-      *(int *)(self + i * 4 + 0x119c) = (int)((double)(int)i * wscale);
+      *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x1018) = (int)((double)(int)i * wscale);
       i = i + 1;
     } while (i != 1000);
     if (square) {
