@@ -60,7 +60,7 @@ public:
     int  gfield_160;  int  gfield_164;  int  gfield_168;  int  gfield_16c;
     int  gfield_170;  int  gfield_174;  int  gfield_178;  int  gfield_17c;
     int  gfield_180;                                                       // -> 0x184
-    char   _pad0a[0x2140 - 0x184];        // 0x184
+    int   _pad0a[(0x2140 - 0x184)/4];        // 0x184
     std::string timerstr;                 // 0x2140
     int    timer_val;                     // 0x2148 (ctor: -1)
     int   _pad0b[(0x2170 - 0x214c)/4];

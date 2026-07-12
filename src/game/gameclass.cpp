@@ -18373,19 +18373,19 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         text_w = gfx->len((gfx->gametext[iVar2]),1);
         gc->field_118 = text_w;
         drawguipoly(self,param_1,
-                    *(int *)(&gfx->_pad0a[240]) + gc->field_118 + *(int *)(&gfx->_pad0a[212]) +
+                    gfx->_pad0a[60] + gc->field_118 + gfx->_pad0a[53] +
                     gc->pulse_decay_timer,0,
-                    gc->field_118 + *(int *)(&gfx->_pad0a[240]) + gc->pulse_decay_timer,
-                    *(int *)(&gfx->_pad0a[128]) + gfx->gfield_6c,0,
-                    *(int *)(&gfx->_pad0a[128]) + gfx->gfield_6c,0,0);
-        iVar2 = (gfx->gfield_6c - *(int *)(&gfx->_pad0a[132])) + gfx->gfield_118;
-        drawline(self,param_1,*(int *)(&gfx->_pad0a[192]),iVar2,
-                 (gc->field_118 + *(int *)(&gfx->_pad0a[192])) - *(int *)(&gfx->_pad0a[128]),
+                    gc->field_118 + gfx->_pad0a[60] + gc->pulse_decay_timer,
+                    gfx->_pad0a[32] + gfx->gfield_6c,0,
+                    gfx->_pad0a[32] + gfx->gfield_6c,0,0);
+        iVar2 = (gfx->gfield_6c - gfx->_pad0a[33]) + gfx->gfield_118;
+        drawline(self,param_1,gfx->_pad0a[48],iVar2,
+                 (gc->field_118 + gfx->_pad0a[48]) - gfx->_pad0a[32],
                  iVar2,1);
-        iVar2 = *(int *)(&gfx->_pad0a[128]);
-        iVar12 = *(int *)(&gfx->_pad0a[192]);
+        iVar2 = gfx->_pad0a[32];
+        iVar12 = gfx->_pad0a[48];
         iVar3 = gfx->gfield_6c;
-        iVar5 = *(int *)(&gfx->_pad0a[132]);
+        iVar5 = gfx->_pad0a[33];
         gc->bar_cur = gc->current_time;
         iVar3 = (iVar3 - iVar5) + gfx->gfield_118;
         drawline(self,param_1,iVar12,iVar3,
@@ -18396,8 +18396,8 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       }
       else {
         iVar2 = gfx->len((gfx->gametext[2]),2);
-        gc->field_118 = iVar2 + *(int *)(&gfx->_pad0a[240]);
-        drawguipoly(self,param_1,*(int *)(&gfx->_pad0a[212]) + gc->field_118,0,
+        gc->field_118 = iVar2 + gfx->_pad0a[60];
+        drawguipoly(self,param_1,gfx->_pad0a[53] + gc->field_118,0,
                     gc->field_118,gfx->gfield_b4,0,gfx->gfield_b4,0,0);
       }
     }
@@ -18406,33 +18406,33 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       gc->field_114 = 0;
       if (iVar2 == 1) {
         iVar2 = gfx->len(std::string("LINE"),2);
-        gc->field_114 = iVar2 + *(int *)(&gfx->_pad0a[240]);
+        gc->field_114 = iVar2 + gfx->_pad0a[60];
         iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 2) {
         iVar2 = gfx->len(std::string("TRIANGLE"),2);
-        gc->field_114 = iVar2 + *(int *)(&gfx->_pad0a[240]);
+        gc->field_114 = iVar2 + gfx->_pad0a[60];
         iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 3) {
         iVar2 = gfx->len(std::string("SQUARE"),2);
-        gc->field_114 = iVar2 + *(int *)(&gfx->_pad0a[240]);
+        gc->field_114 = iVar2 + gfx->_pad0a[60];
         iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 4) {
         iVar2 = gfx->len(std::string("PENTAGON"),2);
-        gc->field_114 = iVar2 + *(int *)(&gfx->_pad0a[240]);
+        gc->field_114 = iVar2 + gfx->_pad0a[60];
         iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 5) {
         iVar2 = gfx->len(std::string("HEXAGON"),2);
-        iVar2 = *(int *)(&gfx->_pad0a[240]) + iVar2;
+        iVar2 = gfx->_pad0a[60] + iVar2;
         gc->field_114 = iVar2;
       }
       else {
         iVar2 = gc->field_114;
       }
-      drawguipoly(self,param_1,*(int *)(&gfx->_pad0a[212]) + iVar2,0,iVar2,gfx->gfield_cc,0,
+      drawguipoly(self,param_1,gfx->_pad0a[53] + iVar2,0,iVar2,gfx->gfield_cc,0,
                   gfx->gfield_cc,0,0);
       gc->levelup_flag = gc->levelup_flag + -1;
     }
@@ -18601,10 +18601,10 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                      iVar2 + 0x1e,iVar12,-1);
           iVar2 = 0;
           if (gc->field_550c != (char)0x0) {
-            iVar2 = *(int *)(&gfx->_pad0a[720]);
+            iVar2 = gfx->_pad0a[180];
           }
-          drawlevel(self,param_1,*(int *)(&gfx->_pad0a[6500]),iVar2 + *(int *)(&gfx->_pad0a[1176]),5,
-                    (gc->field_ec * 2) % 0x168,*(int *)(&gfx->_pad0a[180]));
+          drawlevel(self,param_1,gfx->_pad0a[1625],iVar2 + gfx->_pad0a[294],5,
+                    (gc->field_ec * 2) % 0x168,gfx->_pad0a[45]);
           iVar2 = gc->field_5428;
           gc->field_5424 = iVar2;
           return;
@@ -18738,7 +18738,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     iVar5 = gfx->len((gc->levelnames[11]),1);
     pgVar8 = param_1;
     drawskewpoly_center_button
-              (self,param_1,-*(int *)(&gfx->_pad0a[240]),
+              (self,param_1,-gfx->_pad0a[60],
                *(int *)(&gc->_pg1[4]) * -0xf + (-5 - gc->field_5544),
                iVar5 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                iVar2 * -0xf + (iVar12 - iVar3),-1);
@@ -18748,47 +18748,47 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     gfx->field_29fc = (char)0x1;
   }
   drawskewpoly_left(self,param_1,
-                    *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[360]) +
-                    (((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1448])) -
-                    *(int *)(&gfx->_pad0a[140])),gfx->gfield_e0 - *(int *)(&gfx->_pad0a[140]),
+                    *(int *)(&gc->_pg1[4]) * gfx->_pad0a[90] +
+                    (((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[362]) -
+                    gfx->_pad0a[35]),gfx->gfield_e0 - gfx->_pad0a[35],
                     gfx->gfield_0,gfx->gfield_e0 + gfx->gfield_6c);
   local_5c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
   (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
   drawskewpoly_left(self,param_1,
-                    *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[360]) +
-                    ((((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[476])) -
-                     *(int *)(&gfx->_pad0a[140])) -
+                    *(int *)(&gc->_pg1[4]) * gfx->_pad0a[90] +
+                    ((((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[119]) -
+                     gfx->_pad0a[35]) -
                     (int)(long)(gc->str_108).length() * gfx->gfield_c0
-                    ),gfx->gfield_e0 - *(int *)(&gfx->_pad0a[140]),gfx->gfield_0,
+                    ),gfx->gfield_e0 - gfx->_pad0a[35],gfx->gfield_0,
                     gfx->gfield_e0 + gfx->gfield_d8);
   if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
     iVar2 = gfx->gfield_e8;
     iVar12 = gfx->gfield_0;
-    iVar3 = *(int *)(&gfx->_pad0a[140]);
+    iVar3 = gfx->_pad0a[35];
     if (gc->current_time ==
         *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
                                    gc->curstage) * 4 + 0x28a0)) {
       drawskewpoly_left(self,param_1,
                         *(int *)(&gc->_pg1[4]) * 0x3c +
-                        (((iVar12 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1320])) - iVar3),
+                        (((iVar12 - gfx->gfield_f8) - gfx->_pad0a[330]) - iVar3),
                         iVar2 - iVar3,iVar12,iVar2 + gfx->gfield_6c);
     }
     else {
       drawskewpoly_left(self,param_1,
                         *(int *)(&gc->_pg1[4]) * 0x3c +
-                        (((iVar12 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1320])) - iVar3),
+                        (((iVar12 - gfx->gfield_f8) - gfx->_pad0a[330]) - iVar3),
                         iVar2 - iVar3,iVar12,iVar2 + gfx->gfield_6c);
       local_5c = ((*(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
                                               gc->curstage) * 4 + 0x28a0) / 0x3c) * 0x3c)
                  / 0x3c;
       (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
       drawskewpoly_left(self,param_1,
-                        *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[360]) +
-                        ((((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[356])
-                          ) - *(int *)(&gfx->_pad0a[140])) -
+                        *(int *)(&gc->_pg1[4]) * gfx->_pad0a[90] +
+                        ((((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[89]
+                          ) - gfx->_pad0a[35]) -
                         (int)(long)(gc->str_108).length() *
                         gfx->gfield_c0),
-                        gfx->gfield_e8 - *(int *)(&gfx->_pad0a[140]),gfx->gfield_0,
+                        gfx->gfield_e8 - gfx->_pad0a[35],gfx->gfield_0,
                         gfx->gfield_e8 + gfx->gfield_d8);
     }
   }
@@ -18796,21 +18796,21 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     drawskewpoly_left(self,param_1,
                       (gfx->gfield_0 - gfx->gfield_f8) + -0x131 +
                       *(int *)(&gc->_pg1[4]) * 0x3c,
-                      gfx->gfield_e8 - *(int *)(&gfx->_pad0a[140]),gfx->gfield_0,
+                      gfx->gfield_e8 - gfx->_pad0a[35],gfx->gfield_0,
                       gfx->gfield_e8 + gfx->gfield_6c);
   }
   drawskewpoly_left(self,param_1,*(int *)(&gc->_pg1[4]) * -0x3c,
-                    gfx->gfield_e0 - *(int *)(&gfx->_pad0a[140]),
-                    (*(int *)(&gfx->_pad0a[1480]) + gfx->gfield_f8) -
-                    *(int *)(&gfx->_pad0a[360]) * *(int *)(&gc->_pg1[4]),gfx->gfield_e4);
+                    gfx->gfield_e0 - gfx->_pad0a[35],
+                    (gfx->_pad0a[370] + gfx->gfield_f8) -
+                    gfx->_pad0a[90] * *(int *)(&gc->_pg1[4]),gfx->gfield_e4);
   if (gc->arcademode == (char)0x0) {
     iVar2 = gc->cur_stage_num;
     if (5 < iVar2) {
-      iVar2 = *(int *)(&gfx->_pad0a[140]);
+      iVar2 = gfx->_pad0a[35];
     }
     drawlevel(self,param_1,
-              ((gc->field_114 + gc->field_118 + *(int *)(&gfx->_pad0a[412])) -
-              *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[360])) + gfx->gfield_fc +
+              ((gc->field_114 + gc->field_118 + gfx->_pad0a[103]) -
+              *(int *)(&gc->_pg1[4]) * gfx->_pad0a[90]) + gfx->gfield_fc +
               gfx->gfield_11c + gfx->gfield_120,gfx->gfield_f0,iVar2,
               gc->field_ec,gfx->gfield_f4);
     iVar2 = gfx->len((gc->levelnames[6]),1);
@@ -18879,7 +18879,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   }
   gfx->field_29fc = (char)0x0;
   iVar2 = gfx->len((gc->levelnames[2]),1);
-  gc->field_114 = iVar2 + *(int *)(&gfx->_pad0a[160]);
+  gc->field_114 = iVar2 + gfx->_pad0a[40];
   drawskewpoly_center_button
             (self,param_1,
              ((gfx->gfield_0 - gc->field_114) - gfx->gfield_144) -
@@ -18970,16 +18970,16 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       if (gc->field_550d != (char)0x0) {
         if (gc->field_5510 == 1) {
           iVar3 = gfx->len((gc->levelnames[4]),1);
-          gc->field_114 = iVar3 / 2 + *(int *)(&gfx->_pad0a[200]);
+          gc->field_114 = iVar3 / 2 + gfx->_pad0a[50];
           drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
                               *(int *)(&gc->_pg1[4]) * -8 + 0x19,
                               gfx->gfield_8 + gc->field_114,
                               gfx->_pad0a_138[0] + *(int *)(&gc->_pg1[4]) * -8,1);
           iVar3 = 0;
-          gfx->print(0,*(int *)(&gfx->_pad0a[240]) + *(int *)(&gc->_pg1[4]) * -8, (gc->levelnames[3]),0xff,0xff,0xff,1);
+          gfx->print(0,gfx->_pad0a[60] + *(int *)(&gc->_pg1[4]) * -8, (gc->levelnames[3]),0xff,0xff,0xff,1);
           iVar3 = 0;
           gfx->print(0,
-                     *(int *)(&gfx->_pad0a[240]) + gfx->gfield_84 +
+                     gfx->_pad0a[60] + gfx->gfield_84 +
                      *(int *)(&gc->_pg1[4]) * -8,(gc->levelnames[4]),0xff,0xff,0xff,1);
         }
         drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c, (bool)gc->assigned[2]);
@@ -19103,12 +19103,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       if (gc->levelup_flag < 1) {
         if (0 < (int)*(unsigned int *)(&gc->damage_flash_timer)) {
           if ((*(unsigned int *)(&gc->damage_flash_timer) & 8) == 0) {
-            iVar3 = *(int *)(&gfx->_pad0a[180]);
-            gfx->bigprint(iVar3,*(int *)(&gfx->_pad0a[128]),std::string("NEW RECORD"),0xff,0xff, 0xff,0,2);
+            iVar3 = gfx->_pad0a[45];
+            gfx->bigprint(iVar3,gfx->_pad0a[32],std::string("NEW RECORD"),0xff,0xff, 0xff,0,2);
           }
           else {
-            iVar3 = *(int *)(&gfx->_pad0a[180]);
-            gfx->bigprint(iVar3,*(int *)(&gfx->_pad0a[128]),std::string("NEW RECORD"),0xa4,0xa4, 0xa4,0,2);
+            iVar3 = gfx->_pad0a[45];
+            gfx->bigprint(iVar3,gfx->_pad0a[32],std::string("NEW RECORD"),0xa4,0xa4, 0xa4,0,2);
           }
         }
         else if (gc->cur_stage_num < 5) {
@@ -19134,35 +19134,35 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         // color1 reused as a text width here, not a color.
         color1 = gfx->len((*(std::string *)((char *)(&gfx->gametext[0]) + ((long)gc->_p_110[0] * 8))),1);
         gc->field_118 = color1;
-        iVar3 = *(int *)(&gfx->_pad0a[180]) + gc->pulse_decay_timer;
-        gfx->print(iVar3,*(int *)(&gfx->_pad0a[128]),(gc->str_108),0xff,0xff,0xff, 0);
+        iVar3 = gfx->_pad0a[45] + gc->pulse_decay_timer;
+        gfx->print(iVar3,gfx->_pad0a[32],(gc->str_108),0xff,0xff,0xff, 0);
       }
       else {
         iVar3 = gc->cur_stage_num;
         gc->field_114 = 0;
         if (iVar3 == 1) {
           iVar3 = gfx->len(std::string("LINE"),2);
-          gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[240]);
+          gc->field_114 = iVar3 + gfx->_pad0a[60];
           iVar3 = gc->cur_stage_num;
         }
         if (iVar3 == 2) {
           iVar3 = gfx->len(std::string("TRIANGLE"),2);
-          gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[240]);
+          gc->field_114 = iVar3 + gfx->_pad0a[60];
           iVar3 = gc->cur_stage_num;
         }
         if (iVar3 == 3) {
           iVar3 = gfx->len(std::string("SQUARE"),2);
-          gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[240]);
+          gc->field_114 = iVar3 + gfx->_pad0a[60];
           iVar3 = gc->cur_stage_num;
         }
         if (iVar3 == 4) {
           iVar3 = gfx->len(std::string("PENTAGON"),2);
-          gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[240]);
+          gc->field_114 = iVar3 + gfx->_pad0a[60];
           iVar3 = gc->cur_stage_num;
         }
         if (iVar3 == 5) {
           iVar3 = gfx->len(std::string("HEXAGON"),2);
-          gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[240]);
+          gc->field_114 = iVar3 + gfx->_pad0a[60];
         }
         uVar16 = *(unsigned int *)(&gc->levelup_flag);
         if ((int)uVar16 < 0) {
@@ -19172,16 +19172,16 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         // (getlevel(self+0x28d4)) big below. Ghidra collapsed both the getlevel
         // arg and its returned string into a bogus std::string("LEVEL UP").
         if ((uVar16 & 8) == 0) {
-          iVar7 = *(int *)(&gfx->_pad0a[180]);
-          gfx->print(iVar7,*(int *)(&gfx->_pad0a[128]),std::string("LEVEL UP"),0xff,0xff, 0xff,0);
-          iVar3 = *(int *)(&gfx->_pad0a[180]);
-          gfx->bigprint(iVar3,*(int *)(&gfx->_pad0a[216]),gc->getlevel(gc->cur_stage_num),0xff,0xff, 0xff,0,2);
+          iVar7 = gfx->_pad0a[45];
+          gfx->print(iVar7,gfx->_pad0a[32],std::string("LEVEL UP"),0xff,0xff, 0xff,0);
+          iVar3 = gfx->_pad0a[45];
+          gfx->bigprint(iVar3,gfx->_pad0a[54],gc->getlevel(gc->cur_stage_num),0xff,0xff, 0xff,0,2);
         }
         else {
-          iVar7 = *(int *)(&gfx->_pad0a[180]);
-          gfx->print(iVar7,*(int *)(&gfx->_pad0a[128]),std::string("LEVEL UP"),0xa4,0xa4, 0xa4,0);
-          iVar3 = *(int *)(&gfx->_pad0a[180]);
-          gfx->bigprint(iVar3,*(int *)(&gfx->_pad0a[216]),gc->getlevel(gc->cur_stage_num),0xa4,0xa4, 0xa4,0,2);
+          iVar7 = gfx->_pad0a[45];
+          gfx->print(iVar7,gfx->_pad0a[32],std::string("LEVEL UP"),0xa4,0xa4, 0xa4,0);
+          iVar3 = gfx->_pad0a[45];
+          gfx->bigprint(iVar3,gfx->_pad0a[54],gc->getlevel(gc->cur_stage_num),0xa4,0xa4, 0xa4,0,2);
         }
       }
       local_7c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
@@ -19194,27 +19194,27 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       }
       gc->field_114 = (iVar3 + -1) * gfx->gfield_c0;
       if (gc->hyperflag == (char)0x0) {
-        iVar3 = ((gfx->gfield_0 - *(int *)(&gfx->_pad0a[812])) + *(int *)(&gfx->_pad0a[280])) -
+        iVar3 = ((gfx->gfield_0 - gfx->_pad0a[203]) + gfx->_pad0a[70]) -
                 gc->field_114;
-        gfx->rprint(iVar3,*(int *)(&gfx->_pad0a[128]),std::string("TIME"),0xff,0xff,0xff) ;
+        gfx->rprint(iVar3,gfx->_pad0a[32],std::string("TIME"),0xff,0xff,0xff) ;
       }
       else {
-        iVar3 = ((gfx->gfield_0 - *(int *)(&gfx->_pad0a[812])) + *(int *)(&gfx->_pad0a[280])) -
+        iVar3 = ((gfx->gfield_0 - gfx->_pad0a[203]) + gfx->_pad0a[70]) -
                 gc->field_114;
-        gfx->rprint(iVar3,*(int *)(&gfx->_pad0a[128]),std::string("HYPER MODE"),0xff,0xff,0xff) ;
+        gfx->rprint(iVar3,gfx->_pad0a[32],std::string("HYPER MODE"),0xff,0xff,0xff) ;
       }
-      iVar3 = (gfx->gfield_0 - *(int *)(&gfx->_pad0a[812])) + *(int *)(&gfx->_pad0a[440]) +
-              *(int *)(&gfx->_pad0a[256]);
-      gfx->rbigprint(iVar3,*(int *)(&gfx->_pad0a[128]),(gc->str_108),0xd7,0xd7,0xd7,0, 2);
+      iVar3 = (gfx->gfield_0 - gfx->_pad0a[203]) + gfx->_pad0a[110] +
+              gfx->_pad0a[64];
+      gfx->rbigprint(iVar3,gfx->_pad0a[32],(gc->str_108),0xd7,0xd7,0xd7,0, 2);
       // PORT: ":CC" sub-second part = ":" + twodigits(frames % 60), drawn small
       // right of the big seconds. (Ghidra tangled the stack-temp reuse here; the
       // disasm shows twodigits + operator+(const char* ":", string), no getbest.)
       {
         std::string frac = std::string(":") +
             help->twodigits(gc->current_time % 0x3c);
-        iVar3 = (gfx->gfield_0 - *(int *)(&gfx->_pad0a[812])) + *(int *)(&gfx->_pad0a[272]) +
-                *(int *)(&gfx->_pad0a[440]);
-        gfx->print(iVar3,*(int *)(&gfx->_pad0a[128]) + *(int *)(&gfx->_pad0a[192]), frac,0xd7,0xd7,0xd7,0);
+        iVar3 = (gfx->gfield_0 - gfx->_pad0a[203]) + gfx->_pad0a[68] +
+                gfx->_pad0a[110];
+        gfx->print(iVar3,gfx->_pad0a[32] + gfx->_pad0a[48], frac,0xd7,0xd7,0xd7,0);
       }
       return;
     }
@@ -19238,31 +19238,31 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     if (iVar3 == 0) {
       iVar3 = help->glow;
       iVar9 = gfx->gfield_88;
-      gfx->bigprint(iVar9,gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]), std::string("HEXAGON"),0xff - iVar3,0xc4 - iVar3,0x40,0,2);
+      gfx->bigprint(iVar9,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),0xff - iVar3,0xc4 - iVar3,0x40,0,2);
       iVar3 = gfx->gfield_8c;
       gfx->print(iVar3,
-                 gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                 gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                  std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
       iVar3 = gfx->gfield_90;
       gfx->print(iVar3,
-                 gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                 gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                  std::string("HARD"),0xff,0xff,0xff,0);
       if (gc->arcademode == (char)0x0) {
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                   gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         unused_strbuf_b[0] = unused_strbuf_src[0];
       }
       else {
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                   gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
         // PORT-simplified (hypermode-only, unreachable until unlocked): the
         // original appends " (" + per-stage hyper-best (self+0x55c0) + ")" to the
         // best time. Ghidra tangled the COW temp reuse; the port shows the plain
@@ -19270,7 +19270,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                   gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
 LAB_0043aef7:
       }
 joined_r0x0043da3a:
@@ -19279,36 +19279,36 @@ joined_r0x0043da3a:
       if (iVar3 == 5) {
         iVar3 = help->glow;
         iVar9 = gfx->gfield_88;
-        gfx->bigprint(iVar9,gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]), std::string("HEXAGONER"),0xc4 - iVar3,0xff - iVar3,0x40,0,2);
+        gfx->bigprint(iVar9,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"),0xc4 - iVar3,0xff - iVar3,0x40,0,2);
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDER"),0xff,0xff,0xff,0);
         if (gc->arcademode != (char)0x0) {
           iVar3 = gfx->gfield_8c;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
           // PORT-simplified (hypermode-only): plain best time; parenthesised
           // hyper-best suffix (self+0x55e8) dropped — see the 0x55c0 note above.
           iVar3 = gfx->gfield_90;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
           goto LAB_0043aef7;
         }
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                   gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         unused_strbuf_b[0] = unused_strbuf_src[0];
         goto joined_r0x0043da3a;
       }
@@ -19322,57 +19322,57 @@ joined_r0x0043da3a:
         if (iVar3 == 0) {
           iVar3 = help->glow;
           iVar9 = gfx->gfield_88;
-          gfx->bigprint(iVar9,gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]), std::string("HEXAGONEST"),0xff - iVar3,0xff - iVar3,0x40,0,2);
+          gfx->bigprint(iVar9,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),0xff - iVar3,0xff - iVar3,0x40,0,2);
           iVar3 = gc->field_114;
         }
         if (iVar3 == 1) {
           iVar3 = help->glow;
           gfx->bigprint(gfx->gfield_88,
-                     gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]),std::string("HEXAGONEST"),0x40,
+                     gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),0x40,
                      0xff - iVar3,0xff - iVar3,0,2);
           iVar3 = gc->field_114;
         }
         if (iVar3 == 2) {
           iVar3 = help->glow;
           gfx->bigprint(gfx->gfield_88,
-                     gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]),std::string("HEXAGONEST"),
+                     gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),
                      0xff - iVar3,0x40,0xff - iVar3,0,2);
           iVar3 = gc->field_114;
         }
         if (iVar3 == 3) {
           iVar3 = help->glow;
           iVar9 = gfx->gfield_88;
-          gfx->bigprint(iVar9,gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]), std::string("HEXAGONEST"),0x40,0xff - iVar3,0x40,0,2);
+          gfx->bigprint(iVar9,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),0x40,0xff - iVar3,0x40,0,2);
         }
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDEST"),0xff,0xff,0xff,0);
         if (gc->arcademode != (char)0x0) {
           iVar3 = gfx->gfield_8c;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
           // PORT-simplified (hypermode-only): plain best time; parenthesised
           // hyper-best suffix (self+0x5610) dropped — see the 0x55c0 note above.
           iVar3 = gfx->gfield_90;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
           goto LAB_0043aef7;
         }
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                   gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
         iVar3 = gfx->gfield_90;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         unused_strbuf_b[0] = unused_strbuf_src[0];
         goto joined_r0x0043da3a;
       }
@@ -19380,36 +19380,36 @@ joined_r0x0043da3a:
         if (gc->compl_a[0] != 1) goto LAB_00439a18;
         iVar3 = help->glow;
         gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]),std::string("HEXAGON"),0x40,
+                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGON"),0x40,
                    0x80 - iVar3,0xff - iVar3 / 2,0,2);
         gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
         gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTER"),0xff,0xff,0xff,0);
         if (gc->arcademode == (char)0x0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
         else {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
           // PORT-simplified (hypermode-only, unreachable until unlocked): the
           // original value line is best + converttotimer(self+0x5638 record).
           // Ghidra tangled the temp reuse; the port shows the plain best time.
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
         iVar3 = help->glow;
-        gfx->rprint(gfx->gfield_0 - *(int *)(&gfx->_pad0a[160]),
-                   gfx->gfield_74 - *(int *)(&gfx->_pad0a[160]),std::string("HYPER MODE"),0x40,
+        gfx->rprint(gfx->gfield_0 - gfx->_pad0a[40],
+                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),0x40,
                    0x80 - iVar3,0xff - iVar3 / 2);
       }
       else if (iVar3 == 2) {
@@ -19418,36 +19418,36 @@ joined_r0x0043da3a:
         color2 = gfx->light_g[7];
         color3 = gfx->light_r[7];
         gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]),std::string("HEXAGONER"),color3,
+                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONER"),color3,
                    color2,color1,0,2);
         gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
         gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTEST"),0xff,0xff,0xff,0);
         if (gc->arcademode == (char)0x0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
         else {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
           // PORT-simplified (hypermode-only): plain best time (see 0x5638 note).
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
         color1 = gfx->light_b[7];
         color2 = gfx->light_g[7];
         color3 = gfx->light_r[7];
-        gfx->rprint(gfx->gfield_0 - *(int *)(&gfx->_pad0a[160]),
-                   gfx->gfield_74 - *(int *)(&gfx->_pad0a[160]),std::string("HYPER MODE"),color3,
+        gfx->rprint(gfx->gfield_0 - gfx->_pad0a[40],
+                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),color3,
                    color2,color1);
       }
       else {
@@ -19457,7 +19457,7 @@ LAB_00439a18:
           color2 = gfx->light_b[7];
           color3 = gfx->light_g[7];
           iVar3 = 0;
-          gfx->bigprint(0,gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]), std::string("LOCKED"),color1,color3,color2,1,2);
+          gfx->bigprint(0,gfx->gfield_74 + gfx->_pad0a[40], std::string("LOCKED"),color1,color3,color2,1,2);
           iVar3 = *(int *)(&gc->_pg1[0]);
           if (iVar3 == 3) {
             iVar3 = 0;
@@ -19479,7 +19479,7 @@ LAB_00439a18:
                        gfx->gfield_74 + gfx->gfield_80 +
                        gfx->gfield_84,std::string("COMPLETE HEXAGONEST TO UNLOCK"),0xff,0xff,0xff,1);
           }
-          iVar3 = gfx->gfield_0 - *(int *)(&gfx->_pad0a[160]);
+          iVar3 = gfx->gfield_0 - gfx->_pad0a[40];
           gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff, 0xff);
           gc->field_118 = 1;
           return;
@@ -19488,30 +19488,30 @@ LAB_00439a18:
         color2 = gfx->light_g[7];
         color3 = gfx->light_r[7];
         gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + *(int *)(&gfx->_pad0a[160]),std::string("HEXAGONEST"),color3,
+                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),color3,
                    color2,color1,0,2);
         gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
         gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + *(int *)(&gfx->_pad0a[160]),
+                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTESTEST"),0xff,0xff,0xff,0);
         if (gc->arcademode == (char)0x0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
+                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
         else {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
+                     + gfx->_pad0a[40],std::string("TOP SCORE:"),0xa4,0xa4,0xa4,0);
           // disasm 0x440e35..0x440eb7: holder name + " (" + top-score time + ")"
           gfx->print(gfx->gfield_90,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + *(int *)(&gfx->_pad0a[160]),
+                     + gfx->_pad0a[40],
                      (gc->arcadenames[25]) + " (" +
                      gc->converttotimer(gc->arcadetimes[5][0], *(helpclass *)(param_2)) + ")",
                      0xff,0xff,0xff,0);
@@ -19519,8 +19519,8 @@ LAB_00439a18:
         color1 = gfx->light_b[7];
         color2 = gfx->light_g[7];
         color3 = gfx->light_r[7];
-        gfx->rprint(gfx->gfield_0 - *(int *)(&gfx->_pad0a[160]),
-                   gfx->gfield_74 - *(int *)(&gfx->_pad0a[160]),std::string("HYPER MODE"),color3,
+        gfx->rprint(gfx->gfield_0 - gfx->_pad0a[40],
+                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),color3,
                    color2,color1);
       }
     }
@@ -19820,36 +19820,36 @@ LAB_00439a18:
         iVar3 = 0;
       }
       else {
-        iVar3 = *(int *)(&gfx->_pad0a[200]);
+        iVar3 = gfx->_pad0a[50];
         iVar7 = iVar3 * 3;
       }
       iVar9 = gfx->gfield_148;
-      gfx->rprint(iVar9,*(int *)(&gfx->_pad0a[280]) + iVar7 + gfx->gfield_160, std::string("GAME BY"),0xc4,0xc4,0xc4);
+      gfx->rprint(iVar9,gfx->_pad0a[70] + iVar7 + gfx->gfield_160, std::string("GAME BY"),0xc4,0xc4,0xc4);
       iVar9 = gfx->gfield_14c;
-      gfx->bigprint(iVar9,*(int *)(&gfx->_pad0a[280]) + iVar7,std::string("TERRY CAVANAGH"),0xff,0xff,0xff,0 ,2);
+      gfx->bigprint(iVar9,gfx->_pad0a[70] + iVar7,std::string("TERRY CAVANAGH"),0xff,0xff,0xff,0 ,2);
       iVar9 = gfx->gfield_150;
-      gfx->print(iVar9,*(int *)(&gfx->_pad0a[280]) + iVar7 + gfx->gfield_164, std::string("WWW.DISTRACTIONWARE.COM"),0x80,0x80,0x80,0);
+      gfx->print(iVar9,gfx->_pad0a[70] + iVar7 + gfx->gfield_164, std::string("WWW.DISTRACTIONWARE.COM"),0x80,0x80,0x80,0);
       iVar7 = iVar3 * 4;
       iVar9 = gfx->gfield_148;
-      gfx->rprint(iVar9,*(int *)(&gfx->_pad0a[560]) + iVar7 + gfx->gfield_160, std::string("MUSIC BY"),0xc4,0xc4,0xc4);
+      gfx->rprint(iVar9,gfx->_pad0a[140] + iVar7 + gfx->gfield_160, std::string("MUSIC BY"),0xc4,0xc4,0xc4);
       iVar9 = gfx->gfield_14c;
-      gfx->bigprint(iVar9,*(int *)(&gfx->_pad0a[560]) + iVar7,std::string("CHIPZEL"),0xff,0xff,0xff,0 ,2);
+      gfx->bigprint(iVar9,gfx->_pad0a[140] + iVar7,std::string("CHIPZEL"),0xff,0xff,0xff,0 ,2);
       iVar9 = gfx->gfield_150;
-      gfx->print(iVar9,*(int *)(&gfx->_pad0a[560]) + iVar7 + gfx->gfield_164, std::string("CHIPZELMUSIC.BANDCAMP.COM"),0x80,0x80,0x80,0);
+      gfx->print(iVar9,gfx->_pad0a[140] + iVar7 + gfx->gfield_164, std::string("CHIPZELMUSIC.BANDCAMP.COM"),0x80,0x80,0x80,0);
       iVar9 = iVar3 * 5;
       iVar7 = gfx->gfield_148;
-      gfx->rprint(iVar7,*(int *)(&gfx->_pad0a[840]) + iVar9 + gfx->gfield_160, std::string("VOICE BY"),0xc4,0xc4,0xc4);
+      gfx->rprint(iVar7,gfx->_pad0a[210] + iVar9 + gfx->gfield_160, std::string("VOICE BY"),0xc4,0xc4,0xc4);
       iVar7 = gfx->gfield_14c;
-      gfx->bigprint(iVar7,*(int *)(&gfx->_pad0a[840]) + iVar9,std::string("JENN FRANK"),0xff,0xff,0xff,0 ,2);
+      gfx->bigprint(iVar7,gfx->_pad0a[210] + iVar9,std::string("JENN FRANK"),0xff,0xff,0xff,0 ,2);
       iVar7 = gfx->gfield_150;
-      gfx->print(iVar7,*(int *)(&gfx->_pad0a[840]) + iVar9 + gfx->gfield_164, std::string("WWW.INFINITELIVES.NET"),0x80,0x80,0x80,0);
+      gfx->print(iVar7,gfx->_pad0a[210] + iVar9 + gfx->gfield_164, std::string("WWW.INFINITELIVES.NET"),0x80,0x80,0x80,0);
       iVar7 = gfx->gfield_148;
       iVar3 = iVar3 * 6;
-      gfx->rprint(iVar7,*(int *)(&gfx->_pad0a[1120]) + iVar3 + gfx->gfield_160, std::string("PORT BY"),0xc4,0xc4,0xc4);
+      gfx->rprint(iVar7,gfx->_pad0a[280] + iVar3 + gfx->gfield_160, std::string("PORT BY"),0xc4,0xc4,0xc4);
       iVar7 = gfx->gfield_14c;
-      gfx->bigprint(iVar7,*(int *)(&gfx->_pad0a[1120]) + iVar3,std::string("ETHAN LEE"),0xff,0xff,0xff,0 ,2);
+      gfx->bigprint(iVar7,gfx->_pad0a[280] + iVar3,std::string("ETHAN LEE"),0xff,0xff,0xff,0 ,2);
       iVar7 = gfx->gfield_150;
-      gfx->print(iVar7,*(int *)(&gfx->_pad0a[1120]) + iVar3 + gfx->gfield_164, std::string("FLIBITIJIBIBO.COM"),0x80,0x80,0x80,0);
+      gfx->print(iVar7,gfx->_pad0a[280] + iVar3 + gfx->gfield_164, std::string("FLIBITIJIBIBO.COM"),0x80,0x80,0x80,0);
       iVar3 = 0;
       gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 1/3"),0xa4,0xa4,0xa4,1);
     }
@@ -19893,145 +19893,145 @@ LAB_00439a18:
       if (gc->compl_a[0] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 / 2,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 / 2,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 / 2,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 / 2,std::string("POINT"),0xff,0xff,0xff);
       }
       if (gc->compl_a[1] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c + gfx->gfield_174
+                   gfx->_pad0a[80] + gfx->gfield_16c + gfx->gfield_174
                    ,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c + gfx->gfield_174
+                   gfx->_pad0a[80] + gfx->gfield_16c + gfx->gfield_174
                    ,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c + gfx->gfield_174
+                   gfx->_pad0a[80] + gfx->gfield_16c + gfx->gfield_174
                    ,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c + gfx->gfield_174
+                   gfx->_pad0a[80] + gfx->gfield_16c + gfx->gfield_174
                    ,std::string("LINE"),0xff,0xff,0xff);
       }
       if (gc->compl_a[2] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 2,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 2,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 2,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 2,std::string("TRIANGLE"),0xff,0xff,0xff);
       }
       if (gc->compl_b[0] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 3,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 3,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 3,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 3,std::string("SQUARE"),0xff,0xff,0xff);
       }
       if (gc->compl_b[1] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 4,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 4,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 4,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 4,std::string("PENTAGON"),0xff,0xff,0xff);
       }
       if (gc->compl_b[2] == 0) {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 5,std::string("LOCKED..."),0x80,0x80,0x80,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 5,std::string("???"),0x80,0x80,0x80);
       }
       else {
         iVar3 = gfx->gfield_8 + 0x1e;
         gfx->print(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 5,std::string("UNLOCKED!"),0xc4,0xc4,0xc4,0);
         iVar3 = gfx->gfield_8 + -0x1e;
         gfx->rprint(iVar3,
                    gfx->gfield_174 / 2 +
-                   *(int *)(&gfx->_pad0a[320]) + gfx->gfield_16c +
+                   gfx->_pad0a[80] + gfx->gfield_16c +
                    gfx->gfield_174 * 5,std::string("HEXAGON"),0xff,0xff,0xff);
       }
       iVar3 = 0;
-      gfx->bigprint(0,*(int *)(&gfx->_pad0a[320]) + *(int *)(&gfx->_pad0a[280]),std::string("ACHIEVEMENTS"), 0xff,0xff,0xff,1,2);
+      gfx->bigprint(0,gfx->_pad0a[80] + gfx->_pad0a[70],std::string("ACHIEVEMENTS"), 0xff,0xff,0xff,1,2);
     }
     else {
       if (iVar3 == 4) {
@@ -20086,18 +20086,18 @@ LAB_00439a18:
         gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff,0xff) ;
         iVar7 = 0;
         if (gc->field_550c != (char)0x0) {
-          iVar7 = *(int *)(&gfx->_pad0a[720]);
+          iVar7 = gfx->_pad0a[180];
         }
         iVar3 = 0;
-        gfx->bigprint(0,*(int *)(&gfx->_pad0a[280]) + iVar7,std::string("LEADERBOARDS"),0xff,0xff,0xff,1,2 );
+        gfx->bigprint(0,gfx->_pad0a[70] + iVar7,std::string("LEADERBOARDS"),0xff,0xff,0xff,1,2 );
         // disasm 0x43f3bb..0x43f43b: stagename((6 - menu@0x53fc) % 6) + " GLOBAL HIGHSCORES"
-        gfx->print(0,*(int *)(&gfx->_pad0a[460]) + iVar7,
+        gfx->print(0,gfx->_pad0a[115] + iVar7,
                    gc->stagename((6 - *(int *)(&gc->_pg1[0])) % 6) + " GLOBAL HIGHSCORES",
                    0xff,0xff,0xff,1);
-        iVar3 = *(int *)(&gfx->_pad0a[6320]);
-        gfx->rprint(iVar3,*(int *)(&gfx->_pad0a[1080]) + iVar7,std::string("FETCHING DATA FROM SCOREOID"),0xff,0xff,0xff );
-        iVar3 = *(int *)(&gfx->_pad0a[6320]) - help->glow / 10;
-        gfx->rprint(iVar3,iVar7 + *(int *)(&gfx->_pad0a[1180]),std::string("PLEASE WAIT"),0xc0,0xc0,0xc0 );
+        iVar3 = gfx->_pad0a[1580];
+        gfx->rprint(iVar3,gfx->_pad0a[270] + iVar7,std::string("FETCHING DATA FROM SCOREOID"),0xff,0xff,0xff );
+        iVar3 = gfx->_pad0a[1580] - help->glow / 10;
+        gfx->rprint(iVar3,iVar7 + gfx->_pad0a[295],std::string("PLEASE WAIT"),0xc0,0xc0,0xc0 );
       }
       else {
         if (iVar3 == 6) {
@@ -20105,38 +20105,38 @@ LAB_00439a18:
           gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff, 0xff);
           iVar3 = 0;
           if (gc->field_550c != (char)0x0) {
-            iVar3 = *(int *)(&gfx->_pad0a[720]);
+            iVar3 = gfx->_pad0a[180];
           }
           iVar7 = 0;
-          gfx->bigprint(0,iVar3 + *(int *)(&gfx->_pad0a[280]),std::string("LEADERBOARDS"),0xff,0xff,0xff,1 ,2);
+          gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),0xff,0xff,0xff,1 ,2);
           // disasm 0x43f77f..: stagename((6 - menu@0x53fc) % 6) + " TOP 500 - VERSUS FRIENDS"
-          gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[460]),
+          gfx->print(0,iVar3 + gfx->_pad0a[115],
                      gc->stagename((6 - *(int *)(&gc->_pg1[0])) % 6) + " TOP 500 - VERSUS FRIENDS",
                      0xff,0xff,0xff,1 );
           iVar7 = 0;
-          gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1840]),std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
+          gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
           iVar7 = 0;
-          gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1940]),std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),0xff,0xff,0xff,1 );
+          gfx->print(0,iVar3 + gfx->_pad0a[485],std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),0xff,0xff,0xff,1 );
           iVar7 = *(int *)((char *)(&gc->sc) + 16008);
           if (iVar7 == 0) {
             if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
               iVar7 = help->glow + 0x80;
-              gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1080]),std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
+              gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
             }
             else {
               iVar7 = help->glow + 0x80;
-              gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1040]),std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
+              gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
               iVar7 = help->glow + 0x80;
-              gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1140]),std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
+              gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
             }
             iVar7 = *(int *)((char *)(&gc->sc) + 16008);
           }
           if (iVar7 == 1) {
             iVar7 = help->glow;
             iVar7 = iVar7 + 0x80;
-            gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1040]),std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
+            gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
             iVar7 = help->glow + 0x80;
-            gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1140]),std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
+            gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
           }
           uVar16 = gc->field_c1b8;
           uVar15 = uVar16;
@@ -20147,21 +20147,21 @@ LAB_00439a18:
               uVar16 = *(unsigned int *)((char *)(&gc->sc) + 16016);
               if (uVar16 == uVar15) {
                 iVar9 = help->glow;
-                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
+                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1200];
                 gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14))), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
-                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
+                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1215];
                 gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8))), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
-                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
+                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + gfx->_pad0a[1628];
                 gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
-                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
+                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1200];
                 gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14))),0xc0, 0xc0,0xc0);
-                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
+                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1215];
                 gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8))),0xc0, 0xc0,0xc0,0);
-                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
+                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + gfx->_pad0a[1628];
                 gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
               uVar16 = gc->field_c1b8;
@@ -20175,19 +20175,19 @@ LAB_00439a18:
           gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff, 0xff);
           iVar3 = 0;
           if (gc->field_550c != (char)0x0) {
-            iVar3 = *(int *)(&gfx->_pad0a[720]);
+            iVar3 = gfx->_pad0a[180];
           }
           iVar7 = 0;
-          gfx->bigprint(0,iVar3 + *(int *)(&gfx->_pad0a[280]),std::string("LEADERBOARDS"),0xff,0xff,0xff,1 ,2);
+          gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),0xff,0xff,0xff,1 ,2);
           // disasm 0x4400cc..0x440116: stagename((6 - menu@0x53fc) % 6) + " GLOBAL HIGHSCORES"
-          gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[460]),
+          gfx->print(0,iVar3 + gfx->_pad0a[115],
                      gc->stagename((6 - *(int *)(&gc->_pg1[0])) % 6) + " GLOBAL HIGHSCORES",
                      0xff,0xff,0xff,1 );
           iVar7 = 0;
-          gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1840]),std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
+          gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
           if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
             iVar7 = help->glow + 0x80;
-            gfx->print(0,iVar3 + *(int *)(&gfx->_pad0a[1080]),std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
+            gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
           }
           uVar16 = gc->field_c1b8;
           if ((int)uVar16 < 0) {
@@ -20201,21 +20201,21 @@ LAB_00439a18:
               uVar15 = *(unsigned int *)((char *)(&gc->sc) + 16020);
               if (uVar15 == uVar16) {
                 iVar9 = help->glow;
-                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
+                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1200];
                 gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14 + 0x1f40))), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
-                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
+                rowy = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1215];
                 gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8 + 0x1f40))), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
-                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
+                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + gfx->_pad0a[1628];
                 gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
-                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4800]);
+                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1200];
                 gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14 + 0x1f40))),0xc0, 0xc0,0xc0);
-                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(&gfx->_pad0a[4860]);
+                iVar9 = *(int *)(&gc->_pg1[4]) * -0x32 + gfx->_pad0a[1215];
                 gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8 + 0x1f40))),0xc0, 0xc0,0xc0,0);
-                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + *(int *)(&gfx->_pad0a[6512]);
+                iVar7 = *(int *)(&gc->_pg1[4]) * 0x32 + gfx->_pad0a[1628];
                 gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
             }
@@ -20287,14 +20287,14 @@ LAB_00439a18:
           // PORT (SCOPE-CUT username entry — typed-text input is out of scope):
           // reconstructed so it compiles/renders. The A..Z on-screen keyboard is
           // ofToString(char) per key; Ghidra rendered every letter temp as "_".
-          gfx->print(0,*(int *)(&gfx->_pad0a[560]),std::string("ENTER YOUR NAME FOR ONLINE LEADERBOARDS"),0xc4,0xc4,0xc4,1) ;
+          gfx->print(0,gfx->_pad0a[140],std::string("ENTER YOUR NAME FOR ONLINE LEADERBOARDS"),0xc4,0xc4,0xc4,1) ;
           if (help->glow_counter % 0x20 < 0x11) {
-            gfx->bigprint(0,*(int *)(&gfx->_pad0a[960]),(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
+            gfx->bigprint(0,gfx->_pad0a[240],(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
           }
           else {
-            gfx->bigprint(0,*(int *)(&gfx->_pad0a[960]),(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
-            color1 = *(int *)(&gfx->_pad0a[1072]);
-            iVar3 = *(int *)(&gfx->_pad0a[5696]);
+            gfx->bigprint(0,gfx->_pad0a[240],(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
+            color1 = gfx->_pad0a[268];
+            iVar3 = gfx->_pad0a[1424];
             iVar7 = gfx->len((*(std::string *)((char *)(&gc->sc) + 16720)),2);
             gfx->bigprint(iVar3 + iVar7 / 2,color1,std::string("_"),0xff,0xff,0xff,0,2);
           }
@@ -20303,14 +20303,14 @@ LAB_00439a18:
           do {
             std::string letter(1, keych);
             iVar3 = *(int *)keyxptr;
-            gfx->print(iVar3,*(int *)(&gfx->_pad0a[1440]),letter,0xd7,0xd7, 0xd7,0);
+            gfx->print(iVar3,gfx->_pad0a[360],letter,0xd7,0xd7, 0xd7,0);
             keych = keych + '\x01';
             keyxptr = keyxptr + 0x68;
           } while (keych != '[');
-          iVar3 = *(int *)(&gfx->_pad0a[6952]);
-          gfx->print(iVar3,*(int *)(&gfx->_pad0a[1440]),std::string(" "),0xd7,0xd7, 0xd7,0);  // PORT: space-bar key
+          iVar3 = gfx->_pad0a[1738];
+          gfx->print(iVar3,gfx->_pad0a[360],std::string(" "),0xd7,0xd7, 0xd7,0);  // PORT: space-bar key
           iVar3 = *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(gfx->gfield_0 + -0x14) * 4) + 0x1018);
-          gfx->rprint(iVar3,*(int *)(&gfx->_pad0a[1560]),std::string("DEL  END"),0xd7,0xd7, 0xd7);
+          gfx->rprint(iVar3,gfx->_pad0a[390],std::string("DEL  END"),0xd7,0xd7, 0xd7);
         }
         else {
           if (iVar3 != 10) {
@@ -20323,7 +20323,7 @@ LAB_00439a18:
           iVar3 = 0;
           gfx->print(0, ((gfx->gfield_d0 + gfx->gfield_d8 +
                       gfx->gfield_b4) - gfx->gfield_17c) -
-                     *(int *)(&gfx->_pad0a[136]),std::string("PRESS O BUTTON TO START GAME"),0xc4,0xc4,0xc4,1);
+                     gfx->_pad0a[34],std::string("PRESS O BUTTON TO START GAME"),0xc4,0xc4,0xc4,1);
         }
       }
     }
@@ -20350,11 +20350,11 @@ LAB_00439a18:
       {
         int t = gc->current_time;
         gc->str_108 = ofToString<int>(t / 0x3c);
-        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1448]));
+        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[362]);
         gfx->print(iVar3,gfx->gfield_e0,std::string("LAST"),0xff,0xff,0xff,0);
-        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[476]));
+        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[119]);
         gfx->rbigprint(iVar3,gfx->gfield_e0 - gfx->_pad0a_138[1], (gc->str_108),0xd7,0xd7,0xd7,0,2);
-        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[460]));
+        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[115]);
         gfx->print(iVar3, (gfx->gfield_e0 + gfx->gfield_bc) - gfx->_pad0a_138[1], std::string(":") + ofToString<std::string>(help->twodigits(t % 0x3c)),0xd7,0xd7,0xd7,0);
       }
       // ---- "BEST m:ss" / "NEW RECORD" / "NEW HIGH SCORE" (0x43a1e0..0x43a4cd) ----
@@ -20364,21 +20364,21 @@ LAB_00439a18:
         int tb = gc->besttimes[(iVar3 + iVar7)];
         if (gc->current_time != tb) {
           gc->str_108 = ofToString<int>(tb / 0x3c);
-          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1320]));
+          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[330]);
           gfx->print(iVar3,gfx->gfield_e8,std::string("BEST"),0xff,0xff,0xff ,0);
-          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[356]));
+          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[89]);
           gfx->rbigprint(iVar3,gfx->gfield_e8 - gfx->_pad0a_138[1], (gc->str_108),0xd7,0xd7,0xd7,0,2);
-          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - *(int *)(&gfx->_pad0a[340]));
+          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[85]);
           gfx->print(iVar3, (gfx->gfield_e8 + gfx->gfield_bc) -
                      gfx->_pad0a_138[1],std::string(":") + ofToString<std::string>(help->twodigits(tb % 0x3c)),0xd7,0xd7,0xd7,0);
         }
         else {
-          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1240]));
+          iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[310]);
           gfx->print(iVar3,gfx->gfield_e8,std::string("NEW RECORD"),0xff,0xff,0xff,0 );
         }
       }
       else {
-        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(&gfx->_pad0a[1240]));
+        iVar3 = *(int *)(&gc->_pg1[4]) * 0x3c + ((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[310]);
         gfx->print(iVar3,gfx->gfield_e8,std::string("NEW HIGH SCORE"),0xff,0xff,0xff,0 );
       }
       // ---- left panel: "LEVEL n" + level name / NEXT LEVEL AT (0x43a4e0..0x43a760,
@@ -20387,7 +20387,7 @@ LAB_00439a18:
         int rank = gc->cur_stage_num;
         if (rank < 6) {
           gc->field_118 = gfx->len(std::string("LEVEL ") + ofToString<int>(rank + 1),2);
-          gc->field_114 = *(int *)(&gfx->_pad0a[640]) - gc->field_118 / 2;
+          gc->field_114 = gfx->_pad0a[160] - gc->field_118 / 2;
           iVar7 = *(int *)(&gc->_pg1[4]) * -0x3c + gc->field_114 +
                   gfx->gfield_fc + gfx->gfield_11c;
           gfx->bigprint(iVar7,gfx->gfield_e0,std::string("LEVEL ") + ofToString<int>(rank + 1),0xff,0xff,0xff ,0,2);
@@ -20396,7 +20396,7 @@ LAB_00439a18:
         }
         else {
           gc->field_118 = gfx->len(std::string("LEVEL ") + ofToString<int>(6),2);
-          gc->field_114 = *(int *)(&gfx->_pad0a[640]) - gc->field_118 / 2;
+          gc->field_114 = gfx->_pad0a[160] - gc->field_118 / 2;
           iVar7 = *(int *)(&gc->_pg1[4]) * -0x3c + gc->field_114 +
                   gfx->gfield_fc + gfx->gfield_11c;
           gfx->bigprint(iVar7,gfx->gfield_e0,std::string("LEVEL ") + ofToString<int>(6),0xff,0xff,0xff ,0,2);
@@ -20404,15 +20404,15 @@ LAB_00439a18:
           gfx->rprint(iVar7,gfx->gfield_e0 + gfx->gfield_d8, std::string("HEXAGON"),0xff,0xff,0xff);
         }
         if (gc->cur_stage_num < 5) {
-          iVar7 = *(int *)(&gc->_pg1[4]) * -0x3c + *(int *)(&gfx->_pad0a[680]) +
+          iVar7 = *(int *)(&gc->_pg1[4]) * -0x3c + gfx->_pad0a[170] +
                   gfx->gfield_fc;
           gfx->print(iVar7,gfx->gfield_ec,std::string("NEXT LEVEL AT"),0xff,0xff,0xff ,0);
-          iVar3 = *(int *)(&gc->_pg1[4]) * -0x3c + *(int *)(&gfx->_pad0a[920]) +
+          iVar3 = *(int *)(&gc->_pg1[4]) * -0x3c + gfx->_pad0a[230] +
                   gfx->gfield_fc;
           gfx->print(iVar3,gfx->gfield_ec + gfx->gfield_84, gc->rankuptime(gc->cur_stage_num),0xff,0xff,0xff,0);
         }
         else {
-          iVar3 = *(int *)(&gc->_pg1[4]) * -0x3c + *(int *)(&gfx->_pad0a[680]) +
+          iVar3 = *(int *)(&gc->_pg1[4]) * -0x3c + gfx->_pad0a[170] +
                   gfx->gfield_fc + gfx->gfield_140 + -5;
           gfx->print(iVar3,gfx->gfield_84 / 2 + gfx->gfield_ec, std::string("STAGE COMPLETE"),0xff,0xff,0xff,0);
         }
@@ -20490,7 +20490,7 @@ LAB_00439a18:
       }
       if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
         iVar3 = gfx->len((gc->levelnames[6]),1);
-        gc->field_114 = iVar3 / 2 + *(int *)(&gfx->_pad0a[200]);
+        gc->field_114 = iVar3 / 2 + gfx->_pad0a[50];
         iVar3 = 0;
         gfx->print(0, (gfx->gfield_4 - gfx->gfield_6c) +
                    *(int *)(&gc->_pg1[4]) * 0xf,(gc->levelnames[6]),0xff,0xff,0xff,1);
@@ -20511,11 +20511,11 @@ LAB_00439a18:
       // string @0x5468
       gfx->field_29fc = (char)0x0;
       iVar3 = gfx->len((gc->levelnames[2]),1);
-      gc->field_114 = iVar3 + *(int *)(&gfx->_pad0a[160]);
+      gc->field_114 = iVar3 + gfx->_pad0a[40];
       if ((gc->curstage == 2) && (gc->hyperflag != (char)0x0)) {
         iVar3 = gfx->gfield_0 - gc->field_114;
         gfx->print(iVar3,
-                   gfx->gfield_134 - *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[180]),
+                   gfx->gfield_134 - *(int *)(&gc->_pg1[4]) * gfx->_pad0a[45],
                    (gc->levelnames[2]),0,0,0,0);
         if (gc->arcademode != (char)0x0) {
           return;
@@ -20528,7 +20528,7 @@ LAB_00439a18:
       else {
         iVar3 = gfx->gfield_0 - gc->field_114;
         gfx->print(iVar3,
-                   gfx->gfield_134 - *(int *)(&gc->_pg1[4]) * *(int *)(&gfx->_pad0a[180]),
+                   gfx->gfield_134 - *(int *)(&gc->_pg1[4]) * gfx->_pad0a[45],
                    (gc->levelnames[2]),0xff,0xff,0xff,0);
       }
     }
@@ -20553,7 +20553,7 @@ LAB_00439a18:
         gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8,std::string("LEVEL COMPLETE"), color1,color1,color1,1);
         gc->field_118 =
              ((gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
-             gfx->gfield_17c) - *(int *)(&gfx->_pad0a[136]);
+             gfx->gfield_17c) - gfx->_pad0a[34];
         iVar3 = gc->curstage;
         if (gc->hyperflag == (char)0x0) {
           if (iVar3 == 0) {
@@ -20606,7 +20606,7 @@ LAB_00439a18:
       }
       // bottom prompt string @0x5480 (black on stage 2, else white)
       iVar3 = gfx->len((gc->levelnames[5]),1);
-      gc->field_114 = iVar3 / 2 + *(int *)(&gfx->_pad0a[200]);
+      gc->field_114 = iVar3 / 2 + gfx->_pad0a[50];
       if (gc->curstage == 2) {
         gfx->print(0,gfx->gfield_dc,(gc->levelnames[5]),0,0,0,1);
       }
