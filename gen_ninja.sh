@@ -127,6 +127,11 @@ mkdir -p obj dist .ninja
   printf 'rule link\n  command = g++ %s -o $out $in %s\n' "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
 
+  # `ninja test` — headless golden-trace regression gate (see tests/README.md).
+  # console pool so its progress streams; depends on the linked binary.
+  printf 'rule harness\n  command = tests/harness.sh $mode\n'
+  printf '  description = HARNESS $mode\n  pool = console\n\n'
+
   objs=''
   for src in $CXX_SRCS; do
     b=$(basename "$src" .cpp); obj="obj/$b.o"
@@ -143,6 +148,8 @@ mkdir -p obj dist .ninja
   # Link edge: objects first, then Poco Foundation+Net (static-lib order).
   printf 'build dist/superhexagon: link%s %s\n\n' "$objs" "$POCO"
   printf 'build port: phony dist/superhexagon\n'
+  printf 'build test: harness | dist/superhexagon\n  mode = verify\n'
+  printf 'build golden: harness | dist/superhexagon\n  mode = capture\n'
   printf 'default port\n'
 } > build.ninja
 
