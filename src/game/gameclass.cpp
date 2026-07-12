@@ -29,6 +29,7 @@
 // Defined first in the TU so its ios_base::Init static ctor is named after it.
 gameclass::gameclass() {
     char *self = (char *)this;
+    gameclass *gc = (gameclass *)self;
 
     // --- scalar field defaults --------------------------------------------
     *(unsigned long *)(self + 0x5550) = 0;
@@ -40,63 +41,63 @@ gameclass::gameclass() {
     *(unsigned long *)(self + 0x98d8) = 0;
     *(unsigned long *)(self + 0x98e0) = 0;
     *(unsigned long *)(self + 0x98e8) = 0;
-    *(int *)(self + 0xc1a8) = 1;
+    gc->field_c1a8 = 1;
     *(int *)(self + 0xc1ac) = 0;
     *(int *)(self + 0x0) = 0xdac;   // default max wall-render distance
     *(int *)(self + 0x4) = 1;       // recovered 2026-07-04: dropped ctor store
     *(int *)(self + 0x30) = 0;
-    *(int *)(self + 0x38) = 0;
+    gc->field_38 = 0;
     *(int *)(self + 0x9c) = 0;
     *(int *)(self + 0xa0) = 0;
-    *(int *)(self + 0x94) = 0;
-    *(int *)(self + 0xec) = 0;
-    *(int *)(self + 0xf0) = 0x28;
+    gc->profile = 0;
+    gc->field_ec = 0;
+    gc->start_camera = 0x28;
     *(int *)(self + 0xf4) = 0;
     *(int *)(self + 0xf8) = 0;
-    *(int *)(self + 0xfc) = 6;
+    gc->start_divisor = 6;
     *(int *)(self + 0x100) = 6;
     *(int *)(self + 0x110) = 0;
     *(unsigned long *)(self + 0x138) = 0;
-    *(int *)(self + 0x140) = 0;
+    gc->field_140 = 0;
     *(int *)(self + 0x144) = 0;
     *(int *)(self + 0x148) = 0;
-    *(int *)(self + 0x14c) = 0;
-    *(int *)(self + 0x2874) = 0;
-    *(int *)(self + 0x2878) = 0x19;
-    *(int *)(self + 0x2884) = 0;
-    *(int *)(self + 0x2888) = 0;
+    gc->field_14c = 0;
+    gc->wave_kind_flag = 0;
+    gc->field_2878 = 0x19;
+    gc->start_val_a = 0;
+    gc->start_val_b = 0;
     *(int *)(self + 0x288c) = 0;
-    *(int *)(self + 0x2890) = 7;
-    *(int *)(self + 0x2894) = 0;
-    *(int *)(self + 0x2898) = 0;
+    gc->field_2890 = 7;
+    gc->field_2894 = 0;
+    gc->check_collisions_flag = 0;
     *(int *)(self + 0x289c) = 0;
-    *(int *)(self + 0x28c0) = 0;
-    *(int *)(self + 0x28d0) = 0;
-    *(int *)(self + 0x28d4) = 0;
-    *(int *)(self + 0x28d8) = 0;
-    *(int *)(self + 0x28dc) = 0;
+    gc->field_28c0 = 0;
+    gc->pulse_decay_timer = 0;
+    gc->cur_stage_num = 0;
+    gc->field_28d8 = 0;
+    gc->field_28dc = 0;
     *(int *)(self + 0xbc) = 0;
     *(int *)(self + 0xc0) = 0;
     *(int *)(self + 0xc4) = 0;
-    *(int *)(self + 0x114) = 0;
-    *(int *)(self + 0x118) = 0;
-    *(int *)(self + 0x120) = 0;
-    *(int *)(self + 0x124) = 0;
+    gc->field_114 = 0;
+    gc->field_118 = 0;
+    gc->field_120 = 0;
+    gc->field_124 = 0;
     *(int *)(self + 0x128) = 0;
-    *(int *)(self + 0x130) = 0;
-    *(int *)(self + 0x134) = 0;
-    *(int *)(self + 0x2864) = 0;
-    *(int *)(self + 0x2868) = 0;
-    *(int *)(self + 0x286c) = 0;
+    gc->field_130 = 0;
+    gc->field_134 = 0;
+    gc->next_level_time = 0;
+    gc->wave_delay = 0;
+    gc->waves_generated = 0;
     *(int *)(self + 0x2870) = 0;
     *(int *)(self + 0x287c) = 0;
     *(int *)(self + 0x2880) = 0;
-    *(int *)(self + 0x28b8) = 0;
-    *(int *)(self + 0x28bc) = 0;
+    gc->current_time = 0;
+    gc->field_28bc = 0;
     *(int *)(self + 0x28c4) = 0;
-    *(int *)(self + 0x28c8) = 0;
-    *(int *)(self + 0x28cc) = 0;
-    *(int *)(self + 0x28e4) = 0;
+    gc->damage_flash_timer = 0;
+    gc->levelup_flag = 0;
+    gc->wave_pattern_seed = 0;
     *(unsigned long *)(self + 0x28e8) = 0;
     *(unsigned long *)(self + 0x28f0) = 0;
     *(unsigned long *)(self + 0x28f8) = 0;
@@ -108,69 +109,69 @@ gameclass::gameclass() {
     *(unsigned long *)(self + 0x5370) = 0;
     *(unsigned long *)(self + 0x5378) = 0;
     *(unsigned long *)(self + 0x5380) = 0;
-    *(int *)(self + 0x5448) = 0;
-    *(int *)(self + 0x544c) = 0;
-    *(int *)(self + 0x5450) = 0;
+    gc->bar_start = 0;
+    gc->bar_end = 0;
+    gc->bar_cur = 0;
     *(int *)(self + 0x55a0) = 0;
     *(int *)(self + 0x55a4) = 0;
     *(int *)(self + 0x55a8) = 0;
     *(int *)(self + 0x55ac) = 0;
-    *(int *)(self + 0x5388) = 0;
-    *(int *)(self + 0x5390) = 0;
-    *(int *)(self + 0x5394) = 0;
-    *(int *)(self + 0x5398) = 0;
-    *(int *)(self + 0x539c) = 0;
-    *(int *)(self + 0x53a0) = 0;
-    *(int *)(self + 0x53a4) = 0;
-    *(int *)(self + 0x53a8) = 0;
-    *(int *)(self + 0x53ac) = 0;
-    *(int *)(self + 0x53b0) = 0;
-    *(int *)(self + 0x53b4) = 0;
+    gc->seekangle_cur = 0;
+    gc->visual_pulse_state = 0;
+    gc->visual_pulse_value = 0;
+    gc->visual_pulse_trigger = 0;
+    gc->visual_sweep_state = 0;
+    gc->visual_sweep_value = 0;
+    gc->visual_sweep_timer = 0;
+    gc->rotation_effect_state = 0;
+    gc->rotation_effect_timer = 0;
+    gc->stage_transition_state = 0;
+    gc->pulse_cooldown = 0;
     *(int *)(self + 0x53b8) = 0;
-    *(int *)(self + 0x53bc) = -1;   // curstage: boot to title (-1); recovered 2026-07-04
-    *(int *)(self + 0x53c0) = 0;
+    gc->curstage = -1;   // curstage: boot to title (-1); recovered 2026-07-04
+    gc->rotation = 0;
     *(int *)(self + 0x53c4) = 0;
-    *(int *)(self + 0x53f8) = 0;
+    gc->field_53f8 = 0;
     *(int *)(self + 0x53fc) = 0;
     *(int *)(self + 0x5400) = 0;
-    *(int *)(self + 0x5404) = 0;
-    *(int *)(self + 0x5408) = 0;
-    *(int *)(self + 0x540c) = 0;
-    *(int *)(self + 0x5414) = 0;
-    *(int *)(self + 0x5418) = 0;
-    *(int *)(self + 0x541c) = 0;
-    *(int *)(self + 0x5420) = 0;
-    *(int *)(self + 0x5424) = 0;
-    *(int *)(self + 0x5428) = 0;
-    *(int *)(self + 0x542c) = 0;
+    gc->field_5404 = 0;
+    gc->field_5408 = 0;
+    gc->field_540c = 0;
+    gc->field_5414 = 0;
+    gc->field_5418 = 0;
+    gc->field_541c = 0;
+    gc->field_5420 = 0;
+    gc->field_5424 = 0;
+    gc->field_5428 = 0;
+    gc->field_542c = 0;
     *(int *)(self + 0x5510) = 0;
     *(int *)(self + 0x5514) = 0;
-    *(int *)(self + 0x5518) = 0;
+    gc->tutorialflag = 0;
     *(int *)(self + 0x5528) = 0;
-    *(int *)(self + 0x551c) = 0;
+    gc->field_551c = 0;
     *(int *)(self + 0x5520) = 0;
-    *(int *)(self + 0x5524) = 0;
-    *(double *)(self + 0x5530) = 0.479425538604203;  // sin(0.5) skew scale
+    gc->field_5524 = 0;
+    gc->field_5530 = 0.479425538604203;  // sin(0.5) skew scale
                                                      // (ctor store dropped in decomp)
     *(int *)(self + 0x5538) = 0;
     *(int *)(self + 0x5540) = 0;
     *(int *)(self + 0x5544) = 0;
-    *(int *)(self + 0x5568) = 0;
-    *(int *)(self + 0x5570) = 0;
-    *(int *)(self + 0x5574) = -1;   // recovered 2026-07-04: dropped ctor store
-    *(int *)(self + 0x5578) = 0;
-    *(int *)(self + 0x557c) = -1;   // recovered 2026-07-04: dropped ctor store
-    *(int *)(self + 0x5580) = 0;
+    gc->field_5568 = 0;
+    gc->field_5570 = 0;
+    gc->field_5574 = -1;   // recovered 2026-07-04: dropped ctor store
+    gc->field_5578 = 0;
+    gc->field_557c = -1;   // recovered 2026-07-04: dropped ctor store
+    gc->field_5580 = 0;
     *(int *)(self + 0x559c) = 0;
-    *(int *)(self + 0x55b0) = 0;
-    *(int *)(self + 0x55b4) = 0;
+    gc->field_55b0 = 0;
+    gc->field_55b4 = 0;
     *(int *)(self + 0x55b8) = 0;
-    *(int *)(self + 0x55bc) = 0;
-    *(int *)(self + 0x5744) = 0;
-    *(int *)(self + 0x5748) = -1;   // recovered 2026-07-04: dropped ctor store
-    *(int *)(self + 0x574c) = 0;
+    gc->field_55bc = 0;
+    gc->field_5744 = 0;
+    gc->field_5748 = -1;   // recovered 2026-07-04: dropped ctor store
+    gc->field_574c = 0;
     *(int *)(self + 0x5758) = 0;
-    *(int *)(self + 0xe4) = 0;
+    gc->start_pulse = 0;
     *(int *)(self + 0xc1b4) = 0;
     *(int *)(self + 0xc1b8) = 0;
     *(int *)(self + 0xe0) = 1;
@@ -179,63 +180,63 @@ gameclass::gameclass() {
     *(int *)(self + 0xac) = 0;
     *(char *)(self + 0xd8) = 1;     // recovered 2026-07-04: dropped ctor store
     *(int *)(self + 0xb8) = 0;
-    *(int *)(self + 0xe4) = 0;
+    gc->start_pulse = 0;
     // visual_override_value (compose3dframe's per-wall render-distance
     // cutoff) defaults to the same value set at offset 0 above; missing
     // this left it at 0, which made every wall fail the cutoff check and
     // silently skip vertex generation entirely (no tunnel geometry ever
     // built). initcredits() itself (credits-screen text setup) is not
     // called here — that's out of scope per PORT.md.
-    *(int *)(self + 0x538c) = *(int *)(self + 0x0);
-    *(int *)(self + 0x5430) = 600;
-    *(int *)(self + 0x5434) = 1200;  // levelthresh: recovered 2026-07-04 (dropped ctor stores;
-    *(int *)(self + 0x5438) = 0x708;
-    *(int *)(self + 0x543c) = 2700;  //  gate levelup at 20s/45s/60s/120s)
-    *(int *)(self + 0x5440) = 3600;
-    *(int *)(self + 0x5444) = 7200;
-    *(int *)(self + 0x28a0) = 0;
-    *(int *)(self + 0x28a4) = 0;
-    *(int *)(self + 0x28a8) = 0;
-    *(int *)(self + 0x28ac) = 0;
-    *(int *)(self + 0x28b0) = 0;
-    *(int *)(self + 0x28b4) = 0;
-    *(int *)(self + 0x5728) = 0;
-    *(int *)(self + 0x572c) = 0;
-    *(int *)(self + 0x5730) = 0;
-    *(int *)(self + 0x5734) = 0;
-    *(int *)(self + 0x5738) = 0;
-    *(int *)(self + 0x573c) = 0;
-    *(int *)(self + 0x53c8) = 0;
-    *(int *)(self + 0x53cc) = 0;
-    *(int *)(self + 0x53d0) = 0;
-    *(int *)(self + 0x53e0) = 0;
-    *(int *)(self + 0x53e4) = 0;
-    *(int *)(self + 0x53e8) = 0;
-    *(int *)(self + 0x2860) = 0;
+    gc->visual_override_value = *(int *)(self + 0x0);
+    gc->levelthresh[0] = 600;
+    gc->levelthresh[1] = 1200;  // levelthresh: recovered 2026-07-04 (dropped ctor stores;
+    gc->levelthresh[2] = 0x708;
+    gc->levelthresh[3] = 2700;  //  gate levelup at 20s/45s/60s/120s)
+    gc->levelthresh[4] = 3600;
+    gc->levelthresh[5] = 7200;
+    gc->besttimes[0] = 0;
+    gc->besttimes[1] = 0;
+    gc->besttimes[2] = 0;
+    gc->besttimes[3] = 0;
+    gc->besttimes[4] = 0;
+    gc->besttimes[5] = 0;
+    gc->arcade_besttimes[0] = 0;
+    gc->arcade_besttimes[1] = 0;
+    gc->arcade_besttimes[2] = 0;
+    gc->arcade_besttimes[3] = 0;
+    gc->arcade_besttimes[4] = 0;
+    gc->arcade_besttimes[5] = 0;
+    gc->compl_a[0] = 0;
+    gc->compl_a[1] = 0;
+    gc->compl_a[2] = 0;
+    gc->compl_b[0] = 0;
+    gc->compl_b[1] = 0;
+    gc->compl_b[2] = 0;
+    gc->enemy_count = 0;
     *(unsigned long *)(self + 0x5358) = 0;
     *(unsigned long *)(self + 0x5360) = 0;
     *(int *)(self + 0x5368) = 0;
     *(int *)(self + 0x536c) = 0;
-    *(int *)(self + 0x53c8) = 1;
-    *(int *)(self + 0x53cc) = 1;
-    *(int *)(self + 0x53d0) = 1;
-    *(int *)(self + 0x53e0) = 1;
-    *(int *)(self + 0x53e4) = 1;
-    *(int *)(self + 0x53e8) = 1;
-    *(int *)(self + 0x28a0) = 0;
-    *(int *)(self + 0x28a4) = 0;
-    *(int *)(self + 0x5518) = 1;
-    *(int *)(self + 0x28a8) = 0;
-    *(int *)(self + 0x28ac) = 0;
-    *(int *)(self + 0x28b0) = 0;
-    *(int *)(self + 0x28b4) = 0;
+    gc->compl_a[0] = 1;
+    gc->compl_a[1] = 1;
+    gc->compl_a[2] = 1;
+    gc->compl_b[0] = 1;
+    gc->compl_b[1] = 1;
+    gc->compl_b[2] = 1;
+    gc->besttimes[0] = 0;
+    gc->besttimes[1] = 0;
+    gc->tutorialflag = 1;
+    gc->besttimes[2] = 0;
+    gc->besttimes[3] = 0;
+    gc->besttimes[4] = 0;
+    gc->besttimes[5] = 0;
     // PORT DEVIATION (breaks byte-match): the original ctor sets the -1-menu
     // sub-state (0x53f8) to 9 = first-run username entry, expecting settings
     // to load a saved name and transition 9->0 (title). This port has no
     // saved name and the username text editor is SCOPE-CUT, so 9 leaves the
     // player stuck on an unresponsive name screen. Boot straight to the title
     // (0) instead. Restore to 9 if/when name entry + settings load are ported.
-    *(int *)(self + 0x53f8) = 0;
+    gc->field_53f8 = 0;
 
     // --- construct member objects (mirrors ~gameclass) --------------------
     // 500 enemy slots @0x150: the original ctor loops enemyclass() over them
@@ -17678,6 +17679,8 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
 {
   char *self = (char *)this;
   char *param_1 = (char *)&param_1_ref;
+    gameclass *gc = (gameclass *)self;
+    graphicsclass *gfx = (graphicsclass *)param_1;
   double wx;          // world/point x sample (from zptr - 0x12c0)
   double wy;          // world/point y sample (from zptr - 0x960)
   int depth_off;      // accumulated integer depth/zoom offset for this point
@@ -17689,10 +17692,10 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   double camz;         // camera-depth offset subtracted from the y-screen calc
 
   *(unsigned long *)(self + 0x5360) = 0;
-  int point_count = *(int *)(self + 0x5418) + *(int *)(self + 0x541c) + *(int *)(self + 0x5420);
-  *(int *)(self + 0x542c) = point_count;
+  int point_count = gc->field_5418 + gc->field_541c + gc->field_5420;
+  gc->field_542c = point_count;
   if (0 < point_count) {
-    int angle = *(int *)(self + 0x5388);
+    int angle = gc->seekangle_cur;
     screenptr = self + 0x49f8;
     zptr = self + 0x3be8;
     i = 0;
@@ -17701,20 +17704,20 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       rotatepointy(i,-angle);
       int pitch = 0;
       *(int *)(self + 0x55a0) = 0;
-      if (-1 < *(int *)(self + 0x539c)) {
-        pitch = *(int *)(self + 0x53a0);
+      if (-1 < gc->visual_sweep_state) {
+        pitch = gc->visual_sweep_value;
         *(int *)(self + 0x55a0) = pitch;
       }
-      if (((*(int *)(self + 0x53bc) == 1) || (*(int *)(self + 0x557c) == 1)) ||
-         (*(int *)(self + 0x53bc) == 4)) {
-        pitch = pitch + *(int *)(self + 0x53c0);
+      if (((gc->curstage == 1) || (gc->field_557c == 1)) ||
+         (gc->curstage == 4)) {
+        pitch = pitch + gc->rotation;
         *(int *)(self + 0x55a0) = pitch;
       }
       rotatepointx(i,pitch);
-      int stage = *(int *)(self + 0x53bc);
+      int stage = gc->curstage;
       *(int *)(self + 0x55ac) = 0;
       if (stage == -1) {
-        if ((*(int *)(self + 0x54fc) == 3) || (self[0x550c] != (char)0x0)) {
+        if ((gc->graphicsmode == 3) || (gc->field_550c != (char)0x0)) {
           *(int *)(self + 0x55ac) = 1000;
           depth_off = 1000;
           *(unsigned long *)(self + 0x5360) = 0xc082c00000000000;
@@ -17731,7 +17734,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       }
       else if (stage == -2) {
         rotatepointx(i,-*(int *)(self + 0x288c));
-        int fov = *(int *)(param_1 + 0x114);
+        int fov = gfx->gfield_114;
         depth_off = *(int *)(self + 0x55ac);
         *(double *)(self + 0x5360) = (double)-fov;
         camz = (double)-fov;
@@ -17740,14 +17743,14 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         depth_off = 0;
         camz = *(double *)(self + 0x5360);
       }
-      angle = *(int *)(self + 0x5388);
-      if (0xfa < *(int *)(self + 0xf0)) {
-        depth_off = depth_off + -1000 + *(int *)(self + 0xf0) * 4;
+      angle = gc->seekangle_cur;
+      if (0xfa < gc->start_camera) {
+        depth_off = depth_off + -1000 + gc->start_camera * 4;
       }
-      depth_off = depth_off + *(int *)(self + 0x5500) + angle * -5;
+      depth_off = depth_off + gc->camdepth + angle * -5;
       *(int *)(self + 0x55ac) = depth_off;
-      if (-1 < *(int *)(self + 0x5390)) {
-        depth_off = depth_off + *(int *)(self + 0x5394);
+      if (-1 < gc->visual_pulse_state) {
+        depth_off = depth_off + gc->visual_pulse_value;
         *(int *)(self + 0x55ac) = depth_off;
       }
       wx = *(double *)(zptr + -0x12c0);
@@ -17770,12 +17773,12 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       zptr = zptr + 8;
       *(int *)screenptr =
            (int)(((double)*(int *)(param_1 + 8) - *(double *)(self + 0x5358)) +
-                ((wx + 0.0) * *(double *)(self + 0x5588)) / zdiv);
+                ((wx + 0.0) * gc->projsx) / zdiv);
       *(int *)(screenptr + 0x4b0) =
-           (int)(((double)*(int *)(param_1 + 0xc) - camz) +
-                ((wy + 0.0) * *(double *)(self + 0x5590)) / zdiv);
+           (int)(((double)gfx->gfield_c - camz) +
+                ((wy + 0.0) * gc->projsy) / zdiv);
       screenptr = screenptr + 4;
-    } while (i < *(int *)(self + 0x542c));
+    } while (i < gc->field_542c);
   }
   return;
 }
