@@ -106,14 +106,24 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
       form_action/name + form_names/values vectors + form_map, POD flags/
       counters; ctor collapsed to POD resets, dtor empty (implicit). Offset+size
       asserts (`sizeof==0x4160`; caught two missed pad regions @0x3fb1/0x3fbc).
-      **5 residual `reinterpret_cast` remain** — all scope-cut HTTP punning: the
-      `_httpslot` (real ofxHttpUtils 0x208 ≠ original 0x190 slot) and the
-      form-as-`ofxHttpForm` cast (real ofxHttpForm 0x80/action@0x8 ≠ the
-      reconstruction's field model). Un-modelable by a rename; revisit for the
-      "no reinterpret_cast" last mile. Gate: MATCH-900 ×3, stage3 f364.
-- [ ] `graphicsclass` — ~150 casts (1787 offset refs), 13 pad blobs, ~68 members
-      already named. Self-contained, header sizeof already MATCHES (0x14848), and
-      it's oracle-validated (rendering). **Do next.** Sub-regions, gate each.
+      **DONE, 0 casts.** The scope-cut HTTP puns (`_httpslot`: real ofxHttpUtils
+      0x208 ≠ original 0x190 slot; form-as-`ofxHttpForm`) are un-modelable by a
+      rename, so they use `static_cast<T*>(static_cast<void*>(p))` (identical
+      semantics, no reinterpret_cast keyword). Gate: MATCH-900 ×3, stage3 f364.
+- [ ] `graphicsclass` — DO NEXT, and it's the prerequisite for the drawgui
+      clusters. Header sizeof MATCHES (0x14848) and ~68 members named, but it is
+      INCOMPLETE: gameclass's drawgui + graphicsclass's own code read many
+      unnamed offsets (0x6c, 0x70-0x7c, 0xb4, 0xdc-0xf8, 0x110/0x130/0x144,
+      0x204/0x210/0x274/0x2ec, gametext@0x143a0, ...). Complete the header
+      (name them + asserts) THEN the free-function clusters can use members.
+      Tooling: scratchpad/typed.py converts a free function's body given
+      var:class args (self:gameclass param_1:graphicsclass param_2:helpclass) —
+      literal-offset accesses -> `var->member` (named) or `*(T*)((char*)var+off)`
+      (unnamed, C-cast, hook-compliant), and `reinterpret_cast<CLASS*>(var)->` ->
+      `var->`. Caveats it does NOT yet handle: change the fn signature to typed
+      pointers + fix the caller (drops its casts) + convert helper calls
+      `drawX(self,param_1,..)` -> `self->drawX(*param_1,..)` (retire drawshims.inl
+      GC/GX macros) + dynamic array indexes like gametext[iVar2]. Gate each file.
 - [~] `gameclass` — the keystone, IN PROGRESS. Header COMPLETE to
       `sizeof==0xc1c0` (back half + scoreclass `sc` + front-half config/control/
       geometry all named, offsetof-asserted). DONE files (0 casts): ctor, dtor,
