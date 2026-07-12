@@ -43,7 +43,6 @@ void gameclass::switchtoarcademode() {
     compl_b[0] = 1;
     compl_b[1] = 1;
 
-    int *arcade_besttimes = reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5728);
     arcade_besttimes[0] = besttimes[0];
     compl_b[2] = 1;
     besttimes[0] = 0;
@@ -307,16 +306,16 @@ void gameclass::drawrealline(graphicsclass &g, int p1, int p2, int p3, int p4,
 // draw either a filled center polygon, the "double bar" variant, or a ring
 // section made from radial quads, all using the precomputed sin/cos tables.
 void gameclass::drawlevel(graphicsclass &g, int x, int y, int kind, int angle, int scale) {
-    double *x_table = *reinterpret_cast<double **>(reinterpret_cast<char *>(this) + 0x98c0);
-    double *y_table = *reinterpret_cast<double **>(reinterpret_cast<char *>(this) + 0x98d8);
+    double *x_table = sintable.data();    // 0x98c0
+    double *y_table = costable.data();    // 0x98d8
     int &saved_x = field_114;
     int &saved_y = field_118;
     int &saved_a0 = field_120;
     int &saved_a1 = field_124;
     int &saved_a2 = field_12c;
     int &saved_a3 = field_130;
-    int &graphics_scale = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x2168);
-    int &graphics_inner = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x124);
+    int &graphics_scale = (*(int *)((char*)&g + 0x2168));
+    int &graphics_inner = (*(int *)((char*)&g + 0x124));
 
     kind += 1;
     if (kind == 1) {
@@ -403,14 +402,14 @@ void gameclass::drawguipoly(graphicsclass &g, int p1, int p2, int p3, int p4,
 
 // forward a line (given endpoints + graphicsclass line-width @0x94) to drawgui3dquad.
 void gameclass::drawline(graphicsclass &g, int p1, int p2, int p3, int p4, int p5) {
-    int w = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x94);
+    int w = (*(int *)((char*)&g + 0x94));
     drawgui3dquad(g, p1 - 1, p2 - w, p1 - 1, w + p4, p3 + 1, w + p4, p3 + 1, p4 - w, p5);
 }
 
 // skewed poly (left): border variant if the border flag @g+0x29fc is set,
 // else forward a skewed quad. skew factor is this->@0x5530 (double), stored @0x134.
 void gameclass::drawskewpoly_left(graphicsclass &g, int p1, int p2, int p3, int p4) {
-    if (*(reinterpret_cast<char *>(&g) + 0x29fc) != 0) {
+    if (*(((char*)&g) + 0x29fc) != 0) {
         drawskewpoly_left_border(g, p1, p2, p3, p4);
         return;
     }
@@ -421,7 +420,7 @@ void gameclass::drawskewpoly_left(graphicsclass &g, int p1, int p2, int p3, int 
 }
 
 void gameclass::drawskewpoly_right(graphicsclass &g, int p1, int p2, int p3, int p4) {
-    if (*(reinterpret_cast<char *>(&g) + 0x29fc) != 0) {
+    if (*(((char*)&g) + 0x29fc) != 0) {
         drawskewpoly_right_border(g, p1, p2, p3, p4);
         return;
     }
@@ -432,7 +431,7 @@ void gameclass::drawskewpoly_right(graphicsclass &g, int p1, int p2, int p3, int
 }
 
 void gameclass::drawskewpoly_center(graphicsclass &g, int p1, int p2, int p3, int p4, int p5) {
-    if (*(reinterpret_cast<char *>(&g) + 0x29fc) != 0) {
+    if (*(((char*)&g) + 0x29fc) != 0) {
         drawskewpoly_center_border(g, p1, p2, p3, p4, p5);
         return;
     }
@@ -449,7 +448,7 @@ void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
     double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (a window-size-derived UI metric
     // set in initgfx to 0x50/0x32/100), NOT start_b[0] (0x28d8, the palette).
-    int gbase = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x70);
+    int gbase = (*(int *)((char*)&g + 0x70));
     const double dx3 = 0.3;
     const double dx1 = 0.1;
     const double dyq = 0.25;
@@ -515,7 +514,7 @@ void gameclass::drawrightbutton(graphicsclass &g, int x, int y, bool pressed) {
     double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (window-size UI metric), not
     // start_b[0] (0x28d8, the palette). See drawleftbutton.
-    int gbase = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x70);
+    int gbase = (*(int *)((char*)&g + 0x70));
     const double dx1 = 0.1;
     const double dx3 = 0.3;
     const double dyq = 0.25;
@@ -635,23 +634,19 @@ void gameclass::drawskewpoly_center_border(graphicsclass &g, int p1, int p2, int
 }
 
 void gameclass::clearenemies() {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
-    for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+    for (int i = 0; i < 500; i++) {         // slot 0x154/0x158/0x160 = distance/width/active
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
     enemy_count = 0;
 }
 
 void gameclass::resetwaves() {
-    char *slot = reinterpret_cast<char *>(this) + 0x154;
-    for (int i = 0; i < 500; i++) {
-        *reinterpret_cast<int *>(slot) = 0;
-        *reinterpret_cast<int *>(slot + 4) = 0;
-        slot[12] = 0;
-        slot += 0x14;
+    for (int i = 0; i < 500; i++) {         // slot 0x154/0x158/0x160 = distance/width/active
+        enemies[i].distance = 0;
+        enemies[i].width = 0;
+        enemies[i].active = 0;
     }
     enemy_count = 0;
     waves_generated = 0;
@@ -670,7 +665,7 @@ void gameclass::addenemy(int p1, int p2, int p3, int p4) {
     } else {
         slot_index = -1;
         for (int i = 0; i < enemy_count; i++) {
-            if (*(reinterpret_cast<char *>(this) + 0x160 + i * 0x14) == 0) {
+            if (enemies[i].active == 0) {
                 slot_index = i;
                 break;
             }
@@ -681,12 +676,12 @@ void gameclass::addenemy(int p1, int p2, int p3, int p4) {
         }
     }
 
-    char *slot = reinterpret_cast<char *>(this) + 0x150 + slot_index * 0x14;
-    *reinterpret_cast<int *>(slot) = p1;
-    *reinterpret_cast<int *>(slot + 4) = p2 + 4000;
-    *reinterpret_cast<int *>(slot + 8) = p3;
-    *reinterpret_cast<int *>(slot + 12) = p4;
-    slot[16] = 1;
+    enemyclass &e = enemies[slot_index];
+    e.field0 = p1;
+    e.distance = p2 + 4000;
+    e.width = p3;
+    e.fieldc = p4;
+    e.active = 1;
 }
 
 void gameclass::cleanup() {
@@ -902,7 +897,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 9;
-        if (*reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x29f4) != 9) {
+        if ((*(int *)((char*)&g + 0x29f4)) != 9) {
             g.setpal(9, false);
         }
 
@@ -957,7 +952,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 7;
-        if (*reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x29f4) != 6) {
+        if ((*(int *)((char*)&g + 0x29f4)) != 6) {
             g.setpal(6, false);
         }
 
@@ -1270,11 +1265,11 @@ void gameclass::updatevisualeffects(helpclass &h) {
 
 void gameclass::checkhighscore() {
     int stage_base = (curstage + (hyperflag ? 3 : 0)) * 5;
-    int *highscores = reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x56b0);
+    int *highscores = ((int *)((char*)this + 0x56b0));
     std::string *highscore_names =
-        reinterpret_cast<std::string *>(reinterpret_cast<char *>(this) + 0x55c0);
+        (&arcadenames[0]);
     std::string &pending_name =
-        *reinterpret_cast<std::string *>(reinterpret_cast<char *>(this) + 0x5750);
+        field_5750;
 
     field_574c = stage_base;
     if (current_time <= highscores[stage_base + 4]) {
@@ -1314,7 +1309,7 @@ std::string gameclass::stagename(int stage) {
 // (this+0x14) is set, project each point through the graphicsclass 2D transform.
 void gameclass::drawgui3dquad(graphicsclass &g, double x1, double y1, double x2, double y2,
                               double x3, double y3, double x4, double y4, int colour) {
-    char *gg = reinterpret_cast<char *>(&g);
+    char *gg = ((char*)&g);
     ofxShapeBatchRenderer *rend = *reinterpret_cast<ofxShapeBatchRenderer **>(gg + 0x12430);
 
     if (colour == -1) {
