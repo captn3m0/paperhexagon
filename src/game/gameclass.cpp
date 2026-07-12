@@ -19057,9 +19057,8 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             iVar3 = *(int *)(param_1 + 0x238);
             ((graphicsclass *)(param_1))->bigprint(iVar3,*(int *)(param_1 + 0x204),std::string("NEW RECORD"),0xa4,0xa4, 0xa4,0,2);
           }
-          goto LAB_0043965a;
         }
-        if (*(int *)(self + 0x28d4) < 5) {
+        else if (*(int *)(self + 0x28d4) < 5) {
           // PORT (from disasm @+0x747e): string@0x108 = getlevel(self+0x28d8),
           // the level name. Ghidra dropped the getlevel arg + the sret slot.
           *(std::string *)(self + 0x108) =
@@ -19130,7 +19129,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           iVar3 = *(int *)(param_1 + 0x238);
           ((graphicsclass *)(param_1))->bigprint(iVar3,*(int *)(param_1 + 0x25c),((gameclass *)(self))->getlevel(*(int *)(self + 0x28d4)),0xa4,0xa4, 0xa4,0,2);
         }
-LAB_0043965a:
       }
       local_7c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
       // PORT: string@0x108 = whole seconds as text (Ghidra lost the ofToString arg).
