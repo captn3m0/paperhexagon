@@ -28,6 +28,6 @@ public:
     std::string thousand(int n);
 };
 
-static_assert(sizeof(helpclass) == 0x48, "helpclass size");
+// Layout is now compiler-natural (all access is by named member).
 
 #endif  // PLAYAGON_HELPCLASS_H

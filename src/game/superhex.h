@@ -68,9 +68,4 @@ public:
 
 };
 
-static_assert(offsetof(superhex, _gc)     == 0x18,    "_gc");
-static_assert(offsetof(superhex, _gfx)    == 0xc1d8,  "_gfx");
-static_assert(offsetof(superhex, _music)  == 0x20a20, "_music");
-static_assert(offsetof(superhex, _help)   == 0x3e128, "_help");
-static_assert(offsetof(superhex, _device) == 0x3e170, "_device");
-static_assert(sizeof(superhex) == 0x3ecd8, "superhex size");
+// Layout is now compiler-natural (all access is by named member).

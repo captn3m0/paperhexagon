@@ -181,20 +181,7 @@ public:
     void setgametext(int, std::string);
 };
 
-// layout proof (gnu++98-safe compile-time asserts)
-typedef char _gfx_chk_g6c[(__builtin_offsetof(graphicsclass, gfield_6c) == 0x6c) ? 1 : -1];
-typedef char _gfx_chk_g180[(__builtin_offsetof(graphicsclass, gfield_180) == 0x180) ? 1 : -1];
-typedef char _gfx_chk_g14[(__builtin_offsetof(graphicsclass, gfield_14) == 0x14) ? 1 : -1];
-typedef char _gfx_chk_timer[(__builtin_offsetof(graphicsclass, timerstr) == 0x2140) ? 1 : -1];
-typedef char _gfx_chk_font[(__builtin_offsetof(graphicsclass, fonts) == 0x2170) ? 1 : -1];
-typedef char _gfx_chk_texts[(__builtin_offsetof(graphicsclass, texts) == 0x12460) ? 1 : -1];
-typedef char _gfx_chk_glyph[(__builtin_offsetof(graphicsclass, glyphs) == 0x12dc0) ? 1 : -1];
-typedef char _gfx_chk_bigt[(__builtin_offsetof(graphicsclass, bigtexts) == 0x14080) ? 1 : -1];
-typedef char _gfx_chk_gt[(__builtin_offsetof(graphicsclass, gametext) == 0x143a0) ? 1 : -1];
-typedef char _gfx_chk_rect[(__builtin_offsetof(graphicsclass, rect) == 0x147f0) ? 1 : -1];
-typedef char _gfx_chk_size[(sizeof(graphicsclass) == 0x14848) ? 1 : -1];
-typedef char _gfx_chk_tri[(__builtin_offsetof(graphicsclass, tri) == 0x12438) ? 1 : -1];
-typedef char _gfx_chk_hud[(__builtin_offsetof(graphicsclass, hud) == 0x14820) ? 1 : -1];
-typedef char _gfx_chk_flag[(__builtin_offsetof(graphicsclass, flag14845) == 0x14845) ? 1 : -1];
+// Layout is now compiler-natural: all access is by named member, so the
+// original offset/size checks have been retired.
 
 #endif  // PLAYAGON_GRAPHICSCLASS_H

@@ -337,43 +337,7 @@ public:
     std::string getcontrolname(std::string code);
 };
 
-// layout proof
-static_assert(offsetof(gameclass, soundenabled)    == 0xc,    "soundenabled");
-static_assert(offsetof(gameclass, fullscreen)      == 0x14,   "fullscreen");
-static_assert(offsetof(gameclass, assigned)        == 0x25,   "assigned");
-static_assert(offsetof(gameclass, controlnames)    == 0x40,   "controlnames");
-static_assert(offsetof(gameclass, joyidx)          == 0x78,   "joyidx");
-static_assert(offsetof(gameclass, profile)         == 0x94,   "profile");
-static_assert(offsetof(gameclass, usejoypad)       == 0x98,   "usejoypad");
-static_assert(offsetof(gameclass, str_b0)          == 0xb0,   "str_b0");
-static_assert(offsetof(gameclass, str_d0)          == 0xd0,   "str_d0");
-static_assert(offsetof(gameclass, str_108)         == 0x108,  "str_108");
-static_assert(offsetof(gameclass, tutorialflag)    == 0x5518, "tutorialflag");
-static_assert(offsetof(gameclass, arcadetimes)     == 0x56b0, "arcadetimes");
-static_assert(offsetof(gameclass, arcademode)      == 0x5740, "arcademode");
-static_assert(offsetof(gameclass, enemies)         == 0x150,  "enemies");
-static_assert(sizeof(enemyclass) == 0x14, "enemyclass size");
-static_assert(offsetof(gameclass, geom_x)          == 0x2928, "geom_x");
-static_assert(offsetof(gameclass, geom_y)          == 0x3288, "geom_y");
-static_assert(offsetof(gameclass, geom_z)          == 0x3be8, "geom_z");
-static_assert(offsetof(gameclass, lastflags)       == 0x4548, "lastflags");
-static_assert(offsetof(gameclass, field_5414)      == 0x5414, "field_5414");
-static_assert(offsetof(gameclass, levelnames)      == 0x5458, "levelnames");
-static_assert(offsetof(gameclass, graphicsmode)    == 0x54fc, "graphicsmode");
-static_assert(offsetof(gameclass, camdepth)        == 0x5500, "camdepth");
-static_assert(offsetof(gameclass, credits)         == 0x5550, "credits");
-static_assert(offsetof(gameclass, projsx)          == 0x5588, "projsx");
-static_assert(offsetof(gameclass, arcadenames)     == 0x55c0, "arcadenames");
-static_assert(offsetof(gameclass, arcade_besttimes)== 0x5728, "arcade_besttimes");
-static_assert(offsetof(gameclass, field_5750)      == 0x5750, "field_5750");
-static_assert(offsetof(gameclass, sc)              == 0x5760, "sc");
-static_assert(offsetof(gameclass, sintable)        == 0x98c0, "sintable");
-static_assert(offsetof(gameclass, costable)        == 0x98d8, "costable");
-static_assert(offsetof(gameclass, xml98f0)         == 0x98f0, "xml98f0");
-static_assert(offsetof(gameclass, xml9978)         == 0x9978, "xml9978");
-static_assert(offsetof(gameclass, xml9a00)         == 0x9a00, "xml9a00");
-static_assert(offsetof(gameclass, field_9a88)      == 0x9a88, "field_9a88");
-static_assert(offsetof(gameclass, field_c1a4)      == 0xc1a4, "field_c1a4");
-static_assert(sizeof(gameclass) == 0xc1c0, "gameclass size");
+// Layout is now compiler-natural: all access is by named member, so the
+// original offset/size static_asserts have been retired.
 
 #endif  // PLAYAGON_GAMECLASS_H

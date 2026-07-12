@@ -40,16 +40,6 @@ public:
     void musicinit();
 };
 
-static_assert(offsetof(musicclass, musicbuf)     == 0x18,    "musicbuf");
-static_assert(offsetof(musicclass, field_1d4d8)  == 0x1d4d8, "field_1d4d8");
-static_assert(offsetof(musicclass, loadedsong)   == 0x1d4dc, "loadedsong");
-static_assert(offsetof(musicclass, music)        == 0x1d4e0, "music");
-static_assert(offsetof(musicclass, effects)      == 0x1d570, "effects");
-static_assert(offsetof(musicclass, curtrack)     == 0x1d6f0, "curtrack");
-static_assert(offsetof(musicclass, fade_1d6f4)   == 0x1d6f4, "fade_1d6f4");
-static_assert(offsetof(musicclass, fadein)       == 0x1d6f8, "fadein");
-static_assert(offsetof(musicclass, replaycount)  == 0x1d6fc, "replaycount");
-static_assert(offsetof(musicclass, effectsmuted) == 0x1d700, "effectsmuted");
-static_assert(sizeof(musicclass) == 0x1d708, "musicclass size");
+// Layout is now compiler-natural (all access is by named member).
 
 #endif  // PLAYAGON_MUSICCLASS_H

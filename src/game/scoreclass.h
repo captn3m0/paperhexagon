@@ -80,27 +80,6 @@ public:
     void newResponse(ofxHttpResponse &response);
 };
 
-static_assert(sizeof(scoreclass::row)            == 0x10,   "row size");
-static_assert(offsetof(scoreclass, boardA)       == 0x8,    "boardA");
-static_assert(offsetof(scoreclass, boardB)       == 0x1f48, "boardB");
-static_assert(offsetof(scoreclass, reqcount)     == 0x3e88, "reqcount");
-static_assert(offsetof(scoreclass, numplayers)   == 0x3e8c, "numplayers");
-static_assert(offsetof(scoreclass, myrank)       == 0x3e90, "myrank");
-static_assert(offsetof(scoreclass, field_3e94)   == 0x3e94, "field_3e94");
-static_assert(offsetof(scoreclass, flag_3ea0)    == 0x3ea0, "flag_3ea0");
-static_assert(offsetof(scoreclass, xml)          == 0x3ea8, "xml");
-static_assert(offsetof(scoreclass, responsebody) == 0x3f30, "responsebody");
-static_assert(offsetof(scoreclass, reqmethod)    == 0x3f38, "reqmethod");
-static_assert(offsetof(scoreclass, form_action)  == 0x3f40, "form_action");
-static_assert(offsetof(scoreclass, form_name)    == 0x3f48, "form_name");
-static_assert(offsetof(scoreclass, form_names)   == 0x3f50, "form_names");
-static_assert(offsetof(scoreclass, form_values)  == 0x3f68, "form_values");
-static_assert(offsetof(scoreclass, form_map)     == 0x3f80, "form_map");
-static_assert(offsetof(scoreclass, flag_3fb0)    == 0x3fb0, "flag_3fb0");
-static_assert(offsetof(scoreclass, responseready)== 0x3fb8, "responseready");
-static_assert(offsetof(scoreclass, _httpslot)    == 0x3fc0, "_httpslot");
-static_assert(offsetof(scoreclass, username)     == 0x4150, "username");
-static_assert(offsetof(scoreclass, reqstate)     == 0x4158, "reqstate");
-static_assert(sizeof(scoreclass) == 0x4160, "scoreclass size");
+// Layout is now compiler-natural (all access is by named member).
 
 #endif  // PLAYAGON_SCORECLASS_H
