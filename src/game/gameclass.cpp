@@ -18481,7 +18481,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                    iVar2 - iVar12,-1);
       }
       iVar2 = gfx->gfield_6c;
-      std::string uname = "USERNAME: " + *(std::string *)((char *)(&gc->sc) + 16720);
+      std::string uname = "USERNAME: " + gc->sc.username;
       iVar12 = gfx->len(uname,1);
       pgVar8 = param_1;
       drawskewpoly_center_button
@@ -19550,7 +19550,7 @@ LAB_00439a18:
     if (iVar3 == 0) {
       iVar3 = 5;
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
-      gfx->print(5,2,(std::string("USERNAME: ") + (*(std::string *)((char *)(&gc->sc) + 16720))),0xff,0xff,0xff,0);
+      gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),0xff,0xff,0xff,0);
       iVar3 = 0;
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),0xff,0xff,0xff,1,5);
       iVar3 = -10;
@@ -20117,9 +20117,9 @@ LAB_00439a18:
           gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
           iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[485],std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),0xff,0xff,0xff,1 );
-          iVar7 = *(int *)((char *)(&gc->sc) + 16008);
+          iVar7 = gc->sc.reqcount;
           if (iVar7 == 0) {
-            if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
+            if (gc->sc.numplayers == 0) {
               iVar7 = help->glow + 0x80;
               gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
             }
@@ -20129,7 +20129,7 @@ LAB_00439a18:
               iVar7 = help->glow + 0x80;
               gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
             }
-            iVar7 = *(int *)((char *)(&gc->sc) + 16008);
+            iVar7 = gc->sc.reqcount;
           }
           if (iVar7 == 1) {
             iVar7 = help->glow;
@@ -20141,28 +20141,28 @@ LAB_00439a18:
           uVar16 = gc->field_c1b8;
           uVar15 = uVar16;
           do {
-            if ((uVar15 < 500) && ((int)uVar15 < *(int *)((char *)(&gc->sc) + 16008))) {
+            if ((uVar15 < 500) && ((int)uVar15 < gc->sc.reqcount)) {
               // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
               // name string @ +8, score int @ +0x10
-              uVar16 = *(unsigned int *)((char *)(&gc->sc) + 16016);
+              uVar16 = gc->sc.myrank;
               if (uVar16 == uVar15) {
                 iVar9 = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14))), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar16].extra), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8))), 0xff - iVar9,0x80,0x80,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar16].name), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
                 iVar7 = gc->_pg1[1] * 0x32 + gfx->_pad0a[1628];
-                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardA[(int)uVar16].score, *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
                 iVar9 = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14))),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar15].extra),0xc0, 0xc0,0xc0);
                 iVar9 = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8))),0xc0, 0xc0,0xc0,0);
+                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar15].name),0xc0, 0xc0,0xc0,0);
                 iVar7 = gc->_pg1[1] * 0x32 + gfx->_pad0a[1628];
-                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardA[(int)uVar15].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
               uVar16 = gc->field_c1b8;
             }
@@ -20185,7 +20185,7 @@ LAB_00439a18:
                      0xff,0xff,0xff,1 );
           iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
-          if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
+          if (gc->sc.numplayers == 0) {
             iVar7 = help->glow + 0x80;
             gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
           }
@@ -20195,28 +20195,28 @@ LAB_00439a18:
             uVar16 = 0;
           }
           do {
-            if ((uVar16 < 500) && ((int)uVar16 < *(int *)((char *)(&gc->sc) + 16012))) {
+            if ((uVar16 < 500) && ((int)uVar16 < gc->sc.numplayers)) {
               // row entry (base 0x76a, same layout as menu 6): rank @ +0x14,
               // name @ +8, score @ +0x10
-              uVar15 = *(unsigned int *)((char *)(&gc->sc) + 16020);
+              uVar15 = gc->sc.field_3e94;
               if (uVar15 == uVar16) {
                 iVar9 = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x14 + 0x1f40))), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 0xff - iVar9,0x80,0x80);
                 iVar9 = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 8 + 0x1f40))), 0xff - iVar9,0x80,0x80,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = help->glow;
                 iVar7 = gc->_pg1[1] * 0x32 + gfx->_pad0a[1628];
-                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar15 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
               }
               else {
                 iVar9 = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x14 + 0x1f40))),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar16].extra),0xc0, 0xc0,0xc0);
                 iVar9 = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(*(std::string *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 8 + 0x1f40))),0xc0, 0xc0,0xc0,0);
+                gfx->print(iVar9, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar16].name),0xc0, 0xc0,0xc0,0);
                 iVar7 = gc->_pg1[1] * 0x32 + gfx->_pad0a[1628];
-                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(*(int *)((char *)(&gc->sc) + ((long)(int)uVar16 * 0x10 + 0x10 + 0x1f40)), *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(iVar7, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar16].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
             }
             uVar16 = uVar16 + 1;
@@ -20289,13 +20289,13 @@ LAB_00439a18:
           // ofToString(char) per key; Ghidra rendered every letter temp as "_".
           gfx->print(0,gfx->_pad0a[140],std::string("ENTER YOUR NAME FOR ONLINE LEADERBOARDS"),0xc4,0xc4,0xc4,1) ;
           if (help->glow_counter % 0x20 < 0x11) {
-            gfx->bigprint(0,gfx->_pad0a[240],(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
+            gfx->bigprint(0,gfx->_pad0a[240],(gc->sc.username),0xff,0xff,0xff, 1,2);
           }
           else {
-            gfx->bigprint(0,gfx->_pad0a[240],(*(std::string *)((char *)(&gc->sc) + 16720)),0xff,0xff,0xff, 1,2);
+            gfx->bigprint(0,gfx->_pad0a[240],(gc->sc.username),0xff,0xff,0xff, 1,2);
             color1 = gfx->_pad0a[268];
             iVar3 = gfx->_pad0a[1424];
-            iVar7 = gfx->len((*(std::string *)((char *)(&gc->sc) + 16720)),2);
+            iVar7 = gfx->len((gc->sc.username),2);
             gfx->bigprint(iVar3 + iVar7 / 2,color1,std::string("_"),0xff,0xff,0xff,0,2);
           }
           keyxptr = param_1 + 0x121c;
