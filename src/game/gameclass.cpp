@@ -338,7 +338,7 @@ gameclass::gameclass() {
 // ===== end gameclass_ctor.inl =====
 
 // flibit's XDG user-dir helper (defined in src/port/getUserDir.cpp; called by
-// gameclass_scoreio.inl). External linkage — it lives in its own TU.
+// the score I/O code below). External linkage — it lives in its own TU.
 void getUserDir(char *buf);
 
 // Geometry-buffer access (the double array unioned at this+0x8, indexed
@@ -17635,7 +17635,7 @@ LAB_00417bd5:
 // ===== end gameclass_transformscene.inl =====
 
 // ===== gameclass_drawshims.inl (merged in place) =====
-// Shims that let the Ghidra-decompiled .inl bodies call gameclass draw methods
+// Shims that let the Ghidra-decompiled draw bodies call gameclass draw methods
 // on a `char *self` (gameclass) with a `char *g` (graphicsclass). Defined once,
 // after the real method definitions, so ordinary member calls are unaffected.
 #define GC(s) static_cast<gameclass *>(static_cast<void *>(s))

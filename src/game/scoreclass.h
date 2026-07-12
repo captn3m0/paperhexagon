@@ -53,7 +53,7 @@ public:
     // SCOPE-CUT: the ofxHttpUtils client. The real class is 0x208 bytes but the
     // original layout only reserves 0x190 here (overflowing into `username`
     // below), so it stays a raw, unconstructed blob — every call site into it
-    // is scope-cut. See scoreclass.cpp / gameclass_ctor.inl.
+    // is scope-cut. See scoreclass.cpp / the gameclass ctor.
     char _httpslot[0x190];                // 0x3fc0
     std::string username;                 // 0x4150
     int  reqstate;                        // 0x4158
