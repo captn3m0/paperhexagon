@@ -15,10 +15,6 @@
 #include <new>
 #include <string>
 
-static inline char *raw(superhex *self, long off) {
-    return reinterpret_cast<char *>(self) + off;
-}
-
 superhex::superhex() : _gc(), _gfx(), _music(), _help(), _device() {
     memset(_tail, 0, sizeof(_tail));
     for (int i = 0; i < 100; i++)
@@ -505,19 +501,19 @@ void superhex::gamelogic() {
         int angle = _gc.start_val_b;
         int sides = _gc.start_divisor;
         int degPerSide = 0x168 / sides;
-        *reinterpret_cast<int *>(raw(this, 300)) = angle / degPerSide;
+        _gc.field_114 = angle / degPerSide;
 
         int enemyCount = _gc.enemy_count;
         if (enemyCount > 0) {
             for (int i = 0; i < enemyCount; i++) {
-                char *elem = ((char*)&_gc + 0x150 + (i * 0x14));
-                bool active = elem[0x10] != 0;
-                int side = *reinterpret_cast<int *>(elem + 0);
-                int dist = *reinterpret_cast<int *>(elem + 4);
-                int mySide = *reinterpret_cast<int *>(raw(this, 300));
+                enemyclass *elem = &_gc.enemies[i];
+                bool active = elem->active != 0;
+                int side = elem->field0;
+                int dist = elem->distance;
+                int mySide = _gc.field_114;
                 if (!active || side != mySide || dist > 0x96) continue;
                 if (dist < 0x91 - _gc.field_2878) {
-                    int width = *reinterpret_cast<int *>(elem + 8);
+                    int width = elem->width;
                     if (width > 199) {
                         // orig 0x45c6e4..0x45c702: the snap WRITES the live
                         // angle (0x28a0) back to prev (0x289c) — this is the
@@ -528,7 +524,7 @@ void superhex::gamelogic() {
                         (*(int *)((char*)&_gc + 0x5540)) = 0;
                         angle = _gc.start_val_a;
                         _gc.start_val_b = angle;
-                        *reinterpret_cast<int *>(raw(this, 300)) = angle / degPerSide;
+                        _gc.field_114 = angle / degPerSide;
                     }
                     continue;
                 }
@@ -570,19 +566,19 @@ void superhex::gamelogic() {
                 // elem layout matches enemyclass: field0@0, distance@4,
                 // width@8, fieldc@0xc, active@0x10.
                 for (int i = 0; i < cnt; i++) {
-                    char *elem = ((char*)&_gc + 0x150 + (i * 0x14));
-                    int t0 = *reinterpret_cast<int *>(elem + 4) - step;
-                    *reinterpret_cast<int *>(elem + 4) = t0;
+                    enemyclass *elem = &_gc.enemies[i];
+                    int t0 = elem->distance - step;
+                    elem->distance = t0;
                     if (t0 < 1) {
-                        int field0 = *reinterpret_cast<int *>(elem + 0);
-                        *reinterpret_cast<int *>(elem + 4) = 0;
+                        int field0 = elem->field0;
+                        elem->distance = 0;
                         if (field0 < 10) {
-                            int width = *reinterpret_cast<int *>(elem + 8);
+                            int width = elem->width;
                             if (width < 1) continue;
                             width -= step;
-                            *reinterpret_cast<int *>(elem + 8) = width;
+                            elem->width = width;
                             if (width > 0) continue;
-                        } else if (elem[0x10] != 0) {
+                        } else if (elem->active != 0) {
                             if (field0 == 0x14) {
                                 _gc.field_140 = 1;
                                 _gc.field_5414 = 0;
@@ -593,7 +589,7 @@ void superhex::gamelogic() {
                                 _gc.visual_pulse_state = 1;
                             }
                         }
-                        elem[0x10] = 0;
+                        elem->active = 0;
                     }
                 }
             }
@@ -638,15 +634,15 @@ void superhex::gamelogic() {
         int cnt = _gc.enemy_count;
         if (cnt > 0) {
             for (int i = 0; i < cnt; i++) {
-                char *elem = ((char*)&_gc + 0x150 + (i * 0x14));
-                int t0 = *reinterpret_cast<int *>(elem + 4) + iVar7 * -5;
-                *reinterpret_cast<int *>(elem + 4) = t0;
+                enemyclass *elem = &_gc.enemies[i];
+                int t0 = elem->distance + iVar7 * -5;
+                elem->distance = t0;
                 if (t0 < 1) {
-                    *reinterpret_cast<int *>(elem + 4) = 0;
-                    if (*reinterpret_cast<int *>(elem + 8) > 0) {
-                        int t1 = *reinterpret_cast<int *>(elem + 8) + iVar7 * -5;
-                        *reinterpret_cast<int *>(elem + 8) = t1;
-                        if (t1 < 1) elem[0x10] = 0;
+                    elem->distance = 0;
+                    if (elem->width > 0) {
+                        int t1 = elem->width + iVar7 * -5;
+                        elem->width = t1;
+                        if (t1 < 1) elem->active = 0;
                     }
                 }
             }
@@ -753,7 +749,7 @@ void superhex::gamelogic() {
         (*(int *)((char*)&_gc + 0x28c4)) = 0x3c;
         iVar7 = 0x14;
     }
-    *reinterpret_cast<int *>(raw(this, 300)) = iVar7;
+    _gc.field_114 = iVar7;
     if (_gc.field_28bc < iVar7) {
         _gc.field_28bc = iVar7;
         if (iVar7 > 0)
@@ -892,14 +888,14 @@ void superhex::gamelogic() {
                             }
                         } else {
                             int prog = _gc.field_14c;
-                            *reinterpret_cast<int *>(raw(this, 300)) = 4;
+                            _gc.field_114 = 4;
                             _gc.field_14c = prog + 1;
                             int sides = _gc.start_divisor;
                             if (prog + 1 < 4) {
-                                *reinterpret_cast<int *>(raw(this, 300)) = sides;
+                                _gc.field_114 = sides;
                                 if (_gc.field_140 == 1) {
                                     sides--;
-                                    *reinterpret_cast<int *>(raw(this, 300)) = sides;
+                                    _gc.field_114 = sides;
                                 }
                                 if (sides == 4) {
                                     if (ofRandom(100.0f) < 81.0f) gc->generatewave(0x12d);
@@ -1650,7 +1646,7 @@ void superhex::gameinput() {
                                 int ph2 = cur % period;
                                 if (ph2 < half && half <= phase) {
                                     int snap = (cur - ph2) / period;
-                                    *raw(this, 300) = (char)snap;
+                                    *((char*)&_gc + 0x114) = (char)snap;
                                     _gc.start_val_b = half + snap * period;
                                 }
                             }
@@ -2026,7 +2022,7 @@ void superhex::generickeypoll() {
     // (unused here), clear/esc, tab -- each ORs together its arrow/WASD/alt
     // key bindings, keyed off the raw keystate array built by keyPressed().
     for (int off = 0x3d; off <= 0x44; off++)
-        *raw(this, off) = 0;
+        *((char*)this + off) = 0;
 
     if ((*(_tail + 0x168)) || (*(_tail + 0x45)) || (*(_tail + 0x65)))  // LEFT/A/a
         _gc.assigned[2] = 1;
