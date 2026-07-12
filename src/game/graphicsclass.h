@@ -97,7 +97,8 @@ public:
     ofTexture glyphs[60];                 // 0x12dc0 (glyph cache)
     ofTexture bigtexts[10];               // 0x14080 (big-text cache)
     std::string gametext[100];            // 0x143a0 (ends 0x146c0)
-    char   _pad8b[0x146c8 - 0x146c0];
+    int    field_146c0;                   // 0x146c0 (precache: NEW RECORD slot markers)
+    int    field_146c4;                   // 0x146c4
     int    digit_a[10];                   // 0x146c8 (ctor body: 0)
     int    digit_b[10];                   // 0x146f0 (ctor body: -1)
     int    timer_ndigits;                 // 0x14718 (updatetimer digit count)

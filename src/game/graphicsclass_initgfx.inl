@@ -167,8 +167,8 @@
 void graphicsclass::initgfx(deviceclass &param_1_ref)
 
 {
-  char *self = reinterpret_cast<char *>(this);
-  char *param_1 = reinterpret_cast<char *>(&param_1_ref);
+  char *self = (char *)this;
+  char *param_1 = (char *)&param_1_ref;
   int uVar1;
   bool bVar2;
   double dVar3;

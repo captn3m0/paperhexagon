@@ -12,8 +12,8 @@
 void graphicsclass::setwindowsize(deviceclass &dev, int param_2, int param_3, int param_4)
 
 {
-  char *self = reinterpret_cast<char *>(this);
-  char *param_1 = reinterpret_cast<char *>(&dev);
+  char *self = (char *)this;
+  char *param_1 = (char *)&dev;
   if (param_2 == 0) {
     int uVar3 = ofGetScreenWidth();
     *(int *)(self + 0x18) = uVar3;
