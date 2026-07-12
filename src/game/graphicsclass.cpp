@@ -3456,10 +3456,11 @@ void graphicsclass::precache(helpclass &) {
                                 (int)oy, w + 2, h + 2);
     }
 
-    // reset the timer origin and build the base-10 place-value table
-    // (10^i, i=0..29) that updatetimer reads from +0x14724 (= +0x1471c + 8).
-    *(int*)((char*)this + 0x14838) = 0;
-    *(int*)((char*)this + 0x1483c) = 0;
+    // reset the timer origin (hud[2].x/.y, cf. updatetimer's "scratch @hud[2].x")
+    // and build the base-10 place-value table (10^i, i=0..29) that updatetimer
+    // reads from +0x14724 (= +0x1471c + 8).
+    hud[2].x = 0.0f;
+    hud[2].y = 0.0f;
     for (int i = 0; i < 30; i++)
         powers[i] = (int)powf(10.0f, (float)i);
     flag14844 = 0;
