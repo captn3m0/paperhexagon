@@ -18186,6 +18186,9 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
 // artifacts that are written (if at all) but never read anywhere in this
 // function; local_5c is likewise write-only. All are left untouched.
 {
+    gameclass *gc = (gameclass *)self;
+    graphicsclass *gfx = (graphicsclass *)param_1;
+    helpclass *help = (helpclass *)param_2;
   size_t __n;
   void *pvVar1;
   int iVar2;
@@ -18203,154 +18206,154 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   long local_58 [2];
   void *local_48 [3];
 
-  iVar2 = *(int *)(self + 0x5418) + *(int *)(self + 0x5420) + *(int *)(self + 0x541c);
-  *(int *)(self + 0x5424) = 0;
-  *(int *)(self + 0x5428) = iVar2;
-  if ((*(int *)(self + 0xe4) < 2) || (*(int *)(self + 0xf0) < 300)) {
-    iVar12 = *(int *)(self + 0x53bc);
+  iVar2 = gc->field_5418 + gc->field_5420 + gc->field_541c;
+  gc->field_5424 = 0;
+  gc->field_5428 = iVar2;
+  if ((gc->start_pulse < 2) || (gc->start_camera < 300)) {
+    iVar12 = gc->curstage;
     if (iVar12 < 0) {
       if (iVar12 != -2) {
-        *(int *)(self + 0x5424) = iVar2;
+        gc->field_5424 = iVar2;
         return;
       }
-      if (self[0x5740] == (char)0x0) {
-        iVar2 = *(int *)(param_1 + 0x6c);
+      if (gc->arcademode == (char)0x0) {
+        iVar2 = gfx->gfield_6c;
         iVar12 = *(int *)(self + 0x5544);
-        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54b0)),1);
+        iVar3 = gfx->len((*(std::string *)(self + 0x54b0)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
-                   iVar3 + *(int *)(param_1 + 0x130) + 0x14 + *(int *)(param_1 + 0x144),
+                   iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                    iVar2 - iVar12,-1);
       }
-      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),
-                     (bool)self[0x27]);
-      drawrightbutton(self,param_1,(*(int *)param_1 + -0x50) - *(int *)(param_1 + 0x70),
-                      *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
-      iVar2 = *(int *)param_1;
-      iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - gfx->gfield_7c,
+                     (bool)gc->assigned[2]);
+      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
+                      *(int *)(param_1 + 4) - gfx->gfield_7c,(bool)gc->assigned[3]);
+      iVar2 = gfx->gfield_0;
+      iVar12 = gfx->gfield_6c;
+      iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
       pgVar8 = param_1;
       drawskewpoly_center_button
-                (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
+                (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
       iVar2 = *(int *)(self + 0x53fc);
-      *(int *)(self + 0x118) = 0;
+      gc->field_118 = 0;
       if (iVar2 == 0) {
-        drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                            *(int *)(param_1 + 0x78),1);
+        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+                            gfx->gfield_78,1);
       }
       else if (iVar2 == 5) {
         param_1[0x29fc] = (char)0x1;
-        drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                            *(int *)(param_1 + 0x78),1);
+        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+                            gfx->gfield_78,1);
         param_1[0x29fc] = (char)0x0;
       }
       else {
         if (iVar2 != 4) {
-          if ((iVar2 == 3) && (*(int *)(self + 0x53c8) == 1)) {
-            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-            *(int *)(param_1 + 0x78),1);
-            iVar2 = *(int *)(param_1 + 0x6c);
-            iVar12 = *(int *)(param_1 + 0x74);
-            iVar3 = *(int *)param_1;
-            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
+          if ((iVar2 == 3) && (gc->compl_a[0] == 1)) {
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            gfx->gfield_78,1);
+            iVar2 = gfx->gfield_6c;
+            iVar12 = gfx->gfield_74;
+            iVar3 = gfx->gfield_0;
+            iVar5 = gfx->len(std::string("HYPER MODE"),1);
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
             iVar2 + 0x4b);
           }
-          else if ((iVar2 == 2) && (*(int *)(self + 0x53cc) == 1)) {
+          else if ((iVar2 == 2) && (gc->compl_a[1] == 1)) {
             param_1[0x29fc] = (char)0x1;
-            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-            *(int *)(param_1 + 0x78),1);
-            iVar2 = *(int *)(param_1 + 0x6c);
-            iVar12 = *(int *)(param_1 + 0x74);
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            gfx->gfield_78,1);
+            iVar2 = gfx->gfield_6c;
+            iVar12 = gfx->gfield_74;
             param_1[0x29fc] = (char)0x0;
-            iVar3 = *(int *)param_1;
-            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
+            iVar3 = gfx->gfield_0;
+            iVar5 = gfx->len(std::string("HYPER MODE"),1);
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
             iVar2 + 0x4b);
           }
-          else if ((iVar2 == 1) && (*(int *)(self + 0x53d0) == 1)) {
-            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-            *(int *)(param_1 + 0x78),1);
-            iVar2 = *(int *)(param_1 + 0x6c);
-            iVar12 = *(int *)(param_1 + 0x74);
-            iVar3 = *(int *)param_1;
-            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
+          else if ((iVar2 == 1) && (gc->compl_a[2] == 1)) {
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            gfx->gfield_78,1);
+            iVar2 = gfx->gfield_6c;
+            iVar12 = gfx->gfield_74;
+            iVar3 = gfx->gfield_0;
+            iVar5 = gfx->len(std::string("HYPER MODE"),1);
             pgVar8 = param_1;
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,iVar2 + 0x4b)
             ;
           }
           else {
-            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-            *(int *)(param_1 + 0x78),1);
-            *(int *)(self + 0x118) = 1;
-            iVar2 = *(int *)(self + 0x5428);
-            *(int *)(self + 0x5424) = iVar2;
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            gfx->gfield_78,1);
+            gc->field_118 = 1;
+            iVar2 = gc->field_5428;
+            gc->field_5424 = iVar2;
             return;
           }
         }
         else {
-          drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-          *(int *)(param_1 + 0x78),1);
-          iVar2 = *(int *)(param_2 + 0x34) - *(int *)(param_2 + 0x34) % 0x10;
+          drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+          gfx->gfield_78,1);
+          iVar2 = help->glow_counter - help->glow_counter % 0x10;
           if (iVar2 < 0) {
           iVar2 = iVar2 + 0xf;
           }
-          *(int *)(self + 0x114) = iVar2 >> 4;
+          gc->field_114 = iVar2 >> 4;
         }
       }
-      if (*(int *)(self + 0x118) == 0) {
-        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5460)),1);
-        *(int *)(self + 0x114) = iVar2 / 2 + 0x28;
+      if (gc->field_118 == 0) {
+        iVar2 = gfx->len((*(std::string *)(self + 0x5460)),1);
+        gc->field_114 = iVar2 / 2 + 0x28;
         iVar3 = *(int *)(param_1 + 8);
-        iVar5 = *(int *)(self + 0x114);
+        iVar5 = gc->field_114;
         highlight = -1;
-        iVar2 = *(int *)(param_1 + 0x78) + 0xf;
-        iVar12 = *(int *)(param_1 + 0x78) + 0x14 + *(int *)(param_1 + 0x6c);
+        iVar2 = gfx->gfield_78 + 0xf;
+        iVar12 = gfx->gfield_78 + 0x14 + gfx->gfield_6c;
         iVar6 = iVar3 - iVar5;
         drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
-        iVar2 = *(int *)(self + 0x5428);
-        *(int *)(self + 0x5424) = iVar2;
+        iVar2 = gc->field_5428;
+        gc->field_5424 = iVar2;
         return;
       }
-      iVar2 = *(int *)(self + 0x5428);
-      *(int *)(self + 0x5424) = iVar2;
+      iVar2 = gc->field_5428;
+      gc->field_5424 = iVar2;
       return;
     }
     if (self[0x550d] != (char)0x0) {
       if (*(int *)(self + 0x5510) == 1) {
-        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5478)),1);
-        *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
-        drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
+        iVar2 = gfx->len((*(std::string *)(self + 0x5478)),1);
+        gc->field_114 = iVar2 / 2 + 0x14;
+        drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - gc->field_114,
                             *(int *)(self + 0x5400) * -8 + 0x19,
-                            *(int *)(param_1 + 8) + *(int *)(self + 0x114),
+                            *(int *)(param_1 + 8) + gc->field_114,
                             *(int *)(self + 0x5400) * -8 + 0x10 + *(int *)(param_1 + 0x138),1);
       }
-      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),
-                     (bool)self[0x27]);
-      drawrightbutton(self,param_1,(*(int *)param_1 + -0x50) - *(int *)(param_1 + 0x70),
-                      *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
-      iVar2 = *(int *)(self + 0x5428);
-      *(int *)(self + 0x5424) = iVar2;
+      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - gfx->gfield_7c,
+                     (bool)gc->assigned[2]);
+      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
+                      *(int *)(param_1 + 4) - gfx->gfield_7c,(bool)gc->assigned[3]);
+      iVar2 = gc->field_5428;
+      gc->field_5424 = iVar2;
       return;
     }
-    if (*(int *)(self + 0x28cc) < 1) {
-      if (*(int *)(self + 0x28c8) < 1) {
-        if (*(int *)(self + 0x28d4) < 5) {
-          iVar2 = *(int *)(self + 0x28d8) + 6;
+    if (gc->levelup_flag < 1) {
+      if (gc->damage_flash_timer < 1) {
+        if (gc->cur_stage_num < 5) {
+          iVar2 = gc->field_28d8 + 6;
           *(int *)(self + 0x110) = iVar2;
         }
-        else if (*(int *)(self + 0x28b8) ==
-                 *(int *)(self + (long)(int)((~-(unsigned int)(self[0x5410] == (char)0x0) & 3) + iVar12
+        else if (gc->current_time ==
+                 *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) + iVar12
                                             ) * 4 + 0x28a0)) {
           *(int *)(self + 0x110) = 2;
-          *(int *)(self + 0x5448) = 0;
+          gc->bar_start = 0;
           iVar2 = 2;
-          *(int *)(self + 0x544c) = *(int *)(self + 0x28b8);
+          gc->bar_end = gc->current_time;
         }
         else {
-          iVar2 = *(int *)(param_1 + 0x147e8);
+          iVar2 = gfx->hudint1;
           *(int *)(self + 0x110) = 3;
           if (iVar2 == 3) {
             iVar2 = 3;
@@ -18358,483 +18361,483 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           else {
             // "BEST: <time>" — re-render the cached texture only when it changes
             std::string best = std::string("BEST: ") +
-                ((gameclass *)(self))->getbest(*(helpclass *)(param_2));
+                gc->getbest(*(helpclass *)(param_2));
             std::string &cached = *(std::string *)(param_1 + 0x143b8);
             if (best != cached) {
-              param_1[0x14844] = (char)0x0;
+              gfx->flag14844 = (char)0x0;
               cached = best;
             }
             iVar2 = *(int *)(self + 0x110);
           }
         }
-        text_w = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
-        *(int *)(self + 0x118) = text_w;
+        text_w = gfx->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
+        gc->field_118 = text_w;
         drawguipoly(self,param_1,
-                    *(int *)(param_1 + 0x274) + *(int *)(self + 0x118) + *(int *)(param_1 + 600) +
-                    *(int *)(self + 0x28d0),0,
-                    *(int *)(self + 0x118) + *(int *)(param_1 + 0x274) + *(int *)(self + 0x28d0),
-                    *(int *)(param_1 + 0x204) + *(int *)(param_1 + 0x6c),0,
-                    *(int *)(param_1 + 0x204) + *(int *)(param_1 + 0x6c),0,0);
-        iVar2 = (*(int *)(param_1 + 0x6c) - *(int *)(param_1 + 0x208)) + *(int *)(param_1 + 0x118);
+                    *(int *)(param_1 + 0x274) + gc->field_118 + *(int *)(param_1 + 600) +
+                    gc->pulse_decay_timer,0,
+                    gc->field_118 + *(int *)(param_1 + 0x274) + gc->pulse_decay_timer,
+                    *(int *)(param_1 + 0x204) + gfx->gfield_6c,0,
+                    *(int *)(param_1 + 0x204) + gfx->gfield_6c,0,0);
+        iVar2 = (gfx->gfield_6c - *(int *)(param_1 + 0x208)) + gfx->gfield_118;
         drawline(self,param_1,*(int *)(param_1 + 0x244),iVar2,
-                 (*(int *)(self + 0x118) + *(int *)(param_1 + 0x244)) - *(int *)(param_1 + 0x204),
+                 (gc->field_118 + *(int *)(param_1 + 0x244)) - *(int *)(param_1 + 0x204),
                  iVar2,1);
         iVar2 = *(int *)(param_1 + 0x204);
         iVar12 = *(int *)(param_1 + 0x244);
-        iVar3 = *(int *)(param_1 + 0x6c);
+        iVar3 = gfx->gfield_6c;
         iVar5 = *(int *)(param_1 + 0x208);
-        *(int *)(self + 0x5450) = *(int *)(self + 0x28b8);
-        iVar3 = (iVar3 - iVar5) + *(int *)(param_1 + 0x118);
+        gc->bar_cur = gc->current_time;
+        iVar3 = (iVar3 - iVar5) + gfx->gfield_118;
         drawline(self,param_1,iVar12,iVar3,
                  (int)((float)iVar12 +
-                      (float)(*(int *)(self + 0x118) - iVar2) *
-                      ((float)(*(int *)(self + 0x28b8) - *(int *)(self + 0x5448)) /
-                      (float)(*(int *)(self + 0x544c) - *(int *)(self + 0x5448)))),iVar3,7);
+                      (float)(gc->field_118 - iVar2) *
+                      ((float)(gc->current_time - gc->bar_start) /
+                      (float)(gc->bar_end - gc->bar_start))),iVar3,7);
       }
       else {
-        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + 0x143b0)),2);
-        *(int *)(self + 0x118) = iVar2 + *(int *)(param_1 + 0x274);
-        drawguipoly(self,param_1,*(int *)(param_1 + 600) + *(int *)(self + 0x118),0,
-                    *(int *)(self + 0x118),*(int *)(param_1 + 0xb4),0,*(int *)(param_1 + 0xb4),0,0);
+        iVar2 = gfx->len((*(std::string *)(param_1 + 0x143b0)),2);
+        gc->field_118 = iVar2 + *(int *)(param_1 + 0x274);
+        drawguipoly(self,param_1,*(int *)(param_1 + 600) + gc->field_118,0,
+                    gc->field_118,gfx->gfield_b4,0,gfx->gfield_b4,0,0);
       }
     }
     else {
-      iVar2 = *(int *)(self + 0x28d4);
-      *(int *)(self + 0x114) = 0;
+      iVar2 = gc->cur_stage_num;
+      gc->field_114 = 0;
       if (iVar2 == 1) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("LINE"),2);
-        *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
-        iVar2 = *(int *)(self + 0x28d4);
+        iVar2 = gfx->len(std::string("LINE"),2);
+        gc->field_114 = iVar2 + *(int *)(param_1 + 0x274);
+        iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 2) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("TRIANGLE"),2);
-        *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
-        iVar2 = *(int *)(self + 0x28d4);
+        iVar2 = gfx->len(std::string("TRIANGLE"),2);
+        gc->field_114 = iVar2 + *(int *)(param_1 + 0x274);
+        iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 3) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("SQUARE"),2);
-        *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
-        iVar2 = *(int *)(self + 0x28d4);
+        iVar2 = gfx->len(std::string("SQUARE"),2);
+        gc->field_114 = iVar2 + *(int *)(param_1 + 0x274);
+        iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 4) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("PENTAGON"),2);
-        *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
-        iVar2 = *(int *)(self + 0x28d4);
+        iVar2 = gfx->len(std::string("PENTAGON"),2);
+        gc->field_114 = iVar2 + *(int *)(param_1 + 0x274);
+        iVar2 = gc->cur_stage_num;
       }
       if (iVar2 == 5) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("HEXAGON"),2);
+        iVar2 = gfx->len(std::string("HEXAGON"),2);
         iVar2 = *(int *)(param_1 + 0x274) + iVar2;
-        *(int *)(self + 0x114) = iVar2;
+        gc->field_114 = iVar2;
       }
       else {
-        iVar2 = *(int *)(self + 0x114);
+        iVar2 = gc->field_114;
       }
-      drawguipoly(self,param_1,*(int *)(param_1 + 600) + iVar2,0,iVar2,*(int *)(param_1 + 0xcc),0,
-                  *(int *)(param_1 + 0xcc),0,0);
-      *(int *)(self + 0x28cc) = *(int *)(self + 0x28cc) + -1;
+      drawguipoly(self,param_1,*(int *)(param_1 + 600) + iVar2,0,iVar2,gfx->gfield_cc,0,
+                  gfx->gfield_cc,0,0);
+      gc->levelup_flag = gc->levelup_flag + -1;
     }
     ppvVar7 = local_48;
-    local_5c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
-    (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+    local_5c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
+    (*(std::string *)(self + 0x108)) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
     iVar2 = (int)(long)(*(std::string *)(self + 0x108)).length();
-    if ((long)*(int *)(param_1 + 0x2148) != (long)(*(std::string *)(self + 0x108)).length()) {
-      *(int *)(param_1 + 0x2148) = iVar2;
-      *(int *)(param_1 + 0x147ec) = 0xffffffff;
+    if ((long)gfx->timer_val != (long)(*(std::string *)(self + 0x108)).length()) {
+      gfx->timer_val = iVar2;
+      gfx->hudint2 = 0xffffffff;
     }
-    iVar12 = *(int *)(param_1 + 0x6c);
-    iVar2 = (iVar2 + -1) * *(int *)(param_1 + 0xc0);
-    *(int *)(self + 0x114) = iVar2;
-    if (self[0x5410] == (char)0x0) {
-      iVar3 = *(int *)param_1;
-      iVar6 = iVar3 - *(int *)(param_1 + 0xa8);
-      iVar5 = iVar3 - *(int *)(param_1 + 0x9c);
+    iVar12 = gfx->gfield_6c;
+    iVar2 = (iVar2 + -1) * gfx->gfield_c0;
+    gc->field_114 = iVar2;
+    if (gc->hyperflag == (char)0x0) {
+      iVar3 = gfx->gfield_0;
+      iVar6 = iVar3 - gfx->gfield_a8;
+      iVar5 = iVar3 - gfx->gfield_9c;
     }
     else {
-      iVar3 = *(int *)param_1;
-      iVar6 = iVar3 - *(int *)(param_1 + 0xac);
-      iVar5 = iVar3 - *(int *)(param_1 + 0xa0);
+      iVar3 = gfx->gfield_0;
+      iVar6 = iVar3 - gfx->gfield_ac;
+      iVar5 = iVar3 - gfx->gfield_a0;
     }
     drawguipoly(self,param_1,iVar5 - iVar2,0,iVar6 - iVar2,iVar12 + 2,iVar3,iVar12 + 2,iVar3,0);
-    iVar2 = *(int *)param_1;
-    drawguipoly(self,param_1,(iVar2 - *(int *)(param_1 + 0x98)) - *(int *)(self + 0x114),0,
-                (iVar2 - *(int *)(param_1 + 0xa4)) - *(int *)(self + 0x114),
-                *(int *)(param_1 + 0xb4) + 2,iVar2,*(int *)(param_1 + 0xb4) + 2,iVar2,0);
-    iVar2 = *(int *)(self + 0x5428);
-    *(int *)(self + 0x5424) = iVar2;
+    iVar2 = gfx->gfield_0;
+    drawguipoly(self,param_1,(iVar2 - gfx->gfield_98) - gc->field_114,0,
+                (iVar2 - gfx->gfield_a4) - gc->field_114,
+                gfx->gfield_b4 + 2,iVar2,gfx->gfield_b4 + 2,iVar2,0);
+    iVar2 = gc->field_5428;
+    gc->field_5424 = iVar2;
     return;
   }
-  iVar12 = *(int *)(self + 0x53bc);
+  iVar12 = gc->curstage;
   if (iVar12 == -1) {
-    iVar12 = *(int *)(self + 0x53f8);
+    iVar12 = gc->field_53f8;
     if (iVar12 == 0) {
       if (*(int *)(self + 0xc1b4) == 1) {
-        iVar2 = *(int *)(param_1 + 0x6c);
+        iVar2 = gfx->gfield_6c;
         iVar12 = *(int *)(self + 0x5544);
-        iVar3 = ((graphicsclass *)(param_1))->len(std::string("ACHIEVEMENTS"),1);
+        iVar3 = gfx->len(std::string("ACHIEVEMENTS"),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
-                   iVar3 + *(int *)(param_1 + 0x130) + 0x14 + *(int *)(param_1 + 0x144),
+                   iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                    iVar2 - iVar12,-1);
       }
-      iVar2 = *(int *)(param_1 + 0x6c);
+      iVar2 = gfx->gfield_6c;
       std::string uname = "USERNAME: " + *(std::string *)(self + 0x98b0);
-      iVar12 = ((graphicsclass *)(param_1))->len(uname,1);
+      iVar12 = gfx->len(uname,1);
       pgVar8 = param_1;
       drawskewpoly_center_button
                 (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
-                 iVar12 + *(int *)(param_1 + 0x130) + 0x14,iVar2,-1);
+                 iVar12 + gfx->gfield_130 + 0x14,iVar2,-1);
       if (*(int *)(self + 0xc1b4) == 1) {
-        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5460)),1);
-        *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+        iVar2 = gfx->len((*(std::string *)(self + 0x5460)),1);
+        gc->field_114 = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
-                  (self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
-                   *(int *)(param_1 + 0x110) + -5,*(int *)(param_1 + 8) + *(int *)(self + 0x114),
-                   *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0x110),-1);
+                  (self,param_1,*(int *)(param_1 + 8) - gc->field_114,
+                   gfx->gfield_110 + -5,*(int *)(param_1 + 8) + gc->field_114,
+                   gfx->gfield_6c + gfx->gfield_110,-1);
       }
       else if (*(int *)(self + 0xc1b4) == 0) {
-        iVar2 = ((graphicsclass *)(param_1))->len(std::string("STAGE SELECT XX"),1);
-        *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+        iVar2 = gfx->len(std::string("STAGE SELECT XX"),1);
+        gc->field_114 = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
-                  (self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
-                   *(int *)(param_1 + 0x110) + 0x1e,*(int *)(param_1 + 8) + *(int *)(self + 0x114),
-                   *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0x110) + 0x28,-1);
-        drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),
-                       (bool)self[0x27]);
-        drawrightbutton(self,param_1,(*(int *)param_1 + -0x50) - *(int *)(param_1 + 0x70),
-                        *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
+                  (self,param_1,*(int *)(param_1 + 8) - gc->field_114,
+                   gfx->gfield_110 + 0x1e,*(int *)(param_1 + 8) + gc->field_114,
+                   gfx->gfield_6c + gfx->gfield_110 + 0x28,-1);
+        drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - gfx->gfield_7c,
+                       (bool)gc->assigned[2]);
+        drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
+                        *(int *)(param_1 + 4) - gfx->gfield_7c,(bool)gc->assigned[3]);
       }
-      iVar2 = *(int *)param_1;
-      iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5490)),1);
+      iVar2 = gfx->gfield_0;
+      iVar12 = gfx->gfield_6c;
+      iVar3 = gfx->len((*(std::string *)(self + 0x5490)),1);
       drawskewpoly_center_button
-                (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
+                (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
     }
     else if (iVar12 == 1) {
       if (*(int *)(self + 0xc1b4) == 1) {
-        iVar2 = *(int *)(param_1 + 0x6c);
-        iVar12 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54a8)),1);
+        iVar2 = gfx->gfield_6c;
+        iVar12 = gfx->len((*(std::string *)(self + 0x54a8)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
-                  (self,param_1,-0x1e,-5,iVar12 + 0x19 + *(int *)(param_1 + 0x144),iVar2,-1);
+                  (self,param_1,-0x1e,-5,iVar12 + 0x19 + gfx->gfield_144,iVar2,-1);
       }
-      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),
-                     (bool)self[0x27]);
-      drawrightbutton(self,param_1,(*(int *)param_1 + -0x50) - *(int *)(param_1 + 0x70),
-                      *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
-      iVar2 = *(int *)param_1;
-      iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+      drawleftbutton(self,param_1,0x50,*(int *)(param_1 + 4) - gfx->gfield_7c,
+                     (bool)gc->assigned[2]);
+      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
+                      *(int *)(param_1 + 4) - gfx->gfield_7c,(bool)gc->assigned[3]);
+      iVar2 = gfx->gfield_0;
+      iVar12 = gfx->gfield_6c;
+      iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
       drawskewpoly_center_button
-                (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
+                (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
     }
     else {
       if (iVar12 == 2) {
-        iVar2 = *(int *)param_1;
-        iVar12 = *(int *)(param_1 + 0x6c);
-        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5498)),1);
+        iVar2 = gfx->gfield_0;
+        iVar12 = gfx->gfield_6c;
+        iVar3 = gfx->len((*(std::string *)(self + 0x5498)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
-                  (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e
+                  (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e
                    ,iVar12,-1);
-        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54a0)),1);
-        *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+        iVar2 = gfx->len((*(std::string *)(self + 0x54a0)),1);
+        gc->field_114 = iVar2 / 2 + 0x14;
         iVar3 = *(int *)(param_1 + 8);
-        iVar5 = *(int *)(self + 0x114);
+        iVar5 = gc->field_114;
         highlight = -1;
-        iVar2 = *(int *)(param_1 + 0xdc) + -5;
-        iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
+        iVar2 = gfx->gfield_dc + -5;
+        iVar12 = gfx->gfield_6c + gfx->gfield_dc;
         iVar6 = iVar3 - iVar5;
         drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
-        iVar2 = *(int *)(self + 0x5428);
-        *(int *)(self + 0x5424) = iVar2;
+        iVar2 = gc->field_5428;
+        gc->field_5424 = iVar2;
         return;
       }
       if (iVar12 == 3) {
-        if ((self[0x9a90] != (char)0x0) && (*(int *)(self + 0xc1b4) == 1)) {
-          iVar2 = *(int *)(param_1 + 0x6c);
-          iVar12 = ((graphicsclass *)(param_1))->len(std::string("FAVOURITE"),1);
+        if ((gc->flag_9a90 != (char)0x0) && (*(int *)(self + 0xc1b4) == 1)) {
+          iVar2 = gfx->gfield_6c;
+          iVar12 = gfx->len(std::string("FAVOURITE"),1);
           drawskewpoly_center_button
-                    (self,param_1,-0x1e,-5,iVar12 + 0x19 + *(int *)(param_1 + 0x144),iVar2,-1);
+                    (self,param_1,-0x1e,-5,iVar12 + 0x19 + gfx->gfield_144,iVar2,-1);
         }
-        iVar2 = *(int *)param_1;
-        iVar12 = *(int *)(param_1 + 0x6c);
-        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5498)),1);
+        iVar2 = gfx->gfield_0;
+        iVar12 = gfx->gfield_6c;
+        iVar3 = gfx->len((*(std::string *)(self + 0x5498)),1);
         drawskewpoly_center_button
-                  (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e
+                  (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e
                    ,iVar12,-1);
       }
       else {
         if (iVar12 == 4) {
-          iVar2 = *(int *)param_1;
-          iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+          iVar2 = gfx->gfield_0;
+          iVar12 = gfx->gfield_6c;
+          iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
           pgVar8 = param_1;
           drawskewpoly_center_button
-                    (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
+                    (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
-          iVar2 = ((graphicsclass *)(param_1))->len(std::string("CHANGE TO FULLSCREEN"),1);
-          *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+          iVar2 = gfx->len(std::string("CHANGE TO FULLSCREEN"),1);
+          gc->field_114 = iVar2 / 2 + 0x14;
           iVar3 = *(int *)(param_1 + 8);
-          iVar5 = *(int *)(self + 0x114);
+          iVar5 = gc->field_114;
           highlight = 0;
           iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1;
           iVar6 = iVar3 - iVar5;
-          iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1 + *(int *)(param_1 + 0x6c);
+          iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1 + gfx->gfield_6c;
           drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
-          iVar2 = *(int *)(self + 0x5428);
-          *(int *)(self + 0x5424) = iVar2;
+          iVar2 = gc->field_5428;
+          gc->field_5424 = iVar2;
           return;
         }
         if (iVar12 == 5) {
-          iVar2 = *(int *)param_1;
-          iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+          iVar2 = gfx->gfield_0;
+          iVar12 = gfx->gfield_6c;
+          iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
           pgVar8 = param_1;
           drawskewpoly_center_button
-                    (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
+                    (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
           iVar2 = 0;
-          if (self[0x550c] != (char)0x0) {
+          if (gc->field_550c != (char)0x0) {
             iVar2 = *(int *)(param_1 + 0x454);
           }
           drawlevel(self,param_1,*(int *)(param_1 + 0x1ae8),iVar2 + *(int *)(param_1 + 0x61c),5,
-                    (*(int *)(self + 0xec) * 2) % 0x168,*(int *)(param_1 + 0x238));
-          iVar2 = *(int *)(self + 0x5428);
-          *(int *)(self + 0x5424) = iVar2;
+                    (gc->field_ec * 2) % 0x168,*(int *)(param_1 + 0x238));
+          iVar2 = gc->field_5428;
+          gc->field_5424 = iVar2;
           return;
         }
         if (iVar12 == 6) {
-          iVar2 = *(int *)param_1;
-          iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+          iVar2 = gfx->gfield_0;
+          iVar12 = gfx->gfield_6c;
+          iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
           drawskewpoly_center_button
-                    (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
+                    (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
         }
         else {
           if (iVar12 != 7) {
             if (iVar12 != 8) {
               if (iVar12 != 9) {
-                *(int *)(self + 0x5424) = iVar2;
+                gc->field_5424 = iVar2;
                 return;
               }
-              drawskewpoly_left(self,param_1,-0x1e,0x145,*(int *)param_1 + 0x1e,
-                                *(int *)(param_1 + 0x6c) + 0x14a);
-              iVar2 = *(int *)(param_1 + 0x6c);
-              iVar12 = *(int *)param_1;
-              iVar3 = ((graphicsclass *)(param_1))->len(std::string("DEL  END"),1);
+              drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->gfield_0 + 0x1e,
+                                gfx->gfield_6c + 0x14a);
+              iVar2 = gfx->gfield_6c;
+              iVar12 = gfx->gfield_0;
+              iVar3 = gfx->len(std::string("DEL  END"),1);
               pgVar8 = param_1;
               drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                                 iVar2 * 2 + 0x14a);
-              iVar2 = *(int *)(self + 0x5744);
+              iVar2 = gc->field_5744;
               if (iVar2 < 0x1b) {
                 iVar2 = iVar2 * 0x1a;
-                if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+                if (help->glow_counter % 0x20 < 0x11) {
                   drawbox(self,param_1,iVar2 + 0x1e,0x14a,iVar2 + 0x34,0x163,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
                 else {
                   drawbox(self,param_1,iVar2 + 0x1c,0x148,iVar2 + 0x36,0x165,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
-                *(int *)(self + 0x5424) = iVar2;
+                gc->field_5424 = iVar2;
                 return;
               }
               if (iVar2 == 0x1b) {
-                if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+                if (help->glow_counter % 0x20 < 0x11) {
                   drawbox(self,param_1,0x271,0x168,0x2ad,0x181,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
                 else {
                   drawbox(self,param_1,0x26f,0x166,0x2af,0x183,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
-                *(int *)(self + 0x5424) = iVar2;
+                gc->field_5424 = iVar2;
                 return;
               }
               if (iVar2 == 0x1c) {
-                if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+                if (help->glow_counter % 0x20 < 0x11) {
                   drawbox(self,param_1,0x2b5,0x168,0x2f1,0x181,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
                 else {
                   drawbox(self,param_1,0x2b3,0x166,0x2f3,0x183,6,2);
-                  iVar2 = *(int *)(self + 0x5428);
+                  iVar2 = gc->field_5428;
                 }
-                *(int *)(self + 0x5424) = iVar2;
+                gc->field_5424 = iVar2;
                 return;
               }
-              iVar2 = *(int *)(self + 0x5428);
-              *(int *)(self + 0x5424) = iVar2;
+              iVar2 = gc->field_5428;
+              gc->field_5424 = iVar2;
               return;
             }
-            iVar2 = *(int *)param_1;
-            iVar12 = *(int *)(param_1 + 0x6c);
-            iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+            iVar2 = gfx->gfield_0;
+            iVar12 = gfx->gfield_6c;
+            iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
             drawskewpoly_center_button
-                      (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
+                      (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                        iVar2 + 0x1e,iVar12,-1);
-            iVar2 = ((graphicsclass *)(param_1))->len(std::string("CHANGE TO FULLSCREEN"),1);
-            *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+            iVar2 = gfx->len(std::string("CHANGE TO FULLSCREEN"),1);
+            gc->field_114 = iVar2 / 2 + 0x14;
             iVar3 = *(int *)(param_1 + 8);
-            iVar5 = *(int *)(self + 0x114);
+            iVar5 = gc->field_114;
             highlight = 0;
             iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b;
             iVar6 = iVar3 - iVar5;
-            iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b + *(int *)(param_1 + 0x6c);
+            iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b + gfx->gfield_6c;
             drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
-            iVar2 = *(int *)(self + 0x5428);
-            *(int *)(self + 0x5424) = iVar2;
+            iVar2 = gc->field_5428;
+            gc->field_5424 = iVar2;
             return;
           }
-          iVar2 = *(int *)param_1;
-          iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
+          iVar2 = gfx->gfield_0;
+          iVar12 = gfx->gfield_6c;
+          iVar3 = gfx->len((*(std::string *)(self + 0x5458)),1);
           drawskewpoly_center_button
-                    (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
+                    (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
         }
       }
     }
-    iVar2 = *(int *)(self + 0x5428);
-    *(int *)(self + 0x5424) = iVar2;
+    iVar2 = gc->field_5428;
+    gc->field_5424 = iVar2;
     return;
   }
   if (iVar12 < 0) {
-    *(int *)(self + 0x5424) = iVar2;
+    gc->field_5424 = iVar2;
     return;
   }
-  if (0 < *(int *)(self + 0x551c)) {
-    drawskewpoly_left(self,param_1,0,*(int *)(param_1 + 0xd0) + -5,*(int *)param_1,
-                      *(int *)(param_1 + 0xd4) + *(int *)(param_1 + 0x6c));
+  if (0 < gc->field_551c) {
+    drawskewpoly_left(self,param_1,0,gfx->gfield_d0 + -5,gfx->gfield_0,
+                      gfx->gfield_d4 + gfx->gfield_6c);
     if (0x3b < *(int *)(self + 0x5520)) {
-      iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5480)),1);
-      *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+      iVar2 = gfx->len((*(std::string *)(self + 0x5480)),1);
+      gc->field_114 = iVar2 / 2 + 0x14;
       iVar3 = *(int *)(param_1 + 8);
-      iVar5 = *(int *)(self + 0x114);
+      iVar5 = gc->field_114;
       highlight = -1;
-      iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
+      iVar12 = gfx->gfield_6c + gfx->gfield_dc;
       iVar6 = iVar3 - iVar5;
-      iVar2 = *(int *)(param_1 + 0xdc) + -5;
+      iVar2 = gfx->gfield_dc + -5;
       drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
-      iVar2 = *(int *)(self + 0x5428);
-      *(int *)(self + 0x5424) = iVar2;
+      iVar2 = gc->field_5428;
+      gc->field_5424 = iVar2;
       return;
     }
-    iVar2 = *(int *)(self + 0x5428);
-    *(int *)(self + 0x5424) = iVar2;
+    iVar2 = gc->field_5428;
+    gc->field_5424 = iVar2;
     return;
   }
-  if (self[0x5740] == (char)0x0) {
+  if (gc->arcademode == (char)0x0) {
     iVar2 = *(int *)(self + 0x5400);
-    iVar12 = *(int *)(param_1 + 0x6c);
+    iVar12 = gfx->gfield_6c;
     iVar3 = *(int *)(self + 0x5544);
-    iVar5 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54b0)),1);
+    iVar5 = gfx->len((*(std::string *)(self + 0x54b0)),1);
     pgVar8 = param_1;
     drawskewpoly_center_button
               (self,param_1,-*(int *)(param_1 + 0x274),
                *(int *)(self + 0x5400) * -0xf + (-5 - *(int *)(self + 0x5544)),
-               iVar5 + *(int *)(param_1 + 0x130) + 0x14 + *(int *)(param_1 + 0x144),
+               iVar5 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                iVar2 * -0xf + (iVar12 - iVar3),-1);
-    iVar12 = *(int *)(self + 0x53bc);
+    iVar12 = gc->curstage;
   }
   if (iVar12 == 1) {
     param_1[0x29fc] = (char)0x1;
   }
   drawskewpoly_left(self,param_1,
                     *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec) +
-                    (((*(int *)param_1 - *(int *)(param_1 + 0xf8)) - *(int *)(param_1 + 0x72c)) -
-                    *(int *)(param_1 + 0x210)),*(int *)(param_1 + 0xe0) - *(int *)(param_1 + 0x210),
-                    *(int *)param_1,*(int *)(param_1 + 0xe0) + *(int *)(param_1 + 0x6c));
-  local_5c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
-  (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+                    (((gfx->gfield_0 - gfx->gfield_f8) - *(int *)(param_1 + 0x72c)) -
+                    *(int *)(param_1 + 0x210)),gfx->gfield_e0 - *(int *)(param_1 + 0x210),
+                    gfx->gfield_0,gfx->gfield_e0 + gfx->gfield_6c);
+  local_5c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
+  (*(std::string *)(self + 0x108)) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
   drawskewpoly_left(self,param_1,
                     *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec) +
-                    ((((*(int *)param_1 - *(int *)(param_1 + 0x104)) - *(int *)(param_1 + 0x360)) -
+                    ((((gfx->gfield_0 - gfx->gfield_104) - *(int *)(param_1 + 0x360)) -
                      *(int *)(param_1 + 0x210)) -
-                    (int)(long)(*(std::string *)(self + 0x108)).length() * *(int *)(param_1 + 0xc0)
-                    ),*(int *)(param_1 + 0xe0) - *(int *)(param_1 + 0x210),*(int *)param_1,
-                    *(int *)(param_1 + 0xe0) + *(int *)(param_1 + 0xd8));
-  if ((self[0x5740] == (char)0x0) || (*(int *)(self + 0x5748) < 0)) {
-    iVar2 = *(int *)(param_1 + 0xe8);
-    iVar12 = *(int *)param_1;
+                    (int)(long)(*(std::string *)(self + 0x108)).length() * gfx->gfield_c0
+                    ),gfx->gfield_e0 - *(int *)(param_1 + 0x210),gfx->gfield_0,
+                    gfx->gfield_e0 + gfx->gfield_d8);
+  if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
+    iVar2 = gfx->gfield_e8;
+    iVar12 = gfx->gfield_0;
     iVar3 = *(int *)(param_1 + 0x210);
-    if (*(int *)(self + 0x28b8) ==
-        *(int *)(self + (long)(int)((~-(unsigned int)(self[0x5410] == (char)0x0) & 3) +
-                                   *(int *)(self + 0x53bc)) * 4 + 0x28a0)) {
+    if (gc->current_time ==
+        *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
+                                   gc->curstage) * 4 + 0x28a0)) {
       drawskewpoly_left(self,param_1,
                         *(int *)(self + 0x5400) * 0x3c +
-                        (((iVar12 - *(int *)(param_1 + 0xf8)) - *(int *)(param_1 + 0x6ac)) - iVar3),
-                        iVar2 - iVar3,iVar12,iVar2 + *(int *)(param_1 + 0x6c));
+                        (((iVar12 - gfx->gfield_f8) - *(int *)(param_1 + 0x6ac)) - iVar3),
+                        iVar2 - iVar3,iVar12,iVar2 + gfx->gfield_6c);
     }
     else {
       drawskewpoly_left(self,param_1,
                         *(int *)(self + 0x5400) * 0x3c +
-                        (((iVar12 - *(int *)(param_1 + 0xf8)) - *(int *)(param_1 + 0x6ac)) - iVar3),
-                        iVar2 - iVar3,iVar12,iVar2 + *(int *)(param_1 + 0x6c));
-      local_5c = ((*(int *)(self + (long)(int)((~-(unsigned int)(self[0x5410] == (char)0x0) & 3) +
-                                              *(int *)(self + 0x53bc)) * 4 + 0x28a0) / 0x3c) * 0x3c)
+                        (((iVar12 - gfx->gfield_f8) - *(int *)(param_1 + 0x6ac)) - iVar3),
+                        iVar2 - iVar3,iVar12,iVar2 + gfx->gfield_6c);
+      local_5c = ((*(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
+                                              gc->curstage) * 4 + 0x28a0) / 0x3c) * 0x3c)
                  / 0x3c;
-      (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+      (*(std::string *)(self + 0x108)) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
       drawskewpoly_left(self,param_1,
                         *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec) +
-                        ((((*(int *)param_1 - *(int *)(param_1 + 0x104)) - *(int *)(param_1 + 0x2e8)
+                        ((((gfx->gfield_0 - gfx->gfield_104) - *(int *)(param_1 + 0x2e8)
                           ) - *(int *)(param_1 + 0x210)) -
                         (int)(long)(*(std::string *)(self + 0x108)).length() *
-                        *(int *)(param_1 + 0xc0)),
-                        *(int *)(param_1 + 0xe8) - *(int *)(param_1 + 0x210),*(int *)param_1,
-                        *(int *)(param_1 + 0xe8) + *(int *)(param_1 + 0xd8));
+                        gfx->gfield_c0),
+                        gfx->gfield_e8 - *(int *)(param_1 + 0x210),gfx->gfield_0,
+                        gfx->gfield_e8 + gfx->gfield_d8);
     }
   }
   else {
     drawskewpoly_left(self,param_1,
-                      (*(int *)param_1 - *(int *)(param_1 + 0xf8)) + -0x131 +
+                      (gfx->gfield_0 - gfx->gfield_f8) + -0x131 +
                       *(int *)(self + 0x5400) * 0x3c,
-                      *(int *)(param_1 + 0xe8) - *(int *)(param_1 + 0x210),*(int *)param_1,
-                      *(int *)(param_1 + 0xe8) + *(int *)(param_1 + 0x6c));
+                      gfx->gfield_e8 - *(int *)(param_1 + 0x210),gfx->gfield_0,
+                      gfx->gfield_e8 + gfx->gfield_6c);
   }
   drawskewpoly_left(self,param_1,*(int *)(self + 0x5400) * -0x3c,
-                    *(int *)(param_1 + 0xe0) - *(int *)(param_1 + 0x210),
-                    (*(int *)(param_1 + 0x74c) + *(int *)(param_1 + 0xf8)) -
-                    *(int *)(param_1 + 0x2ec) * *(int *)(self + 0x5400),*(int *)(param_1 + 0xe4));
-  if (self[0x5740] == (char)0x0) {
-    iVar2 = *(int *)(self + 0x28d4);
+                    gfx->gfield_e0 - *(int *)(param_1 + 0x210),
+                    (*(int *)(param_1 + 0x74c) + gfx->gfield_f8) -
+                    *(int *)(param_1 + 0x2ec) * *(int *)(self + 0x5400),gfx->gfield_e4);
+  if (gc->arcademode == (char)0x0) {
+    iVar2 = gc->cur_stage_num;
     if (5 < iVar2) {
       iVar2 = *(int *)(param_1 + 0x210);
     }
     drawlevel(self,param_1,
-              ((*(int *)(self + 0x114) + *(int *)(self + 0x118) + *(int *)(param_1 + 800)) -
-              *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec)) + *(int *)(param_1 + 0xfc) +
-              *(int *)(param_1 + 0x11c) + *(int *)(param_1 + 0x120),*(int *)(param_1 + 0xf0),iVar2,
-              *(int *)(self + 0xec),*(int *)(param_1 + 0xf4));
-    iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5488)),1);
-    *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
-    drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
-                        ((*(int *)(param_1 + 4) - *(int *)(param_1 + 0x6c)) -
-                        *(int *)(param_1 + 0x100)) + *(int *)(self + 0x5400) * 0xf,
-                        *(int *)(param_1 + 8) + *(int *)(self + 0x114),
+              ((gc->field_114 + gc->field_118 + *(int *)(param_1 + 800)) -
+              *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec)) + gfx->gfield_fc +
+              gfx->gfield_11c + gfx->gfield_120,gfx->gfield_f0,iVar2,
+              gc->field_ec,gfx->gfield_f4);
+    iVar2 = gfx->len((*(std::string *)(self + 0x5488)),1);
+    gc->field_114 = iVar2 / 2 + 0x14;
+    drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - gc->field_114,
+                        ((*(int *)(param_1 + 4) - gfx->gfield_6c) -
+                        gfx->gfield_100) + *(int *)(self + 0x5400) * 0xf,
+                        *(int *)(param_1 + 8) + gc->field_114,
                         *(int *)(param_1 + 4) + *(int *)(self + 0x5400) * 0xf,1);
   }
   else {
-    drawskewpoly_left(self,param_1,*(int *)(self + 0x5400) * -0x3c,*(int *)(param_1 + 0xe0) + -0x4b,
-                      *(int *)(self + 0x5400) * -0x3c + 0x1b8 + *(int *)(param_1 + 0xf8),
-                      *(int *)(param_1 + 0xe0) + -0x14);
-    if (-1 < *(int *)(self + 0x5748)) {
-      drawskewpoly_left(self,param_1,-0x1e,0x145,*(int *)param_1 + 0x1e,
-                        *(int *)(param_1 + 0x6c) + 0x14a);
-      iVar2 = *(int *)(param_1 + 0x6c);
-      iVar12 = *(int *)param_1;
-      iVar3 = ((graphicsclass *)(param_1))->len(std::string("DEL  END"),1);
+    drawskewpoly_left(self,param_1,*(int *)(self + 0x5400) * -0x3c,gfx->gfield_e0 + -0x4b,
+                      *(int *)(self + 0x5400) * -0x3c + 0x1b8 + gfx->gfield_f8,
+                      gfx->gfield_e0 + -0x14);
+    if (-1 < gc->field_5748) {
+      drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->gfield_0 + 0x1e,
+                        gfx->gfield_6c + 0x14a);
+      iVar2 = gfx->gfield_6c;
+      iVar12 = gfx->gfield_0;
+      iVar3 = gfx->len(std::string("DEL  END"),1);
       pgVar8 = param_1;
       drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                         iVar2 * 2 + 0x14a);
-      iVar2 = *(int *)(self + 0x5744);
+      iVar2 = gc->field_5744;
       if (iVar2 < 0x1b) {
         iVar2 = iVar2 * 0x1a;
-        if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+        if (help->glow_counter % 0x20 < 0x11) {
           drawbox(self,param_1,iVar2 + 0x1e,0x14a,iVar2 + 0x34,0x163,6,2);
         }
         else {
@@ -18842,7 +18845,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         }
       }
       else if (iVar2 == 0x1b) {
-        if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+        if (help->glow_counter % 0x20 < 0x11) {
           drawbox(self,param_1,0x271,0x168,0x2ad,0x181,6,2);
         }
         else {
@@ -18850,7 +18853,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         }
       }
       else if (iVar2 == 0x1c) {
-        if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
+        if (help->glow_counter % 0x20 < 0x11) {
           drawbox(self,param_1,0x2b5,0x168,0x2f1,0x181,6,2);
         }
         else {
@@ -18858,13 +18861,13 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         }
       }
     }
-    if ((self[0x5740] == (char)0x0) || (*(int *)(self + 0x5748) < 0)) {
-      iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5488)),1);
-      *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
-      drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
-      ((*(int *)(param_1 + 4) - *(int *)(param_1 + 0x6c)) -
-      *(int *)(param_1 + 0x100)) + *(int *)(self + 0x5400) * 0xf,
-      *(int *)(param_1 + 8) + *(int *)(self + 0x114),
+    if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
+      iVar2 = gfx->len((*(std::string *)(self + 0x5488)),1);
+      gc->field_114 = iVar2 / 2 + 0x14;
+      drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - gc->field_114,
+      ((*(int *)(param_1 + 4) - gfx->gfield_6c) -
+      gfx->gfield_100) + *(int *)(self + 0x5400) * 0xf,
+      *(int *)(param_1 + 8) + gc->field_114,
       *(int *)(param_1 + 4) + *(int *)(self + 0x5400) * 0xf,1);
     }
     else {
@@ -18875,15 +18878,15 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     }
   }
   param_1[0x29fc] = (char)0x0;
-  iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5468)),1);
-  *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x224);
+  iVar2 = gfx->len((*(std::string *)(self + 0x5468)),1);
+  gc->field_114 = iVar2 + *(int *)(param_1 + 0x224);
   drawskewpoly_center_button
             (self,param_1,
-             ((*(int *)param_1 - *(int *)(self + 0x114)) - *(int *)(param_1 + 0x144)) -
-             *(int *)(param_1 + 0x178),*(int *)(self + 0x5400) * -0xf,*(int *)param_1 + 0x28,
-             *(int *)(param_1 + 0x6c) + *(int *)(self + 0x5400) * -0xf,-1);
-  iVar2 = *(int *)(self + 0x5428);
-  *(int *)(self + 0x5424) = iVar2;
+             ((gfx->gfield_0 - gc->field_114) - gfx->gfield_144) -
+             gfx->gfield_178,*(int *)(self + 0x5400) * -0xf,gfx->gfield_0 + 0x28,
+             gfx->gfield_6c + *(int *)(self + 0x5400) * -0xf,-1);
+  iVar2 = gc->field_5428;
+  gc->field_5424 = iVar2;
   return;
 }
 
