@@ -1342,18 +1342,16 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
   }
   gc->field_542c = gc->field_5418 + gc->field_541c;
   if (0 < gc->enemy_count) {
-    enemy_ptr = param_1 + 0x154;
     enemy_idx = 0;
     do {
-      if (((*(int *)enemy_ptr < gc->visual_override_value) &&
-          (*(int *)(enemy_ptr + -4) < gc->start_divisor)) && (enemy_ptr[0xc] != (char)0x0)) {
+      if (((gc->enemies[enemy_idx].distance < gc->visual_override_value) &&
+          (gc->enemies[enemy_idx].field0 < gc->start_divisor)) && (gc->enemies[enemy_idx].active != (char)0x0)) {
         wave_base = gc->field_542c;
         num_sides = enemy_idx * 4;  // reused as quad_offset here, see decl comment
         d3se_draw3dquad(self, param_1, wave_base + num_sides,wave_base + 1 + num_sides,wave_base + 2 + num_sides,
                    wave_base + 3 + num_sides,(enemy_idx & 1) + 2);
       }
       enemy_idx = enemy_idx + 1;
-      enemy_ptr = enemy_ptr + 0x14;
     } while ((int)enemy_idx < gc->enemy_count);
   }
   return;
@@ -3401,18 +3399,12 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     }
   }
   int count = 10;
-  p = self;
+  int pi = 0;
   do {
-    *(int *)(p + 0x2888) = 0;
-    *(int *)(p + 0x28b0) = 0;
-    *(int *)(p + 0x28d8) = 0;
-    *(int *)(p + 0x2900) = 0;
-    *(int *)(p + 0x2928) = 0;
-    *(int *)(p + 0x2950) = 0;
-    *(int *)(p + 0x2978) = 0;
-    *(int *)(p + 0x29a0) = 0;
-    *(int *)(p + 0x29c8) = 0;
-    p = p + 4;
+    gfx->start_r[pi] = 0; gfx->start_g[pi] = 0; gfx->start_b[pi] = 0;
+    gfx->end_r[pi]   = 0; gfx->end_g[pi]   = 0; gfx->end_b[pi]   = 0;
+    gfx->light_r[pi] = 0; gfx->light_g[pi] = 0; gfx->light_b[pi] = 0;
+    pi = pi + 1;
     count = count - 1;
   } while (count != 0);
   gfx->attached = (char)0x1;

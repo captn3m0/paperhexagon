@@ -17362,7 +17362,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
 
         if (flash_state == 1) {
             int amt = visual_sweep_value;
-            if ((help[0x34] & 3) == 0) {
+            if ((((helpclass *)help)->glow_counter & 3) == 0) {
                 amt++;
                 visual_sweep_value = amt;
             }
@@ -17377,7 +17377,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
             }
         } else if (flash_state == 0x15) {
             int amt = visual_sweep_value;
-            if ((help[0x34] & 3) == 0) {
+            if ((((helpclass *)help)->glow_counter & 3) == 0) {
                 amt--;
                 visual_sweep_value = amt;
             }
@@ -17390,7 +17390,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
             }
         } else if (flash_state == 2) {
             int amt = visual_sweep_value;
-            if ((help[0x34] & 3) == 0) {
+            if ((((helpclass *)help)->glow_counter & 3) == 0) {
                 amt--;
                 visual_sweep_value = amt;
             }
@@ -17405,7 +17405,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
             }
         } else if (flash_state == 0x17) {
             int amt = visual_sweep_value;
-            if ((help[0x34] & 3) == 0) {
+            if ((((helpclass *)help)->glow_counter & 3) == 0) {
                 amt++;
                 visual_sweep_value = amt;
             }
