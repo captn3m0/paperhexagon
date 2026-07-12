@@ -2718,15 +2718,15 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
 {
   char *self = (char *)this;
   char *param_1 = (char *)&param_1_ref;
-  int uVar1;
-  bool bVar2;
+  int devicemode;     // deviceclass::devicemode (0xa0), stashed but unused for branching
+  bool square;        // true when the custom (mode==6) resolution is square (w==h)
   double dVar3;
-  long lVar4;
-  char *pgVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
-  double dVar9;
+  long i;             // loop index, reused across the fill loops below
+  char *p;            // walks byte offset i*4 across the 9 parallel palette arrays
+  int mode;           // deviceclass::deviceparam (0xa4): selects a resolution profile
+  int sharedval;      // scale-derived pixel value reused at a few UI offsets (mode==6)
+  int tmp;            // short-lived scratch int for pixel casts (mode==6 tail section)
+  double scale;       // mode==6: reference-height-normalized scale factor
   double dVar10;
   double dVar11;
   double dVar12;
@@ -2734,37 +2734,37 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   double dVar14;
   double dVar15;
   double dVar16;
-  double dVar17;
+  double half;        // mode==6: stable 0.5 constant (DAT_00788130) reused throughout
   double dVar18;
   double dVar19;
   double dVar20;
-  
-  uVar1 = *(int *)(param_1 + 0xa0);
-  iVar6 = *(int *)(param_1 + 0xa4);
+
+  devicemode = *(int *)(param_1 + 0xa0);
+  mode = *(int *)(param_1 + 0xa4);
   *(int *)(self + 0x44) = 0;
   *(int *)(self + 0x48) = 0;
   *(int *)(self + 0x4c) = 0;
   *(int *)(self + 0x50) = 0;
-  *(int *)(self + 0x2a00) = uVar1;
-  *(int *)(self + 0x2a04) = iVar6;
-  lVar4 = 0;
+  *(int *)(self + 0x2a00) = devicemode;
+  *(int *)(self + 0x2a04) = mode;
+  i = 0;
   *(int *)(self + 0x54) = 0;
   do {
-    *(int *)(self + lVar4 + 0x6c) = 0;
-    lVar4 = lVar4 + 4;
-  } while (lVar4 != 400);
-  lVar4 = 0;
+    *(int *)(self + i + 0x6c) = 0;
+    i = i + 4;
+  } while (i != 400);
+  i = 0;
   do {
-    *(int *)(self + lVar4 * 4 + 0x1fc) = (int)lVar4;
-    lVar4 = lVar4 + 1;
-  } while (lVar4 != 1000);
-  lVar4 = 0;
+    *(int *)(self + i * 4 + 0x1fc) = (int)i;
+    i = i + 1;
+  } while (i != 1000);
+  i = 0;
   do {
-    *(int *)(self + lVar4 * 4 + 0x119c) = (int)lVar4;
+    *(int *)(self + i * 4 + 0x119c) = (int)i;
     dVar16 = DAT_00788320;
-    lVar4 = lVar4 + 1;
-  } while (lVar4 != 1000);
-  if (iVar6 == 0) {
+    i = i + 1;
+  } while (i != 1000);
+  if (mode == 0) {
     *(int *)self = 0x300;
     *(int *)(self + 4) = 0x1e0;
     *(int *)(self + 8) = 0x180;
@@ -2847,7 +2847,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 0x17c) = 0;
     *(int *)(self + 0x180) = 0x80;
   }
-  else if (iVar6 == 1) {
+  else if (mode == 1) {
     *(int *)self = 0x1e0;
     *(int *)(self + 4) = 0x140;
     *(int *)(self + 8) = 0xf0;
@@ -2930,7 +2930,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 0x17c) = 5;
     *(int *)(self + 0x180) = 0x40;
   }
-  else if (iVar6 == 2) {
+  else if (mode == 2) {
     *(int *)self = 0x3c0;
     *(int *)(self + 4) = 0x280;
     *(int *)(self + 8) = 0x1e0;
@@ -3013,7 +3013,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 0x17c) = 0;
     *(int *)(self + 0x180) = 0x80;
   }
-  else if (iVar6 == 5) {
+  else if (mode == 5) {
     *(int *)self = 0x238;
     *(int *)(self + 4) = 0x140;
     *(int *)(self + 8) = 0x11c;
@@ -3096,7 +3096,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 0x17c) = 5;
     *(int *)(self + 0x180) = 0x80;
   }
-  else if (iVar6 == 3) {
+  else if (mode == 3) {
     *(int *)self = 0x400;
     *(int *)(self + 4) = 0x300;
     *(int *)(self + 8) = 0x200;
@@ -3179,228 +3179,232 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     *(int *)(self + 0x17c) = 0;
     *(int *)(self + 0x180) = 0x80;
   }
-  else if (iVar6 == 6) {
-    iVar6 = *(int *)(param_1 + 0xac);
-    iVar8 = *(int *)(param_1 + 0xa8);
-    if (iVar6 == iVar8) {
-      *(int *)self = iVar6;
-      dVar17 = DAT_00788130;
-      iVar8 = iVar6 * 0x15;
-      *(int *)(self + 0x10) = iVar6;
-      *(int *)(self + 0x14) = iVar6;
-      bVar2 = true;
-      if (iVar8 < 0) {
-        iVar8 = iVar8 + 0x1f;
+  else if (mode == 6) {
+    // custom/auto resolution: derive the whole layout from the device's
+    // actual width/height (0xa8/0xac) instead of a canned profile.
+    int devh = *(int *)(param_1 + 0xac);
+    int devw = *(int *)(param_1 + 0xa8);
+    if (devh == devw) {
+      *(int *)self = devh;
+      half = DAT_00788130;
+      int adj = devh * 0x15;
+      *(int *)(self + 0x10) = devh;
+      *(int *)(self + 0x14) = devh;
+      square = true;
+      if (adj < 0) {
+        adj = adj + 0x1f;
       }
-      *(int *)(self + 4) = iVar8 >> 5;
-      dVar9 = (double)(iVar8 >> 5) / dVar16;
-      *(int *)(self + 8) = (int)((double)iVar6 * dVar17);
-      *(int *)(self + 0xc) = (int)((double)iVar6 * dVar17);
-      *(double *)(self + 0x2a20) = dVar9;
+      *(int *)(self + 4) = adj >> 5;
+      scale = (double)(adj >> 5) / dVar16;
+      *(int *)(self + 8) = (int)((double)devh * half);
+      *(int *)(self + 0xc) = (int)((double)devh * half);
+      *(double *)(self + 0x2a20) = scale;
     }
     else {
-      *(int *)self = iVar8;
-      *(int *)(self + 4) = iVar6;
-      dVar17 = DAT_00788130;
-      *(int *)(self + 0x10) = iVar8;
+      *(int *)self = devw;
+      *(int *)(self + 4) = devh;
+      half = DAT_00788130;
+      *(int *)(self + 0x10) = devw;
       dVar16 = DAT_00788320;
-      *(int *)(self + 0x14) = iVar6;
-      bVar2 = false;
-      dVar9 = (double)iVar6 / dVar16;
-      *(int *)(self + 8) = (int)((double)iVar8 * dVar17);
-      *(double *)(self + 0x2a20) = dVar9;
-      *(int *)(self + 0xc) = (int)((double)iVar6 * dVar17);
+      *(int *)(self + 0x14) = devh;
+      square = false;
+      scale = (double)devh / dVar16;
+      *(int *)(self + 8) = (int)((double)devw * half);
+      *(double *)(self + 0x2a20) = scale;
+      *(int *)(self + 0xc) = (int)((double)devh * half);
     }
     dVar10 = DAT_007881e8;
     dVar3 = DAT_007881e0;
     dVar12 = DAT_00788198;
-    dVar20 = DAT_007881b8 * dVar9;
-    dVar18 = DAT_007881a0 * dVar9 * DAT_00788198;
-    *(int *)(self + 0x44) = (int)(DAT_00788190 * dVar9 * DAT_00788198);
-    dVar19 = DAT_007881a8 * dVar9;
+    dVar20 = DAT_007881b8 * scale;
+    dVar18 = DAT_007881a0 * scale * DAT_00788198;
+    *(int *)(self + 0x44) = (int)(DAT_00788190 * scale * DAT_00788198);
+    dVar19 = DAT_007881a8 * scale;
     *(int *)(self + 0x48) = (int)dVar18;
-    dVar18 = DAT_007881b0 * dVar9;
+    dVar18 = DAT_007881b0 * scale;
     *(int *)(self + 0x4c) = (int)(dVar19 * dVar12);
     *(int *)(self + 0x50) = (int)(dVar18 * dVar12);
-    dVar18 = DAT_007881c0 * dVar9;
+    dVar18 = DAT_007881c0 * scale;
     *(int *)(self + 0x54) = (int)(dVar12 * dVar20);
-    dVar12 = DAT_007881c8 * dVar9;
+    dVar12 = DAT_007881c8 * scale;
     *(int *)(self + 0x6c) = (int)dVar18;
-    dVar18 = DAT_007881d0 * dVar9;
+    dVar18 = DAT_007881d0 * scale;
     *(int *)(self + 0x70) = (int)dVar12;
-    dVar12 = DAT_007881d8 * dVar9;
+    dVar12 = DAT_007881d8 * scale;
     *(int *)(self + 0x74) = (int)dVar18;
     *(int *)(self + 0x78) = (int)dVar12;
     *(int *)(self + 0x8c) = (int)dVar12;
-    iVar8 = (int)(dVar9 * dVar10);
-    dVar13 = DAT_007881f0 * dVar9;
-    *(int *)(self + 0x7c) = (int)(dVar9 * dVar3);
-    dVar12 = DAT_007881f8 * dVar9;
-    *(int *)(self + 0x80) = iVar8;
-    iVar7 = (int)dVar12;
-    dVar12 = DAT_00788200 * dVar9;
+    tmp = (int)(scale * dVar10);
+    dVar13 = DAT_007881f0 * scale;
+    *(int *)(self + 0x7c) = (int)(scale * dVar3);
+    dVar12 = DAT_007881f8 * scale;
+    *(int *)(self + 0x80) = tmp;
+    sharedval = (int)dVar12;
+    dVar12 = DAT_00788200 * scale;
     *(int *)(self + 0x84) = (int)dVar13;
-    dVar18 = DAT_00788208 * dVar9;
-    *(int *)(self + 0x88) = iVar7;
-    dVar19 = DAT_00788210 * dVar9;
+    dVar18 = DAT_00788208 * scale;
+    *(int *)(self + 0x88) = sharedval;
+    dVar19 = DAT_00788210 * scale;
     *(int *)(self + 0x90) = (int)dVar12;
     *(int *)(self + 0x98) = (int)dVar18;
-    *(int *)(self + 0x94) = (int)dVar9;
+    *(int *)(self + 0x94) = (int)scale;
     *(int *)(self + 0x9c) = (int)dVar19;
     dVar12 = DAT_00788218;
-    *(int *)(self + 0xb4) = iVar8;
+    *(int *)(self + 0xb4) = tmp;
     dVar18 = DAT_00788248;
-    *(int *)(self + 0xd0) = iVar7;
+    *(int *)(self + 0xd0) = sharedval;
     dVar11 = DAT_00788270;
     dVar19 = DAT_00788250;
-    dVar14 = DAT_00788220 * dVar9;
-    *(int *)(self + 0xa0) = (int)(dVar12 * dVar9);
-    dVar12 = DAT_00788228 * dVar9;
+    dVar14 = DAT_00788220 * scale;
+    *(int *)(self + 0xa0) = (int)(dVar12 * scale);
+    dVar12 = DAT_00788228 * scale;
     *(int *)(self + 0xa4) = (int)dVar14;
-    dVar14 = DAT_00788230 * dVar9;
+    dVar14 = DAT_00788230 * scale;
     *(int *)(self + 0xa8) = (int)dVar12;
-    dVar12 = DAT_00788238 * dVar9;
+    dVar12 = DAT_00788238 * scale;
     *(int *)(self + 0xac) = (int)dVar14;
-    dVar14 = DAT_00788240 * dVar9;
+    dVar14 = DAT_00788240 * scale;
     *(int *)(self + 0xb0) = (int)dVar12;
     *(int *)(self + 0xb8) = (int)dVar14;
-    *(int *)(self + 0xbc) = (int)(dVar9 * dVar18);
-    dVar12 = DAT_00788258 * dVar9;
-    *(int *)(self + 0xc0) = (int)(dVar9 * dVar19);
-    dVar14 = DAT_00788260 * dVar9;
+    *(int *)(self + 0xbc) = (int)(scale * dVar18);
+    dVar12 = DAT_00788258 * scale;
+    *(int *)(self + 0xc0) = (int)(scale * dVar19);
+    dVar14 = DAT_00788260 * scale;
     *(int *)(self + 0xc4) = (int)dVar12;
-    dVar12 = DAT_00788268 * dVar9;
+    dVar12 = DAT_00788268 * scale;
     *(int *)(self + 200) = (int)dVar14;
     *(int *)(self + 0xcc) = (int)dVar20;
     *(int *)(self + 0xd4) = (int)dVar12;
-    dVar14 = DAT_00788278 * dVar9;
-    dVar12 = DAT_00788280 * dVar9;
-    *(int *)(self + 0xd8) = (int)(dVar9 * dVar11);
-    dVar20 = DAT_00788288 * dVar9;
+    dVar14 = DAT_00788278 * scale;
+    dVar12 = DAT_00788280 * scale;
+    *(int *)(self + 0xd8) = (int)(scale * dVar11);
+    dVar20 = DAT_00788288 * scale;
     *(int *)(self + 0xdc) = (int)dVar14;
     *(int *)(self + 0xe0) = (int)dVar12;
-    dVar12 = DAT_00788290 * dVar9;
+    dVar12 = DAT_00788290 * scale;
     *(int *)(self + 0xe4) = (int)dVar20;
     *(int *)(self + 0xe8) = (int)dVar12;
     dVar12 = DAT_00788298;
     *(int *)(self + 0xf4) = (int)dVar13;
     *(int *)(self + 0x110) = (int)dVar14;
-    *(int *)(self + 0x134) = (int)dVar9;
+    *(int *)(self + 0x134) = (int)scale;
     dVar13 = DAT_007882d8;
-    dVar14 = DAT_007882a0 * dVar9;
-    *(int *)(self + 0xec) = (int)(dVar12 * dVar9);
-    iVar8 = (int)(dVar9 * 0.0);
-    dVar12 = DAT_007880b8 * dVar9;
+    dVar14 = DAT_007882a0 * scale;
+    *(int *)(self + 0xec) = (int)(dVar12 * scale);
+    tmp = (int)(scale * 0.0);
+    dVar12 = DAT_007880b8 * scale;
     *(int *)(self + 0xf0) = (int)dVar14;
-    dVar14 = DAT_007882a8 * dVar9;
-    *(int *)(self + 0xf8) = iVar8;
-    *(int *)(self + 0xfc) = iVar8;
-    *(int *)(self + 0x104) = iVar8;
-    *(int *)(self + 0x118) = iVar8;
-    *(int *)(self + 0x11c) = iVar8;
-    *(int *)(self + 0x120) = iVar8;
-    *(int *)(self + 0x140) = iVar8;
-    dVar20 = DAT_007882b0 * dVar9;
+    dVar14 = DAT_007882a8 * scale;
+    *(int *)(self + 0xf8) = tmp;
+    *(int *)(self + 0xfc) = tmp;
+    *(int *)(self + 0x104) = tmp;
+    *(int *)(self + 0x118) = tmp;
+    *(int *)(self + 0x11c) = tmp;
+    *(int *)(self + 0x120) = tmp;
+    *(int *)(self + 0x140) = tmp;
+    dVar20 = DAT_007882b0 * scale;
     *(int *)(self + 0x100) = (int)dVar12;
     *(int *)(self + 0x124) = (int)dVar12;
     *(int *)(self + 0x108) = (int)dVar14;
-    dVar12 = DAT_007882b8 * dVar9;
+    dVar12 = DAT_007882b8 * scale;
     *(int *)(self + 0x10c) = (int)dVar20;
-    dVar14 = DAT_007882c0 * dVar9;
+    dVar14 = DAT_007882c0 * scale;
     *(int *)(self + 0x114) = (int)dVar12;
-    *(int *)(self + 0x128) = (int)(dVar9 + dVar9);
-    *(int *)(self + 300) = (int)(dVar9 + dVar9);
-    dVar12 = DAT_007882c8 * dVar9;
-    dVar15 = DAT_007882d0 * dVar9;
+    *(int *)(self + 0x128) = (int)(scale + scale);
+    *(int *)(self + 300) = (int)(scale + scale);
+    dVar12 = DAT_007882c8 * scale;
+    dVar15 = DAT_007882d0 * scale;
     *(int *)(self + 0x130) = (int)dVar14;
     *(int *)(self + 0x138) = (int)dVar12;
     *(int *)(self + 0x13c) = (int)dVar15;
-    *(int *)(self + 0x144) = (int)(dVar9 * dVar13);
+    *(int *)(self + 0x144) = (int)(scale * dVar13);
     dVar14 = DAT_007882e8;
     dVar12 = DAT_007882e0;
-    if (bVar2) {
-      *(int *)(self + 0x14c) = iVar7;
+    if (square) {
+      *(int *)(self + 0x14c) = sharedval;
       *(int *)(self + 0x150) = (int)dVar20;
-      *(int *)(self + 0x148) = (int)(dVar9 * dVar12);
+      *(int *)(self + 0x148) = (int)(scale * dVar12);
     }
     else {
-      *(int *)(self + 0x148) = iVar7;
+      *(int *)(self + 0x148) = sharedval;
       dVar12 = DAT_007882e0;
-      dVar20 = dVar9 * DAT_007882f0;
-      *(int *)(self + 0x14c) = (int)(dVar14 * dVar9);
+      dVar20 = scale * DAT_007882f0;
+      *(int *)(self + 0x14c) = (int)(dVar14 * scale);
       *(int *)(self + 0x150) = (int)dVar20;
     }
     dVar14 = DAT_00788300;
-    dVar9 = *(double *)(self + 0x2a20);
-    dVar20 = DAT_007882f8 * dVar9;
-    iVar8 = (int)(dVar10 * dVar9);
-    *(int *)(self + 0x158) = (int)(dVar12 * dVar9);
-    *(int *)(self + 0x154) = iVar8;
-    *(int *)(self + 0x164) = iVar8;
+    scale = *(double *)(self + 0x2a20);   // reload; same value stored at 0x2a20 above
+    dVar20 = DAT_007882f8 * scale;
+    tmp = (int)(dVar10 * scale);
+    *(int *)(self + 0x158) = (int)(dVar12 * scale);
+    *(int *)(self + 0x154) = tmp;
+    *(int *)(self + 0x164) = tmp;
     dVar12 = DAT_00788308;
-    iVar8 = (int)(dVar13 * dVar9);
+    tmp = (int)(dVar13 * scale);
     *(int *)(self + 0x15c) = (int)dVar20;
-    *(int *)(self + 0x168) = iVar8;
-    *(int *)(self + 0x178) = iVar8;
-    *(int *)(self + 0x160) = (int)(dVar18 * dVar9);
-    *(int *)(self + 0x17c) = (int)(dVar9 * 0.0);
-    *(int *)(self + 0x16c) = (int)(dVar9 * dVar14);
-    *(int *)(self + 0x170) = (int)(dVar9 * dVar12);
-    dVar10 = DAT_00788310 * dVar9;
-    *(int *)(self + 0x174) = (int)(dVar9 * dVar19);
+    *(int *)(self + 0x168) = tmp;
+    *(int *)(self + 0x178) = tmp;
+    *(int *)(self + 0x160) = (int)(dVar18 * scale);
+    *(int *)(self + 0x17c) = (int)(scale * 0.0);
+    *(int *)(self + 0x16c) = (int)(scale * dVar14);
+    *(int *)(self + 0x170) = (int)(scale * dVar12);
+    dVar10 = DAT_00788310 * scale;
+    *(int *)(self + 0x174) = (int)(scale * dVar19);
     *(int *)(self + 0x180) = (int)dVar10;
-    lVar4 = 0;
+    i = 0;
     do {
-      *(int *)(self + lVar4 * 4 + 0x1fc) = (int)((double)(int)lVar4 * dVar9);
-      lVar4 = lVar4 + 1;
-    } while (lVar4 != 1000);
-    dVar9 = (double)*(int *)(param_1 + 0xa8) / DAT_00788318;
-    lVar4 = 0;
+      *(int *)(self + i * 4 + 0x1fc) = (int)((double)(int)i * scale);
+      i = i + 1;
+    } while (i != 1000);
+    // reassigned for a second, width-normalized scale used only by the next table
+    double wscale = (double)*(int *)(param_1 + 0xa8) / DAT_00788318;
+    i = 0;
     do {
-      *(int *)(self + lVar4 * 4 + 0x119c) = (int)((double)(int)lVar4 * dVar9);
-      lVar4 = lVar4 + 1;
-    } while (lVar4 != 1000);
-    if (bVar2) {
-      *(int *)(self + 4) = iVar6;
-      dVar16 = (double)iVar6 / dVar16;
+      *(int *)(self + i * 4 + 0x119c) = (int)((double)(int)i * wscale);
+      i = i + 1;
+    } while (i != 1000);
+    if (square) {
+      *(int *)(self + 4) = devh;
+      dVar16 = (double)devh / dVar16;
       dVar11 = dVar11 * dVar16;
       *(int *)(self + 0x74) = (int)((double)*(int *)(self + 0x74) + dVar11);
       *(int *)(self + 0x78) = (int)((double)*(int *)(self + 0x78) + dVar11);
-      dVar9 = DAT_00788328 * dVar16;
+      // uniform pixel bump applied to several offsets below (square-mode only)
+      double bump = DAT_00788328 * dVar16;
       *(int *)(self + 0x7c) = (int)(dVar3 * dVar16);
-      *(int *)(self + 0xd0) = (int)((double)*(int *)(self + 0xd0) + dVar9);
-      *(int *)(self + 0xd4) = (int)((double)*(int *)(self + 0xd4) + dVar9);
-      *(int *)(self + 0xdc) = (int)((double)*(int *)(self + 0xdc) + dVar9);
-      *(int *)(self + 0xe0) = (int)((double)*(int *)(self + 0xe0) + dVar9);
-      *(int *)(self + 0xe4) = (int)((double)*(int *)(self + 0xe4) + dVar9);
-      *(int *)(self + 0xe8) = (int)((double)*(int *)(self + 0xe8) + dVar9);
-      *(int *)(self + 0xec) = (int)((double)*(int *)(self + 0xec) + dVar9);
-      *(int *)(self + 0xf0) = (int)((double)*(int *)(self + 0xf0) + dVar9);
-      *(int *)(self + 0x108) = (int)((double)*(int *)(self + 0x108) + dVar9);
-      *(int *)(self + 0x10c) = (int)((double)*(int *)(self + 0x10c) + dVar9);
-      *(int *)(self + 0x110) = (int)((double)*(int *)(self + 0x110) + dVar9);
+      *(int *)(self + 0xd0) = (int)((double)*(int *)(self + 0xd0) + bump);
+      *(int *)(self + 0xd4) = (int)((double)*(int *)(self + 0xd4) + bump);
+      *(int *)(self + 0xdc) = (int)((double)*(int *)(self + 0xdc) + bump);
+      *(int *)(self + 0xe0) = (int)((double)*(int *)(self + 0xe0) + bump);
+      *(int *)(self + 0xe4) = (int)((double)*(int *)(self + 0xe4) + bump);
+      *(int *)(self + 0xe8) = (int)((double)*(int *)(self + 0xe8) + bump);
+      *(int *)(self + 0xec) = (int)((double)*(int *)(self + 0xec) + bump);
+      *(int *)(self + 0xf0) = (int)((double)*(int *)(self + 0xf0) + bump);
+      *(int *)(self + 0x108) = (int)((double)*(int *)(self + 0x108) + bump);
+      *(int *)(self + 0x10c) = (int)((double)*(int *)(self + 0x10c) + bump);
+      *(int *)(self + 0x110) = (int)((double)*(int *)(self + 0x110) + bump);
       *(int *)(self + 0x16c) = (int)(dVar14 * dVar16);
       *(int *)(self + 0x170) = (int)(dVar12 * dVar16);
       *(int *)(self + 0x174) = (int)(dVar19 * dVar16);
-      *(int *)(self + 0xc) = (int)(dVar17 * (double)iVar6);
-      *(int *)(self + 0x14) = iVar6;
+      *(int *)(self + 0xc) = (int)(half * (double)devh);
+      *(int *)(self + 0x14) = devh;
     }
   }
-  iVar6 = 10;
-  pgVar5 = self;
+  int count = 10;
+  p = self;
   do {
-    *(int *)(pgVar5 + 0x2888) = 0;
-    *(int *)(pgVar5 + 0x28b0) = 0;
-    *(int *)(pgVar5 + 0x28d8) = 0;
-    *(int *)(pgVar5 + 0x2900) = 0;
-    *(int *)(pgVar5 + 0x2928) = 0;
-    *(int *)(pgVar5 + 0x2950) = 0;
-    *(int *)(pgVar5 + 0x2978) = 0;
-    *(int *)(pgVar5 + 0x29a0) = 0;
-    *(int *)(pgVar5 + 0x29c8) = 0;
-    pgVar5 = pgVar5 + 4;
-    iVar6 = iVar6 + -1;
-  } while (iVar6 != 0);
+    *(int *)(p + 0x2888) = 0;
+    *(int *)(p + 0x28b0) = 0;
+    *(int *)(p + 0x28d8) = 0;
+    *(int *)(p + 0x2900) = 0;
+    *(int *)(p + 0x2928) = 0;
+    *(int *)(p + 0x2950) = 0;
+    *(int *)(p + 0x2978) = 0;
+    *(int *)(p + 0x29a0) = 0;
+    *(int *)(p + 0x29c8) = 0;
+    p = p + 4;
+    count = count - 1;
+  } while (count != 0);
   self[0x2884] = (char)0x1;
   return;
 }
