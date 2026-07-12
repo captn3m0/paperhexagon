@@ -132,7 +132,7 @@ public:
     int  field_53f8;                      // 0x53f8  (-1-menu sub-state)
     char _pg1[0x5404 - 0x53fc];           // 0x53fc
     int  field_5404;                      // 0x5404
-    char _pg2[0x540c - 0x5408];           // 0x5408
+    int  field_5408;                      // 0x5408
     int  field_540c;                      // 0x540c
     char hyperflag;                       // 0x5410
     char _ph[0x5414 - 0x5411];            // 0x5411
@@ -156,7 +156,8 @@ public:
     char field_550c;                      // 0x550c  (initfov mode-6 flag)
     char _p_550d[0x5518 - 0x550d];
     int  tutorialflag;                    // 0x5518  (VARIABLES:tutorialflag)
-    char _p_551c[0x5524 - 0x551c];
+    int  field_551c;                      // 0x551c
+    char _p_5520[0x5524 - 0x5520];        // 0x5520
     int  field_5524;                      // 0x5524
     char _p_5528[0x5530 - 0x5528];
     double field_5530;                    // 0x5530

@@ -1,39 +1,34 @@
 
 void gameclass::winlevel()
-
 {
-  char *self = reinterpret_cast<char *>(this);
-  int iVar1;
-  long lVar2;
-  
-  iVar1 = *(int *)(self + 0x53bc);
-  *(int *)(self + 0x114) = 0;
-  if (self[0x5410] == (char)0x0) {
-    lVar2 = (long)iVar1 + 0x14f0;
-    if (*(int *)(self + lVar2 * 4 + 8) == 0) {
-      *(int *)(self + lVar2 * 4 + 8) = 1;
-      *(int *)(self + 0x551c) = 1;
-      *(int *)(self + 0x5524) = iVar1;
-      if (iVar1 == 2) {
-        *(int *)(self + 0x551c) = 2;
-        *(int *)(self + 0x5408) = 1;
+  int stage = curstage;                        // 0x53bc
+  field_114 = 0;
+  if (hyperflag == 0) {                        // 0x5410
+    // self + (stage + 0x14f0)*4 + 8  ==  compl_a[stage]  (0x53c8)
+    if (compl_a[stage] == 0) {
+      compl_a[stage] = 1;
+      field_551c = 1;
+      field_5524 = stage;
+      if (stage == 2) {
+        field_551c = 2;
+        field_5408 = 1;
       }
     }
   }
   else {
-    lVar2 = (long)iVar1 + 0x14f8;
-    if (*(int *)(self + lVar2 * 4) == 0) {
-      *(int *)(self + lVar2 * 4) = 1;
-      *(int *)(self + 0x551c) = 1;
-      *(int *)(self + 0x5524) = iVar1;
-      if (iVar1 == 2) {
-        *(int *)(self + 0x551c) = 3;
-        reinterpret_cast<gameclass *>(self)->savescore();
+    // self + (stage + 0x14f8)*4  ==  compl_b[stage]  (0x53e0)
+    if (compl_b[stage] == 0) {
+      compl_b[stage] = 1;
+      field_551c = 1;
+      field_5524 = stage;
+      if (stage == 2) {
+        field_551c = 3;
+        savescore();
         return;
       }
     }
   }
-  reinterpret_cast<gameclass *>(self)->savescore();
+  savescore();
   return;
 }
 

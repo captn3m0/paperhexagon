@@ -16,7 +16,7 @@ std::string gameclass::getcurrent(helpclass &h) {
 
 std::string gameclass::getbest(helpclass &h) {
     // besttimes[3] in hyper/arcade mode (flag @ 0x5410), besttimes[0] otherwise
-    int idx = reinterpret_cast<char *>(this)[0x5410] != 0 ? 3 : 0;
+    int idx = hyperflag != 0 ? 3 : 0;
     return converttotimer(besttimes[idx], h);
 }
 

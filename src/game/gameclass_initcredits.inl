@@ -1,8 +1,6 @@
 // Populate the credits list (std::vector<std::string> @0x5550) with the
 // contributor names shown on the credits screen.
 void gameclass::initcredits() {
-    std::vector<std::string> &credits =
-        *reinterpret_cast<std::vector<std::string> *>(reinterpret_cast<char *>(this) + 0x5550);
     credits.push_back("ADAM SALTSMAN");
     credits.push_back("ALAN HAZELDEN");
     credits.push_back("ANDI MCCLURE");
@@ -26,6 +24,6 @@ void gameclass::initcredits() {
     credits.push_back("SOPHIE HOULDEN");
     credits.push_back("STEPHEN LAVELLE");
     // The original increments a credit counter @0x5568 once per push_back.
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5568) =
+    field_5568 =
         static_cast<int>(credits.size());
 }
