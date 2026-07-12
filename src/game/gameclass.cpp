@@ -17014,12 +17014,12 @@ void gameclass::addenemy(int p1, int p2, int p3, int p4) {
         }
     }
 
-    enemyclass &e = enemies[slot_index];
-    e.field0 = p1;
-    e.distance = p2 + 4000;
-    e.width = p3;
-    e.fieldc = p4;
-    e.active = 1;
+    enemyclass &enemy = enemies[slot_index];
+    enemy.field0 = p1;
+    enemy.distance = p2 + 4000;
+    enemy.width = p3;
+    enemy.fieldc = p4;
+    enemy.active = 1;
 }
 
 void gameclass::cleanup() {
@@ -17042,11 +17042,11 @@ void gameclass::cleanup() {
 }
 
 void gameclass::seekangle(int target) {
-    int a = seekangle_cur;
-    if (a < target)
-        seekangle_cur = a + 1;
-    else if (a > target)
-        seekangle_cur = a - 1;
+    int cur_angle = seekangle_cur;
+    if (cur_angle < target)
+        seekangle_cur = cur_angle + 1;
+    else if (cur_angle > target)
+        seekangle_cur = cur_angle - 1;
 }
 
 void gameclass::otisrotate() {
