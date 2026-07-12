@@ -4972,7 +4972,13 @@ LAB_0041b383:
             pgVar5 = &enemies[lVar9];
             pgVar5->field0 = iVar1;
           }
-          goto LAB_0041b389;
+          pgVar5->distance = 4000;
+          pgVar5->width = 200;
+          pgVar5->fieldc = 0;
+          pgVar5->active = 1;
+          wave_delay = 0x3c;
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
         }
         if (param_1 == 0x1f6) {
           fVar11 = (float)ofRandom(3.0f);
@@ -16415,7 +16421,13 @@ LAB_0042a98c:
           }
           pgVar5 = &enemies[(long)iVar1];
           pgVar5->field0 = 5;
-          goto LAB_0041b389;
+          pgVar5->distance = 4000;
+          pgVar5->width = 200;
+          pgVar5->fieldc = 0;
+          pgVar5->active = 1;
+          wave_delay = 0x3c;
+          wave_delay = (wave_delay * 0x14) / field_2878;
+          return;
         }
         if (iVar2 == 0) {
           enemy_count = 1;
@@ -16559,7 +16571,6 @@ LAB_0042ae6c:
     pgVar5 = &enemies[(long)iVar1];
     pgVar5->field0 = 5;
   }
-LAB_0041b389:
   pgVar5->distance = 4000;
   pgVar5->width = 200;
   pgVar5->fieldc = 0;
@@ -18145,7 +18156,10 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   if ((*(int *)(self + 0xe4) < 2) || (*(int *)(self + 0xf0) < 300)) {
     iVar12 = *(int *)(self + 0x53bc);
     if (iVar12 < 0) {
-      if (iVar12 != -2) goto LAB_00436938;
+      if (iVar12 != -2) {
+        *(int *)(self + 0x5424) = iVar2;
+        return;
+      }
       if (self[0x5740] == (char)0x0) {
         iVar2 = *(int *)(param_1 + 0x6c);
         iVar12 = *(int *)(self + 0x5544);
@@ -18226,7 +18240,8 @@ LAB_0043808c:
                               *(int *)(param_1 + 0x78),1);
           *(int *)(self + 0x118) = 1;
           iVar2 = *(int *)(self + 0x5428);
-          goto LAB_00436938;
+          *(int *)(self + 0x5424) = iVar2;
+          return;
         }
         drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
                             *(int *)(param_1 + 0x78),1);
@@ -18264,7 +18279,8 @@ LAB_004379af:
       drawrightbutton(self,param_1,(*(int *)param_1 + -0x50) - *(int *)(param_1 + 0x70),
                       *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
       iVar2 = *(int *)(self + 0x5428);
-      goto LAB_00436938;
+      *(int *)(self + 0x5424) = iVar2;
+      return;
     }
     if (*(int *)(self + 0x28cc) < 1) {
       if (*(int *)(self + 0x28c8) < 1) {
@@ -18391,7 +18407,8 @@ LAB_004379af:
                 (iVar2 - *(int *)(param_1 + 0xa4)) - *(int *)(self + 0x114),
                 *(int *)(param_1 + 0xb4) + 2,iVar2,*(int *)(param_1 + 0xb4) + 2,iVar2,0);
     iVar2 = *(int *)(self + 0x5428);
-    goto LAB_00436938;
+    *(int *)(self + 0x5424) = iVar2;
+    return;
   }
   iVar12 = *(int *)(self + 0x53bc);
   if (iVar12 == -1) {
@@ -18529,7 +18546,8 @@ LAB_00437a27:
           drawlevel(self,param_1,*(int *)(param_1 + 0x1ae8),iVar2 + *(int *)(param_1 + 0x61c),5,
                     (*(int *)(self + 0xec) * 2) % 0x168,*(int *)(param_1 + 0x238));
           iVar2 = *(int *)(self + 0x5428);
-          goto LAB_00436938;
+          *(int *)(self + 0x5424) = iVar2;
+          return;
         }
         if (iVar12 == 6) {
           iVar2 = *(int *)param_1;
@@ -18542,7 +18560,10 @@ LAB_00437a27:
         else {
           if (iVar12 != 7) {
             if (iVar12 != 8) {
-              if (iVar12 != 9) goto LAB_00436938;
+              if (iVar12 != 9) {
+                *(int *)(self + 0x5424) = iVar2;
+                return;
+              }
               drawskewpoly_left(self,param_1,-0x1e,0x145,*(int *)param_1 + 0x1e,
                                 *(int *)(param_1 + 0x6c) + 0x14a);
               iVar2 = *(int *)(param_1 + 0x6c);
@@ -18562,7 +18583,8 @@ LAB_00437a27:
                   drawbox(self,param_1,iVar2 + 0x1c,0x148,iVar2 + 0x36,0x165,6,2);
                   iVar2 = *(int *)(self + 0x5428);
                 }
-                goto LAB_00436938;
+                *(int *)(self + 0x5424) = iVar2;
+                return;
               }
               if (iVar2 == 0x1b) {
                 if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
@@ -18573,7 +18595,8 @@ LAB_00437a27:
                   drawbox(self,param_1,0x26f,0x166,0x2af,0x183,6,2);
                   iVar2 = *(int *)(self + 0x5428);
                 }
-                goto LAB_00436938;
+                *(int *)(self + 0x5424) = iVar2;
+                return;
               }
               if (iVar2 == 0x1c) {
                 if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
@@ -18584,7 +18607,8 @@ LAB_00437a27:
                   drawbox(self,param_1,0x2b3,0x166,0x2f3,0x183,6,2);
                   iVar2 = *(int *)(self + 0x5428);
                 }
-                goto LAB_00436938;
+                *(int *)(self + 0x5424) = iVar2;
+                return;
               }
               goto LAB_004368c5;
             }
@@ -18615,9 +18639,13 @@ LAB_00437a27:
     }
 LAB_004368c5:
     iVar2 = *(int *)(self + 0x5428);
-    goto LAB_00436938;
+    *(int *)(self + 0x5424) = iVar2;
+    return;
   }
-  if (iVar12 < 0) goto LAB_00436938;
+  if (iVar12 < 0) {
+    *(int *)(self + 0x5424) = iVar2;
+    return;
+  }
   if (0 < *(int *)(self + 0x551c)) {
     drawskewpoly_left(self,param_1,0,*(int *)(param_1 + 0xd0) + -5,*(int *)param_1,
                       *(int *)(param_1 + 0xd4) + *(int *)(param_1 + 0x6c));
@@ -18782,7 +18810,6 @@ LAB_0043718b:
              *(int *)(param_1 + 0x178),*(int *)(self + 0x5400) * -0xf,*(int *)param_1 + 0x28,
              *(int *)(param_1 + 0x6c) + *(int *)(self + 0x5400) * -0xf,-1);
   iVar2 = *(int *)(self + 0x5428);
-LAB_00436938:
   *(int *)(self + 0x5424) = iVar2;
   return;
 }
