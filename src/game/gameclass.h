@@ -153,7 +153,7 @@ public:
     int  compl_b[3];                      // 0x53e0, 0x53e4, 0x53e8
     char _pg[0x53f8 - 0x53ec];            // 0x53ec
     int  field_53f8;                      // 0x53f8  (-1-menu sub-state)
-    char _pg1[0x5404 - 0x53fc];           // 0x53fc
+    int _pg1[(0x5404 - 0x53fc)/4];           // 0x53fc
     int  field_5404;                      // 0x5404
     int  field_5408;                      // 0x5408
     int  field_540c;                      // 0x540c

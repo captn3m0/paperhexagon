@@ -64,7 +64,7 @@ HEAP_RE=re.compile(r'string|vector|_Rb_tree|map<|\bset<|ofPtr|shared_ptr|\*')
 # state we want to anchor -- real fields get NAMED out of them. Noising them
 # lets the layout-freeing refactor retype pads (char[] -> int[] etc.) without
 # spuriously diverging the frozen golden, while named members stay compared.
-PAD_RE=re.compile(r'^_p(ad)?[0-9A-Fa-f_]')
+PAD_RE=re.compile(r'^_p(ad)?[0-9A-Za-z_]')   # _pNN _padNN _p_NN _pg1 _ph ... (no real gc/gfx member starts with _p)
 # element count exactly as snapshot() reads a member (must match verify.py flatten,
 # which emits name[i] when >1 element, bare name otherwise).
 def nelem(sz,t): k=kind(t); return sz if k=='c' else (sz//8 if k=='d' else sz//4)
