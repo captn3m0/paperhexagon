@@ -28,6 +28,49 @@ inits, initgfx, setwindowsize. FUTURE WORK: debug the drawgui typed-member crash
 (gdb/ASAN at frame 561 with the start_and_die input), then convert these to
 named members. Tooling: scratchpad/ff.py (type-aware free-fn converter).
 
+## Goto/label elimination in gameclass.cpp — 559 → 28 labels (95%), all certified
+
+User goal (2026-07-12): **"remove all labels in this file"** (`src/game/gameclass.cpp`).
+The Ghidra output was `goto`/`LAB_xxxxxxxx:` spaghetti — 560 labels / 623 gotos,
+543 labels in the ~15,900-line `generatewave`. Every removal is oracle-gated
+(MATCH-900 on start/steer/death + stage3 f364) and the patch tooling asserts
+whole-file `{`==`}` balance.
+
+Done (each a separate commit):
+- **507** dominant "exit-block skip" gotos in generatewave — `if(COND) goto L;`
+  (last-in-block) skipping a short extension to a fwd single-source label →
+  `if(!(COND)){ extension }`, label removed. Mechanical, provably per-shape
+  (scratchpad/degoto.py). 558 → 51.
+- **transformscene** fall-into-shared-else → `if/else-if/else`.
+- **LAB_0041a550** (42 gotos) = the generatewave epilogue (`wave_delay` scale +
+  return); inlined the 2-line return-slice at each site.
+- Iterative **return/goto-terminated slice inliner** (scratchpad/degoto3.py) —
+  collapsed trampolines + chains (drawgui exit chain, shared tails). ~11 labels.
+- One generatewave **shared-addenemy-tail cluster** node-split into its 3 remote
+  callers (mutual-exclusivity of `param_1` cases makes duplication exact).
+- drawgui restructures: hyper-mode chain (LAB_004379af), interleaved P/Q pair,
+  menu skips (b63a/b5a2/439406/bee2/aab9/965a).
+
+**Remaining 28** (all the same root pattern — Ghidra **deduplicated shared code
+reached by `goto` from multiple mutually-exclusive cases**):
+- **~25 in generatewave**: a deeply interconnected **shared slot-allocator web**
+  (labels like LAB_0041b378 reached from 7+ sites across 3000 lines; the inlined
+  `addenemy` slot-search + enemy-config that Ghidra factored into shared tails).
+- **3 in drawgui_text**: the difficulty-menu best-time display
+  (LAB_0043aef7 / joined_r0x0043da3a / LAB_00439a18) — per-difficulty
+  `if(hyper){TOP;goto}else BEST;goto` merges.
+
+Two ways to finish these (both bigger than the mechanical pass): **(a)
+node-splitting** — duplicate each shared tail into its callers (structure-
+preserving, provably correct via case mutual-exclusivity, but code-duplicating
+and intricate per-web); or **(b)** for the generatewave web specifically,
+convert the inlined slot-allocs to real `gameclass::addenemy(...)` calls (there
+is a real `addenemy` at gameclass.cpp; generatewave currently calls it 0 times —
+everything is inlined). (b) is the clean end-state but a **semantic** refactor
+far larger than "remove labels", so left as a decision. Note one non-`LAB_`
+label form remains: `joined_r0x0043da3a` (grep must include `joined_`/`switchD_`/
+`code_r0x`).
+
 ## Why this is safe here
 
 The real openFrameworks / STL type sizes match the strides the reconstruction
