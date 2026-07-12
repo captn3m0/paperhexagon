@@ -2235,10 +2235,10 @@ void graphicsclass::compose3dframe_ending(gameclass &param_1, helpclass &param_2
 // the five sizes scale with the vertical stretch (sy), windowed they are the
 // fixed 12/25/38/51/58.
 void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
-    char gVar1;
-    double dVar2;
-    double dVar3;
-    double dVar4;
+    char fullscreen;
+    double scale;
+    double scaledSize;
+    double size48;
 
     ((char*)this)[0x1245c] = (char)0x1;
     clearcache();
@@ -2246,16 +2246,16 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
         if (toggle) {
             ofToggleFullscreen();
         }
-        dVar2 = DAT_00788198 * sy;
-        dVar3 = DAT_007881a0 * dVar2;
-        fontsizes[0] = (int)(DAT_00788190 * dVar2);
-        dVar4 = DAT_007881a8 * dVar2;
-        fontsizes[1] = (int)dVar3;
-        dVar3 = DAT_007881b0 * dVar2;
-        dVar2 = dVar2 * DAT_007881b8;
-        fontsizes[2] = (int)dVar4;
-        fontsizes[3] = (int)dVar3;
-        fontsizes[4] = (int)dVar2;
+        scale = DAT_00788198 * sy;
+        scaledSize = DAT_007881a0 * scale;
+        fontsizes[0] = (int)(DAT_00788190 * scale);
+        size48 = DAT_007881a8 * scale;
+        fontsizes[1] = (int)scaledSize;
+        scaledSize = DAT_007881b0 * scale;
+        scale = scale * DAT_007881b8;
+        fontsizes[2] = (int)size48;
+        fontsizes[3] = (int)scaledSize;
+        fontsizes[4] = (int)scale;
     } else {
         if (toggle) {
             ofToggleFullscreen();
@@ -2267,9 +2267,9 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
         fontsizes[4] = 0x3a;
     }
     initfont();
-    gVar1 = game.fullscreen;
-    transformflag = gVar1;
-    if (gVar1 == (char)0x0) {
+    fullscreen = game.fullscreen;
+    transformflag = fullscreen;
+    if (fullscreen == (char)0x0) {
         ofShowCursor();
         return;
     }
