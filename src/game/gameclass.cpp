@@ -19641,11 +19641,11 @@ LAB_00439a18:
               iVar3 = gfx->gfield_8 - gfx->gfield_168;
               gfx->rprint(iVar3,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
+                         (gc->credits[idx]),0xff,0xff,0xff);
               iVar3 = gfx->gfield_8 + gfx->gfield_168;
               gfx->print(iVar3,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x58 + idx * 8)),0xff,0xff,0xff,0);
+                         (gc->credits[11 + idx]),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 0xb);
             gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/2"),0xa4,0xa4,0xa4,1);
@@ -19683,10 +19683,10 @@ LAB_00439a18:
             do {
               gfx->rprint((gfx->gfield_8 - gfx->gfield_168) + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
+                         (gc->credits[idx]),0xff,0xff,0xff);
               gfx->print(gfx->gfield_8 + gfx->gfield_168 + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                         (gc->credits[6 + idx]),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 6);
             gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19700,10 +19700,10 @@ LAB_00439a18:
             do {
               gfx->rprint((gfx->gfield_8 - gfx->gfield_168) + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x60 + idx * 8)),0xff,0xff,0xff);
+                         (gc->credits[12 + idx]),0xff,0xff,0xff);
               gfx->print(gfx->gfield_8 + gfx->gfield_168 + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+                         (gc->credits[17 + idx]),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 5);
             gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
@@ -19744,10 +19744,10 @@ LAB_00439a18:
             do {
               gfx->rprint((gfx->gfield_8 - gfx->gfield_168) + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
+                         (gc->credits[idx]),0xff,0xff,0xff);
               gfx->print(gfx->gfield_8 + gfx->gfield_168 + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                         (gc->credits[6 + idx]),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 6);
             gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19761,10 +19761,10 @@ LAB_00439a18:
             do {
               gfx->rprint((gfx->gfield_8 - gfx->gfield_168) + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x60 + idx * 8)),0xff,0xff,0xff);
+                         (gc->credits[12 + idx]),0xff,0xff,0xff);
               gfx->print(gfx->gfield_8 + gfx->gfield_168 + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(&gc->credits) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+                         (gc->credits[17 + idx]),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 5);
             gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
@@ -19781,11 +19781,11 @@ LAB_00439a18:
             iVar3 = (gfx->gfield_8 - gfx->gfield_168) + -0x1e;
             gfx->rprint(iVar3,
                        gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                       (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
+                       (gc->credits[idx]),0xff,0xff,0xff);
             iVar3 = gfx->gfield_8 + gfx->gfield_168 + -0x1e;
             gfx->print(iVar3,
                        gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                       (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                       (gc->credits[6 + idx]),0xff,0xff,0xff,0);
             idx = idx + 1;
           } while (idx != 6);
           gfx->print(0, (gfx->gfield_4 - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19801,12 +19801,12 @@ LAB_00439a18:
             iVar7 = (gfx->gfield_8 - gfx->gfield_168) + -0x1e;
             gfx->rprint(iVar7,
                        gfx->gfield_174 * iVar3 +
-                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(&gc->credits) + idx)),
+                       gfx->gfield_174 / 2 + gfx->gfield_16c,(gc->credits[idx / 8]),
                        0xff,0xff,0xff);
             iVar7 = gfx->gfield_8 + gfx->gfield_168 + -0x1e;
             gfx->print(iVar7,
                        gfx->gfield_174 * iVar3 +
-                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(&gc->credits) + 0x28 + idx)),
+                       gfx->gfield_174 / 2 + gfx->gfield_16c,(gc->credits[(0x28 + idx) / 8]),
                        0xff,0xff,0xff,0);
             iVar3 = iVar3 + 1;
             idx = idx + 8;
