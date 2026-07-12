@@ -491,18 +491,19 @@ static void updatepal(char *self, int l) { ((graphicsclass *)(self))->updatepal(
 static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
 
 {
-  char *pgVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  
+  char *slot;      // walks self+i*4, i.e. &start_r[i]/&start_g[i]/&start_b[i]/&end_*[i] in lockstep
+  int trip_count;  // invert-loop trip counter (param_1==6/7 blocks)
+  int remaining;   // usually a plain "copy 8 entries" countdown; in the param_1==6/7
+                   // invert blocks it doubles as a prefetched start_g[i+1] scratch value
+  int next_start_b;  // prefetched start_b[i+1], used one iteration later (param_1==6/7)
+  int next_start_r;  // prefetched start_r[i+1], used one iteration later (param_1==6/7)
+
   if (param_1 == 10) {
     *(int *)(self + 0x2888) = 0xb;
     *(int *)(self + 0x28b0) = 0x52;
     *(int *)(self + 0x28d8) = 0;
     *(int *)(self + 0x288c) = 0x11;
-    iVar3 = 8;
+    remaining = 8;
     *(int *)(self + 0x28b4) = 99;
     *(int *)(self + 0x28dc) = 0;
     *(int *)(self + 0x2890) = 0x46;
@@ -526,14 +527,14 @@ static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
     *(int *)(self + 0x28a8) = 0x46;
     *(int *)(self + 0x28d0) = 0xf9;
     *(int *)(self + 0x28f8) = 0x10;
-    pgVar1 = self;
+    slot = self;
     do {
-      *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-      *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-      *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-      pgVar1 = pgVar1 + 4;
-      iVar3 = iVar3 + -1;
-    } while (iVar3 != 0);
+      *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+      *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+      *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+      slot = slot + 4;
+      remaining = remaining + -1;
+    } while (remaining != 0);
     goto LAB_004502d0;
   }
   if (param_1 < 0xb) {
@@ -674,13 +675,13 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0;
         *(int *)(self + 0x28d8) = 0;
         *(int *)(self + 0x288c) = 0x28;
-        iVar4 = 0;
+        next_start_b = 0;
         *(int *)(self + 0x28b4) = 0x14;
         *(int *)(self + 0x28dc) = 0;
-        iVar5 = 0;
+        next_start_r = 0;
         *(int *)(self + 0x2890) = 0xff;
         *(int *)(self + 0x28b8) = 0x80;
-        iVar2 = 0;
+        trip_count = 0;
         *(int *)(self + 0x28e0) = 0;
         *(int *)(self + 0x2894) = 0xff;
         *(int *)(self + 0x28bc) = 0x80;
@@ -700,21 +701,21 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0;
         *(int *)(self + 0x28d0) = 0;
         *(int *)(self + 0x28f8) = 0;
-        iVar3 = 0;
-        pgVar1 = self;
+        remaining = 0;  // here: prefetched start_g[i+1], not a countdown (see decl comment)
+        slot = self;
         while( true ) {
-          iVar2 = iVar2 + 1;
-          *(int *)(pgVar1 + 0x2900) = 0xff - iVar4;
-          *(int *)(pgVar1 + 0x28d8) = 0xff - iVar4;
-          *(int *)(pgVar1 + 0x2950) = 0xff - iVar3;
-          *(int *)(pgVar1 + 0x2928) = 0xff - iVar5;
-          *(int *)(pgVar1 + 0x28b0) = 0xff - *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2888) = 0xff - *(int *)(pgVar1 + 0x2888);
-          if (iVar2 == 8) break;
-          iVar3 = *(int *)(pgVar1 + 0x28b4);
-          iVar5 = *(int *)(pgVar1 + 0x288c);
-          iVar4 = *(int *)(pgVar1 + 0x28dc);
-          pgVar1 = pgVar1 + 4;
+          trip_count = trip_count + 1;
+          *(int *)(slot + 0x2900) = 0xff - next_start_b;
+          *(int *)(slot + 0x28d8) = 0xff - next_start_b;
+          *(int *)(slot + 0x2950) = 0xff - remaining;
+          *(int *)(slot + 0x2928) = 0xff - next_start_r;
+          *(int *)(slot + 0x28b0) = 0xff - *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2888) = 0xff - *(int *)(slot + 0x2888);
+          if (trip_count == 8) break;
+          remaining = *(int *)(slot + 0x28b4);
+          next_start_r = *(int *)(slot + 0x288c);
+          next_start_b = *(int *)(slot + 0x28dc);
+          slot = slot + 4;
         }
         goto LAB_004502d0;
       }
@@ -723,7 +724,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0;
         *(int *)(self + 0x28d8) = 0;
         *(int *)(self + 0x288c) = 0x28;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0x14;
         *(int *)(self + 0x28dc) = 0;
         *(int *)(self + 0x2890) = 0xff;
@@ -747,14 +748,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0;
         *(int *)(self + 0x28d0) = 0;
         *(int *)(self + 0x28f8) = 0;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x2888);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x28d8);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x2888);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x28d8);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         goto LAB_004502d0;
       }
       if (param_1 == 7) {
@@ -762,13 +763,13 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0x80;
         *(int *)(self + 0x28d8) = 0;
         *(int *)(self + 0x288c) = 0xbf;
-        iVar2 = 8;
+        trip_count = 8;
         *(int *)(self + 0x28b4) = 0x90;
         *(int *)(self + 0x28dc) = 0;
-        iVar4 = 0;
+        next_start_b = 0;
         *(int *)(self + 0x2890) = 0x28;
         *(int *)(self + 0x28b8) = 0x14;
-        iVar5 = 0xff;
+        next_start_r = 0xff;
         *(int *)(self + 0x28e0) = 0;
         *(int *)(self + 0x2894) = 0x28;
         *(int *)(self + 0x28bc) = 0x14;
@@ -788,21 +789,21 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0xff;
         *(int *)(self + 0x28d0) = 0x80;
         *(int *)(self + 0x28f8) = 0;
-        iVar3 = 0x80;
-        pgVar1 = self;
+        remaining = 0x80;  // here too: prefetched start_g[i+1] scratch, not a countdown
+        slot = self;
         while( true ) {
-          *(int *)(pgVar1 + 0x2900) = 0xff - iVar4;
-          *(int *)(pgVar1 + 0x28d8) = 0xff - iVar4;
-          *(int *)(pgVar1 + 0x2950) = 0xff - iVar3;
-          *(int *)(pgVar1 + 0x2928) = 0xff - iVar5;
-          *(int *)(pgVar1 + 0x28b0) = 0xff - *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2888) = 0xff - *(int *)(pgVar1 + 0x2888);
-          iVar2 = iVar2 + -1;
-          if (iVar2 == 0) break;
-          iVar3 = *(int *)(pgVar1 + 0x28b4);
-          iVar5 = *(int *)(pgVar1 + 0x288c);
-          iVar4 = *(int *)(pgVar1 + 0x28dc);
-          pgVar1 = pgVar1 + 4;
+          *(int *)(slot + 0x2900) = 0xff - next_start_b;
+          *(int *)(slot + 0x28d8) = 0xff - next_start_b;
+          *(int *)(slot + 0x2950) = 0xff - remaining;
+          *(int *)(slot + 0x2928) = 0xff - next_start_r;
+          *(int *)(slot + 0x28b0) = 0xff - *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2888) = 0xff - *(int *)(slot + 0x2888);
+          trip_count = trip_count + -1;
+          if (trip_count == 0) break;
+          remaining = *(int *)(slot + 0x28b4);
+          next_start_r = *(int *)(slot + 0x288c);
+          next_start_b = *(int *)(slot + 0x28dc);
+          slot = slot + 4;
         }
         goto LAB_004502d0;
       }
@@ -811,7 +812,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0x4c;
         *(int *)(self + 0x28d8) = 0x4c;
         *(int *)(self + 0x288c) = 0x60;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0x60;
         *(int *)(self + 0x28dc) = 0x60;
         *(int *)(self + 0x2890) = 0xf2;
@@ -835,14 +836,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0xf2;
         *(int *)(self + 0x28d0) = 0xf2;
         *(int *)(self + 0x28f8) = 0xf2;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         brightendpal(self);
         goto LAB_004502d0;
       }
@@ -854,7 +855,7 @@ LAB_00451411:
       *(int *)(self + 0x28b0) = 0x4c;
       *(int *)(self + 0x28d8) = 0;
       *(int *)(self + 0x288c) = 0x62;
-      iVar3 = 8;
+      remaining = 8;
       *(int *)(self + 0x28b4) = 0x60;
       *(int *)(self + 0x28dc) = 0;
       *(int *)(self + 0x2890) = 0xf2;
@@ -878,14 +879,14 @@ LAB_00451411:
       *(int *)(self + 0x28a8) = 0xf2;
       *(int *)(self + 0x28d0) = 0xf9;
       *(int *)(self + 0x28f8) = 0x10;
-      pgVar1 = self;
+      slot = self;
       do {
-        *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-        *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-        *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-        pgVar1 = pgVar1 + 4;
-        iVar3 = iVar3 + -1;
-      } while (iVar3 != 0);
+        *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+        *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+        *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+        slot = slot + 4;
+        remaining = remaining + -1;
+      } while (remaining != 0);
       goto LAB_004502d0;
     }
     if (param_1 < 0x10) {
@@ -894,7 +895,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0xb;
         *(int *)(self + 0x28d8) = 0;
         *(int *)(self + 0x288c) = 99;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0x11;
         *(int *)(self + 0x28dc) = 0;
         *(int *)(self + 0x2890) = 0xf9;
@@ -918,14 +919,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0xf9;
         *(int *)(self + 0x28d0) = 0x46;
         *(int *)(self + 0x28f8) = 0x10;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         goto LAB_004502d0;
       }
       if (param_1 < 0xc) {
@@ -933,7 +934,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0;
         *(int *)(self + 0x28d8) = 0x52;
         *(int *)(self + 0x288c) = 0x22;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0;
         *(int *)(self + 0x28dc) = 99;
         *(int *)(self + 0x2890) = 0x6d;
@@ -957,14 +958,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0x6d;
         *(int *)(self + 0x28d0) = 0x10;
         *(int *)(self + 0x28f8) = 0xf9;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         goto LAB_004502d0;
       }
       if (param_1 == 0xd) {
@@ -972,7 +973,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0x4e;
         *(int *)(self + 0x28d8) = 0x52;
         *(int *)(self + 0x288c) = 0;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0x59;
         *(int *)(self + 0x28dc) = 99;
         *(int *)(self + 0x2890) = 0x10;
@@ -996,14 +997,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0x10;
         *(int *)(self + 0x28d0) = 0xd7;
         *(int *)(self + 0x28f8) = 0xf9;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         goto LAB_004502d0;
       }
       if (param_1 == 0xe) {
@@ -1011,7 +1012,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0;
         *(int *)(self + 0x28d8) = 0x4e;
         *(int *)(self + 0x288c) = 99;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0;
         *(int *)(self + 0x28dc) = 0x59;
         *(int *)(self + 0x2890) = 0xf9;
@@ -1035,14 +1036,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0xf9;
         *(int *)(self + 0x28d0) = 0x10;
         *(int *)(self + 0x28f8) = 0xd7;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         goto LAB_004502d0;
       }
     }
@@ -1052,7 +1053,7 @@ LAB_00451411:
         *(int *)(self + 0x28b0) = 0x26;
         *(int *)(self + 0x28d8) = 0x26;
         *(int *)(self + 0x288c) = 0x30;
-        iVar3 = 8;
+        remaining = 8;
         *(int *)(self + 0x28b4) = 0x30;
         *(int *)(self + 0x28dc) = 0x30;
         *(int *)(self + 0x2890) = 0x79;
@@ -1076,14 +1077,14 @@ LAB_00451411:
         *(int *)(self + 0x28a8) = 0x79;
         *(int *)(self + 0x28d0) = 0x79;
         *(int *)(self + 0x28f8) = 0x79;
-        pgVar1 = self;
+        slot = self;
         do {
-          *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-          *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-          *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-          pgVar1 = pgVar1 + 4;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
+          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+          slot = slot + 4;
+          remaining = remaining + -1;
+        } while (remaining != 0);
         *(int *)(self + 0x289c) = 0x40;
         *(int *)(self + 0x28c4) = 0x40;
         *(int *)(self + 0x28ec) = 0x40;
@@ -1098,7 +1099,7 @@ LAB_00451411:
           *(int *)(self + 0x28b0) = 0;
           *(int *)(self + 0x28d8) = 0;
           *(int *)(self + 0x288c) = 0;
-          iVar3 = 8;
+          remaining = 8;
           *(int *)(self + 0x28b4) = 0;
           *(int *)(self + 0x28dc) = 0;
           *(int *)(self + 0x2890) = 0xff;
@@ -1122,14 +1123,14 @@ LAB_00451411:
           *(int *)(self + 0x28a8) = 0xff;
           *(int *)(self + 0x28d0) = 0xff;
           *(int *)(self + 0x28f8) = 0xff;
-          pgVar1 = self;
+          slot = self;
           do {
-            *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-            *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-            *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-            pgVar1 = pgVar1 + 4;
-            iVar3 = iVar3 + -1;
-          } while (iVar3 != 0);
+            *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+            *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+            *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+            slot = slot + 4;
+            remaining = remaining + -1;
+          } while (remaining != 0);
           *(int *)(self + 0x2900) = 0;
           *(int *)(self + 0x2928) = 0;
           *(int *)(self + 0x2950) = 0;
@@ -1166,7 +1167,7 @@ LAB_00451411:
           *(int *)(self + 0x28b0) = 7;
           *(int *)(self + 0x28d8) = 7;
           *(int *)(self + 0x288c) = 0x30;
-          iVar3 = 8;
+          remaining = 8;
           *(int *)(self + 0x28b4) = 9;
           *(int *)(self + 0x28dc) = 9;
           *(int *)(self + 0x2890) = 0x79;
@@ -1190,14 +1191,14 @@ LAB_00451411:
           *(int *)(self + 0x28a8) = 0x79;
           *(int *)(self + 0x28d0) = 0x18;
           *(int *)(self + 0x28f8) = 0x18;
-          pgVar1 = self;
+          slot = self;
           do {
-            *(int *)(pgVar1 + 0x2928) = *(int *)(pgVar1 + 0x28b0);
-            *(int *)(pgVar1 + 0x2950) = *(int *)(pgVar1 + 0x28d8);
-            *(int *)(pgVar1 + 0x2900) = *(int *)(pgVar1 + 0x2888);
-            pgVar1 = pgVar1 + 4;
-            iVar3 = iVar3 + -1;
-          } while (iVar3 != 0);
+            *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
+            *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
+            *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
+            slot = slot + 4;
+            remaining = remaining + -1;
+          } while (remaining != 0);
           *(int *)(self + 0x289c) = 0x40;
           *(int *)(self + 0x28c4) = 6;
           *(int *)(self + 0x28ec) = 6;
@@ -1207,15 +1208,15 @@ LAB_00451411:
           goto LAB_004502d0;
         }
         if (param_1 == 1000) {
-          iVar3 = 8;
-          pgVar1 = self;
+          remaining = 8;
+          slot = self;
           do {
-            *(int *)(pgVar1 + 0x28b0) = *(int *)(pgVar1 + 0x29a0);
-            *(int *)(pgVar1 + 0x28d8) = *(int *)(pgVar1 + 0x29c8);
-            *(int *)(pgVar1 + 0x2888) = *(int *)(pgVar1 + 0x2978);
-            pgVar1 = pgVar1 + 4;
-            iVar3 = iVar3 + -1;
-          } while (iVar3 != 0);
+            *(int *)(slot + 0x28b0) = *(int *)(slot + 0x29a0);
+            *(int *)(slot + 0x28d8) = *(int *)(slot + 0x29c8);
+            *(int *)(slot + 0x2888) = *(int *)(slot + 0x2978);
+            slot = slot + 4;
+            remaining = remaining + -1;
+          } while (remaining != 0);
           goto LAB_004502d0;
         }
       }
@@ -1297,14 +1298,15 @@ static void d3se_draw3dquad(char *self, char *g, int a, int b, int c, int d, int
 static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
 
 {
-  int iVar1;
-  int iVar2;
-  char *pgVar3;
-  unsigned int uVar4;
-  int iVar5;
-  
-  iVar1 = *(int *)(param_1 + 0xfc);
-  if (iVar1 == 4) {
+  int num_sides;   // shape side count (param_1+0xfc); reused below as an
+                   // (enemy_idx * 4) quad-vertex offset once the shape dispatch is done
+  int wave_base;
+  char *enemy_ptr;    // walks param_1's enemies[] array, stride 0x14
+  unsigned int enemy_idx;
+  int unused_iVar5;   // declared but never used (dead Ghidra artifact)
+
+  num_sides = *(int *)(param_1 + 0xfc);
+  if (num_sides == 4) {
     d3se_draw3dquad(self, param_1, 1,2,8,7,1);
     d3se_draw3dquad(self, param_1, 3,0,6,9,1);
     d3se_draw3dquad(self, param_1, 0x12,0x13,0xd,0xc,2);
@@ -1312,7 +1314,7 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
     d3se_draw3dquad(self, param_1, 0x14,0x15,0xf,0xe,2);
     d3se_draw3dquad(self, param_1, 0x15,0x12,0xc,0xf,2);
   }
-  else if (iVar1 == 5) {
+  else if (num_sides == 5) {
     d3se_draw3dquad(self, param_1, 1,2,8,7,1);
     d3se_draw3dquad(self, param_1, 3,4,10,9,1);
     d3se_draw3dquad(self, param_1, 0x18,0x19,0x1a,0x1b,8);
@@ -1322,7 +1324,7 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
     d3se_draw3dquad(self, param_1, 0x15,0x16,0x10,0xf,2);
     d3se_draw3dquad(self, param_1, 0x16,0x12,0xc,0x10,2);
   }
-  else if (iVar1 == 6) {
+  else if (num_sides == 6) {
     d3se_draw3dquad(self, param_1, 1,2,8,7,1);
     d3se_draw3dquad(self, param_1, 3,4,10,9,1);
     d3se_draw3dquad(self, param_1, 5,0,6,0xb,1);
@@ -1335,19 +1337,19 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
   }
   *(int *)(param_1 + 0x542c) = *(int *)(param_1 + 0x5418) + *(int *)(param_1 + 0x541c);
   if (0 < *(int *)(param_1 + 0x2860)) {
-    pgVar3 = param_1 + 0x154;
-    uVar4 = 0;
+    enemy_ptr = param_1 + 0x154;
+    enemy_idx = 0;
     do {
-      if (((*(int *)pgVar3 < *(int *)(param_1 + 0x538c)) &&
-          (*(int *)(pgVar3 + -4) < *(int *)(param_1 + 0xfc))) && (pgVar3[0xc] != (char)0x0)) {
-        iVar2 = *(int *)(param_1 + 0x542c);
-        iVar1 = uVar4 * 4;
-        d3se_draw3dquad(self, param_1, iVar2 + iVar1,iVar2 + 1 + iVar1,iVar2 + 2 + iVar1,
-                   iVar2 + 3 + iVar1,(uVar4 & 1) + 2);
+      if (((*(int *)enemy_ptr < *(int *)(param_1 + 0x538c)) &&
+          (*(int *)(enemy_ptr + -4) < *(int *)(param_1 + 0xfc))) && (enemy_ptr[0xc] != (char)0x0)) {
+        wave_base = *(int *)(param_1 + 0x542c);
+        num_sides = enemy_idx * 4;  // reused as quad_offset here, see decl comment
+        d3se_draw3dquad(self, param_1, wave_base + num_sides,wave_base + 1 + num_sides,wave_base + 2 + num_sides,
+                   wave_base + 3 + num_sides,(enemy_idx & 1) + 2);
       }
-      uVar4 = uVar4 + 1;
-      pgVar3 = pgVar3 + 0x14;
-    } while ((int)uVar4 < *(int *)(param_1 + 0x2860));
+      enemy_idx = enemy_idx + 1;
+      enemy_ptr = enemy_ptr + 0x14;
+    } while ((int)enemy_idx < *(int *)(param_1 + 0x2860));
   }
   return;
 }
