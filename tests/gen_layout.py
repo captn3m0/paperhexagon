@@ -32,15 +32,41 @@ def off_of(rows,name):
 gc=dump('gameclass'); gfx=dump('graphicsclass'); shx=dump('superhex'); en=dump('enemyclass')
 gc_base=off_of(shx,'_gc')[0]; gfx_base=off_of(shx,'_gfx')[0]
 def kind(t): return 'd' if 'double' in t else ('c' if t.strip() in ('char','unsigned char','_Bool') else 'i')
-# window definitions (member-name lists) derived from the ORIGINAL raw ranges
-RAW_WINDOWS=[('gA','gc',0x0,0x60),('gB','gc',0xe0,0x150),('gW','gc',0x2860,0x28f0),
-  ('gS','gc',0x5380,0x55a0),('xP','gfx',0x29f0,0x2a00),('xV','gfx',0x87e8,0x87f0),
-  ('gX','gc',0x2928,0x2970),('gY','gc',0x3288,0x32d0),('gF','gc',0x5588,0x55a0),
-  ('gZ','gc',0x3be8,0x3c30),('gSX','gc',0x49f8,0x4a40)]
+# Capture windows are defined by MEMBER NAME (not byte range) so the golden gate
+# survives freeing the layout -- relayout moves members to new offsets but keeps
+# their names, so the same state is captured/compared. (Pads are excluded here:
+# they carry no behavioral state and are being deleted; strings/geometry stay in
+# the noise set.) Members are emitted in current-offset order.
+WINDOWS_BY_NAME=[
+  ('gA','gc',['state8','soundenabled','fullscreen','field_1c','field_20','assigned',
+    'field_2d','field_30','field_34','field_38','controlnames']),
+  ('gB','gc',['field_e0','start_pulse','field_ec','start_camera','start_divisor','str_108',
+    'field_114','field_118','field_120','field_124','field_12c','field_130','field_134',
+    'field_138','field_140','field_14c']),
+  ('gW','gc',['enemy_count','next_level_time','wave_delay','waves_generated','wave_kind_flag',
+    'field_2878','start_val_a','start_val_b','field_2890','field_2894','check_collisions_flag',
+    'besttimes','current_time','field_28bc','field_28c0','damage_flash_timer','levelup_flag',
+    'pulse_decay_timer','cur_stage_num','field_28d8','field_28dc','wave_pattern_seed']),
+  ('gS','gc',['field_5380','seekangle_cur','visual_override_value','visual_pulse_state',
+    'visual_pulse_value','visual_pulse_trigger','visual_sweep_state','visual_sweep_value',
+    'visual_sweep_timer','rotation_effect_state','rotation_effect_timer','stage_transition_state',
+    'pulse_cooldown','curstage','rotation','compl_a','compl_b','field_53f8','field_5404',
+    'field_5408','field_540c','hyperflag','field_5414','field_5418','field_541c','field_5420',
+    'field_5424','field_5428','field_542c','levelthresh','bar_start','bar_end','bar_cur',
+    'levelnames','graphicsmode','camdepth','field_5508','field_550c','field_550d','field_5510',
+    'field_5514','tutorialflag','field_551c','field_5524','field_5530','field_5538','field_553c',
+    'field_5540','field_5544','credits','field_5568','field_556c','field_5570','field_5574',
+    'field_5578','field_557c','field_5580','projsx','projsy','field_5598','field_559c']),
+  ('xP','gfx',['changepal_flag','changepal_val','field_29fc']),
+  ('xV','gfx',['vcount','index_count']),
+  ('gX','gc',['geom_x']),('gY','gc',['geom_y']),('gZ','gc',['geom_z']),('gSX','gc',['screenx']),
+]
 rows={'gc':gc,'gfx':gfx}
 windows=[]
-for key,base,o0,o1 in RAW_WINDOWS:
-    mems=[[n,o,sz,c,kind(t)] for o,sz,n,t,c in rows[base] if o0<=o<o1]
+for key,base,names in WINDOWS_BY_NAME:
+    nameset=set(names); order={n:i for i,n in enumerate(names)}
+    mems=sorted(([n,o,sz,c,kind(t)] for o,sz,n,t,c in rows[base] if n in nameset),
+                key=lambda m: order[m[0]])
     windows.append({'key':key,'base':base,'members':mems})
 enc,ens=off_of(gc,'enemies'); ensize=en[-1][0]+en[-1][1] if en else 0x14
 countoff=off_of(gc,'enemy_count')[0]
