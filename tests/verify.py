@@ -37,9 +37,14 @@ class Trace:
     def _flatten(self, rec):
         out = {}
         for win in self.meta["windows"]:
-            arr = rec["w"][win["key"]]
-            for i, v in enumerate(arr):
-                out["%s+0x%x" % (win["base"], win["off"] + i * 4)] = v
+            base = win["base"]
+            for name, val in rec["w"][win["key"]].items():
+                key = "%s.%s" % (base, name)
+                if isinstance(val, list):
+                    for i, v in enumerate(val):
+                        out["%s[%d]" % (key, i)] = v
+                else:
+                    out[key] = val
         en = rec["en"]
         out["enemy.n"] = en["n"]
         out["enemy.hash"] = en["hash"]
@@ -67,8 +72,14 @@ def load_noise(path):
 
 def ignored(label, patterns, names):
     name = names.get(label, "")
-    return any(fnmatch.fnmatch(label, p) or (name and fnmatch.fnmatch(name, p))
-               for p in patterns)
+    for p in patterns:
+        if p.endswith("[*]"):                       # whole-member wildcard: name + all indices
+            base = p[:-3]
+            if label == base or label.startswith(base + "["):
+                return True
+        elif fnmatch.fnmatch(label, p) or (name and fnmatch.fnmatch(name, p)):
+            return True
+    return False
 
 
 def main():

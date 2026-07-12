@@ -45,10 +45,18 @@ start_weston() {
     echo "weston: no XWayland display after 12s"; cat "$RUN/weston.log"; exit 4
 }
 
+# Per-build DWARF layout: resolve trace fields by MEMBER NAME so the golden
+# survives layout/ABI changes. Regenerated from THIS binary before every run.
+gen_layout() {
+    uv run --no-project python3 "$TESTS/gen_layout.py" "$DIST/superhexagon" \
+        || { echo "gen_layout.py failed (need gdb + DWARF in dist/superhexagon)"; exit 3; }
+}
+
 # Frida loader: point the (copied) trace machinery at our run dir.
 mk_loader() {
     cat > "$RUN/loader.js" <<EOF
 globalThis.TRACE_DEF = { side: 'port', root: '$RUN' };
+(0, eval)(File.readAllText('$TESTS/trace_layout.js'));
 (0, eval)(File.readAllText('$TESTS/trace_common.js'));
 EOF
 }
@@ -77,6 +85,7 @@ inputs() {
 }
 
 mode=${1:-verify}; shift || true
+gen_layout
 mk_loader
 start_weston
 echo "[harness] headless weston up: DISPLAY=$DISP WAYLAND_DISPLAY=$SOCK  (${FRAMES} frames, seed $SEED)"
