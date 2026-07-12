@@ -728,7 +728,6 @@ void gameclass::generatewave(int param_1)
         enemies[lVar9].active = 1;
         iVar1 = iVar2;
         if (iVar2 == 0) {
-LAB_0041f898:
           enemy_count = 1;
         }
         else {
@@ -743,10 +742,8 @@ LAB_0041f898:
               }
               iVar3 = iVar4 + 1;
             } while (iVar3 < iVar2);
-LAB_0041f864:
           }
 if (!(iVar1 != -1)) {
-  LAB_00424c00:
             iVar1 = iVar2;
             enemy_count = iVar1 + 1;
 }
@@ -1884,9 +1881,18 @@ LAB_0042ee09:
                       }
                       iVar3 = iVar4 + 1;
                     } while (iVar3 < iVar2);
-                    goto LAB_0041f864;
+                    if (iVar1 == -1) {
+                      iVar1 = iVar2;
+                      enemy_count = iVar1 + 1;
+                    }
                   }
-                  goto LAB_00424c00;
+                  else {
+                    iVar1 = iVar2;
+                    enemy_count = iVar1 + 1;
+                  }
+                  pgVar5 = &enemies[(long)iVar1];
+                  pgVar5->field0 = 4;
+                  pgVar5->distance = 0x12c0;
                 }
               }
               else {
@@ -2400,9 +2406,18 @@ LAB_0042ee09:
                         }
                         iVar3 = iVar4 + 1;
                       } while (iVar3 < iVar2);
-                      goto LAB_0041f864;
+                      if (iVar1 == -1) {
+                        iVar1 = iVar2;
+                        enemy_count = iVar1 + 1;
+                      }
                     }
-                    goto LAB_00424c00;
+                    else {
+                      iVar1 = iVar2;
+                      enemy_count = iVar1 + 1;
+                    }
+                    pgVar5 = &enemies[(long)iVar1];
+                    pgVar5->field0 = 4;
+                    pgVar5->distance = 0x12c0;
                   }
                 }
                 else {
@@ -2528,20 +2543,33 @@ LAB_0042ee09:
                   if (iVar2 != 0) {
                     iVar1 = -1;
                     iVar3 = 0;
-                    if (iVar2 < 1) goto LAB_00424c00;
-                    do {
-                      iVar4 = iVar3;
-                      if (enemies[(long)iVar3].active == 0) {
-                        iVar4 = iVar2;
-                        iVar1 = iVar3;
+                    if (iVar2 < 1) {
+                      iVar1 = iVar2;
+                      enemy_count = iVar1 + 1;
+                    }
+                    else {
+                      do {
+                        iVar4 = iVar3;
+                        if (enemies[(long)iVar3].active == 0) {
+                          iVar4 = iVar2;
+                          iVar1 = iVar3;
+                        }
+                        iVar3 = iVar4 + 1;
+                      } while (iVar3 < iVar2);
+                      if (iVar1 == -1) {
+                        iVar1 = iVar2;
+                        enemy_count = iVar1 + 1;
                       }
-                      iVar3 = iVar4 + 1;
-                    } while (iVar3 < iVar2);
-                    goto LAB_0041f864;
+                    }
                   }
+                  else {
+                    enemy_count = 1;
+                  }
+                  pgVar5 = &enemies[(long)iVar1];
+                  pgVar5->field0 = 4;
+                  pgVar5->distance = 0x12c0;
                 }
               }
-              goto LAB_0041f898;
             }
             if (param_1 == 0xca) {
               fVar11 = (float)ofRandom(4.0f);
