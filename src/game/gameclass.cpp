@@ -18234,37 +18234,31 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       }
       else {
         if (iVar2 != 4) {
-          if (iVar2 == 3) {
-            if (*(int *)(self + 0x53c8) == 1) {
-              drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                                  *(int *)(param_1 + 0x78),1);
-              iVar2 = *(int *)(param_1 + 0x6c);
-              iVar12 = *(int *)(param_1 + 0x74);
-              iVar3 = *(int *)param_1;
-              iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
-              drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
-                                iVar2 + 0x4b);
-              goto LAB_004379af;
-            }
+          if ((iVar2 == 3) && (*(int *)(self + 0x53c8) == 1)) {
+            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
+            *(int *)(param_1 + 0x78),1);
+            iVar2 = *(int *)(param_1 + 0x6c);
+            iVar12 = *(int *)(param_1 + 0x74);
+            iVar3 = *(int *)param_1;
+            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
+            drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
+            iVar2 + 0x4b);
           }
-          else if (iVar2 == 2) {
-            if (*(int *)(self + 0x53cc) == 1) {
-              param_1[0x29fc] = (char)0x1;
-              drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                                  *(int *)(param_1 + 0x78),1);
-              iVar2 = *(int *)(param_1 + 0x6c);
-              iVar12 = *(int *)(param_1 + 0x74);
-              param_1[0x29fc] = (char)0x0;
-              iVar3 = *(int *)param_1;
-              iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
-              drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
-                                iVar2 + 0x4b);
-              goto LAB_004379af;
-            }
+          else if ((iVar2 == 2) && (*(int *)(self + 0x53cc) == 1)) {
+            param_1[0x29fc] = (char)0x1;
+            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
+            *(int *)(param_1 + 0x78),1);
+            iVar2 = *(int *)(param_1 + 0x6c);
+            iVar12 = *(int *)(param_1 + 0x74);
+            param_1[0x29fc] = (char)0x0;
+            iVar3 = *(int *)param_1;
+            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
+            drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
+            iVar2 + 0x4b);
           }
           else if ((iVar2 == 1) && (*(int *)(self + 0x53d0) == 1)) {
             drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                                *(int *)(param_1 + 0x78),1);
+            *(int *)(param_1 + 0x78),1);
             iVar2 = *(int *)(param_1 + 0x6c);
             iVar12 = *(int *)(param_1 + 0x74);
             iVar3 = *(int *)param_1;
@@ -18272,24 +18266,26 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             pgVar8 = param_1;
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,iVar2 + 0x4b)
             ;
-            goto LAB_004379af;
           }
+          else {
+            drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
+            *(int *)(param_1 + 0x78),1);
+            *(int *)(self + 0x118) = 1;
+            iVar2 = *(int *)(self + 0x5428);
+            *(int *)(self + 0x5424) = iVar2;
+            return;
+          }
+        }
+        else {
           drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                              *(int *)(param_1 + 0x78),1);
-          *(int *)(self + 0x118) = 1;
-          iVar2 = *(int *)(self + 0x5428);
-          *(int *)(self + 0x5424) = iVar2;
-          return;
-        }
-        drawskewpoly_center(self,param_1,0,*(int *)(param_1 + 0x74),*(int *)param_1,
-                            *(int *)(param_1 + 0x78),1);
-        iVar2 = *(int *)(param_2 + 0x34) - *(int *)(param_2 + 0x34) % 0x10;
-        if (iVar2 < 0) {
+          *(int *)(param_1 + 0x78),1);
+          iVar2 = *(int *)(param_2 + 0x34) - *(int *)(param_2 + 0x34) % 0x10;
+          if (iVar2 < 0) {
           iVar2 = iVar2 + 0xf;
+          }
+          *(int *)(self + 0x114) = iVar2 >> 4;
         }
-        *(int *)(self + 0x114) = iVar2 >> 4;
       }
-LAB_004379af:
       if (*(int *)(self + 0x118) == 0) {
         iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5460)),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x28;
