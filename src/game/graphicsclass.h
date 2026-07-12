@@ -100,7 +100,7 @@ public:
     char   _pad8b[0x146c8 - 0x146c0];
     int    digit_a[10];                   // 0x146c8 (ctor body: 0)
     int    digit_b[10];                   // 0x146f0 (ctor body: -1)
-    char   _pad8c[0x1471c - 0x14718];
+    int    timer_ndigits;                 // 0x14718 (updatetimer digit count)
     int    powers[10];                    // 0x1471c (1, 10, 100, ... for digit extraction)
     char   _pad9[0x147e4 - 0x14744];
     int    hudint0;                       // 0x147e4 (ctor body: -1)
@@ -108,7 +108,7 @@ public:
     int    hudint2;                       // 0x147ec
     ofRectangle rect;                     // 0x147f0 (0x30 bytes, ends 0x14820)
     ofPoint hud[3];                       // 0x14820 (vertex staging, ends 0x14844)
-    char   _pad9a;                        // 0x14844
+    char   flag14844;                     // 0x14844 (setgametext one-shot gate)
     char   flag14845;                     // 0x14845 (ctor body: 0)
     char   _pad10[2];                     // -> 0x14848
 

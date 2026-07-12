@@ -3,6 +3,7 @@
 #ifndef PLAYAGON_HELPCLASS_H
 #define PLAYAGON_HELPCLASS_H
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@ public:
     int  glow;                                          // 0x30  (ping-pong 2..0x3d)
     int  glow_counter;                                  // 0x34  (cycles 0..63)
     int  glow_dir;                                      // 0x38  (0 up, 1 down)
+    char _pad_3c[0x48 - 0x3c];                          // 0x3c  (-> object size 0x48)
 
     void init();
     int  opa(int v);
@@ -25,5 +27,7 @@ public:
     std::string number(int n);
     std::string thousand(int n);
 };
+
+static_assert(sizeof(helpclass) == 0x48, "helpclass size");
 
 #endif  // PLAYAGON_HELPCLASS_H
