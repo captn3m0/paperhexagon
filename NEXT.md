@@ -116,6 +116,14 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
       unnamed offsets (0x6c, 0x70-0x7c, 0xb4, 0xdc-0xf8, 0x110/0x130/0x144,
       0x204/0x210/0x274/0x2ec, gametext@0x143a0, ...). Complete the header
       (name them + asserts) THEN the free-function clusters can use members.
+      SCOPE: ~150 unnamed offsets, almost all in the FRONT region 0x0..0x2140
+      (only winw/winh/sx..oy/transformflag/fontsizes named there; the 0x2888+
+      palette/vertex region is already named). Heavily used: 0x124 (x103),
+      0x120, 0xf0, 0xfc, 0xec, 0x114/0x118. Same magnitude as gameclass's front
+      half — name them in graphicsclass.h with offsetof asserts + sizeof==0x14848
+      (already holds), gate. scratchpad/gfxoff.py lists the accessed-but-unnamed
+      offsets. Then graphicsclass.cpp is done (0 casts already) and the .inl
+      free-fns + drawgui clusters + superhex become convertible.
       Tooling: scratchpad/typed.py converts a free function's body given
       var:class args (self:gameclass param_1:graphicsclass param_2:helpclass) —
       literal-offset accesses -> `var->member` (named) or `*(T*)((char*)var+off)`
