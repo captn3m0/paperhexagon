@@ -110,7 +110,34 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
       0x208 ≠ original 0x190 slot; form-as-`ofxHttpForm`) are un-modelable by a
       rename, so they use `static_cast<T*>(static_cast<void*>(p))` (identical
       semantics, no reinterpret_cast keyword). Gate: MATCH-900 ×3, stage3 f364.
-- [ ] `graphicsclass` — DO NEXT, and it's the prerequisite for the drawgui
+### Session update (1960 -> 660)
+
+DONE this track: musicclass, scoreclass, **superhex** (typed sub-object members
+_gc/_gfx/_music/_help/_device — the memset-then-construct was redundant, oracle-
+proven), graphicsclass.cpp + text/topleft/ctordtor/updategraphicsmode, all of
+gameclass (ctor/dtor/scoreio/xmlscores/controls/gameclass.cpp/generatewave/small
+helpers). All five sub-object classes are size-matched typed members.
+
+TOOLING: scratchpad/ff.py is the TYPE-AWARE free-function converter (only maps
+`*(T*)(var+off)` -> `var->member` when T matches the member's declared type,
+else a C-cast that preserves the pun; handles hex+decimal literals + dynamic
+array indices + `reinterpret_cast<CLASS*>(var)->`). shx2.py did superhex.
+
+**WARNING — drawgui crash (unsolved):** converting gameclass_drawgui_shapes.inl
+(the `_impl(char*self,char*param_1,char*param_2)` free fn) via ff.py + signature
+retype + `drawX(self,param_1,..)`->`self->drawX(*param_1,..)` + drop dead
+`pgVar8` COMPILES and MATCHES frames 0..560, then the port CRASHES at frame 561
+(a gameover/menu path first hit there) — steer/death crash at 462. Type-
+awareness did NOT fix it, so it is a subtler mis-conversion (a wrong offset->
+member, a C-cast fallback with a bad address, or a helper-call arg). Reverted.
+Before retrying the drawgui clusters (text_port 407 + shapes 49), find the
+frame-561 crash: bisect the file (convert half), or gdb the port at that frame.
+
+- [ ] `graphicsclass` — free-fn clusters (compose3dframe 36, _ending 20, setpal 4,
+      draw3dscene_ending 2) same char*self pattern (same crash risk); method
+      files precache 11 / initgfx 2 / setwindowsize 2 are safer. gameclass_ctor
+      (2), transformscene (2), drawshims (2, retire once both drawgui done).
+- [ ] `graphicsclass` (old note) — DO NEXT, and it's the prerequisite for the drawgui
       clusters. Header sizeof MATCHES (0x14848) and ~68 members named, but it is
       INCOMPLETE: gameclass's drawgui + graphicsclass's own code read many
       unnamed offsets (0x6c, 0x70-0x7c, 0xb4, 0xdc-0xf8, 0x110/0x130/0x144,
