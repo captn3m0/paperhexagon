@@ -1,0 +1,108 @@
+# NEXT.md — name the raw-offset members, one class at a time
+
+Follow-on to `SIMPLIFY.md` (done). That pass removed the decomp-era scaffolding;
+this one converts the reconstructed **raw-offset member access**
+(`*(int*)((char*)this + 0xNNN)`, `reinterpret_cast<X*>(self + 0xNNN)`, and the
+`char _padN[...]` blobs in the headers) into **named struct members**, so the
+tree reads like ordinary game source. Behavior must stay byte-identical; the
+decomp differential oracle is the proof after every class.
+
+## Why this is safe here
+
+The real openFrameworks / STL type sizes match the strides the reconstruction
+assumed (verified with a compile probe, host GCC, old ABI):
+
+| type | sizeof | | type | sizeof |
+|------|--------|-|------|--------|
+| `std::string` (COW, `_GLIBCXX_USE_CXX11_ABI=0`) | 0x8 | | `ofTrueTypeFont` | 0x168 |
+| `std::vector<T>` | 0x18 | | `ofTexture` | 0x50 |
+| `ofSoundPlayer` | 0x18 | | `ofRectangle` | 0x30 |
+| `ofxXmlSettings` | 0x88 | | `ofxHttpUtils` | 0x208 (520) |
+
+So named members land at the same offsets the raw casts used — as long as
+`-D_GLIBCXX_USE_CXX11_ABI=0` stays. `graphicsclass.h` already proves the pattern
+(named `ofTrueTypeFont`/`ofTexture`/`ofRectangle` members, gate-green).
+
+## Method (per class — never skip an assertion or the gate)
+
+1. In the `.h`, replace each `char _padN[N]` region with named members whose
+   types sum to exactly `N` bytes; keep every later member at its current offset.
+2. **Prove the layout** with compile-time assertions after the class body:
+   ```cpp
+   #include <cstddef>
+   static_assert(offsetof(cls, member) == 0xNNN, "member");   // one per member
+   static_assert(sizeof(cls) == 0xTOTAL, "cls size");
+   ```
+   A build that compiles means every offset held. (`offsetof` on these
+   non-standard-layout classes is a GCC extension; it compiles here under `-w`.)
+3. Non-trivial members (`std::string`/`vector`, `ofSoundPlayer`, `ofTexture`,
+   `ofxXmlSettings`…) that the reconstructed ctor **placement-new'd by hand**
+   become real members constructed **implicitly** — delete the manual
+   `new (self + 0xNN) T()` from the ctor and let member-init do it (declaration
+   order == offset order), exactly like `graphicsclass_ctordtor.inl`. Mind the
+   matching dtor: check how the owner (`superhex::~superhex`, `gameclass` dtor)
+   destroys the sub-object so you don't double-destroy or newly-destroy.
+4. Rewrite the raw accesses in the `.cpp`/**all** its `.inl` fragments to the
+   named members. `&arr[i]` is identical address arithmetic to
+   `self + 0xBASE + i*stride`, so pointer-style calls become `arr[i].method()`.
+5. **Keep raw** the genuinely-unnameable spots: arrays indexed dynamically far
+   past their declared bound (gameclass `PTS8` geometry buffer, the `[1]`-sized
+   arrays walked out of range) — naming them reintroduces the array-bound UB the
+   port build fixed. Leave them as explicit offset arithmetic + a comment.
+6. `ninja` after each class (tree never stays broken), then run the gate.
+
+## Hard constraints (from SIMPLIFY.md — unchanged)
+
+- Behavior must not change; `sizeof` and every offset stay byte-exact.
+- KEEP `-D_GLIBCXX_USE_CXX11_ABI=0` and `-fno-strict-aliasing`.
+- Don't "improve" game logic; faithful oddities stay.
+- Don't touch `../decomp/` except the temporary binary swap during the gate.
+
+## Verification gate (run after EACH class)
+
+```sh
+cd /home/nemo/projects/personal/playagon/clean
+ninja -t clean && ./gen_ninja.sh && ninja        # links clean, 74 edges
+cd ../decomp
+export DISPLAY=:0
+cp build/port/superhexagon build/port/superhexagon.bak
+trap 'mv -f build/port/superhexagon.bak build/port/superhexagon' EXIT
+cp ../clean/dist/superhexagon build/port/superhexagon
+NOISE=$(grep -v '^#' tools/noise_port_draw.txt | grep -v '^$' | sed 's/^/--ignore /' | tr '\n' ' ')
+for i in start_and_die steer_and_die death_restart; do
+  timeout 140 tools/diffbehavior.py run --frames 900 --input tools/inputs/$i.json $NOISE 2>&1 | tail -1
+done
+timeout 140 tools/diffbehavior.py run --frames 900 --input tools/inputs/stage3_start.json $NOISE 2>&1 | grep -E "DIVERGENCE|MATCH"
+```
+Expected: **MATCH through frame 899** for the first three; **FIRST DIVERGENCE at
+frame 364** for `stage3_start` (documented by-design palette-fade cosmetic —
+364 exactly, never earlier). Any earlier divergence = a rename shifted a field:
+bisect your edits, do NOT touch the noise list.
+
+Notes: sound is dead in the dev environment (no JACK) — a bare `./superhexagon`
+aborts on portaudio; that is not a regression and the oracle run is unaffected.
+
+## Checklist (smallest → largest)
+
+- [x] `deviceclass` — already fully named (0 raw offsets)
+- [x] `enemyclass` — already fully named
+- [x] `highscoreclass` — already fully named
+- [x] `helpclass` — already fully named
+- [x] `musicclass` — named `beatdata`/`music[6]`/`effects[16]`/`loadedsong`/
+      `curtrack`/`fadein`/`replaycount`/`effectsmuted`; manual placement-new
+      dropped (implicit construction); offset+size static_asserts prove layout
+      (`sizeof==0x1d708`). Gate: MATCH-900 ×3, stage3 f364. (superhex dtor
+      comment updated — it still deliberately skips musicclass's implicit dtor.)
+- [ ] `scoreclass` — 70 raw sites; header has NO named members yet (500-row
+      leaderboard arrays stride 0x10 = `{std::string; int; int}`, ofxXmlSettings,
+      unconstructed ofxHttpUtils slot, strings/map/vectors)
+- [ ] `superhex` — 48 raw sites; header is one `char _m[0x3ecd8-0x18]` blob.
+      Sub-objects (gameclass/graphicsclass/musicclass/helpclass/deviceclass) are
+      placement-new'd — keep those raw or name as typed sub-objects carefully;
+      the POD tail (`mouseX/Y`, `int[100]@0x3e930`, `double@0x3ecc8`) is easy.
+- [ ] `graphicsclass` — 1787 raw sites, 13 pad blobs, ~68 members already named.
+      Do in sub-regions, gate between regions.
+- [ ] `gameclass` — 6707 raw sites, 18 pad blobs, ~81 members already named.
+      Biggest; embeds `scoreclass` @0x5760. Do last, region by region, gate each.
+
+Keep this file's checkboxes current as classes land.
