@@ -627,13 +627,13 @@ void gameclass::generatewave(int param_1)
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_0041f67e;
           }
-          iVar1 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar1;
+          }
         }
-LAB_0041f67e:
         enemies[lVar9].field0 = 0x14;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 1;
@@ -656,13 +656,13 @@ LAB_0041f67e:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if ((int)lVar9 != -1) goto LAB_0041f6f6;
           }
-          iVar2 = iVar1 + 1;
-          lVar9 = (long)iVar1;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar1 + 1;
+            lVar9 = (long)iVar1;
+            enemy_count = iVar2;
+          }
         }
-LAB_0041f6f6:
         enemies[lVar9].field0 = 0;
         enemies[lVar9].distance = 0x12c0;
         enemies[lVar9].width = 200;
@@ -685,13 +685,13 @@ LAB_0041f6f6:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_0041f776;
           }
-          iVar1 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar1;
+          }
         }
-LAB_0041f776:
         enemies[lVar9].field0 = 1;
         enemies[lVar9].distance = 0x12c0;
         enemies[lVar9].width = 200;
@@ -714,13 +714,13 @@ LAB_0041f776:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if ((int)lVar9 != -1) goto LAB_0041f7f6;
           }
-          iVar2 = iVar1 + 1;
-          lVar9 = (long)iVar1;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar1 + 1;
+            lVar9 = (long)iVar1;
+            enemy_count = iVar2;
+          }
         }
-LAB_0041f7f6:
         enemies[lVar9].field0 = 2;
         enemies[lVar9].distance = 0x12c0;
         enemies[lVar9].width = 200;
@@ -744,13 +744,13 @@ LAB_0041f898:
               iVar3 = iVar4 + 1;
             } while (iVar3 < iVar2);
 LAB_0041f864:
-            if (iVar1 != -1) goto LAB_0041f86f;
           }
-LAB_00424c00:
-          iVar1 = iVar2;
-          enemy_count = iVar1 + 1;
+if (!(iVar1 != -1)) {
+  LAB_00424c00:
+            iVar1 = iVar2;
+            enemy_count = iVar1 + 1;
+}
         }
-LAB_0041f86f:
         pgVar5 = &enemies[(long)iVar1];
         pgVar5->field0 = 4;
         pgVar5->distance = 0x12c0;
@@ -783,13 +783,13 @@ LAB_0041f86f:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0042aede;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_0042aede:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -812,13 +812,13 @@ LAB_0042aede:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_0042af56;
                 }
-                iVar2 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar2;
+                }
               }
-LAB_0042af56:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 0x1130;
               enemies[lVar9].width = 200;
@@ -842,13 +842,13 @@ LAB_0042af56:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0042afe6;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_0042afe6:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -870,12 +870,12 @@ LAB_0042afe6:
                     }
                     iVar4 = iVar7 + 1;
                   } while (iVar4 < iVar3);
-                  if (iVar2 != -1) goto LAB_0042b060;
                 }
-                enemy_count = iVar3 + 1;
-                iVar2 = iVar3;
+                if (!(iVar2 != -1)) {
+                  enemy_count = iVar3 + 1;
+                  iVar2 = iVar3;
+                }
               }
-LAB_0042b060:
               pgVar5 = &enemies[(long)iVar2];
               pgVar5->field0 = iVar1;
 LAB_0042b071:
@@ -909,13 +909,13 @@ LAB_0042b071:
                     iVar3 = iVar7 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if (iVar4 != -1) goto LAB_0042e09a;
                 }
-                enemy_count = iVar2 + 1;
-                iVar3 = iVar2 + 1;
-                iVar4 = iVar2;
+                if (!(iVar4 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar3 = iVar2 + 1;
+                  iVar4 = iVar2;
+                }
               }
-LAB_0042e09a:
               enemies[(long)iVar4].field0 = iVar1 % 4;
               enemies[(long)iVar4].distance = 4000;
               enemies[(long)iVar4].width = 200;
@@ -939,13 +939,13 @@ LAB_0042e09a:
                     iVar2 = iVar7 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if (iVar4 != -1) goto LAB_0042e12a;
                 }
-                enemy_count = iVar3 + 1;
-                iVar2 = iVar3 + 1;
-                iVar4 = iVar3;
+                if (!(iVar4 != -1)) {
+                  enemy_count = iVar3 + 1;
+                  iVar2 = iVar3 + 1;
+                  iVar4 = iVar3;
+                }
               }
-LAB_0042e12a:
               enemies[(long)iVar4].field0 = (iVar1 + 2) % 4;
               enemies[(long)iVar4].distance = 0x11f8;
               enemies[(long)iVar4].width = 200;
@@ -969,13 +969,13 @@ LAB_0042e12a:
                     iVar3 = iVar7 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if (iVar4 != -1) goto LAB_0042e1ba;
                 }
-                enemy_count = iVar2 + 1;
-                iVar3 = iVar2 + 1;
-                iVar4 = iVar2;
+                if (!(iVar4 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar3 = iVar2 + 1;
+                  iVar4 = iVar2;
+                }
               }
-LAB_0042e1ba:
               enemies[(long)iVar4].field0 = (iVar1 + 1) % 4;
               enemies[(long)iVar4].distance = 4000;
               enemies[(long)iVar4].width = 200;
@@ -997,12 +997,12 @@ LAB_0042e1ba:
                     }
                     iVar4 = iVar7 + 1;
                   } while (iVar4 < iVar3);
-                  if (iVar2 != -1) goto LAB_0042e248;
                 }
-                enemy_count = iVar3 + 1;
-                iVar2 = iVar3;
+                if (!(iVar2 != -1)) {
+                  enemy_count = iVar3 + 1;
+                  iVar2 = iVar3;
+                }
               }
-LAB_0042e248:
               pgVar5 = &enemies[(long)iVar2];
               pgVar5->field0 = (iVar1 + 3) % 4;
 LAB_0042dce9:
@@ -1036,13 +1036,13 @@ LAB_0042dce9:
                     iVar3 = iVar7 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if (iVar4 != -1) goto LAB_0042eeba;
                 }
-                enemy_count = iVar2 + 1;
-                iVar3 = iVar2 + 1;
-                iVar4 = iVar2;
+                if (!(iVar4 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar3 = iVar2 + 1;
+                  iVar4 = iVar2;
+                }
               }
-LAB_0042eeba:
               enemies[(long)iVar4].field0 = iVar1 % 4;
               enemies[(long)iVar4].distance = 4000;
               enemies[(long)iVar4].width = 200;
@@ -1067,13 +1067,13 @@ LAB_0042eeba:
                     iVar4 = iVar8 + 1;
                   } while (iVar4 < iVar3);
                   iVar4 = iVar3;
-                  if (iVar7 != -1) goto LAB_0042ef50;
                 }
-                enemy_count = iVar3 + 1;
-                iVar4 = iVar3 + 1;
-                iVar7 = iVar3;
+                if (!(iVar7 != -1)) {
+                  enemy_count = iVar3 + 1;
+                  iVar4 = iVar3 + 1;
+                  iVar7 = iVar3;
+                }
               }
-LAB_0042ef50:
               enemies[(long)iVar7].field0 = iVar2;
               enemies[(long)iVar7].distance = 4000;
               enemies[(long)iVar7].width = 200;
@@ -1098,13 +1098,13 @@ LAB_0042ef50:
                     iVar7 = iVar10 + 1;
                   } while (iVar7 < iVar4);
                   iVar7 = iVar4;
-                  if (iVar8 != -1) goto LAB_0042efea;
                 }
-                enemy_count = iVar4 + 1;
-                iVar7 = iVar4 + 1;
-                iVar8 = iVar4;
+                if (!(iVar8 != -1)) {
+                  enemy_count = iVar4 + 1;
+                  iVar7 = iVar4 + 1;
+                  iVar8 = iVar4;
+                }
               }
-LAB_0042efea:
               enemies[(long)iVar8].field0 = iVar3;
               enemies[(long)iVar8].distance = 4000;
               enemies[(long)iVar8].width = 200;
@@ -1128,13 +1128,13 @@ LAB_0042efea:
                     iVar4 = iVar10 + 1;
                   } while (iVar4 < iVar7);
                   iVar4 = iVar7;
-                  if (iVar8 != -1) goto LAB_0042f06a;
                 }
-                enemy_count = iVar7 + 1;
-                iVar4 = iVar7 + 1;
-                iVar8 = iVar7;
+                if (!(iVar8 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar4 = iVar7 + 1;
+                  iVar8 = iVar7;
+                }
               }
-LAB_0042f06a:
               enemies[(long)iVar8].field0 = iVar2;
               enemies[(long)iVar8].distance = 0x11f8;
               enemies[(long)iVar8].width = 200;
@@ -1158,13 +1158,13 @@ LAB_0042f06a:
                     iVar2 = iVar8 + 1;
                   } while (iVar2 < iVar4);
                   iVar2 = iVar4;
-                  if (iVar7 != -1) goto LAB_0042f0ea;
                 }
-                enemy_count = iVar4 + 1;
-                iVar2 = iVar4 + 1;
-                iVar7 = iVar4;
+                if (!(iVar7 != -1)) {
+                  enemy_count = iVar4 + 1;
+                  iVar2 = iVar4 + 1;
+                  iVar7 = iVar4;
+                }
               }
-LAB_0042f0ea:
               enemies[(long)iVar7].field0 = iVar3;
               enemies[(long)iVar7].distance = 0x11f8;
               enemies[(long)iVar7].width = 200;
@@ -1186,12 +1186,12 @@ LAB_0042f0ea:
                     }
                     iVar4 = iVar7 + 1;
                   } while (iVar4 < iVar2);
-                  if (iVar3 != -1) goto LAB_0042f178;
                 }
-                enemy_count = iVar2 + 1;
-                iVar3 = iVar2;
+                if (!(iVar3 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar3 = iVar2;
+                }
               }
-LAB_0042f178:
               pgVar5 = &enemies[(long)iVar3];
               pgVar5->field0 = (iVar1 + 3) % 4;
 LAB_0042ee09:
@@ -1227,13 +1227,13 @@ LAB_0042ee09:
                     iVar4 = iVar8 + 1;
                   } while (iVar4 < iVar2);
                   iVar4 = iVar2;
-                  if (iVar7 != -1) goto LAB_0041e4e8;
                 }
-                enemy_count = iVar2 + 1;
-                iVar4 = iVar2 + 1;
-                iVar7 = iVar2;
+                if (!(iVar7 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar4 = iVar2 + 1;
+                  iVar7 = iVar2;
+                }
               }
-LAB_0041e4e8:
               enemies[(long)iVar7].field0 = iVar1;
               enemies[(long)iVar7].distance = 4000;
               enemies[(long)iVar7].width = 200;
@@ -1258,13 +1258,13 @@ LAB_0041e4e8:
                     iVar7 = iVar10 + 1;
                   } while (iVar7 < iVar4);
                   iVar7 = iVar4;
-                  if (iVar8 != -1) goto LAB_0041e57a;
                 }
-                enemy_count = iVar4 + 1;
-                iVar7 = iVar4 + 1;
-                iVar8 = iVar4;
+                if (!(iVar8 != -1)) {
+                  enemy_count = iVar4 + 1;
+                  iVar7 = iVar4 + 1;
+                  iVar8 = iVar4;
+                }
               }
-LAB_0041e57a:
               enemies[(long)iVar8].field0 = iVar2;
               enemies[(long)iVar8].distance = 4000;
               enemies[(long)iVar8].width = 200;
@@ -1289,13 +1289,13 @@ LAB_0041e57a:
                     iVar8 = iVar6 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if (iVar10 != -1) goto LAB_0041e60b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar8 = iVar7 + 1;
-                iVar10 = iVar7;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar8 = iVar7 + 1;
+                  iVar10 = iVar7;
+                }
               }
-LAB_0041e60b:
               enemies[(long)iVar10].field0 = iVar4;
               enemies[(long)iVar10].distance = 4000;
               enemies[(long)iVar10].width = 200;
@@ -1319,13 +1319,13 @@ LAB_0041e60b:
                     iVar7 = iVar6 + 1;
                   } while (iVar7 < iVar8);
                   iVar7 = iVar8;
-                  if (iVar10 != -1) goto LAB_0041e68b;
                 }
-                enemy_count = iVar8 + 1;
-                iVar7 = iVar8 + 1;
-                iVar10 = iVar8;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar8 + 1;
+                  iVar7 = iVar8 + 1;
+                  iVar10 = iVar8;
+                }
               }
-LAB_0041e68b:
               enemies[(long)iVar10].field0 = iVar1;
               enemies[(long)iVar10].distance = 5000;
               enemies[(long)iVar10].width = 200;
@@ -1349,13 +1349,13 @@ LAB_0041e68b:
                     iVar8 = iVar6 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if (iVar10 != -1) goto LAB_0041e70b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar8 = iVar7 + 1;
-                iVar10 = iVar7;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar8 = iVar7 + 1;
+                  iVar10 = iVar7;
+                }
               }
-LAB_0041e70b:
               enemies[(long)iVar10].field0 = iVar4;
               enemies[(long)iVar10].distance = 5000;
               enemies[(long)iVar10].width = 200;
@@ -1380,13 +1380,13 @@ LAB_0041e70b:
                     iVar7 = iVar6 + 1;
                   } while (iVar7 < iVar8);
                   iVar7 = iVar8;
-                  if (iVar10 != -1) goto LAB_0041e7a3;
                 }
-                enemy_count = iVar8 + 1;
-                iVar7 = iVar8 + 1;
-                iVar10 = iVar8;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar8 + 1;
+                  iVar7 = iVar8 + 1;
+                  iVar10 = iVar8;
+                }
               }
-LAB_0041e7a3:
               enemies[(long)iVar10].field0 = iVar3;
               enemies[(long)iVar10].distance = 5000;
               enemies[(long)iVar10].width = 200;
@@ -1410,13 +1410,13 @@ LAB_0041e7a3:
                     iVar8 = iVar6 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if (iVar10 != -1) goto LAB_0041e82b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar8 = iVar7 + 1;
-                iVar10 = iVar7;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar8 = iVar7 + 1;
+                  iVar10 = iVar7;
+                }
               }
-LAB_0041e82b:
               enemies[(long)iVar10].field0 = iVar1;
               enemies[(long)iVar10].distance = 6000;
               enemies[(long)iVar10].width = 200;
@@ -1440,13 +1440,13 @@ LAB_0041e82b:
                     iVar7 = iVar6 + 1;
                   } while (iVar7 < iVar8);
                   iVar7 = iVar8;
-                  if (iVar10 != -1) goto LAB_0041e8ab;
                 }
-                enemy_count = iVar8 + 1;
-                iVar7 = iVar8 + 1;
-                iVar10 = iVar8;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar8 + 1;
+                  iVar7 = iVar8 + 1;
+                  iVar10 = iVar8;
+                }
               }
-LAB_0041e8ab:
               enemies[(long)iVar10].field0 = iVar2;
               enemies[(long)iVar10].distance = 6000;
               enemies[(long)iVar10].width = 200;
@@ -1470,13 +1470,13 @@ LAB_0041e8ab:
                     iVar8 = iVar6 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if (iVar10 != -1) goto LAB_0041e92b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar8 = iVar7 + 1;
-                iVar10 = iVar7;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar8 = iVar7 + 1;
+                  iVar10 = iVar7;
+                }
               }
-LAB_0041e92b:
               enemies[(long)iVar10].field0 = iVar4;
               enemies[(long)iVar10].distance = 6000;
               enemies[(long)iVar10].width = 200;
@@ -1500,13 +1500,13 @@ LAB_0041e92b:
                     iVar7 = iVar6 + 1;
                   } while (iVar7 < iVar8);
                   iVar7 = iVar8;
-                  if (iVar10 != -1) goto LAB_0041e9ab;
                 }
-                enemy_count = iVar8 + 1;
-                iVar7 = iVar8 + 1;
-                iVar10 = iVar8;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar8 + 1;
+                  iVar7 = iVar8 + 1;
+                  iVar10 = iVar8;
+                }
               }
-LAB_0041e9ab:
               enemies[(long)iVar10].field0 = iVar1;
               enemies[(long)iVar10].distance = 7000;
               enemies[(long)iVar10].width = 200;
@@ -1530,13 +1530,13 @@ LAB_0041e9ab:
                     iVar8 = iVar6 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if (iVar10 != -1) goto LAB_0041ea2b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar8 = iVar7 + 1;
-                iVar10 = iVar7;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar8 = iVar7 + 1;
+                  iVar10 = iVar7;
+                }
               }
-LAB_0041ea2b:
               enemies[(long)iVar10].field0 = iVar4;
               enemies[(long)iVar10].distance = 7000;
               enemies[(long)iVar10].width = 200;
@@ -1560,13 +1560,13 @@ LAB_0041ea2b:
                     iVar7 = iVar6 + 1;
                   } while (iVar7 < iVar8);
                   iVar7 = iVar8;
-                  if (iVar10 != -1) goto LAB_0041eaab;
                 }
-                enemy_count = iVar8 + 1;
-                iVar7 = iVar8 + 1;
-                iVar10 = iVar8;
+                if (!(iVar10 != -1)) {
+                  enemy_count = iVar8 + 1;
+                  iVar7 = iVar8 + 1;
+                  iVar10 = iVar8;
+                }
               }
-LAB_0041eaab:
               enemies[(long)iVar10].field0 = iVar3;
               enemies[(long)iVar10].distance = 7000;
               enemies[(long)iVar10].width = 200;
@@ -1590,13 +1590,13 @@ LAB_0041eaab:
                     iVar3 = iVar10 + 1;
                   } while (iVar3 < iVar7);
                   iVar3 = iVar7;
-                  if (iVar8 != -1) goto LAB_0041eb2b;
                 }
-                enemy_count = iVar7 + 1;
-                iVar3 = iVar7 + 1;
-                iVar8 = iVar7;
+                if (!(iVar8 != -1)) {
+                  enemy_count = iVar7 + 1;
+                  iVar3 = iVar7 + 1;
+                  iVar8 = iVar7;
+                }
               }
-LAB_0041eb2b:
               enemies[(long)iVar8].field0 = iVar1;
               enemies[(long)iVar8].distance = 8000;
               enemies[(long)iVar8].width = 200;
@@ -1620,13 +1620,13 @@ LAB_0041eb2b:
                     iVar1 = iVar8 + 1;
                   } while (iVar1 < iVar3);
                   iVar1 = iVar3;
-                  if (iVar7 != -1) goto LAB_0041ebaa;
                 }
-                enemy_count = iVar3 + 1;
-                iVar1 = iVar3 + 1;
-                iVar7 = iVar3;
+                if (!(iVar7 != -1)) {
+                  enemy_count = iVar3 + 1;
+                  iVar1 = iVar3 + 1;
+                  iVar7 = iVar3;
+                }
               }
-LAB_0041ebaa:
               enemies[(long)iVar7].field0 = iVar2;
               enemies[(long)iVar7].distance = 8000;
               enemies[(long)iVar7].width = 200;
@@ -1648,12 +1648,12 @@ LAB_0041ebaa:
                     }
                     iVar3 = iVar7 + 1;
                   } while (iVar3 < iVar1);
-                  if (iVar2 != -1) goto LAB_0041ec28;
                 }
-                enemy_count = iVar1 + 1;
-                iVar2 = iVar1;
+                if (!(iVar2 != -1)) {
+                  enemy_count = iVar1 + 1;
+                  iVar2 = iVar1;
+                }
               }
-LAB_0041ec28:
               enemies[(long)iVar2].field0 = iVar4;
               enemies[(long)iVar2].distance = 8000;
               enemies[(long)iVar2].width = 200;
@@ -1684,13 +1684,13 @@ LAB_0041ec28:
                   iVar3 = iVar7 + 1;
                 } while (iVar3 < iVar2);
                 iVar3 = iVar2;
-                if (iVar4 != -1) goto LAB_0042f218;
               }
-              enemy_count = iVar2 + 1;
-              iVar3 = iVar2 + 1;
-              iVar4 = iVar2;
+              if (!(iVar4 != -1)) {
+                enemy_count = iVar2 + 1;
+                iVar3 = iVar2 + 1;
+                iVar4 = iVar2;
+              }
             }
-LAB_0042f218:
             enemies[(long)iVar4].field0 = iVar1 % 4;
             enemies[(long)iVar4].distance = 4000;
             enemies[(long)iVar4].width = 200;
@@ -1714,13 +1714,13 @@ LAB_0042f218:
                   iVar2 = iVar7 + 1;
                 } while (iVar2 < iVar3);
                 iVar2 = iVar3;
-                if (iVar4 != -1) goto LAB_0042f2aa;
               }
-              enemy_count = iVar3 + 1;
-              iVar2 = iVar3 + 1;
-              iVar4 = iVar3;
+              if (!(iVar4 != -1)) {
+                enemy_count = iVar3 + 1;
+                iVar2 = iVar3 + 1;
+                iVar4 = iVar3;
+              }
             }
-LAB_0042f2aa:
             enemies[(long)iVar4].field0 = (iVar1 + 1) % 4;
             enemies[(long)iVar4].distance = 4000;
             enemies[(long)iVar4].width = 200;
@@ -1742,12 +1742,12 @@ LAB_0042f2aa:
                   }
                   iVar4 = iVar7 + 1;
                 } while (iVar4 < iVar2);
-                if (iVar3 != -1) goto LAB_0042f337;
               }
-              enemy_count = iVar2 + 1;
-              iVar3 = iVar2;
+              if (!(iVar3 != -1)) {
+                enemy_count = iVar2 + 1;
+                iVar3 = iVar2;
+              }
             }
-LAB_0042f337:
             pgVar5 = &enemies[(long)iVar3];
             pgVar5->field0 = (iVar1 + 2) % 4;
           }
@@ -1772,13 +1772,13 @@ LAB_0042f337:
                       iVar1 = iVar1 + 1;
                     } while (iVar1 < iVar2);
                     iVar1 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_00422f66;
                   }
-                  iVar1 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar1;
+                  if (!((int)lVar9 != -1)) {
+                    iVar1 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar1;
+                  }
                 }
-LAB_00422f66:
                 enemies[lVar9].field0 = 0x14;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 1;
@@ -1801,13 +1801,13 @@ LAB_00422f66:
                       iVar2 = iVar2 + 1;
                     } while (iVar2 < iVar1);
                     iVar2 = iVar1;
-                    if ((int)lVar9 != -1) goto LAB_00422fe6;
                   }
-                  iVar2 = iVar1 + 1;
-                  lVar9 = (long)iVar1;
-                  enemy_count = iVar2;
+                  if (!((int)lVar9 != -1)) {
+                    iVar2 = iVar1 + 1;
+                    lVar9 = (long)iVar1;
+                    enemy_count = iVar2;
+                  }
                 }
-LAB_00422fe6:
                 enemies[lVar9].field0 = 0;
                 enemies[lVar9].distance = 0x12c0;
                 enemies[lVar9].width = 200;
@@ -1830,13 +1830,13 @@ LAB_00422fe6:
                       iVar1 = iVar1 + 1;
                     } while (iVar1 < iVar2);
                     iVar1 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_00423066;
                   }
-                  iVar1 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar1;
+                  if (!((int)lVar9 != -1)) {
+                    iVar1 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar1;
+                  }
                 }
-LAB_00423066:
                 enemies[lVar9].field0 = 1;
                 enemies[lVar9].distance = 0x12c0;
                 enemies[lVar9].width = 200;
@@ -1859,13 +1859,13 @@ LAB_00423066:
                       iVar2 = iVar2 + 1;
                     } while (iVar2 < iVar1);
                     iVar2 = iVar1;
-                    if ((int)lVar9 != -1) goto LAB_004230e6;
                   }
-                  iVar2 = iVar1 + 1;
-                  lVar9 = (long)iVar1;
-                  enemy_count = iVar2;
+                  if (!((int)lVar9 != -1)) {
+                    iVar2 = iVar1 + 1;
+                    lVar9 = (long)iVar1;
+                    enemy_count = iVar2;
+                  }
                 }
-LAB_004230e6:
                 enemies[lVar9].field0 = 2;
                 enemies[lVar9].distance = 0x12c0;
                 enemies[lVar9].width = 200;
@@ -1917,13 +1917,13 @@ LAB_004230e6:
                           iVar3 = iVar3 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if ((int)lVar9 != -1) goto LAB_0042b61e;
                       }
-                      iVar3 = iVar2 + 1;
-                      lVar9 = (long)iVar2;
-                      enemy_count = iVar3;
+                      if (!((int)lVar9 != -1)) {
+                        iVar3 = iVar2 + 1;
+                        lVar9 = (long)iVar2;
+                        enemy_count = iVar3;
+                      }
                     }
-LAB_0042b61e:
                     enemies[lVar9].field0 = iVar1;
                     enemies[lVar9].distance = 4000;
                     enemies[lVar9].width = 200;
@@ -1946,13 +1946,13 @@ LAB_0042b61e:
                           iVar2 = iVar2 + 1;
                         } while (iVar2 < iVar3);
                         iVar2 = iVar3;
-                        if ((int)lVar9 != -1) goto LAB_0042b696;
                       }
-                      iVar2 = iVar3 + 1;
-                      lVar9 = (long)iVar3;
-                      enemy_count = iVar2;
+                      if (!((int)lVar9 != -1)) {
+                        iVar2 = iVar3 + 1;
+                        lVar9 = (long)iVar3;
+                        enemy_count = iVar2;
+                      }
                     }
-LAB_0042b696:
                     enemies[lVar9].field0 = iVar1;
                     enemies[lVar9].distance = 0x1130;
                     enemies[lVar9].width = 200;
@@ -1976,13 +1976,13 @@ LAB_0042b696:
                           iVar3 = iVar3 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if ((int)lVar9 != -1) goto LAB_0042b726;
                       }
-                      iVar3 = iVar2 + 1;
-                      lVar9 = (long)iVar2;
-                      enemy_count = iVar3;
+                      if (!((int)lVar9 != -1)) {
+                        iVar3 = iVar2 + 1;
+                        lVar9 = (long)iVar2;
+                        enemy_count = iVar3;
+                      }
                     }
-LAB_0042b726:
                     enemies[lVar9].field0 = iVar1;
                     enemies[lVar9].distance = 4000;
                     enemies[lVar9].width = 200;
@@ -2030,13 +2030,13 @@ LAB_0042b726:
                             iVar3 = iVar7 + 1;
                           } while (iVar3 < iVar2);
                           iVar3 = iVar2;
-                          if (iVar4 != -1) goto LAB_0041b2d8;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar3 = iVar2 + 1;
-                        iVar4 = iVar2;
+                        if (!(iVar4 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar3 = iVar2 + 1;
+                          iVar4 = iVar2;
+                        }
                       }
-LAB_0041b2d8:
                       enemies[(long)iVar4].field0 = iVar1 % 3;
                       enemies[(long)iVar4].distance = 4000;
                       enemies[(long)iVar4].width = 200;
@@ -2080,13 +2080,13 @@ LAB_0041b2d8:
                           iVar3 = iVar7 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if (iVar4 != -1) goto LAB_0042ec40;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar3 = iVar2 + 1;
-                      iVar4 = iVar2;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar3 = iVar2 + 1;
+                        iVar4 = iVar2;
+                      }
                     }
-LAB_0042ec40:
                     enemies[(long)iVar4].field0 = iVar1 % 3;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -2111,13 +2111,13 @@ LAB_0042ec40:
                           iVar4 = iVar8 + 1;
                         } while (iVar4 < iVar3);
                         iVar4 = iVar3;
-                        if (iVar7 != -1) goto LAB_0042ecd8;
                       }
-                      enemy_count = iVar3 + 1;
-                      iVar4 = iVar3 + 1;
-                      iVar7 = iVar3;
+                      if (!(iVar7 != -1)) {
+                        enemy_count = iVar3 + 1;
+                        iVar4 = iVar3 + 1;
+                        iVar7 = iVar3;
+                      }
                     }
-LAB_0042ecd8:
                     enemies[(long)iVar7].field0 = iVar2;
                     enemies[(long)iVar7].distance = 4000;
                     enemies[(long)iVar7].width = 200;
@@ -2141,13 +2141,13 @@ LAB_0042ecd8:
                           iVar3 = iVar8 + 1;
                         } while (iVar3 < iVar4);
                         iVar3 = iVar4;
-                        if (iVar7 != -1) goto LAB_0042ed58;
                       }
-                      enemy_count = iVar4 + 1;
-                      iVar3 = iVar4 + 1;
-                      iVar7 = iVar4;
+                      if (!(iVar7 != -1)) {
+                        enemy_count = iVar4 + 1;
+                        iVar3 = iVar4 + 1;
+                        iVar7 = iVar4;
+                      }
                     }
-LAB_0042ed58:
                     enemies[(long)iVar7].field0 = iVar2;
                     enemies[(long)iVar7].distance = 0x11f8;
                     enemies[(long)iVar7].width = 200;
@@ -2169,12 +2169,12 @@ LAB_0042ed58:
                           }
                           iVar4 = iVar7 + 1;
                         } while (iVar4 < iVar3);
-                        if (iVar2 != -1) goto LAB_0042edf8;
                       }
-                      enemy_count = iVar3 + 1;
-                      iVar2 = iVar3;
+                      if (!(iVar2 != -1)) {
+                        enemy_count = iVar3 + 1;
+                        iVar2 = iVar3;
+                      }
                     }
-LAB_0042edf8:
                     pgVar5 = &enemies[(long)iVar2];
                     pgVar5->field0 = (iVar1 + 2) % 3;
                     goto LAB_0042ee09;
@@ -2201,13 +2201,13 @@ LAB_0042edf8:
                         iVar3 = iVar7 + 1;
                       } while (iVar3 < iVar2);
                       iVar3 = iVar2;
-                      if (iVar4 != -1) goto LAB_0042dba8;
                     }
-                    enemy_count = iVar2 + 1;
-                    iVar3 = iVar2 + 1;
-                    iVar4 = iVar2;
+                    if (!(iVar4 != -1)) {
+                      enemy_count = iVar2 + 1;
+                      iVar3 = iVar2 + 1;
+                      iVar4 = iVar2;
+                    }
                   }
-LAB_0042dba8:
                   enemies[(long)iVar4].field0 = iVar1 % 3;
                   enemies[(long)iVar4].distance = 4000;
                   enemies[(long)iVar4].width = 200;
@@ -2231,13 +2231,13 @@ LAB_0042dba8:
                         iVar2 = iVar7 + 1;
                       } while (iVar2 < iVar3);
                       iVar2 = iVar3;
-                      if (iVar4 != -1) goto LAB_0042dc40;
                     }
-                    enemy_count = iVar3 + 1;
-                    iVar2 = iVar3 + 1;
-                    iVar4 = iVar3;
+                    if (!(iVar4 != -1)) {
+                      enemy_count = iVar3 + 1;
+                      iVar2 = iVar3 + 1;
+                      iVar4 = iVar3;
+                    }
                   }
-LAB_0042dc40:
                   enemies[(long)iVar4].field0 = (iVar1 + 2) % 3;
                   enemies[(long)iVar4].distance = 0x11f8;
                   enemies[(long)iVar4].width = 200;
@@ -2259,12 +2259,12 @@ LAB_0042dc40:
                         }
                         iVar4 = iVar7 + 1;
                       } while (iVar4 < iVar2);
-                      if (iVar3 != -1) goto LAB_0042dcd8;
                     }
-                    enemy_count = iVar2 + 1;
-                    iVar3 = iVar2;
+                    if (!(iVar3 != -1)) {
+                      enemy_count = iVar2 + 1;
+                      iVar3 = iVar2;
+                    }
                   }
-LAB_0042dcd8:
                   pgVar5 = &enemies[(long)iVar3];
                   pgVar5->field0 = (iVar1 + 1) % 3;
                   goto LAB_0042dce9;
@@ -2288,13 +2288,13 @@ LAB_0042dcd8:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_00426ade;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_00426ade:
                   enemies[lVar9].field0 = 0x14;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 1;
@@ -2317,13 +2317,13 @@ LAB_00426ade:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_00426b56;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_00426b56:
                   enemies[lVar9].field0 = 0;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2346,13 +2346,13 @@ LAB_00426b56:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_00426bd6;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_00426bd6:
                   enemies[lVar9].field0 = 2;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2375,13 +2375,13 @@ LAB_00426bd6:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_00426c56;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_00426c56:
                   enemies[lVar9].field0 = 3;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2425,13 +2425,13 @@ LAB_00426c56:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_00426896;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_00426896:
                   enemies[lVar9].field0 = 0x14;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 1;
@@ -2454,13 +2454,13 @@ LAB_00426896:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_00426916;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_00426916:
                   enemies[lVar9].field0 = 0;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2483,13 +2483,13 @@ LAB_00426916:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_00426996;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_00426996:
                   enemies[lVar9].field0 = 1;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2512,13 +2512,13 @@ LAB_00426996:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_00426a16;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_00426a16:
                   enemies[lVar9].field0 = 2;
                   enemies[lVar9].distance = 0x12c0;
                   enemies[lVar9].width = 200;
@@ -2569,13 +2569,13 @@ LAB_00426a16:
                       iVar3 = iVar3 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_0042b106;
                   }
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
+                  if (!((int)lVar9 != -1)) {
+                    iVar3 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar3;
+                  }
                 }
-LAB_0042b106:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 200;
@@ -2598,13 +2598,13 @@ LAB_0042b106:
                       iVar2 = iVar2 + 1;
                     } while (iVar2 < iVar3);
                     iVar2 = iVar3;
-                    if ((int)lVar9 != -1) goto LAB_0042b17e;
                   }
-                  iVar2 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar2;
+                  if (!((int)lVar9 != -1)) {
+                    iVar2 = iVar3 + 1;
+                    lVar9 = (long)iVar3;
+                    enemy_count = iVar2;
+                  }
                 }
-LAB_0042b17e:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 0x1130;
                 enemies[lVar9].width = 200;
@@ -2628,13 +2628,13 @@ LAB_0042b17e:
                       iVar3 = iVar3 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_0042b216;
                   }
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
+                  if (!((int)lVar9 != -1)) {
+                    iVar3 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar3;
+                  }
                 }
-LAB_0042b216:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 200;
@@ -2658,13 +2658,13 @@ LAB_0042b2b0:
                       iVar4 = iVar7 + 1;
                     } while (iVar4 < iVar3);
 LAB_0042b284:
-                    if (iVar2 != -1) goto LAB_0042b290;
                   }
-LAB_0042bc1a:
-                  iVar2 = iVar3;
-                  enemy_count = iVar2 + 1;
+if (!(iVar2 != -1)) {
+  LAB_0042bc1a:
+                    iVar2 = iVar3;
+                    enemy_count = iVar2 + 1;
+}
                 }
-LAB_0042b290:
                 pgVar5 = &enemies[(long)iVar2];
                 pgVar5->field0 = iVar1;
                 goto LAB_0042b071;
@@ -2692,13 +2692,13 @@ LAB_0042b290:
                       iVar3 = iVar7 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if (iVar4 != -1) goto LAB_0042ddb2;
                   }
-                  enemy_count = iVar2 + 1;
-                  iVar3 = iVar2 + 1;
-                  iVar4 = iVar2;
+                  if (!(iVar4 != -1)) {
+                    enemy_count = iVar2 + 1;
+                    iVar3 = iVar2 + 1;
+                    iVar4 = iVar2;
+                  }
                 }
-LAB_0042ddb2:
                 enemies[(long)iVar4].field0 = (iVar1 + 1) % 6;
                 enemies[(long)iVar4].distance = 4000;
                 enemies[(long)iVar4].width = 200;
@@ -2722,13 +2722,13 @@ LAB_0042ddb2:
                       iVar2 = iVar7 + 1;
                     } while (iVar2 < iVar3);
                     iVar2 = iVar3;
-                    if (iVar4 != -1) goto LAB_0042de52;
                   }
-                  enemy_count = iVar3 + 1;
-                  iVar2 = iVar3 + 1;
-                  iVar4 = iVar3;
+                  if (!(iVar4 != -1)) {
+                    enemy_count = iVar3 + 1;
+                    iVar2 = iVar3 + 1;
+                    iVar4 = iVar3;
+                  }
                 }
-LAB_0042de52:
                 enemies[(long)iVar4].field0 = (iVar1 + 2) % 6;
                 enemies[(long)iVar4].distance = 4000;
                 enemies[(long)iVar4].width = 200;
@@ -2752,13 +2752,13 @@ LAB_0042de52:
                       iVar4 = iVar7 + 1;
                     } while (iVar4 < iVar2);
                     iVar4 = iVar2;
-                    if (iVar3 != -1) goto LAB_0042def2;
                   }
-                  enemy_count = iVar2 + 1;
-                  iVar4 = iVar2 + 1;
-                  iVar3 = iVar2;
+                  if (!(iVar3 != -1)) {
+                    enemy_count = iVar2 + 1;
+                    iVar4 = iVar2 + 1;
+                    iVar3 = iVar2;
+                  }
                 }
-LAB_0042def2:
                 enemies[(long)iVar3].field0 = (iVar1 + 3) % 6;
                 enemies[(long)iVar3].distance = 4000;
                 enemies[(long)iVar3].width = 200;
@@ -2782,13 +2782,13 @@ LAB_0042def2:
                       iVar3 = iVar7 + 1;
                     } while (iVar3 < iVar4);
                     iVar3 = iVar4;
-                    if (iVar2 != -1) goto LAB_0042df92;
                   }
-                  enemy_count = iVar4 + 1;
-                  iVar3 = iVar4 + 1;
-                  iVar2 = iVar4;
+                  if (!(iVar2 != -1)) {
+                    enemy_count = iVar4 + 1;
+                    iVar3 = iVar4 + 1;
+                    iVar2 = iVar4;
+                  }
                 }
-LAB_0042df92:
                 enemies[(long)iVar2].field0 = (iVar1 + 4) % 6;
                 enemies[(long)iVar2].distance = 4000;
                 enemies[(long)iVar2].width = 200;
@@ -2835,13 +2835,13 @@ LAB_0042df92:
                         iVar3 = iVar7 + 1;
                       } while (iVar3 < iVar2);
                       iVar3 = iVar2;
-                      if (iVar4 != -1) goto LAB_0042e8d8;
                     }
-                    enemy_count = iVar2 + 1;
-                    iVar3 = iVar2 + 1;
-                    iVar4 = iVar2;
+                    if (!(iVar4 != -1)) {
+                      enemy_count = iVar2 + 1;
+                      iVar3 = iVar2 + 1;
+                      iVar4 = iVar2;
+                    }
                   }
-LAB_0042e8d8:
                   enemies[(long)iVar4].field0 = iVar1 % 6;
                   enemies[(long)iVar4].distance = 4000;
                   enemies[(long)iVar4].width = 200;
@@ -2866,13 +2866,13 @@ LAB_0042e8d8:
                         iVar4 = iVar8 + 1;
                       } while (iVar4 < iVar3);
                       iVar4 = iVar3;
-                      if (iVar7 != -1) goto LAB_0042e980;
                     }
-                    enemy_count = iVar3 + 1;
-                    iVar4 = iVar3 + 1;
-                    iVar7 = iVar3;
+                    if (!(iVar7 != -1)) {
+                      enemy_count = iVar3 + 1;
+                      iVar4 = iVar3 + 1;
+                      iVar7 = iVar3;
+                    }
                   }
-LAB_0042e980:
                   enemies[(long)iVar7].field0 = iVar2;
                   enemies[(long)iVar7].distance = 4000;
                   enemies[(long)iVar7].width = 200;
@@ -2897,13 +2897,13 @@ LAB_0042e980:
                         iVar7 = iVar10 + 1;
                       } while (iVar7 < iVar4);
                       iVar7 = iVar4;
-                      if (iVar8 != -1) goto LAB_0042ea2a;
                     }
-                    enemy_count = iVar4 + 1;
-                    iVar7 = iVar4 + 1;
-                    iVar8 = iVar4;
+                    if (!(iVar8 != -1)) {
+                      enemy_count = iVar4 + 1;
+                      iVar7 = iVar4 + 1;
+                      iVar8 = iVar4;
+                    }
                   }
-LAB_0042ea2a:
                   enemies[(long)iVar8].field0 = iVar3;
                   enemies[(long)iVar8].distance = 4000;
                   enemies[(long)iVar8].width = 200;
@@ -2927,13 +2927,13 @@ LAB_0042ea2a:
                         iVar4 = iVar10 + 1;
                       } while (iVar4 < iVar7);
                       iVar4 = iVar7;
-                      if (iVar8 != -1) goto LAB_0042eaaa;
                     }
-                    enemy_count = iVar7 + 1;
-                    iVar4 = iVar7 + 1;
-                    iVar8 = iVar7;
+                    if (!(iVar8 != -1)) {
+                      enemy_count = iVar7 + 1;
+                      iVar4 = iVar7 + 1;
+                      iVar8 = iVar7;
+                    }
                   }
-LAB_0042eaaa:
                   enemies[(long)iVar8].field0 = iVar1 % 6;
                   enemies[(long)iVar8].distance = 0x1130;
                   enemies[(long)iVar8].width = 200;
@@ -2957,13 +2957,13 @@ LAB_0042eaaa:
                         iVar1 = iVar8 + 1;
                       } while (iVar1 < iVar4);
                       iVar1 = iVar4;
-                      if (iVar7 != -1) goto LAB_0042eb28;
                     }
-                    enemy_count = iVar4 + 1;
-                    iVar1 = iVar4 + 1;
-                    iVar7 = iVar4;
+                    if (!(iVar7 != -1)) {
+                      enemy_count = iVar4 + 1;
+                      iVar1 = iVar4 + 1;
+                      iVar7 = iVar4;
+                    }
                   }
-LAB_0042eb28:
                   enemies[(long)iVar7].field0 = iVar2;
                   enemies[(long)iVar7].distance = 0x1130;
                   enemies[(long)iVar7].width = 200;
@@ -2985,12 +2985,12 @@ LAB_0042eb28:
                         }
                         iVar4 = iVar7 + 1;
                       } while (iVar4 < iVar1);
-                      if (iVar2 != -1) goto LAB_0042eba8;
                     }
-                    enemy_count = iVar1 + 1;
-                    iVar2 = iVar1;
+                    if (!(iVar2 != -1)) {
+                      enemy_count = iVar1 + 1;
+                      iVar2 = iVar1;
+                    }
                   }
-LAB_0042eba8:
                   pgVar5 = &enemies[(long)iVar2];
                   pgVar5->field0 = iVar3;
 LAB_0042e819:
@@ -3024,13 +3024,13 @@ LAB_0042e819:
                       iVar3 = iVar7 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if (iVar4 != -1) goto LAB_0041fb10;
                   }
-                  enemy_count = iVar2 + 1;
-                  iVar3 = iVar2 + 1;
-                  iVar4 = iVar2;
+                  if (!(iVar4 != -1)) {
+                    enemy_count = iVar2 + 1;
+                    iVar3 = iVar2 + 1;
+                    iVar4 = iVar2;
+                  }
                 }
-LAB_0041fb10:
                 enemies[(long)iVar4].field0 = iVar1 % 6;
                 enemies[(long)iVar4].distance = 4000;
                 enemies[(long)iVar4].width = 200;
@@ -3054,13 +3054,13 @@ LAB_0041fb10:
                       iVar2 = iVar7 + 1;
                     } while (iVar2 < iVar3);
                     iVar2 = iVar3;
-                    if (iVar4 != -1) goto LAB_0041fba8;
                   }
-                  enemy_count = iVar3 + 1;
-                  iVar2 = iVar3 + 1;
-                  iVar4 = iVar3;
+                  if (!(iVar4 != -1)) {
+                    enemy_count = iVar3 + 1;
+                    iVar2 = iVar3 + 1;
+                    iVar4 = iVar3;
+                  }
                 }
-LAB_0041fba8:
                 enemies[(long)iVar4].field0 = (iVar1 + 1) % 6;
                 enemies[(long)iVar4].distance = 4000;
                 enemies[(long)iVar4].width = 200;
@@ -3084,13 +3084,13 @@ LAB_0041fba8:
                       iVar3 = iVar7 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if (iVar4 != -1) goto LAB_0041fc48;
                   }
-                  enemy_count = iVar2 + 1;
-                  iVar3 = iVar2 + 1;
-                  iVar4 = iVar2;
+                  if (!(iVar4 != -1)) {
+                    enemy_count = iVar2 + 1;
+                    iVar3 = iVar2 + 1;
+                    iVar4 = iVar2;
+                  }
                 }
-LAB_0041fc48:
                 enemies[(long)iVar4].field0 = (iVar1 + 2) % 6;
                 enemies[(long)iVar4].distance = 4000;
                 enemies[(long)iVar4].width = 200;
@@ -3147,13 +3147,13 @@ LAB_0041b378:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_0041f90e;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_0041f90e:
                   enemies[lVar9].field0 = 0;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 400;
@@ -3176,13 +3176,13 @@ LAB_0041f90e:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_0041f986;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_0041f986:
                   enemies[lVar9].field0 = 2;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 400;
@@ -3204,12 +3204,12 @@ LAB_0041f986:
                         }
                         iVar3 = iVar4 + 1;
                       } while (iVar3 < iVar2);
-                      if (iVar1 != -1) goto LAB_0041fa07;
                     }
-                    enemy_count = iVar2 + 1;
-                    iVar1 = iVar2;
+                    if (!(iVar1 != -1)) {
+                      enemy_count = iVar2 + 1;
+                      iVar1 = iVar2;
+                    }
                   }
-LAB_0041fa07:
                   pgVar5 = &enemies[(long)iVar1];
                   pgVar5->field0 = 4;
                 }
@@ -3237,13 +3237,13 @@ LAB_0041fa07:
                                 iVar1 = iVar4 + 1;
                               } while (iVar1 < iVar2);
                               iVar1 = iVar2;
-                              if (iVar3 != -1) goto LAB_0042fb3c;
                             }
-                            enemy_count = iVar2 + 1;
-                            iVar1 = iVar2 + 1;
-                            iVar3 = iVar2;
+                            if (!(iVar3 != -1)) {
+                              enemy_count = iVar2 + 1;
+                              iVar1 = iVar2 + 1;
+                              iVar3 = iVar2;
+                            }
                           }
-LAB_0042fb3c:
                           enemies[(long)iVar3].field0 = 1;
                           enemies[(long)iVar3].distance = 4000;
                           enemies[(long)iVar3].width = 200;
@@ -3267,13 +3267,13 @@ LAB_0042fb3c:
                                 iVar2 = iVar4 + 1;
                               } while (iVar2 < iVar1);
                               iVar2 = iVar1;
-                              if (iVar3 != -1) goto LAB_0042fbb8;
                             }
-                            enemy_count = iVar1 + 1;
-                            iVar2 = iVar1 + 1;
-                            iVar3 = iVar1;
+                            if (!(iVar3 != -1)) {
+                              enemy_count = iVar1 + 1;
+                              iVar2 = iVar1 + 1;
+                              iVar3 = iVar1;
+                            }
                           }
-LAB_0042fbb8:
                           enemies[(long)iVar3].field0 = 2;
                           enemies[(long)iVar3].distance = 4000;
                           enemies[(long)iVar3].width = 200;
@@ -3297,13 +3297,13 @@ LAB_0042fbb8:
                                 iVar1 = iVar4 + 1;
                               } while (iVar1 < iVar2);
                               iVar1 = iVar2;
-                              if (iVar3 != -1) goto LAB_0042fc34;
                             }
-                            enemy_count = iVar2 + 1;
-                            iVar1 = iVar2 + 1;
-                            iVar3 = iVar2;
+                            if (!(iVar3 != -1)) {
+                              enemy_count = iVar2 + 1;
+                              iVar1 = iVar2 + 1;
+                              iVar3 = iVar2;
+                            }
                           }
-LAB_0042fc34:
                           enemies[(long)iVar3].field0 = 3;
                           enemies[(long)iVar3].distance = 4000;
                           enemies[(long)iVar3].width = 200;
@@ -3327,13 +3327,13 @@ LAB_0042fc34:
                                 iVar2 = iVar4 + 1;
                               } while (iVar2 < iVar1);
                               iVar2 = iVar1;
-                              if (iVar3 != -1) goto LAB_0042fcb0;
                             }
-                            enemy_count = iVar1 + 1;
-                            iVar2 = iVar1 + 1;
-                            iVar3 = iVar1;
+                            if (!(iVar3 != -1)) {
+                              enemy_count = iVar1 + 1;
+                              iVar2 = iVar1 + 1;
+                              iVar3 = iVar1;
+                            }
                           }
-LAB_0042fcb0:
                           enemies[(long)iVar3].field0 = 4;
                           enemies[(long)iVar3].distance = 4000;
                           enemies[(long)iVar3].width = 200;
@@ -3379,13 +3379,13 @@ LAB_0042fcb0:
                               iVar3 = iVar7 + 1;
                             } while (iVar3 < iVar2);
                             iVar3 = iVar2;
-                            if (iVar4 != -1) goto LAB_00429ff5;
                           }
-                          enemy_count = iVar2 + 1;
-                          iVar3 = iVar2 + 1;
-                          iVar4 = iVar2;
+                          if (!(iVar4 != -1)) {
+                            enemy_count = iVar2 + 1;
+                            iVar3 = iVar2 + 1;
+                            iVar4 = iVar2;
+                          }
                         }
-LAB_00429ff5:
                         enemies[(long)iVar4].field0 = iVar1 % 6;
                         enemies[(long)iVar4].distance = 4000;
                         enemies[(long)iVar4].width = 200;
@@ -3409,13 +3409,13 @@ LAB_00429ff5:
                               iVar2 = iVar7 + 1;
                             } while (iVar2 < iVar3);
                             iVar2 = iVar3;
-                            if (iVar4 != -1) goto LAB_0042a07f;
                           }
-                          enemy_count = iVar3 + 1;
-                          iVar2 = iVar3 + 1;
-                          iVar4 = iVar3;
+                          if (!(iVar4 != -1)) {
+                            enemy_count = iVar3 + 1;
+                            iVar2 = iVar3 + 1;
+                            iVar4 = iVar3;
+                          }
                         }
-LAB_0042a07f:
                         enemies[(long)iVar4].field0 = (iVar1 + 1) % 6;
                         enemies[(long)iVar4].distance = 4000;
                         enemies[(long)iVar4].width = 200;
@@ -3439,13 +3439,13 @@ LAB_0042a07f:
                               iVar3 = iVar7 + 1;
                             } while (iVar3 < iVar2);
                             iVar3 = iVar2;
-                            if (iVar4 != -1) goto LAB_0042a109;
                           }
-                          enemy_count = iVar2 + 1;
-                          iVar3 = iVar2 + 1;
-                          iVar4 = iVar2;
+                          if (!(iVar4 != -1)) {
+                            enemy_count = iVar2 + 1;
+                            iVar3 = iVar2 + 1;
+                            iVar4 = iVar2;
+                          }
                         }
-LAB_0042a109:
                         enemies[(long)iVar4].field0 = (iVar1 + 2) % 6;
                         enemies[(long)iVar4].distance = 4000;
                         enemies[(long)iVar4].width = 200;
@@ -3469,13 +3469,13 @@ LAB_0042a109:
                               iVar2 = iVar7 + 1;
                             } while (iVar2 < iVar3);
                             iVar2 = iVar3;
-                            if (iVar4 != -1) goto LAB_0042a193;
                           }
-                          enemy_count = iVar3 + 1;
-                          iVar2 = iVar3 + 1;
-                          iVar4 = iVar3;
+                          if (!(iVar4 != -1)) {
+                            enemy_count = iVar3 + 1;
+                            iVar2 = iVar3 + 1;
+                            iVar4 = iVar3;
+                          }
                         }
-LAB_0042a193:
                         enemies[(long)iVar4].field0 = (iVar1 + 4) % 6;
                         enemies[(long)iVar4].distance = 4000;
                         enemies[(long)iVar4].width = 200;
@@ -3498,12 +3498,12 @@ LAB_0042a193:
                               }
                               iVar4 = iVar7 + 1;
                             } while (iVar4 < iVar2);
-                            if (iVar3 != -1) goto LAB_0042a21c;
                           }
-                          enemy_count = iVar2 + 1;
-                          iVar3 = iVar2;
+                          if (!(iVar3 != -1)) {
+                            enemy_count = iVar2 + 1;
+                            iVar3 = iVar2;
+                          }
                         }
-LAB_0042a21c:
                         lVar9 = (long)iVar3;
                         goto LAB_0041b383;
                       }
@@ -3526,13 +3526,13 @@ LAB_0042a21c:
                             iVar1 = iVar4 + 1;
                           } while (iVar1 < iVar2);
                           iVar1 = iVar2;
-                          if (iVar3 != -1) goto LAB_0042f5f9;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar1 = iVar2 + 1;
-                        iVar3 = iVar2;
+                        if (!(iVar3 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar1 = iVar2 + 1;
+                          iVar3 = iVar2;
+                        }
                       }
-LAB_0042f5f9:
                       enemies[(long)iVar3].field0 = 0;
                       enemies[(long)iVar3].distance = 4000;
                       enemies[(long)iVar3].width = 200;
@@ -3556,13 +3556,13 @@ LAB_0042f5f9:
                             iVar2 = iVar4 + 1;
                           } while (iVar2 < iVar1);
                           iVar2 = iVar1;
-                          if (iVar3 != -1) goto LAB_0042f675;
                         }
-                        enemy_count = iVar1 + 1;
-                        iVar2 = iVar1 + 1;
-                        iVar3 = iVar1;
+                        if (!(iVar3 != -1)) {
+                          enemy_count = iVar1 + 1;
+                          iVar2 = iVar1 + 1;
+                          iVar3 = iVar1;
+                        }
                       }
-LAB_0042f675:
                       enemies[(long)iVar3].field0 = 1;
                       enemies[(long)iVar3].distance = 4000;
                       enemies[(long)iVar3].width = 200;
@@ -3586,13 +3586,13 @@ LAB_0042f675:
                             iVar1 = iVar4 + 1;
                           } while (iVar1 < iVar2);
                           iVar1 = iVar2;
-                          if (iVar3 != -1) goto LAB_0042f6f1;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar1 = iVar2 + 1;
-                        iVar3 = iVar2;
+                        if (!(iVar3 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar1 = iVar2 + 1;
+                          iVar3 = iVar2;
+                        }
                       }
-LAB_0042f6f1:
                       enemies[(long)iVar3].field0 = 2;
                       enemies[(long)iVar3].distance = 4000;
                       enemies[(long)iVar3].width = 200;
@@ -3616,13 +3616,13 @@ LAB_0042f6f1:
                             iVar2 = iVar4 + 1;
                           } while (iVar2 < iVar1);
                           iVar2 = iVar1;
-                          if (iVar3 != -1) goto LAB_0042f76d;
                         }
-                        enemy_count = iVar1 + 1;
-                        iVar2 = iVar1 + 1;
-                        iVar3 = iVar1;
+                        if (!(iVar3 != -1)) {
+                          enemy_count = iVar1 + 1;
+                          iVar2 = iVar1 + 1;
+                          iVar3 = iVar1;
+                        }
                       }
-LAB_0042f76d:
                       enemies[(long)iVar3].field0 = 4;
                       enemies[(long)iVar3].distance = 4000;
                       enemies[(long)iVar3].width = 200;
@@ -3662,13 +3662,13 @@ LAB_0042f76d:
                           iVar1 = iVar4 + 1;
                         } while (iVar1 < iVar2);
                         iVar1 = iVar2;
-                        if (iVar3 != -1) goto LAB_0042d92f;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar1 = iVar2 + 1;
-                      iVar3 = iVar2;
+                      if (!(iVar3 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar1 = iVar2 + 1;
+                        iVar3 = iVar2;
+                      }
                     }
-LAB_0042d92f:
                     enemies[(long)iVar3].field0 = 1;
                     enemies[(long)iVar3].distance = 4000;
                     enemies[(long)iVar3].width = 200;
@@ -3692,13 +3692,13 @@ LAB_0042d92f:
                           iVar2 = iVar4 + 1;
                         } while (iVar2 < iVar1);
                         iVar2 = iVar1;
-                        if (iVar3 != -1) goto LAB_0042d9af;
                       }
-                      enemy_count = iVar1 + 1;
-                      iVar2 = iVar1 + 1;
-                      iVar3 = iVar1;
+                      if (!(iVar3 != -1)) {
+                        enemy_count = iVar1 + 1;
+                        iVar2 = iVar1 + 1;
+                        iVar3 = iVar1;
+                      }
                     }
-LAB_0042d9af:
                     enemies[(long)iVar3].field0 = 2;
                     enemies[(long)iVar3].distance = 4000;
                     enemies[(long)iVar3].width = 200;
@@ -3722,13 +3722,13 @@ LAB_0042d9af:
                           iVar1 = iVar4 + 1;
                         } while (iVar1 < iVar2);
                         iVar1 = iVar2;
-                        if (iVar3 != -1) goto LAB_0042da2f;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar1 = iVar2 + 1;
-                      iVar3 = iVar2;
+                      if (!(iVar3 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar1 = iVar2 + 1;
+                        iVar3 = iVar2;
+                      }
                     }
-LAB_0042da2f:
                     enemies[(long)iVar3].field0 = 3;
                     enemies[(long)iVar3].distance = 4000;
                     enemies[(long)iVar3].width = 200;
@@ -3752,13 +3752,13 @@ LAB_0042da2f:
                           iVar2 = iVar4 + 1;
                         } while (iVar2 < iVar1);
                         iVar2 = iVar1;
-                        if (iVar3 != -1) goto LAB_0042daaf;
                       }
-                      enemy_count = iVar1 + 1;
-                      iVar2 = iVar1 + 1;
-                      iVar3 = iVar1;
+                      if (!(iVar3 != -1)) {
+                        enemy_count = iVar1 + 1;
+                        iVar2 = iVar1 + 1;
+                        iVar3 = iVar1;
+                      }
                     }
-LAB_0042daaf:
                     enemies[(long)iVar3].field0 = 4;
                     enemies[(long)iVar3].distance = 4000;
                     enemies[(long)iVar3].width = 200;
@@ -3801,13 +3801,13 @@ LAB_0042daaf:
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
                       iVar1 = iVar2;
-                      if ((int)lVar9 != -1) goto LAB_0042d2a6;
                     }
-                    iVar1 = iVar2 + 1;
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar1;
+                    if (!((int)lVar9 != -1)) {
+                      iVar1 = iVar2 + 1;
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar1;
+                    }
                   }
-LAB_0042d2a6:
                   enemies[lVar9].field0 = 1;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 400;
@@ -3830,13 +3830,13 @@ LAB_0042d2a6:
                         iVar2 = iVar2 + 1;
                       } while (iVar2 < iVar1);
                       iVar2 = iVar1;
-                      if ((int)lVar9 != -1) goto LAB_0042d326;
                     }
-                    iVar2 = iVar1 + 1;
-                    lVar9 = (long)iVar1;
-                    enemy_count = iVar2;
+                    if (!((int)lVar9 != -1)) {
+                      iVar2 = iVar1 + 1;
+                      lVar9 = (long)iVar1;
+                      enemy_count = iVar2;
+                    }
                   }
-LAB_0042d326:
                   enemies[lVar9].field0 = 3;
                   enemies[lVar9].distance = 4000;
                   enemies[lVar9].width = 400;
@@ -3857,12 +3857,12 @@ LAB_0042d326:
                         }
                         iVar1 = iVar1 + 1;
                       } while (iVar1 < iVar2);
-                      if ((int)lVar9 != -1) goto LAB_0042d3a6;
                     }
-                    lVar9 = (long)iVar2;
-                    enemy_count = iVar2 + 1;
+                    if (!((int)lVar9 != -1)) {
+                      lVar9 = (long)iVar2;
+                      enemy_count = iVar2 + 1;
+                    }
                   }
-LAB_0042d3a6:
                   pgVar5 = &enemies[lVar9];
                   pgVar5->field0 = 5;
                 }
@@ -3902,13 +3902,13 @@ LAB_0042d3a6:
                           iVar3 = iVar7 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if (iVar4 != -1) goto LAB_0042e2e2;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar3 = iVar2 + 1;
-                      iVar4 = iVar2;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar3 = iVar2 + 1;
+                        iVar4 = iVar2;
+                      }
                     }
-LAB_0042e2e2:
                     enemies[(long)iVar4].field0 = (iVar1 + 1) % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -3932,13 +3932,13 @@ LAB_0042e2e2:
                           iVar2 = iVar7 + 1;
                         } while (iVar2 < iVar3);
                         iVar2 = iVar3;
-                        if (iVar4 != -1) goto LAB_0042e382;
                       }
-                      enemy_count = iVar3 + 1;
-                      iVar2 = iVar3 + 1;
-                      iVar4 = iVar3;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar3 + 1;
+                        iVar2 = iVar3 + 1;
+                        iVar4 = iVar3;
+                      }
                     }
-LAB_0042e382:
                     enemies[(long)iVar4].field0 = (iVar1 + 2) % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -3962,13 +3962,13 @@ LAB_0042e382:
                           iVar3 = iVar7 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if (iVar4 != -1) goto LAB_0042e422;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar3 = iVar2 + 1;
-                      iVar4 = iVar2;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar3 = iVar2 + 1;
+                        iVar4 = iVar2;
+                      }
                     }
-LAB_0042e422:
                     enemies[(long)iVar4].field0 = (iVar1 + 3) % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -4015,13 +4015,13 @@ LAB_0042e422:
                             iVar3 = iVar7 + 1;
                           } while (iVar3 < iVar2);
                           iVar3 = iVar2;
-                          if (iVar4 != -1) goto LAB_0042e540;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar3 = iVar2 + 1;
-                        iVar4 = iVar2;
+                        if (!(iVar4 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar3 = iVar2 + 1;
+                          iVar4 = iVar2;
+                        }
                       }
-LAB_0042e540:
                       enemies[(long)iVar4].field0 = iVar1 % 5;
                       enemies[(long)iVar4].distance = 4000;
                       enemies[(long)iVar4].width = 200;
@@ -4046,13 +4046,13 @@ LAB_0042e540:
                             iVar4 = iVar8 + 1;
                           } while (iVar4 < iVar3);
                           iVar4 = iVar3;
-                          if (iVar7 != -1) goto LAB_0042e5e8;
                         }
-                        enemy_count = iVar3 + 1;
-                        iVar4 = iVar3 + 1;
-                        iVar7 = iVar3;
+                        if (!(iVar7 != -1)) {
+                          enemy_count = iVar3 + 1;
+                          iVar4 = iVar3 + 1;
+                          iVar7 = iVar3;
+                        }
                       }
-LAB_0042e5e8:
                       enemies[(long)iVar7].field0 = iVar2;
                       enemies[(long)iVar7].distance = 4000;
                       enemies[(long)iVar7].width = 200;
@@ -4077,13 +4077,13 @@ LAB_0042e5e8:
                             iVar7 = iVar10 + 1;
                           } while (iVar7 < iVar4);
                           iVar7 = iVar4;
-                          if (iVar8 != -1) goto LAB_0042e688;
                         }
-                        enemy_count = iVar4 + 1;
-                        iVar7 = iVar4 + 1;
-                        iVar8 = iVar4;
+                        if (!(iVar8 != -1)) {
+                          enemy_count = iVar4 + 1;
+                          iVar7 = iVar4 + 1;
+                          iVar8 = iVar4;
+                        }
                       }
-LAB_0042e688:
                       enemies[(long)iVar8].field0 = iVar3;
                       enemies[(long)iVar8].distance = 4000;
                       enemies[(long)iVar8].width = 200;
@@ -4107,13 +4107,13 @@ LAB_0042e688:
                             iVar4 = iVar10 + 1;
                           } while (iVar4 < iVar7);
                           iVar4 = iVar7;
-                          if (iVar8 != -1) goto LAB_0042e708;
                         }
-                        enemy_count = iVar7 + 1;
-                        iVar4 = iVar7 + 1;
-                        iVar8 = iVar7;
+                        if (!(iVar8 != -1)) {
+                          enemy_count = iVar7 + 1;
+                          iVar4 = iVar7 + 1;
+                          iVar8 = iVar7;
+                        }
                       }
-LAB_0042e708:
                       enemies[(long)iVar8].field0 = iVar1 % 5;
                       enemies[(long)iVar8].distance = 0x1130;
                       enemies[(long)iVar8].width = 200;
@@ -4137,13 +4137,13 @@ LAB_0042e708:
                             iVar1 = iVar8 + 1;
                           } while (iVar1 < iVar4);
                           iVar1 = iVar4;
-                          if (iVar7 != -1) goto LAB_0042e788;
                         }
-                        enemy_count = iVar4 + 1;
-                        iVar1 = iVar4 + 1;
-                        iVar7 = iVar4;
+                        if (!(iVar7 != -1)) {
+                          enemy_count = iVar4 + 1;
+                          iVar1 = iVar4 + 1;
+                          iVar7 = iVar4;
+                        }
                       }
-LAB_0042e788:
                       enemies[(long)iVar7].field0 = iVar2;
                       enemies[(long)iVar7].distance = 0x1130;
                       enemies[(long)iVar7].width = 200;
@@ -4165,12 +4165,12 @@ LAB_0042e788:
                             }
                             iVar4 = iVar7 + 1;
                           } while (iVar4 < iVar1);
-                          if (iVar2 != -1) goto LAB_0042e808;
                         }
-                        enemy_count = iVar1 + 1;
-                        iVar2 = iVar1;
+                        if (!(iVar2 != -1)) {
+                          enemy_count = iVar1 + 1;
+                          iVar2 = iVar1;
+                        }
                       }
-LAB_0042e808:
                       pgVar5 = &enemies[(long)iVar2];
                       pgVar5->field0 = iVar3;
                       goto LAB_0042e819;
@@ -4199,13 +4199,13 @@ LAB_0042e808:
                             iVar3 = iVar7 + 1;
                           } while (iVar3 < iVar2);
                           iVar3 = iVar2;
-                          if (iVar4 != -1) goto LAB_004198c7;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar3 = iVar2 + 1;
-                        iVar4 = iVar2;
+                        if (!(iVar4 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar3 = iVar2 + 1;
+                          iVar4 = iVar2;
+                        }
                       }
-LAB_004198c7:
                       enemies[(long)iVar4].field0 = iVar1 % 5;
                       enemies[(long)iVar4].distance = 4000;
                       enemies[(long)iVar4].width = 200;
@@ -4230,13 +4230,13 @@ LAB_004198c7:
                             iVar4 = iVar8 + 1;
                           } while (iVar4 < iVar3);
                           iVar4 = iVar3;
-                          if (iVar7 != -1) goto LAB_00419967;
                         }
-                        enemy_count = iVar3 + 1;
-                        iVar4 = iVar3 + 1;
-                        iVar7 = iVar3;
+                        if (!(iVar7 != -1)) {
+                          enemy_count = iVar3 + 1;
+                          iVar4 = iVar3 + 1;
+                          iVar7 = iVar3;
+                        }
                       }
-LAB_00419967:
                       enemies[(long)iVar7].field0 = iVar2;
                       enemies[(long)iVar7].distance = 4000;
                       enemies[(long)iVar7].width = 200;
@@ -4261,13 +4261,13 @@ LAB_00419967:
                             iVar7 = iVar10 + 1;
                           } while (iVar7 < iVar4);
                           iVar7 = iVar4;
-                          if (iVar8 != -1) goto LAB_00419a07;
                         }
-                        enemy_count = iVar4 + 1;
-                        iVar7 = iVar4 + 1;
-                        iVar8 = iVar4;
+                        if (!(iVar8 != -1)) {
+                          enemy_count = iVar4 + 1;
+                          iVar7 = iVar4 + 1;
+                          iVar8 = iVar4;
+                        }
                       }
-LAB_00419a07:
                       enemies[(long)iVar8].field0 = iVar3;
                       enemies[(long)iVar8].distance = 4000;
                       enemies[(long)iVar8].width = 200;
@@ -4292,13 +4292,13 @@ LAB_00419a07:
                             iVar8 = iVar6 + 1;
                           } while (iVar8 < iVar7);
                           iVar8 = iVar7;
-                          if (iVar10 != -1) goto LAB_00419aa7;
                         }
-                        enemy_count = iVar7 + 1;
-                        iVar8 = iVar7 + 1;
-                        iVar10 = iVar7;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar7 + 1;
+                          iVar8 = iVar7 + 1;
+                          iVar10 = iVar7;
+                        }
                       }
-LAB_00419aa7:
                       enemies[(long)iVar10].field0 = iVar4;
                       enemies[(long)iVar10].distance = 4000;
                       enemies[(long)iVar10].width = 200;
@@ -4322,13 +4322,13 @@ LAB_00419aa7:
                             iVar7 = iVar6 + 1;
                           } while (iVar7 < iVar8);
                           iVar7 = iVar8;
-                          if (iVar10 != -1) goto LAB_00419b27;
                         }
-                        enemy_count = iVar8 + 1;
-                        iVar7 = iVar8 + 1;
-                        iVar10 = iVar8;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar8 + 1;
+                          iVar7 = iVar8 + 1;
+                          iVar10 = iVar8;
+                        }
                       }
-LAB_00419b27:
                       enemies[(long)iVar10].field0 = iVar2;
                       enemies[(long)iVar10].distance = 5000;
                       enemies[(long)iVar10].width = 200;
@@ -4352,13 +4352,13 @@ LAB_00419b27:
                             iVar8 = iVar6 + 1;
                           } while (iVar8 < iVar7);
                           iVar8 = iVar7;
-                          if (iVar10 != -1) goto LAB_00419ba7;
                         }
-                        enemy_count = iVar7 + 1;
-                        iVar8 = iVar7 + 1;
-                        iVar10 = iVar7;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar7 + 1;
+                          iVar8 = iVar7 + 1;
+                          iVar10 = iVar7;
+                        }
                       }
-LAB_00419ba7:
                       enemies[(long)iVar10].field0 = iVar3;
                       enemies[(long)iVar10].distance = 5000;
                       enemies[(long)iVar10].width = 200;
@@ -4382,13 +4382,13 @@ LAB_00419ba7:
                             iVar7 = iVar6 + 1;
                           } while (iVar7 < iVar8);
                           iVar7 = iVar8;
-                          if (iVar10 != -1) goto LAB_00419c4a;
                         }
-                        enemy_count = iVar8 + 1;
-                        iVar7 = iVar8 + 1;
-                        iVar10 = iVar8;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar8 + 1;
+                          iVar7 = iVar8 + 1;
+                          iVar10 = iVar8;
+                        }
                       }
-LAB_00419c4a:
                       enemies[(long)iVar10].field0 = (iVar1 + 3) % 5;
                       enemies[(long)iVar10].distance = 5000;
                       enemies[(long)iVar10].width = 200;
@@ -4412,13 +4412,13 @@ LAB_00419c4a:
                             iVar8 = iVar6 + 1;
                           } while (iVar8 < iVar7);
                           iVar8 = iVar7;
-                          if (iVar10 != -1) goto LAB_00419cc8;
                         }
-                        enemy_count = iVar7 + 1;
-                        iVar8 = iVar7 + 1;
-                        iVar10 = iVar7;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar7 + 1;
+                          iVar8 = iVar7 + 1;
+                          iVar10 = iVar7;
+                        }
                       }
-LAB_00419cc8:
                       enemies[(long)iVar10].field0 = iVar4;
                       enemies[(long)iVar10].distance = 5000;
                       enemies[(long)iVar10].width = 200;
@@ -4442,13 +4442,13 @@ LAB_00419cc8:
                             iVar7 = iVar6 + 1;
                           } while (iVar7 < iVar8);
                           iVar7 = iVar8;
-                          if (iVar10 != -1) goto LAB_00419d48;
                         }
-                        enemy_count = iVar8 + 1;
-                        iVar7 = iVar8 + 1;
-                        iVar10 = iVar8;
+                        if (!(iVar10 != -1)) {
+                          enemy_count = iVar8 + 1;
+                          iVar7 = iVar8 + 1;
+                          iVar10 = iVar8;
+                        }
                       }
-LAB_00419d48:
                       enemies[(long)iVar10].field0 = iVar1 % 5;
                       enemies[(long)iVar10].distance = 6000;
                       enemies[(long)iVar10].width = 200;
@@ -4472,13 +4472,13 @@ LAB_00419d48:
                             iVar1 = iVar10 + 1;
                           } while (iVar1 < iVar7);
                           iVar1 = iVar7;
-                          if (iVar8 != -1) goto LAB_00419dc8;
                         }
-                        enemy_count = iVar7 + 1;
-                        iVar1 = iVar7 + 1;
-                        iVar8 = iVar7;
+                        if (!(iVar8 != -1)) {
+                          enemy_count = iVar7 + 1;
+                          iVar1 = iVar7 + 1;
+                          iVar8 = iVar7;
+                        }
                       }
-LAB_00419dc8:
                       enemies[(long)iVar8].field0 = iVar2;
                       enemies[(long)iVar8].distance = 6000;
                       enemies[(long)iVar8].width = 200;
@@ -4502,13 +4502,13 @@ LAB_00419dc8:
                             iVar2 = iVar8 + 1;
                           } while (iVar2 < iVar1);
                           iVar2 = iVar1;
-                          if (iVar7 != -1) goto LAB_00419e48;
                         }
-                        enemy_count = iVar1 + 1;
-                        iVar2 = iVar1 + 1;
-                        iVar7 = iVar1;
+                        if (!(iVar7 != -1)) {
+                          enemy_count = iVar1 + 1;
+                          iVar2 = iVar1 + 1;
+                          iVar7 = iVar1;
+                        }
                       }
-LAB_00419e48:
                       enemies[(long)iVar7].field0 = iVar3;
                       enemies[(long)iVar7].distance = 6000;
                       enemies[(long)iVar7].width = 200;
@@ -4530,12 +4530,12 @@ LAB_00419e48:
                             }
                             iVar3 = iVar7 + 1;
                           } while (iVar3 < iVar2);
-                          if (iVar1 != -1) goto LAB_00419ec8;
                         }
-                        enemy_count = iVar2 + 1;
-                        iVar1 = iVar2;
+                        if (!(iVar1 != -1)) {
+                          enemy_count = iVar2 + 1;
+                          iVar1 = iVar2;
+                        }
                       }
-LAB_00419ec8:
                       enemies[(long)iVar1].field0 = iVar4;
                       enemies[(long)iVar1].distance = 6000;
                       enemies[(long)iVar1].width = 200;
@@ -4566,13 +4566,13 @@ LAB_00419ec8:
                           iVar3 = iVar7 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if (iVar4 != -1) goto LAB_0042f3cc;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar3 = iVar2 + 1;
-                      iVar4 = iVar2;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar3 = iVar2 + 1;
+                        iVar4 = iVar2;
+                      }
                     }
-LAB_0042f3cc:
                     enemies[(long)iVar4].field0 = iVar1 % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -4596,13 +4596,13 @@ LAB_0042f3cc:
                           iVar2 = iVar7 + 1;
                         } while (iVar2 < iVar3);
                         iVar2 = iVar3;
-                        if (iVar4 != -1) goto LAB_0042f463;
                       }
-                      enemy_count = iVar3 + 1;
-                      iVar2 = iVar3 + 1;
-                      iVar4 = iVar3;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar3 + 1;
+                        iVar2 = iVar3 + 1;
+                        iVar4 = iVar3;
+                      }
                     }
-LAB_0042f463:
                     enemies[(long)iVar4].field0 = (iVar1 + 1) % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -4626,13 +4626,13 @@ LAB_0042f463:
                           iVar3 = iVar7 + 1;
                         } while (iVar3 < iVar2);
                         iVar3 = iVar2;
-                        if (iVar4 != -1) goto LAB_0042f4fa;
                       }
-                      enemy_count = iVar2 + 1;
-                      iVar3 = iVar2 + 1;
-                      iVar4 = iVar2;
+                      if (!(iVar4 != -1)) {
+                        enemy_count = iVar2 + 1;
+                        iVar3 = iVar2 + 1;
+                        iVar4 = iVar2;
+                      }
                     }
-LAB_0042f4fa:
                     enemies[(long)iVar4].field0 = (iVar1 + 2) % 5;
                     enemies[(long)iVar4].distance = 4000;
                     enemies[(long)iVar4].width = 200;
@@ -4678,13 +4678,13 @@ LAB_0042f4fa:
                       iVar3 = iVar3 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_0042b436;
                   }
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
+                  if (!((int)lVar9 != -1)) {
+                    iVar3 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar3;
+                  }
                 }
-LAB_0042b436:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 200;
@@ -4707,13 +4707,13 @@ LAB_0042b436:
                       iVar2 = iVar2 + 1;
                     } while (iVar2 < iVar3);
                     iVar2 = iVar3;
-                    if ((int)lVar9 != -1) goto LAB_0042b4ae;
                   }
-                  iVar2 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar2;
+                  if (!((int)lVar9 != -1)) {
+                    iVar2 = iVar3 + 1;
+                    lVar9 = (long)iVar3;
+                    enemy_count = iVar2;
+                  }
                 }
-LAB_0042b4ae:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 0x1130;
                 enemies[lVar9].width = 200;
@@ -4737,13 +4737,13 @@ LAB_0042b4ae:
                       iVar3 = iVar3 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_0042b546;
                   }
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
+                  if (!((int)lVar9 != -1)) {
+                    iVar3 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar3;
+                  }
                 }
-LAB_0042b546:
                 enemies[lVar9].field0 = iVar1;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 200;
@@ -4791,13 +4791,13 @@ LAB_0042b546:
                       iVar3 = iVar3 + 1;
                     } while (iVar3 < iVar2);
                     iVar3 = iVar2;
-                    if ((int)lVar9 != -1) goto LAB_0042b33e;
                   }
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
+                  if (!((int)lVar9 != -1)) {
+                    iVar3 = iVar2 + 1;
+                    lVar9 = (long)iVar2;
+                    enemy_count = iVar3;
+                  }
                 }
-LAB_0042b33e:
                 enemies[lVar9].field0 = iVar1 % 6;
                 enemies[lVar9].distance = 4000;
                 enemies[lVar9].width = 200;
@@ -4843,13 +4843,13 @@ LAB_0041b36c:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_004249a6;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_004249a6:
               enemies[lVar9].field0 = iVar1 % 6;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -4872,13 +4872,13 @@ LAB_004249a6:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_00424a3e;
                 }
-                iVar2 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar2;
+                }
               }
-LAB_00424a3e:
               enemies[lVar9].field0 = (iVar1 + 1) % 6;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -4934,13 +4934,13 @@ LAB_0041b383:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar2);
               iVar3 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420f6e;
             }
-            iVar3 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar3;
+            }
           }
-LAB_00420f6e:
           enemies[lVar9].field0 = iVar1 % 3;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 0xc80;
@@ -4964,13 +4964,13 @@ LAB_00420f6e:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_00421006;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_00421006:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 200;
@@ -4994,13 +4994,13 @@ LAB_00421006:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar4);
               iVar3 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0042109e;
             }
-            iVar3 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar3;
+            }
           }
-LAB_0042109e:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 200;
@@ -5023,13 +5023,13 @@ LAB_0042109e:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_00421116;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_00421116:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -5052,13 +5052,13 @@ LAB_00421116:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar4);
               iVar3 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0042118e;
             }
-            iVar3 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar3;
+            }
           }
-LAB_0042118e:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 200;
@@ -5081,13 +5081,13 @@ LAB_0042118e:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_00421206;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_00421206:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 200;
@@ -5109,12 +5109,12 @@ LAB_00421206:
                 }
                 iVar3 = iVar7 + 1;
               } while (iVar3 < iVar4);
-              if (iVar2 != -1) goto LAB_00421288;
             }
-            enemy_count = iVar4 + 1;
-            iVar2 = iVar4;
+            if (!(iVar2 != -1)) {
+              enemy_count = iVar4 + 1;
+              iVar2 = iVar4;
+            }
           }
-LAB_00421288:
           enemies[(long)iVar2].field0 = iVar1;
           enemies[(long)iVar2].distance = 7000;
           enemies[(long)iVar2].width = 200;
@@ -5143,13 +5143,13 @@ LAB_00421288:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420526;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420526:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 100;
@@ -5172,13 +5172,13 @@ LAB_00420526:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004205a6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004205a6:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x1036;
             enemies[lVar9].width = 100;
@@ -5201,13 +5201,13 @@ LAB_004205a6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420626;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420626:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x10cc;
             enemies[lVar9].width = 100;
@@ -5230,13 +5230,13 @@ LAB_00420626:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004206a6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004206a6:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x1162;
             enemies[lVar9].width = 100;
@@ -5259,13 +5259,13 @@ LAB_004206a6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420726;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420726:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x11f8;
             enemies[lVar9].width = 100;
@@ -5288,13 +5288,13 @@ LAB_00420726:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004207a6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004207a6:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x128e;
             enemies[lVar9].width = 100;
@@ -5317,13 +5317,13 @@ LAB_004207a6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420826;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420826:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x1324;
             enemies[lVar9].width = 100;
@@ -5346,13 +5346,13 @@ LAB_00420826:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004208a6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004208a6:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x13ba;
             enemies[lVar9].width = 100;
@@ -5375,13 +5375,13 @@ LAB_004208a6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420926;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420926:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 100;
@@ -5404,13 +5404,13 @@ LAB_00420926:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004209a6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004209a6:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 0x14e6;
             enemies[lVar9].width = 100;
@@ -5433,13 +5433,13 @@ LAB_004209a6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420a26;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420a26:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 100;
@@ -5462,13 +5462,13 @@ LAB_00420a26:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_00420aa6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_00420aa6:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x1036;
             enemies[lVar9].width = 100;
@@ -5491,13 +5491,13 @@ LAB_00420aa6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420b26;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420b26:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x10cc;
             enemies[lVar9].width = 100;
@@ -5520,13 +5520,13 @@ LAB_00420b26:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_00420ba6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_00420ba6:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x1162;
             enemies[lVar9].width = 100;
@@ -5549,13 +5549,13 @@ LAB_00420ba6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420c26;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420c26:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x11f8;
             enemies[lVar9].width = 100;
@@ -5578,13 +5578,13 @@ LAB_00420c26:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_00420ca6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_00420ca6:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x128e;
             enemies[lVar9].width = 100;
@@ -5607,13 +5607,13 @@ LAB_00420ca6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420d26;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420d26:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x1324;
             enemies[lVar9].width = 100;
@@ -5636,13 +5636,13 @@ LAB_00420d26:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_00420da6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_00420da6:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x13ba;
             enemies[lVar9].width = 100;
@@ -5665,13 +5665,13 @@ LAB_00420da6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00420e26;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00420e26:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 100;
@@ -5693,12 +5693,12 @@ LAB_00420e26:
                   }
                   iVar3 = iVar4 + 1;
                 } while (iVar3 < iVar1);
-                if (iVar2 != -1) goto LAB_00420ea7;
               }
-              enemy_count = iVar1 + 1;
-              iVar2 = iVar1;
+              if (!(iVar2 != -1)) {
+                enemy_count = iVar1 + 1;
+                iVar2 = iVar1;
+              }
             }
-LAB_00420ea7:
             enemies[(long)iVar2].field0 = 3;
             enemies[(long)iVar2].distance = 0x14e6;
             enemies[(long)iVar2].width = 100;
@@ -5727,13 +5727,13 @@ LAB_00420ea7:
                     iVar1 = iVar1 + 1;
                   } while (iVar1 < iVar2);
                   iVar1 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_00426566;
                 }
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
+                if (!((int)lVar9 != -1)) {
+                  iVar1 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar1;
+                }
               }
-LAB_00426566:
               enemies[lVar9].field0 = 0;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 5000;
@@ -5756,13 +5756,13 @@ LAB_00426566:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar1);
                   iVar2 = iVar1;
-                  if ((int)lVar9 != -1) goto LAB_004265e6;
                 }
-                iVar2 = iVar1 + 1;
-                lVar9 = (long)iVar1;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar1 + 1;
+                  lVar9 = (long)iVar1;
+                  enemy_count = iVar2;
+                }
               }
-LAB_004265e6:
               enemies[lVar9].field0 = 1;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 5000;
@@ -5785,13 +5785,13 @@ LAB_004265e6:
                     iVar1 = iVar1 + 1;
                   } while (iVar1 < iVar2);
                   iVar1 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_00426666;
                 }
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
+                if (!((int)lVar9 != -1)) {
+                  iVar1 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar1;
+                }
               }
-LAB_00426666:
               enemies[lVar9].field0 = 2;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 5000;
@@ -5814,13 +5814,13 @@ LAB_00426666:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar1);
                   iVar2 = iVar1;
-                  if ((int)lVar9 != -1) goto LAB_004266e6;
                 }
-                iVar2 = iVar1 + 1;
-                lVar9 = (long)iVar1;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar1 + 1;
+                  lVar9 = (long)iVar1;
+                  enemy_count = iVar2;
+                }
               }
-LAB_004266e6:
               enemies[lVar9].field0 = 3;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 5000;
@@ -5843,13 +5843,13 @@ LAB_004266e6:
                     iVar1 = iVar1 + 1;
                   } while (iVar1 < iVar2);
                   iVar1 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_00426766;
                 }
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
+                if (!((int)lVar9 != -1)) {
+                  iVar1 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar1;
+                }
               }
-LAB_00426766:
               enemies[lVar9].field0 = 4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 5000;
@@ -5871,12 +5871,12 @@ LAB_00426766:
                     }
                     iVar3 = iVar4 + 1;
                   } while (iVar3 < iVar1);
-                  if (iVar2 != -1) goto LAB_004267e7;
                 }
-                enemy_count = iVar1 + 1;
-                iVar2 = iVar1;
+                if (!(iVar2 != -1)) {
+                  enemy_count = iVar1 + 1;
+                  iVar2 = iVar1;
+                }
               }
-LAB_004267e7:
               enemies[(long)iVar2].field0 = 5;
               enemies[(long)iVar2].distance = 4000;
               enemies[(long)iVar2].width = 5000;
@@ -5904,13 +5904,13 @@ LAB_004267e7:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00426256;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00426256:
             enemies[lVar9].field0 = 0;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -5933,13 +5933,13 @@ LAB_00426256:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004262d6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004262d6:
             enemies[lVar9].field0 = 1;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -5962,13 +5962,13 @@ LAB_004262d6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00426356;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00426356:
             enemies[lVar9].field0 = 2;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -5991,13 +5991,13 @@ LAB_00426356:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
                 iVar2 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_004263d6;
               }
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar2;
+              }
             }
-LAB_004263d6:
             enemies[lVar9].field0 = 3;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -6020,13 +6020,13 @@ LAB_004263d6:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
                 iVar1 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00426456;
               }
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar1;
+              }
             }
-LAB_00426456:
             enemies[lVar9].field0 = 4;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -6047,12 +6047,12 @@ LAB_00426456:
                   }
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar1);
-                if ((int)lVar9 != -1) goto LAB_004264d6;
               }
-              lVar9 = (long)iVar1;
-              enemy_count = iVar1 + 1;
+              if (!((int)lVar9 != -1)) {
+                lVar9 = (long)iVar1;
+                enemy_count = iVar1 + 1;
+              }
             }
-LAB_004264d6:
             enemies[lVar9].field0 = 5;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -6080,13 +6080,13 @@ LAB_004264d6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041882e;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041882e:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 400;
@@ -6109,13 +6109,13 @@ LAB_0041882e:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004188a6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004188a6:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 400;
@@ -6138,13 +6138,13 @@ LAB_004188a6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00418926;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00418926:
           enemies[lVar9].field0 = 4;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 400;
@@ -6167,13 +6167,13 @@ LAB_00418926:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004189a6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004189a6:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 400;
@@ -6196,13 +6196,13 @@ LAB_004189a6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00418a26;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00418a26:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 400;
@@ -6224,12 +6224,12 @@ LAB_00418a26:
                 }
                 iVar3 = iVar4 + 1;
               } while (iVar3 < iVar1);
-              if (iVar2 != -1) goto LAB_00418aa7;
             }
-            enemy_count = iVar1 + 1;
-            iVar2 = iVar1;
+            if (!(iVar2 != -1)) {
+              enemy_count = iVar1 + 1;
+              iVar2 = iVar1;
+            }
           }
-LAB_00418aa7:
           pgVar5 = &enemies[(long)iVar2];
           pgVar5->field0 = 4;
 LAB_00418abc:
@@ -6259,13 +6259,13 @@ LAB_00418abc:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041fd36;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041fd36:
           enemies[lVar9].field0 = 0x15;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 1;
@@ -6288,13 +6288,13 @@ LAB_0041fd36:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041fdb6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041fdb6:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -6317,13 +6317,13 @@ LAB_0041fdb6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041fe36;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041fe36:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -6346,13 +6346,13 @@ LAB_0041fe36:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041feb6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041feb6:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -6375,13 +6375,13 @@ LAB_0041feb6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041ff36;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041ff36:
           enemies[lVar9].field0 = 3;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -6404,13 +6404,13 @@ LAB_0041ff36:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041ffb6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041ffb6:
           enemies[lVar9].field0 = 4;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -6433,13 +6433,13 @@ LAB_0041ffb6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420036;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00420036:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -6462,13 +6462,13 @@ LAB_00420036:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004200b6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004200b6:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -6491,13 +6491,13 @@ LAB_004200b6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420136;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00420136:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -6520,13 +6520,13 @@ LAB_00420136:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004201b6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004201b6:
           enemies[lVar9].field0 = 3;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -6549,13 +6549,13 @@ LAB_004201b6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420236;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00420236:
           enemies[lVar9].field0 = 4;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -6578,13 +6578,13 @@ LAB_00420236:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004202b6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004202b6:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -6607,13 +6607,13 @@ LAB_004202b6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420336;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00420336:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -6636,13 +6636,13 @@ LAB_00420336:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_004203b6;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_004203b6:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -6665,13 +6665,13 @@ LAB_004203b6:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00420436;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_00420436:
           enemies[lVar9].field0 = 3;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -6693,12 +6693,12 @@ LAB_00420436:
                 }
                 iVar3 = iVar4 + 1;
               } while (iVar3 < iVar1);
-              if (iVar2 != -1) goto LAB_004204b7;
             }
-            enemy_count = iVar1 + 1;
-            iVar2 = iVar1;
+            if (!(iVar2 != -1)) {
+              enemy_count = iVar1 + 1;
+              iVar2 = iVar1;
+            }
           }
-LAB_004204b7:
           pgVar5 = &enemies[(long)iVar2];
           pgVar5->field0 = 4;
         }
@@ -6726,13 +6726,13 @@ LAB_004204b7:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_00427727;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_00427727:
               enemies[lVar9].field0 = iVar1 % 5;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 400;
@@ -6755,13 +6755,13 @@ LAB_00427727:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_004277bf;
                 }
-                iVar2 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar2;
+                }
               }
-LAB_004277bf:
               enemies[lVar9].field0 = (iVar1 + 1) % 5;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 800;
@@ -6785,13 +6785,13 @@ LAB_004277bf:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar2);
                   iVar4 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0042785e;
                 }
-                iVar4 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar4;
+                }
               }
-LAB_0042785e:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 400;
@@ -6814,13 +6814,13 @@ LAB_0042785e:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar4);
                   iVar2 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_004278f7;
                 }
-                iVar2 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar2;
+                }
               }
-LAB_004278f7:
               enemies[lVar9].field0 = (iVar1 + 3) % 5;
               enemies[lVar9].distance = 5000;
               enemies[lVar9].width = 400;
@@ -6843,13 +6843,13 @@ LAB_004278f7:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar2);
                   iVar4 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0042798f;
                 }
-                iVar4 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar4;
+                }
               }
-LAB_0042798f:
               enemies[lVar9].field0 = (iVar1 + 4) % 5;
               enemies[lVar9].distance = 5000;
               enemies[lVar9].width = 400;
@@ -6872,13 +6872,13 @@ LAB_0042798f:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar4);
                   iVar2 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_00427a06;
                 }
-                iVar2 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar2;
+                }
               }
-LAB_00427a06:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 400;
@@ -6900,12 +6900,12 @@ LAB_00427a06:
                     }
                     iVar4 = iVar7 + 1;
                   } while (iVar4 < iVar2);
-                  if (iVar3 != -1) goto LAB_00427a82;
                 }
-                enemy_count = iVar2 + 1;
-                iVar3 = iVar2;
+                if (!(iVar3 != -1)) {
+                  enemy_count = iVar2 + 1;
+                  iVar3 = iVar2;
+                }
               }
-LAB_00427a82:
               pgVar5 = &enemies[(long)iVar3];
               pgVar5->field0 = iVar1 % 5;
               goto LAB_00418abc;
@@ -6934,13 +6934,13 @@ LAB_00427a82:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_00427bee;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_00427bee:
               enemies[lVar9].field0 = iVar1 % 4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -6964,13 +6964,13 @@ LAB_00427bee:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar3);
                   iVar4 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_00427c77;
                 }
-                iVar4 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar4;
+                }
               }
-LAB_00427c77:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 800;
@@ -6993,13 +6993,13 @@ LAB_00427c77:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar4);
                   iVar3 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_00427d07;
                 }
-                iVar3 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar3;
+                }
               }
-LAB_00427d07:
               enemies[lVar9].field0 = (iVar1 + 2) % 4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 800;
@@ -7022,13 +7022,13 @@ LAB_00427d07:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar3);
                   iVar4 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_00427d97;
                 }
-                iVar4 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar4;
+                }
               }
-LAB_00427d97:
               enemies[lVar9].field0 = (iVar1 + 1) % 4;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 0x578;
@@ -7051,13 +7051,13 @@ LAB_00427d97:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar4);
                   iVar3 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_00427e17;
                 }
-                iVar3 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar3;
+                }
               }
-LAB_00427e17:
               enemies[lVar9].field0 = iVar1 % 4;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 800;
@@ -7104,13 +7104,13 @@ LAB_0042ae30:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_004273b6;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_004273b6:
               enemies[lVar9].field0 = iVar1 % 4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -7134,13 +7134,13 @@ LAB_004273b6:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar3);
                   iVar4 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_00427447;
                 }
-                iVar4 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar4;
+                }
               }
-LAB_00427447:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 800;
@@ -7163,13 +7163,13 @@ LAB_00427447:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar4);
                   iVar3 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_004274d7;
                 }
-                iVar3 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar3;
+                }
               }
-LAB_004274d7:
               enemies[lVar9].field0 = (iVar1 + 2) % 4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 800;
@@ -7192,13 +7192,13 @@ LAB_004274d7:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar3);
                   iVar4 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_00427567;
                 }
-                iVar4 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar4;
+                }
               }
-LAB_00427567:
               enemies[lVar9].field0 = (iVar1 + 3) % 4;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 0x578;
@@ -7221,13 +7221,13 @@ LAB_00427567:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar4);
                   iVar3 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_004275e7;
                 }
-                iVar3 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar3;
+                }
               }
-LAB_004275e7:
               enemies[lVar9].field0 = iVar1 % 4;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 800;
@@ -7280,13 +7280,13 @@ LAB_00427655:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041aba6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041aba6:
           enemies[lVar9].field0 = 0x15;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 1;
@@ -7309,13 +7309,13 @@ LAB_0041aba6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041ac26;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041ac26:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -7338,13 +7338,13 @@ LAB_0041ac26:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041aca6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041aca6:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -7367,13 +7367,13 @@ LAB_0041aca6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041ad26;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041ad26:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -7396,13 +7396,13 @@ LAB_0041ad26:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041ada6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041ada6:
           enemies[lVar9].field0 = 3;
           enemies[lVar9].distance = 0x12c0;
           enemies[lVar9].width = 200;
@@ -7425,13 +7425,13 @@ LAB_0041ada6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041ae26;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041ae26:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -7454,13 +7454,13 @@ LAB_0041ae26:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041aea6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041aea6:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -7483,13 +7483,13 @@ LAB_0041aea6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041af26;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041af26:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -7512,13 +7512,13 @@ LAB_0041af26:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041afa6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041afa6:
           enemies[lVar9].field0 = 3;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -7541,13 +7541,13 @@ LAB_0041afa6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041b026;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041b026:
           enemies[lVar9].field0 = 0;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -7570,13 +7570,13 @@ LAB_0041b026:
                 iVar1 = iVar1 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041b0a6;
             }
-            iVar1 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar1;
+            if (!((int)lVar9 != -1)) {
+              iVar1 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar1;
+            }
           }
-LAB_0041b0a6:
           enemies[lVar9].field0 = 1;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -7599,13 +7599,13 @@ LAB_0041b0a6:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if ((int)lVar9 != -1) goto LAB_0041b126;
             }
-            iVar2 = iVar1 + 1;
-            lVar9 = (long)iVar1;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar1 + 1;
+              lVar9 = (long)iVar1;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041b126:
           enemies[lVar9].field0 = 2;
           enemies[lVar9].distance = 0x15e0;
           enemies[lVar9].width = 200;
@@ -7627,12 +7627,12 @@ LAB_0041b126:
                 }
                 iVar3 = iVar4 + 1;
               } while (iVar3 < iVar2);
-              if (iVar1 != -1) goto LAB_0041b1a7;
             }
-            enemy_count = iVar2 + 1;
-            iVar1 = iVar2;
+            if (!(iVar1 != -1)) {
+              enemy_count = iVar2 + 1;
+              iVar1 = iVar2;
+            }
           }
-LAB_0041b1a7:
           pgVar5 = &enemies[(long)iVar1];
           pgVar5->field0 = 3;
         }
@@ -7668,13 +7668,13 @@ LAB_0041b1a7:
             iVar4 = iVar4 + 1;
           } while (iVar4 < iVar2);
           iVar4 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_0041ee7e;
         }
-        iVar4 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar4;
+        if (!((int)lVar9 != -1)) {
+          iVar4 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar4;
+        }
       }
-LAB_0041ee7e:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -7698,13 +7698,13 @@ LAB_0041ee7e:
             iVar7 = iVar7 + 1;
           } while (iVar7 < iVar4);
           iVar7 = iVar4;
-          if ((int)lVar9 != -1) goto LAB_0041ef1e;
         }
-        iVar7 = iVar4 + 1;
-        lVar9 = (long)iVar4;
-        enemy_count = iVar7;
+        if (!((int)lVar9 != -1)) {
+          iVar7 = iVar4 + 1;
+          lVar9 = (long)iVar4;
+          enemy_count = iVar7;
+        }
       }
-LAB_0041ef1e:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -7728,13 +7728,13 @@ LAB_0041ef1e:
             iVar8 = iVar8 + 1;
           } while (iVar8 < iVar7);
           iVar8 = iVar7;
-          if ((int)lVar9 != -1) goto LAB_0041efbe;
         }
-        iVar8 = iVar7 + 1;
-        lVar9 = (long)iVar7;
-        enemy_count = iVar8;
+        if (!((int)lVar9 != -1)) {
+          iVar8 = iVar7 + 1;
+          lVar9 = (long)iVar7;
+          enemy_count = iVar8;
+        }
       }
-LAB_0041efbe:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -7758,13 +7758,13 @@ LAB_0041efbe:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar8);
           iVar10 = iVar8;
-          if ((int)lVar9 != -1) goto LAB_0041f05e;
         }
-        iVar10 = iVar8 + 1;
-        lVar9 = (long)iVar8;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar8 + 1;
+          lVar9 = (long)iVar8;
+          enemy_count = iVar10;
+        }
       }
-LAB_0041f05e:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -7788,13 +7788,13 @@ LAB_0041f05e:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_0041f0f6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_0041f0f6:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -7817,13 +7817,13 @@ LAB_0041f0f6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_0041f18f;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_0041f18f:
       enemies[lVar9].field0 = iVar3 % 6;
       enemies[lVar9].distance = 0x12c0;
       enemies[lVar9].width = 0x960;
@@ -7846,13 +7846,13 @@ LAB_0041f18f:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar10);
           iVar3 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_0041f207;
         }
-        iVar3 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041f207:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x12c0;
       enemies[lVar9].width = 600;
@@ -7875,13 +7875,13 @@ LAB_0041f207:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar3);
           iVar10 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_0041f27f;
         }
-        iVar10 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar10;
+        }
       }
-LAB_0041f27f:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 5000;
       enemies[lVar9].width = 400;
@@ -7904,13 +7904,13 @@ LAB_0041f27f:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar10);
           iVar3 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_0041f2f7;
         }
-        iVar3 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041f2f7:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 5000;
       enemies[lVar9].width = 400;
@@ -7933,13 +7933,13 @@ LAB_0041f2f7:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar3);
           iVar10 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_0041f377;
         }
-        iVar10 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar10;
+        }
       }
-LAB_0041f377:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 0x12c0;
       enemies[lVar9].width = 600;
@@ -7962,13 +7962,13 @@ LAB_0041f377:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar10);
           iVar3 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_0041f3ef;
         }
-        iVar3 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041f3ef:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 6000;
       enemies[lVar9].width = 400;
@@ -7991,13 +7991,13 @@ LAB_0041f3ef:
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar3);
           iVar2 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_0041f467;
         }
-        iVar2 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar2;
+        if (!((int)lVar9 != -1)) {
+          iVar2 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar2;
+        }
       }
-LAB_0041f467:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 1000;
@@ -8020,13 +8020,13 @@ LAB_0041f467:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar2);
           iVar3 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_0041f4e7;
         }
-        iVar3 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041f4e7:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 6000;
       enemies[lVar9].width = 400;
@@ -8049,13 +8049,13 @@ LAB_0041f4e7:
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar3);
           iVar2 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_0041f567;
         }
-        iVar2 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar2;
+        if (!((int)lVar9 != -1)) {
+          iVar2 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar2;
+        }
       }
-LAB_0041f567:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x1a90;
       enemies[lVar9].width = 400;
@@ -8077,12 +8077,12 @@ LAB_0041f567:
             }
             iVar3 = iVar4 + 1;
           } while (iVar3 < iVar2);
-          if (iVar1 != -1) goto LAB_0041f5e8;
         }
-        enemy_count = iVar2 + 1;
-        iVar1 = iVar2;
+        if (!(iVar1 != -1)) {
+          enemy_count = iVar2 + 1;
+          iVar1 = iVar2;
+        }
       }
-LAB_0041f5e8:
       enemies[(long)iVar1].field0 = iVar8;
       enemies[(long)iVar1].distance = 0x1a90;
       enemies[(long)iVar1].width = 400;
@@ -8229,13 +8229,13 @@ LAB_0041f5e8:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar2);
             iVar4 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00424036;
           }
-          iVar4 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar4;
+          }
         }
-LAB_00424036:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -8259,13 +8259,13 @@ LAB_00424036:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_004240d6;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_004240d6:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 400;
@@ -8289,13 +8289,13 @@ LAB_004240d6:
               iVar8 = iVar8 + 1;
             } while (iVar8 < iVar7);
             iVar8 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00424176;
           }
-          iVar8 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar8;
+          if (!((int)lVar9 != -1)) {
+            iVar8 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar8;
+          }
         }
-LAB_00424176:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 600;
@@ -8319,13 +8319,13 @@ LAB_00424176:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar8);
             iVar10 = iVar8;
-            if ((int)lVar9 != -1) goto LAB_0042420e;
           }
-          iVar10 = iVar8 + 1;
-          lVar9 = (long)iVar8;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar8 + 1;
+            lVar9 = (long)iVar8;
+            enemy_count = iVar10;
+          }
         }
-LAB_0042420e:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 800;
@@ -8349,13 +8349,13 @@ LAB_0042420e:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004242a6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004242a6:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 1000;
@@ -8378,13 +8378,13 @@ LAB_004242a6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_0042433f;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_0042433f:
         enemies[lVar9].field0 = iVar3 % 6;
         enemies[lVar9].distance = 0x12c0;
         enemies[lVar9].width = 300;
@@ -8407,13 +8407,13 @@ LAB_0042433f:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004243b7;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004243b7:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 5000;
         enemies[lVar9].width = 300;
@@ -8436,13 +8436,13 @@ LAB_004243b7:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00424437;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00424437:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 300;
@@ -8465,13 +8465,13 @@ LAB_00424437:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004244b7;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004244b7:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x1518;
         enemies[lVar9].width = 300;
@@ -8494,13 +8494,13 @@ LAB_004244b7:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00424537;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00424537:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x15e0;
         enemies[lVar9].width = 300;
@@ -8523,13 +8523,13 @@ LAB_00424537:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004245b7;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004245b7:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 300;
@@ -8552,13 +8552,13 @@ LAB_004245b7:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00424637;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00424637:
         enemies[lVar9].field0 = iVar3 % 6;
         enemies[lVar9].distance = 6000;
         enemies[lVar9].width = 300;
@@ -8581,13 +8581,13 @@ LAB_00424637:
               iVar3 = iVar3 + 1;
             } while (iVar3 < iVar10);
             iVar3 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004246b7;
           }
-          iVar3 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar3;
+          if (!((int)lVar9 != -1)) {
+            iVar3 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar3;
+          }
         }
-LAB_004246b7:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1838;
         enemies[lVar9].width = 0x44c;
@@ -8610,13 +8610,13 @@ LAB_004246b7:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar3);
             iVar1 = iVar3;
-            if ((int)lVar9 != -1) goto LAB_00424737;
           }
-          iVar1 = iVar3 + 1;
-          lVar9 = (long)iVar3;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar3 + 1;
+            lVar9 = (long)iVar3;
+            enemy_count = iVar1;
+          }
         }
-LAB_00424737:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 900;
@@ -8639,13 +8639,13 @@ LAB_00424737:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if ((int)lVar9 != -1) goto LAB_004247b7;
           }
-          iVar2 = iVar1 + 1;
-          lVar9 = (long)iVar1;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar1 + 1;
+            lVar9 = (long)iVar1;
+            enemy_count = iVar2;
+          }
         }
-LAB_004247b7:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x19c8;
         enemies[lVar9].width = 700;
@@ -8668,13 +8668,13 @@ LAB_004247b7:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00424837;
           }
-          iVar1 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar1;
+          }
         }
-LAB_00424837:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x1a90;
         enemies[lVar9].width = 500;
@@ -8696,12 +8696,12 @@ LAB_00424837:
               }
               iVar3 = iVar4 + 1;
             } while (iVar3 < iVar1);
-            if (iVar2 != -1) goto LAB_004248b8;
           }
-          enemy_count = iVar1 + 1;
-          iVar2 = iVar1;
+          if (!(iVar2 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar2 = iVar1;
+          }
         }
-LAB_004248b8:
         enemies[(long)iVar2].field0 = iVar8;
         enemies[(long)iVar2].distance = 7000;
         enemies[(long)iVar2].width = 300;
@@ -8742,13 +8742,13 @@ LAB_004248b8:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar1);
             iVar4 = iVar1;
-            if ((int)lVar9 != -1) goto LAB_00423ca6;
           }
-          iVar4 = iVar1 + 1;
-          lVar9 = (long)iVar1;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar1 + 1;
+            lVar9 = (long)iVar1;
+            enemy_count = iVar4;
+          }
         }
-LAB_00423ca6:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x1518;
         enemies[lVar9].width = 200;
@@ -8772,13 +8772,13 @@ LAB_00423ca6:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_00423d47;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_00423d47:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1518;
         enemies[lVar9].width = 200;
@@ -8801,13 +8801,13 @@ LAB_00423d47:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar7);
             iVar4 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00423ddf;
           }
-          iVar4 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar4;
+          }
         }
-LAB_00423ddf:
         enemies[lVar9].field0 = (iVar2 + 4) % 6;
         enemies[lVar9].distance = 0x1a90;
         enemies[lVar9].width = 200;
@@ -8830,13 +8830,13 @@ LAB_00423ddf:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_00423e56;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_00423e56:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1a90;
         enemies[lVar9].width = 200;
@@ -8859,13 +8859,13 @@ LAB_00423e56:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar7);
             iVar1 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00423ecf;
           }
-          iVar1 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar1;
+          }
         }
-LAB_00423ecf:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x1a90;
         enemies[lVar9].width = 200;
@@ -8887,12 +8887,12 @@ LAB_00423ecf:
               }
               iVar4 = iVar7 + 1;
             } while (iVar4 < iVar1);
-            if (iVar3 != -1) goto LAB_00423f68;
           }
-          enemy_count = iVar1 + 1;
-          iVar3 = iVar1;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar3 = iVar1;
+          }
         }
-LAB_00423f68:
         enemies[(long)iVar3].field0 = (iVar2 + 1) % 6;
         enemies[(long)iVar3].distance = 0x1a90;
         enemies[(long)iVar3].width = 200;
@@ -8924,13 +8924,13 @@ LAB_00423f68:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar2);
             iVar4 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_004231ee;
           }
-          iVar4 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar4;
+          }
         }
-LAB_004231ee:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -8954,13 +8954,13 @@ LAB_004231ee:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_0042328e;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_0042328e:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 0x15e;
@@ -8984,13 +8984,13 @@ LAB_0042328e:
               iVar8 = iVar8 + 1;
             } while (iVar8 < iVar7);
             iVar8 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_0042332e;
           }
-          iVar8 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar8;
+          if (!((int)lVar9 != -1)) {
+            iVar8 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar8;
+          }
         }
-LAB_0042332e:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 600;
@@ -9014,13 +9014,13 @@ LAB_0042332e:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar8);
             iVar10 = iVar8;
-            if ((int)lVar9 != -1) goto LAB_004233c6;
           }
-          iVar10 = iVar8 + 1;
-          lVar9 = (long)iVar8;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar8 + 1;
+            lVar9 = (long)iVar8;
+            enemy_count = iVar10;
+          }
         }
-LAB_004233c6:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 0x2ee;
@@ -9044,13 +9044,13 @@ LAB_004233c6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_0042345e;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_0042345e:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 900;
@@ -9073,13 +9073,13 @@ LAB_0042345e:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004234f7;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_004234f7:
         enemies[lVar9].field0 = iVar3 % 6;
         enemies[lVar9].distance = 0x128e;
         enemies[lVar9].width = 200;
@@ -9102,13 +9102,13 @@ LAB_004234f7:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00423577;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_00423577:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1324;
         enemies[lVar9].width = 200;
@@ -9131,13 +9131,13 @@ LAB_00423577:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004235f7;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_004235f7:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x13ba;
         enemies[lVar9].width = 200;
@@ -9160,13 +9160,13 @@ LAB_004235f7:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00423677;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_00423677:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -9189,13 +9189,13 @@ LAB_00423677:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004236f7;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_004236f7:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x14e6;
         enemies[lVar9].width = 200;
@@ -9218,13 +9218,13 @@ LAB_004236f7:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00423777;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_00423777:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x157c;
         enemies[lVar9].width = 200;
@@ -9247,13 +9247,13 @@ LAB_00423777:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004237f7;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_004237f7:
         enemies[lVar9].field0 = iVar3 % 6;
         enemies[lVar9].distance = 0x1612;
         enemies[lVar9].width = 200;
@@ -9276,13 +9276,13 @@ LAB_004237f7:
               iVar3 = iVar3 + 1;
             } while (iVar3 < iVar10);
             iVar3 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00423877;
           }
-          iVar3 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar3;
+          if (!((int)lVar9 != -1)) {
+            iVar3 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar3;
+          }
         }
-LAB_00423877:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 0x38e;
@@ -9305,13 +9305,13 @@ LAB_00423877:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar3);
             iVar1 = iVar3;
-            if ((int)lVar9 != -1) goto LAB_004238f7;
           }
-          iVar1 = iVar3 + 1;
-          lVar9 = (long)iVar3;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar3 + 1;
+            lVar9 = (long)iVar3;
+            enemy_count = iVar1;
+          }
         }
-LAB_004238f7:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x173e;
         enemies[lVar9].width = 0x2f8;
@@ -9334,13 +9334,13 @@ LAB_004238f7:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if ((int)lVar9 != -1) goto LAB_00423977;
           }
-          iVar2 = iVar1 + 1;
-          lVar9 = (long)iVar1;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar1 + 1;
+            lVar9 = (long)iVar1;
+            enemy_count = iVar2;
+          }
         }
-LAB_00423977:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x17d4;
         enemies[lVar9].width = 0x262;
@@ -9363,13 +9363,13 @@ LAB_00423977:
               iVar1 = iVar1 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_004239f7;
           }
-          iVar1 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar1;
+          if (!((int)lVar9 != -1)) {
+            iVar1 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar1;
+          }
         }
-LAB_004239f7:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x186a;
         enemies[lVar9].width = 0x1c2;
@@ -9391,12 +9391,12 @@ LAB_004239f7:
               }
               iVar3 = iVar4 + 1;
             } while (iVar3 < iVar1);
-            if (iVar2 != -1) goto LAB_00423a78;
           }
-          enemy_count = iVar1 + 1;
-          iVar2 = iVar1;
+          if (!(iVar2 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar2 = iVar1;
+          }
         }
-LAB_00423a78:
         enemies[(long)iVar2].field0 = iVar8;
         enemies[(long)iVar2].distance = 0x1900;
         enemies[(long)iVar2].width = 300;
@@ -9428,13 +9428,13 @@ LAB_00423a78:
             iVar4 = iVar4 + 1;
           } while (iVar4 < iVar2);
           iVar4 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_00419fd6;
         }
-        iVar4 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar4;
+        if (!((int)lVar9 != -1)) {
+          iVar4 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar4;
+        }
       }
-LAB_00419fd6:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9458,13 +9458,13 @@ LAB_00419fd6:
             iVar7 = iVar7 + 1;
           } while (iVar7 < iVar4);
           iVar7 = iVar4;
-          if ((int)lVar9 != -1) goto LAB_0041a076;
         }
-        iVar7 = iVar4 + 1;
-        lVar9 = (long)iVar4;
-        enemy_count = iVar7;
+        if (!((int)lVar9 != -1)) {
+          iVar7 = iVar4 + 1;
+          lVar9 = (long)iVar4;
+          enemy_count = iVar7;
+        }
       }
-LAB_0041a076:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 800;
@@ -9487,13 +9487,13 @@ LAB_0041a076:
             iVar4 = iVar4 + 1;
           } while (iVar4 < iVar7);
           iVar4 = iVar7;
-          if ((int)lVar9 != -1) goto LAB_0041a10e;
         }
-        iVar4 = iVar7 + 1;
-        lVar9 = (long)iVar7;
-        enemy_count = iVar4;
+        if (!((int)lVar9 != -1)) {
+          iVar4 = iVar7 + 1;
+          lVar9 = (long)iVar7;
+          enemy_count = iVar4;
+        }
       }
-LAB_0041a10e:
       enemies[lVar9].field0 = (iVar3 + 3) % 6;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 0x578;
@@ -9517,13 +9517,13 @@ LAB_0041a10e:
             iVar8 = iVar8 + 1;
           } while (iVar8 < iVar4);
           iVar8 = iVar4;
-          if ((int)lVar9 != -1) goto LAB_0041a1a6;
         }
-        iVar8 = iVar4 + 1;
-        lVar9 = (long)iVar4;
-        enemy_count = iVar8;
+        if (!((int)lVar9 != -1)) {
+          iVar8 = iVar4 + 1;
+          lVar9 = (long)iVar4;
+          enemy_count = iVar8;
+        }
       }
-LAB_0041a1a6:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 800;
@@ -9547,13 +9547,13 @@ LAB_0041a1a6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar8);
           iVar10 = iVar8;
-          if ((int)lVar9 != -1) goto LAB_0041a246;
         }
-        iVar10 = iVar8 + 1;
-        lVar9 = (long)iVar8;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar8 + 1;
+          lVar9 = (long)iVar8;
+          enemy_count = iVar10;
+        }
       }
-LAB_0041a246:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9576,13 +9576,13 @@ LAB_0041a246:
             iVar8 = iVar8 + 1;
           } while (iVar8 < iVar10);
           iVar8 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_0041a2df;
         }
-        iVar8 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar8;
+        if (!((int)lVar9 != -1)) {
+          iVar8 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar8;
+        }
       }
-LAB_0041a2df:
       enemies[lVar9].field0 = iVar3 % 6;
       enemies[lVar9].distance = 5000;
       enemies[lVar9].width = 0x708;
@@ -9605,13 +9605,13 @@ LAB_0041a2df:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar8);
           iVar3 = iVar8;
-          if ((int)lVar9 != -1) goto LAB_0041a357;
         }
-        iVar3 = iVar8 + 1;
-        lVar9 = (long)iVar8;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar8 + 1;
+          lVar9 = (long)iVar8;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041a357:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x1518;
       enemies[lVar9].width = 0x640;
@@ -9634,13 +9634,13 @@ LAB_0041a357:
             iVar1 = iVar1 + 1;
           } while (iVar1 < iVar3);
           iVar1 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_0041a3d7;
         }
-        iVar1 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar1;
+        if (!((int)lVar9 != -1)) {
+          iVar1 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar1;
+        }
       }
-LAB_0041a3d7:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 0x1518;
       enemies[lVar9].width = 0x640;
@@ -9663,13 +9663,13 @@ LAB_0041a3d7:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar1);
           iVar3 = iVar1;
-          if ((int)lVar9 != -1) goto LAB_0041a457;
         }
-        iVar3 = iVar1 + 1;
-        lVar9 = (long)iVar1;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar1 + 1;
+          lVar9 = (long)iVar1;
+          enemy_count = iVar3;
+        }
       }
-LAB_0041a457:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 6000;
       enemies[lVar9].width = 800;
@@ -9691,12 +9691,12 @@ LAB_0041a457:
             }
             iVar1 = iVar4 + 1;
           } while (iVar1 < iVar3);
-          if (iVar2 != -1) goto LAB_0041a4da;
         }
-        enemy_count = iVar3 + 1;
-        iVar2 = iVar3;
+        if (!(iVar2 != -1)) {
+          enemy_count = iVar3 + 1;
+          iVar2 = iVar3;
+        }
       }
-LAB_0041a4da:
       enemies[(long)iVar2].field0 = iVar7;
       enemies[(long)iVar2].distance = 6000;
       enemies[(long)iVar2].width = 800;
@@ -9723,12 +9723,12 @@ LAB_0041a4da:
             }
             iVar1 = iVar1 + 1;
           } while (iVar1 < iVar2);
-          if ((int)lVar9 != -1) goto LAB_00421f8e;
         }
-        lVar9 = (long)iVar2;
-        enemy_count = iVar2 + 1;
+        if (!((int)lVar9 != -1)) {
+          lVar9 = (long)iVar2;
+          enemy_count = iVar2 + 1;
+        }
       }
-LAB_00421f8e:
       fVar11 = 6.0f;
       enemies[lVar9].field0 = 0x16;
       enemies[lVar9].distance = 3000;
@@ -9757,13 +9757,13 @@ LAB_00421f8e:
             iVar4 = iVar4 + 1;
           } while (iVar4 < iVar2);
           iVar4 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_0042204e;
         }
-        iVar4 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar4;
+        if (!((int)lVar9 != -1)) {
+          iVar4 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar4;
+        }
       }
-LAB_0042204e:
       enemies[lVar9].field0 = iVar3;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9787,13 +9787,13 @@ LAB_0042204e:
             iVar7 = iVar7 + 1;
           } while (iVar7 < iVar4);
           iVar7 = iVar4;
-          if ((int)lVar9 != -1) goto LAB_004220ee;
         }
-        iVar7 = iVar4 + 1;
-        lVar9 = (long)iVar4;
-        enemy_count = iVar7;
+        if (!((int)lVar9 != -1)) {
+          iVar7 = iVar4 + 1;
+          lVar9 = (long)iVar4;
+          enemy_count = iVar7;
+        }
       }
-LAB_004220ee:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9817,13 +9817,13 @@ LAB_004220ee:
             iVar8 = iVar8 + 1;
           } while (iVar8 < iVar7);
           iVar8 = iVar7;
-          if ((int)lVar9 != -1) goto LAB_0042218e;
         }
-        iVar8 = iVar7 + 1;
-        lVar9 = (long)iVar7;
-        enemy_count = iVar8;
+        if (!((int)lVar9 != -1)) {
+          iVar8 = iVar7 + 1;
+          lVar9 = (long)iVar7;
+          enemy_count = iVar8;
+        }
       }
-LAB_0042218e:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9847,13 +9847,13 @@ LAB_0042218e:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar8);
           iVar10 = iVar8;
-          if ((int)lVar9 != -1) goto LAB_0042222e;
         }
-        iVar10 = iVar8 + 1;
-        lVar9 = (long)iVar8;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar8 + 1;
+          lVar9 = (long)iVar8;
+          enemy_count = iVar10;
+        }
       }
-LAB_0042222e:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9877,13 +9877,13 @@ LAB_0042222e:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004222c6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004222c6:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -9907,13 +9907,13 @@ LAB_004222c6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422356;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422356:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x11f8;
       enemies[lVar9].width = 200;
@@ -9936,13 +9936,13 @@ LAB_00422356:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004223ce;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004223ce:
       enemies[lVar9].field0 = iVar3;
       enemies[lVar9].distance = 0x11f8;
       enemies[lVar9].width = 200;
@@ -9965,13 +9965,13 @@ LAB_004223ce:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422446;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422446:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 0x11f8;
       enemies[lVar9].width = 200;
@@ -9994,13 +9994,13 @@ LAB_00422446:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004224c6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004224c6:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 0x11f8;
       enemies[lVar9].width = 200;
@@ -10023,13 +10023,13 @@ LAB_004224c6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422546;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422546:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 0x11f8;
       enemies[lVar9].width = 200;
@@ -10052,13 +10052,13 @@ LAB_00422546:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004225c6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004225c6:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 0x1450;
       enemies[lVar9].width = 200;
@@ -10081,13 +10081,13 @@ LAB_004225c6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_0042263e;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_0042263e:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x1450;
       enemies[lVar9].width = 200;
@@ -10110,13 +10110,13 @@ LAB_0042263e:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004226b6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004226b6:
       enemies[lVar9].field0 = iVar3;
       enemies[lVar9].distance = 0x1450;
       enemies[lVar9].width = 200;
@@ -10139,13 +10139,13 @@ LAB_004226b6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422736;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422736:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 0x1450;
       enemies[lVar9].width = 200;
@@ -10168,13 +10168,13 @@ LAB_00422736:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004227b6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004227b6:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 0x1450;
       enemies[lVar9].width = 200;
@@ -10197,13 +10197,13 @@ LAB_004227b6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422836;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422836:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 200;
@@ -10226,13 +10226,13 @@ LAB_00422836:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004228b6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004228b6:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 200;
@@ -10255,13 +10255,13 @@ LAB_004228b6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_0042292e;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_0042292e:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 200;
@@ -10284,13 +10284,13 @@ LAB_0042292e:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_004229a6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_004229a6:
       enemies[lVar9].field0 = iVar3;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 200;
@@ -10313,13 +10313,13 @@ LAB_004229a6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422a26;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422a26:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 0x16a8;
       enemies[lVar9].width = 200;
@@ -10342,13 +10342,13 @@ LAB_00422a26:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_00422aa6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_00422aa6:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 0x1900;
       enemies[lVar9].width = 200;
@@ -10371,13 +10371,13 @@ LAB_00422aa6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422b26;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422b26:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 0x1900;
       enemies[lVar9].width = 200;
@@ -10400,13 +10400,13 @@ LAB_00422b26:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_00422ba6;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_00422ba6:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 0x1900;
       enemies[lVar9].width = 200;
@@ -10429,13 +10429,13 @@ LAB_00422ba6:
             iVar10 = iVar10 + 1;
           } while (iVar10 < iVar6);
           iVar10 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422c1e;
         }
-        iVar10 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar10;
+        if (!((int)lVar9 != -1)) {
+          iVar10 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar10;
+        }
       }
-LAB_00422c1e:
       enemies[lVar9].field0 = iVar1;
       enemies[lVar9].distance = 0x1900;
       enemies[lVar9].width = 200;
@@ -10458,13 +10458,13 @@ LAB_00422c1e:
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar10);
           iVar6 = iVar10;
-          if ((int)lVar9 != -1) goto LAB_00422c96;
         }
-        iVar6 = iVar10 + 1;
-        lVar9 = (long)iVar10;
-        enemy_count = iVar6;
+        if (!((int)lVar9 != -1)) {
+          iVar6 = iVar10 + 1;
+          lVar9 = (long)iVar10;
+          enemy_count = iVar6;
+        }
       }
-LAB_00422c96:
       enemies[lVar9].field0 = iVar3;
       enemies[lVar9].distance = 0x1900;
       enemies[lVar9].width = 200;
@@ -10487,13 +10487,13 @@ LAB_00422c96:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar6);
           iVar3 = iVar6;
-          if ((int)lVar9 != -1) goto LAB_00422d17;
         }
-        iVar3 = iVar6 + 1;
-        lVar9 = (long)iVar6;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar6 + 1;
+          lVar9 = (long)iVar6;
+          enemy_count = iVar3;
+        }
       }
-LAB_00422d17:
       enemies[lVar9].field0 = iVar2;
       enemies[lVar9].distance = 7000;
       enemies[lVar9].width = 200;
@@ -10516,13 +10516,13 @@ LAB_00422d17:
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar3);
           iVar2 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_00422d97;
         }
-        iVar2 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar2;
+        if (!((int)lVar9 != -1)) {
+          iVar2 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar2;
+        }
       }
-LAB_00422d97:
       enemies[lVar9].field0 = iVar4;
       enemies[lVar9].distance = 7000;
       enemies[lVar9].width = 200;
@@ -10545,13 +10545,13 @@ LAB_00422d97:
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar2);
           iVar3 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_00422e17;
         }
-        iVar3 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar3;
+        if (!((int)lVar9 != -1)) {
+          iVar3 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar3;
+        }
       }
-LAB_00422e17:
       enemies[lVar9].field0 = iVar7;
       enemies[lVar9].distance = 7000;
       enemies[lVar9].width = 200;
@@ -10574,13 +10574,13 @@ LAB_00422e17:
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar3);
           iVar2 = iVar3;
-          if ((int)lVar9 != -1) goto LAB_00422e97;
         }
-        iVar2 = iVar3 + 1;
-        lVar9 = (long)iVar3;
-        enemy_count = iVar2;
+        if (!((int)lVar9 != -1)) {
+          iVar2 = iVar3 + 1;
+          lVar9 = (long)iVar3;
+          enemy_count = iVar2;
+        }
       }
-LAB_00422e97:
       enemies[lVar9].field0 = iVar8;
       enemies[lVar9].distance = 7000;
       enemies[lVar9].width = 200;
@@ -10604,13 +10604,13 @@ LAB_0041c650:
             iVar4 = iVar7 + 1;
           } while (iVar4 < iVar2);
 LAB_0041c624:
-          if (iVar3 != -1) goto LAB_0041c630;
         }
-LAB_00427aa0:
-        iVar3 = iVar2;
-        enemy_count = iVar3 + 1;
+if (!(iVar3 != -1)) {
+  LAB_00427aa0:
+          iVar3 = iVar2;
+          enemy_count = iVar3 + 1;
+}
       }
-LAB_0041c630:
       pgVar5 = &enemies[(long)iVar3];
       pgVar5->field0 = iVar1;
     }
@@ -10639,13 +10639,13 @@ LAB_0041c630:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar2);
               iVar4 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041db36;
             }
-            iVar4 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041db36:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 300;
@@ -10669,13 +10669,13 @@ LAB_0041db36:
                 iVar7 = iVar7 + 1;
               } while (iVar7 < iVar4);
               iVar7 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041dbd6;
             }
-            iVar7 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar7;
+            if (!((int)lVar9 != -1)) {
+              iVar7 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar7;
+            }
           }
-LAB_0041dbd6:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 600;
@@ -10699,13 +10699,13 @@ LAB_0041dbd6:
                 iVar8 = iVar8 + 1;
               } while (iVar8 < iVar7);
               iVar8 = iVar7;
-              if ((int)lVar9 != -1) goto LAB_0041dc76;
             }
-            iVar8 = iVar7 + 1;
-            lVar9 = (long)iVar7;
-            enemy_count = iVar8;
+            if (!((int)lVar9 != -1)) {
+              iVar8 = iVar7 + 1;
+              lVar9 = (long)iVar7;
+              enemy_count = iVar8;
+            }
           }
-LAB_0041dc76:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 300;
@@ -10729,13 +10729,13 @@ LAB_0041dc76:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar8);
               iVar10 = iVar8;
-              if ((int)lVar9 != -1) goto LAB_0041dd16;
             }
-            iVar10 = iVar8 + 1;
-            lVar9 = (long)iVar8;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar8 + 1;
+              lVar9 = (long)iVar8;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041dd16:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 600;
@@ -10759,13 +10759,13 @@ LAB_0041dd16:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041dda6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041dda6:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 300;
@@ -10789,13 +10789,13 @@ LAB_0041dda6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041de3e;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041de3e:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 300;
@@ -10818,13 +10818,13 @@ LAB_0041de3e:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041deb6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041deb6:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x1324;
           enemies[lVar9].width = 300;
@@ -10847,13 +10847,13 @@ LAB_0041deb6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041df36;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041df36:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x1324;
           enemies[lVar9].width = 300;
@@ -10876,13 +10876,13 @@ LAB_0041df36:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041dfb6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041dfb6:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 300;
@@ -10905,13 +10905,13 @@ LAB_0041dfb6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041e036;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041e036:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 300;
@@ -10934,13 +10934,13 @@ LAB_0041e036:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041e0b6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041e0b6:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x157c;
           enemies[lVar9].width = 300;
@@ -10963,13 +10963,13 @@ LAB_0041e0b6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041e12e;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041e12e:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x157c;
           enemies[lVar9].width = 300;
@@ -10992,13 +10992,13 @@ LAB_0041e12e:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041e1a6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041e1a6:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 300;
@@ -11021,13 +11021,13 @@ LAB_0041e1a6:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar6);
               iVar4 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041e227;
             }
-            iVar4 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041e227:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 300;
@@ -11050,13 +11050,13 @@ LAB_0041e227:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar4);
               iVar3 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041e2a7;
             }
-            iVar3 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar3;
+            }
           }
-LAB_0041e2a7:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x17d4;
           enemies[lVar9].width = 600;
@@ -11079,13 +11079,13 @@ LAB_0041e2a7:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_0041e327;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041e327:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x17d4;
           enemies[lVar9].width = 600;
@@ -11108,13 +11108,13 @@ LAB_0041e327:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar4);
               iVar2 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041e3a7;
             }
-            iVar2 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041e3a7:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 300;
@@ -11163,12 +11163,12 @@ LAB_0041da4c:
                     }
                     iVar1 = iVar1 + 1;
                   } while (iVar1 < iVar2);
-                  if ((int)lVar9 != -1) goto LAB_0041b6a6;
                 }
-                lVar9 = (long)iVar2;
-                enemy_count = iVar2 + 1;
+                if (!((int)lVar9 != -1)) {
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar2 + 1;
+                }
               }
-LAB_0041b6a6:
               fVar11 = 6.0f;
               enemies[lVar9].field0 = 0x16;
               enemies[lVar9].distance = 3000;
@@ -11197,13 +11197,13 @@ LAB_0041b6a6:
                     iVar4 = iVar4 + 1;
                   } while (iVar4 < iVar2);
                   iVar4 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0041b766;
                 }
-                iVar4 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar4;
+                if (!((int)lVar9 != -1)) {
+                  iVar4 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar4;
+                }
               }
-LAB_0041b766:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -11227,13 +11227,13 @@ LAB_0041b766:
                     iVar7 = iVar7 + 1;
                   } while (iVar7 < iVar4);
                   iVar7 = iVar4;
-                  if ((int)lVar9 != -1) goto LAB_0041b806;
                 }
-                iVar7 = iVar4 + 1;
-                lVar9 = (long)iVar4;
-                enemy_count = iVar7;
+                if (!((int)lVar9 != -1)) {
+                  iVar7 = iVar4 + 1;
+                  lVar9 = (long)iVar4;
+                  enemy_count = iVar7;
+                }
               }
-LAB_0041b806:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -11257,13 +11257,13 @@ LAB_0041b806:
                     iVar8 = iVar8 + 1;
                   } while (iVar8 < iVar7);
                   iVar8 = iVar7;
-                  if ((int)lVar9 != -1) goto LAB_0041b8a6;
                 }
-                iVar8 = iVar7 + 1;
-                lVar9 = (long)iVar7;
-                enemy_count = iVar8;
+                if (!((int)lVar9 != -1)) {
+                  iVar8 = iVar7 + 1;
+                  lVar9 = (long)iVar7;
+                  enemy_count = iVar8;
+                }
               }
-LAB_0041b8a6:
               enemies[lVar9].field0 = iVar4;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -11287,13 +11287,13 @@ LAB_0041b8a6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar8);
                   iVar10 = iVar8;
-                  if ((int)lVar9 != -1) goto LAB_0041b946;
                 }
-                iVar10 = iVar8 + 1;
-                lVar9 = (long)iVar8;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar8 + 1;
+                  lVar9 = (long)iVar8;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041b946:
               enemies[lVar9].field0 = iVar7;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -11317,13 +11317,13 @@ LAB_0041b946:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041b9de;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041b9de:
               enemies[lVar9].field0 = iVar8;
               enemies[lVar9].distance = 4000;
               enemies[lVar9].width = 200;
@@ -11347,13 +11347,13 @@ LAB_0041b9de:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041ba76;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041ba76:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 200;
@@ -11376,13 +11376,13 @@ LAB_0041ba76:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041baee;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041baee:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 200;
@@ -11405,13 +11405,13 @@ LAB_0041baee:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041bb66;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041bb66:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 200;
@@ -11434,13 +11434,13 @@ LAB_0041bb66:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041bbe6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041bbe6:
               enemies[lVar9].field0 = iVar4;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 200;
@@ -11463,13 +11463,13 @@ LAB_0041bbe6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041bc66;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041bc66:
               enemies[lVar9].field0 = iVar7;
               enemies[lVar9].distance = 0x11f8;
               enemies[lVar9].width = 200;
@@ -11492,13 +11492,13 @@ LAB_0041bc66:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041bce6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041bce6:
               enemies[lVar9].field0 = iVar8;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 200;
@@ -11521,13 +11521,13 @@ LAB_0041bce6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041bd5e;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041bd5e:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 200;
@@ -11550,13 +11550,13 @@ LAB_0041bd5e:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041bdd6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041bdd6:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 200;
@@ -11579,13 +11579,13 @@ LAB_0041bdd6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041be56;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041be56:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 200;
@@ -11608,13 +11608,13 @@ LAB_0041be56:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041bed6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041bed6:
               enemies[lVar9].field0 = iVar4;
               enemies[lVar9].distance = 0x1450;
               enemies[lVar9].width = 200;
@@ -11637,13 +11637,13 @@ LAB_0041bed6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041bf56;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041bf56:
               enemies[lVar9].field0 = iVar7;
               enemies[lVar9].distance = 0x16a8;
               enemies[lVar9].width = 200;
@@ -11666,13 +11666,13 @@ LAB_0041bf56:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041bfd6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041bfd6:
               enemies[lVar9].field0 = iVar8;
               enemies[lVar9].distance = 0x16a8;
               enemies[lVar9].width = 200;
@@ -11695,13 +11695,13 @@ LAB_0041bfd6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041c04e;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041c04e:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 0x16a8;
               enemies[lVar9].width = 200;
@@ -11724,13 +11724,13 @@ LAB_0041c04e:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041c0c6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041c0c6:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 0x16a8;
               enemies[lVar9].width = 200;
@@ -11753,13 +11753,13 @@ LAB_0041c0c6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041c146;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041c146:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 0x16a8;
               enemies[lVar9].width = 200;
@@ -11782,13 +11782,13 @@ LAB_0041c146:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041c1c6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041c1c6:
               enemies[lVar9].field0 = iVar4;
               enemies[lVar9].distance = 0x1900;
               enemies[lVar9].width = 200;
@@ -11811,13 +11811,13 @@ LAB_0041c1c6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041c246;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041c246:
               enemies[lVar9].field0 = iVar7;
               enemies[lVar9].distance = 0x1900;
               enemies[lVar9].width = 200;
@@ -11840,13 +11840,13 @@ LAB_0041c246:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041c2c6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041c2c6:
               enemies[lVar9].field0 = iVar8;
               enemies[lVar9].distance = 0x1900;
               enemies[lVar9].width = 200;
@@ -11869,13 +11869,13 @@ LAB_0041c2c6:
                     iVar10 = iVar10 + 1;
                   } while (iVar10 < iVar6);
                   iVar10 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041c33e;
                 }
-                iVar10 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar10;
+                if (!((int)lVar9 != -1)) {
+                  iVar10 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar10;
+                }
               }
-LAB_0041c33e:
               enemies[lVar9].field0 = iVar1;
               enemies[lVar9].distance = 0x1900;
               enemies[lVar9].width = 200;
@@ -11898,13 +11898,13 @@ LAB_0041c33e:
                     iVar6 = iVar6 + 1;
                   } while (iVar6 < iVar10);
                   iVar6 = iVar10;
-                  if ((int)lVar9 != -1) goto LAB_0041c3b6;
                 }
-                iVar6 = iVar10 + 1;
-                lVar9 = (long)iVar10;
-                enemy_count = iVar6;
+                if (!((int)lVar9 != -1)) {
+                  iVar6 = iVar10 + 1;
+                  lVar9 = (long)iVar10;
+                  enemy_count = iVar6;
+                }
               }
-LAB_0041c3b6:
               enemies[lVar9].field0 = iVar3;
               enemies[lVar9].distance = 0x1900;
               enemies[lVar9].width = 200;
@@ -11927,13 +11927,13 @@ LAB_0041c3b6:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar6);
                   iVar3 = iVar6;
-                  if ((int)lVar9 != -1) goto LAB_0041c437;
                 }
-                iVar3 = iVar6 + 1;
-                lVar9 = (long)iVar6;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar6 + 1;
+                  lVar9 = (long)iVar6;
+                  enemy_count = iVar3;
+                }
               }
-LAB_0041c437:
               enemies[lVar9].field0 = iVar2;
               enemies[lVar9].distance = 7000;
               enemies[lVar9].width = 200;
@@ -11956,13 +11956,13 @@ LAB_0041c437:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_0041c4b7;
                 }
-                iVar2 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar2;
+                }
               }
-LAB_0041c4b7:
               enemies[lVar9].field0 = iVar4;
               enemies[lVar9].distance = 7000;
               enemies[lVar9].width = 200;
@@ -11985,13 +11985,13 @@ LAB_0041c4b7:
                     iVar3 = iVar3 + 1;
                   } while (iVar3 < iVar2);
                   iVar3 = iVar2;
-                  if ((int)lVar9 != -1) goto LAB_0041c537;
                 }
-                iVar3 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar3;
+                if (!((int)lVar9 != -1)) {
+                  iVar3 = iVar2 + 1;
+                  lVar9 = (long)iVar2;
+                  enemy_count = iVar3;
+                }
               }
-LAB_0041c537:
               enemies[lVar9].field0 = iVar7;
               enemies[lVar9].distance = 7000;
               enemies[lVar9].width = 200;
@@ -12014,13 +12014,13 @@ LAB_0041c537:
                     iVar2 = iVar2 + 1;
                   } while (iVar2 < iVar3);
                   iVar2 = iVar3;
-                  if ((int)lVar9 != -1) goto LAB_0041c5b7;
                 }
-                iVar2 = iVar3 + 1;
-                lVar9 = (long)iVar3;
-                enemy_count = iVar2;
+                if (!((int)lVar9 != -1)) {
+                  iVar2 = iVar3 + 1;
+                  lVar9 = (long)iVar3;
+                  enemy_count = iVar2;
+                }
               }
-LAB_0041c5b7:
               enemies[lVar9].field0 = iVar8;
               enemies[lVar9].distance = 7000;
               enemies[lVar9].width = 200;
@@ -12060,12 +12060,12 @@ LAB_0041c5b7:
                   }
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar2);
-                if ((int)lVar9 != -1) goto LAB_0041c6b6;
               }
-              lVar9 = (long)iVar2;
-              enemy_count = iVar2 + 1;
+              if (!((int)lVar9 != -1)) {
+                lVar9 = (long)iVar2;
+                enemy_count = iVar2 + 1;
+              }
             }
-LAB_0041c6b6:
             fVar11 = 6.0f;
             enemies[lVar9].field0 = 0x16;
             enemies[lVar9].distance = 3000;
@@ -12093,13 +12093,13 @@ LAB_0041c6b6:
                   iVar3 = iVar3 + 1;
                 } while (iVar3 < iVar2);
                 iVar3 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_0041c76f;
               }
-              iVar3 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar3;
+              if (!((int)lVar9 != -1)) {
+                iVar3 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar3;
+              }
             }
-LAB_0041c76f:
             enemies[lVar9].field0 = (iVar1 + 4) % 6;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 0xc80;
@@ -12123,13 +12123,13 @@ LAB_0041c76f:
                   iVar4 = iVar4 + 1;
                 } while (iVar4 < iVar3);
                 iVar4 = iVar3;
-                if ((int)lVar9 != -1) goto LAB_0041c80e;
               }
-              iVar4 = iVar3 + 1;
-              lVar9 = (long)iVar3;
-              enemy_count = iVar4;
+              if (!((int)lVar9 != -1)) {
+                iVar4 = iVar3 + 1;
+                lVar9 = (long)iVar3;
+                enemy_count = iVar4;
+              }
             }
-LAB_0041c80e:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -12153,13 +12153,13 @@ LAB_0041c80e:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar4);
                 iVar7 = iVar4;
-                if ((int)lVar9 != -1) goto LAB_0041c8a6;
               }
-              iVar7 = iVar4 + 1;
-              lVar9 = (long)iVar4;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar4 + 1;
+                lVar9 = (long)iVar4;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041c8a6:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -12183,13 +12183,13 @@ LAB_0041c8a6:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041c946;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_0041c946:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -12212,13 +12212,13 @@ LAB_0041c946:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_0041c9be;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041c9be:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x11f8;
             enemies[lVar9].width = 200;
@@ -12242,13 +12242,13 @@ LAB_0041c9be:
                   iVar10 = iVar10 + 1;
                 } while (iVar10 < iVar7);
                 iVar10 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041ca57;
               }
-              iVar10 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar10;
+              if (!((int)lVar9 != -1)) {
+                iVar10 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar10;
+              }
             }
-LAB_0041ca57:
             enemies[lVar9].field0 = iVar8;
             enemies[lVar9].distance = 0x11f8;
             enemies[lVar9].width = 200;
@@ -12272,13 +12272,13 @@ LAB_0041ca57:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar10);
                 iVar7 = iVar10;
-                if ((int)lVar9 != -1) goto LAB_0041caf7;
               }
-              iVar7 = iVar10 + 1;
-              lVar9 = (long)iVar10;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar10 + 1;
+                lVar9 = (long)iVar10;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041caf7:
             enemies[lVar9].field0 = iVar1;
             enemies[lVar9].distance = 0x11f8;
             enemies[lVar9].width = 200;
@@ -12301,13 +12301,13 @@ LAB_0041caf7:
                   iVar10 = iVar10 + 1;
                 } while (iVar10 < iVar7);
                 iVar10 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041cb6f;
               }
-              iVar10 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar10;
+              if (!((int)lVar9 != -1)) {
+                iVar10 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar10;
+              }
             }
-LAB_0041cb6f:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 200;
@@ -12330,13 +12330,13 @@ LAB_0041cb6f:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar10);
                 iVar7 = iVar10;
-                if ((int)lVar9 != -1) goto LAB_0041cbe7;
               }
-              iVar7 = iVar10 + 1;
-              lVar9 = (long)iVar10;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar10 + 1;
+                lVar9 = (long)iVar10;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041cbe7:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 200;
@@ -12359,13 +12359,13 @@ LAB_0041cbe7:
                   iVar10 = iVar10 + 1;
                 } while (iVar10 < iVar7);
                 iVar10 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041cc67;
               }
-              iVar10 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar10;
+              if (!((int)lVar9 != -1)) {
+                iVar10 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar10;
+              }
             }
-LAB_0041cc67:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 200;
@@ -12388,13 +12388,13 @@ LAB_0041cc67:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar10);
                 iVar7 = iVar10;
-                if ((int)lVar9 != -1) goto LAB_0041cce7;
               }
-              iVar7 = iVar10 + 1;
-              lVar9 = (long)iVar10;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar10 + 1;
+                lVar9 = (long)iVar10;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041cce7:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x16a8;
             enemies[lVar9].width = 200;
@@ -12417,13 +12417,13 @@ LAB_0041cce7:
                   iVar10 = iVar10 + 1;
                 } while (iVar10 < iVar7);
                 iVar10 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041cd67;
               }
-              iVar10 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar10;
+              if (!((int)lVar9 != -1)) {
+                iVar10 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar10;
+              }
             }
-LAB_0041cd67:
             enemies[lVar9].field0 = iVar8;
             enemies[lVar9].distance = 0x16a8;
             enemies[lVar9].width = 200;
@@ -12446,13 +12446,13 @@ LAB_0041cd67:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar10);
                 iVar7 = iVar10;
-                if ((int)lVar9 != -1) goto LAB_0041cddf;
               }
-              iVar7 = iVar10 + 1;
-              lVar9 = (long)iVar10;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar10 + 1;
+                lVar9 = (long)iVar10;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041cddf:
             enemies[lVar9].field0 = iVar1;
             enemies[lVar9].distance = 0x16a8;
             enemies[lVar9].width = 200;
@@ -12475,13 +12475,13 @@ LAB_0041cddf:
                   iVar10 = iVar10 + 1;
                 } while (iVar10 < iVar7);
                 iVar10 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041ce57;
               }
-              iVar10 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar10;
+              if (!((int)lVar9 != -1)) {
+                iVar10 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar10;
+              }
             }
-LAB_0041ce57:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 200;
@@ -12504,13 +12504,13 @@ LAB_0041ce57:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar10);
                 iVar2 = iVar10;
-                if ((int)lVar9 != -1) goto LAB_0041ced7;
               }
-              iVar2 = iVar10 + 1;
-              lVar9 = (long)iVar10;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar10 + 1;
+                lVar9 = (long)iVar10;
+                enemy_count = iVar2;
+              }
             }
-LAB_0041ced7:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 200;
@@ -12533,13 +12533,13 @@ LAB_0041ced7:
                   iVar3 = iVar3 + 1;
                 } while (iVar3 < iVar2);
                 iVar3 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_0041cf57;
               }
-              iVar3 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar3;
+              if (!((int)lVar9 != -1)) {
+                iVar3 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar3;
+              }
             }
-LAB_0041cf57:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 200;
@@ -12562,13 +12562,13 @@ LAB_0041cf57:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar3);
                 iVar7 = iVar3;
-                if ((int)lVar9 != -1) goto LAB_0041cfd7;
               }
-              iVar7 = iVar3 + 1;
-              lVar9 = (long)iVar3;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar3 + 1;
+                lVar9 = (long)iVar3;
+                enemy_count = iVar7;
+              }
             }
-LAB_0041cfd7:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 7000;
             enemies[lVar9].width = 200;
@@ -12591,13 +12591,13 @@ LAB_0041cfd7:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar7);
                 iVar2 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_0041d057;
               }
-              iVar2 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar2;
+              }
             }
-LAB_0041d057:
             enemies[lVar9].field0 = iVar8;
             enemies[lVar9].distance = 7000;
             enemies[lVar9].width = 200;
@@ -12642,13 +12642,13 @@ LAB_0041d057:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar2);
               iVar4 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_0041d15e;
             }
-            iVar4 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041d15e:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 300;
@@ -12672,13 +12672,13 @@ LAB_0041d15e:
                 iVar7 = iVar7 + 1;
               } while (iVar7 < iVar4);
               iVar7 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041d1fe;
             }
-            iVar7 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar7;
+            if (!((int)lVar9 != -1)) {
+              iVar7 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar7;
+            }
           }
-LAB_0041d1fe:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 600;
@@ -12702,13 +12702,13 @@ LAB_0041d1fe:
                 iVar8 = iVar8 + 1;
               } while (iVar8 < iVar7);
               iVar8 = iVar7;
-              if ((int)lVar9 != -1) goto LAB_0041d29e;
             }
-            iVar8 = iVar7 + 1;
-            lVar9 = (long)iVar7;
-            enemy_count = iVar8;
+            if (!((int)lVar9 != -1)) {
+              iVar8 = iVar7 + 1;
+              lVar9 = (long)iVar7;
+              enemy_count = iVar8;
+            }
           }
-LAB_0041d29e:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 300;
@@ -12732,13 +12732,13 @@ LAB_0041d29e:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar8);
               iVar10 = iVar8;
-              if ((int)lVar9 != -1) goto LAB_0041d33e;
             }
-            iVar10 = iVar8 + 1;
-            lVar9 = (long)iVar8;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar8 + 1;
+              lVar9 = (long)iVar8;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041d33e:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 600;
@@ -12762,13 +12762,13 @@ LAB_0041d33e:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041d3d6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041d3d6:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 300;
@@ -12792,13 +12792,13 @@ LAB_0041d3d6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041d46e;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041d46e:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 300;
@@ -12821,13 +12821,13 @@ LAB_0041d46e:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041d4e6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041d4e6:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x1324;
           enemies[lVar9].width = 300;
@@ -12850,13 +12850,13 @@ LAB_0041d4e6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041d566;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041d566:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x1324;
           enemies[lVar9].width = 300;
@@ -12879,13 +12879,13 @@ LAB_0041d566:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041d5e6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041d5e6:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 300;
@@ -12908,13 +12908,13 @@ LAB_0041d5e6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041d666;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041d666:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 300;
@@ -12937,13 +12937,13 @@ LAB_0041d666:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041d6e6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041d6e6:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x157c;
           enemies[lVar9].width = 300;
@@ -12966,13 +12966,13 @@ LAB_0041d6e6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041d75e;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_0041d75e:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x157c;
           enemies[lVar9].width = 300;
@@ -12995,13 +12995,13 @@ LAB_0041d75e:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0041d7d6;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0041d7d6:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 300;
@@ -13024,13 +13024,13 @@ LAB_0041d7d6:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar6);
               iVar4 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_0041d857;
             }
-            iVar4 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041d857:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 300;
@@ -13053,13 +13053,13 @@ LAB_0041d857:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar4);
               iVar3 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041d8d7;
             }
-            iVar3 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar3;
+            }
           }
-LAB_0041d8d7:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x17d4;
           enemies[lVar9].width = 600;
@@ -13082,13 +13082,13 @@ LAB_0041d8d7:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_0041d957;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_0041d957:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x17d4;
           enemies[lVar9].width = 600;
@@ -13111,13 +13111,13 @@ LAB_0041d957:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar4);
               iVar2 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_0041d9d7;
             }
-            iVar2 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar2;
+            }
           }
-LAB_0041d9d7:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 300;
@@ -13174,13 +13174,13 @@ LAB_0041daa0:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar2);
             iVar4 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00421356;
           }
-          iVar4 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar4;
+          }
         }
-LAB_00421356:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -13204,13 +13204,13 @@ LAB_00421356:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_004213f6;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_004213f6:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -13234,13 +13234,13 @@ LAB_004213f6:
               iVar8 = iVar8 + 1;
             } while (iVar8 < iVar7);
             iVar8 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00421497;
           }
-          iVar8 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar8;
+          if (!((int)lVar9 != -1)) {
+            iVar8 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar8;
+          }
         }
-LAB_00421497:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -13264,13 +13264,13 @@ LAB_00421497:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar8);
             iVar10 = iVar8;
-            if ((int)lVar9 != -1) goto LAB_00421537;
           }
-          iVar10 = iVar8 + 1;
-          lVar9 = (long)iVar8;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar8 + 1;
+            lVar9 = (long)iVar8;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421537:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -13294,13 +13294,13 @@ LAB_00421537:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004215d6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004215d6:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -13323,13 +13323,13 @@ LAB_004215d6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421656;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421656:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -13353,13 +13353,13 @@ LAB_00421656:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004216f6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004216f6:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -13382,13 +13382,13 @@ LAB_004216f6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421776;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421776:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -13411,13 +13411,13 @@ LAB_00421776:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004217f6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004217f6:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -13440,13 +13440,13 @@ LAB_004217f6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421876;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421876:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -13469,13 +13469,13 @@ LAB_00421876:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004218ee;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004218ee:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -13498,13 +13498,13 @@ LAB_004218ee:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421966;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421966:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -13527,13 +13527,13 @@ LAB_00421966:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_004219de;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_004219de:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -13556,13 +13556,13 @@ LAB_004219de:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421a56;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421a56:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -13585,13 +13585,13 @@ LAB_00421a56:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00421ad6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_00421ad6:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -13614,13 +13614,13 @@ LAB_00421ad6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421b4e;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421b4e:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -13643,13 +13643,13 @@ LAB_00421b4e:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar10);
             iVar6 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00421bc6;
           }
-          iVar6 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar6;
+          }
         }
-LAB_00421bc6:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -13672,13 +13672,13 @@ LAB_00421bc6:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar6);
             iVar10 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00421c46;
           }
-          iVar10 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421c46:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -13701,13 +13701,13 @@ LAB_00421c46:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar10);
             iVar2 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00421cc7;
           }
-          iVar2 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar2;
+          }
         }
-LAB_00421cc7:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -13730,13 +13730,13 @@ LAB_00421cc7:
               iVar10 = iVar10 + 1;
             } while (iVar10 < iVar2);
             iVar10 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00421d47;
           }
-          iVar10 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar10;
+          }
         }
-LAB_00421d47:
         enemies[lVar9].field0 = iVar7;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -13759,13 +13759,13 @@ LAB_00421d47:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar10);
             iVar2 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00421dc7;
           }
-          iVar2 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar2;
+          }
         }
-LAB_00421dc7:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -13788,13 +13788,13 @@ LAB_00421dc7:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar2);
             iVar7 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00421e47;
           }
-          iVar7 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar7;
+          }
         }
-LAB_00421e47:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -13817,13 +13817,13 @@ LAB_00421e47:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar7);
             iVar2 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00421ebe;
           }
-          iVar2 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar2;
+          }
         }
-LAB_00421ebe:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -13873,13 +13873,13 @@ LAB_0041b640:
                   iVar3 = iVar3 + 1;
                 } while (iVar3 < iVar2);
                 iVar3 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_0042593e;
               }
-              iVar3 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar3;
+              if (!((int)lVar9 != -1)) {
+                iVar3 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar3;
+              }
             }
-LAB_0042593e:
             enemies[lVar9].field0 = iVar1 % 6;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 0x1518;
@@ -13902,13 +13902,13 @@ LAB_0042593e:
                   iVar2 = iVar2 + 1;
                 } while (iVar2 < iVar3);
                 iVar2 = iVar3;
-                if ((int)lVar9 != -1) goto LAB_004259d6;
               }
-              iVar2 = iVar3 + 1;
-              lVar9 = (long)iVar3;
-              enemy_count = iVar2;
+              if (!((int)lVar9 != -1)) {
+                iVar2 = iVar3 + 1;
+                lVar9 = (long)iVar3;
+                enemy_count = iVar2;
+              }
             }
-LAB_004259d6:
             enemies[lVar9].field0 = (iVar1 + 5) % 6;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 0x1518;
@@ -13932,13 +13932,13 @@ LAB_004259d6:
                   iVar4 = iVar4 + 1;
                 } while (iVar4 < iVar2);
                 iVar4 = iVar2;
-                if ((int)lVar9 != -1) goto LAB_00425a76;
               }
-              iVar4 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar4;
+              if (!((int)lVar9 != -1)) {
+                iVar4 = iVar2 + 1;
+                lVar9 = (long)iVar2;
+                enemy_count = iVar4;
+              }
             }
-LAB_00425a76:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -13962,13 +13962,13 @@ LAB_00425a76:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar4);
                 iVar7 = iVar4;
-                if ((int)lVar9 != -1) goto LAB_00425b0e;
               }
-              iVar7 = iVar4 + 1;
-              lVar9 = (long)iVar4;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar4 + 1;
+                lVar9 = (long)iVar4;
+                enemy_count = iVar7;
+              }
             }
-LAB_00425b0e:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -13992,13 +13992,13 @@ LAB_00425b0e:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_00425ba7;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_00425ba7:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 4000;
             enemies[lVar9].width = 200;
@@ -14021,13 +14021,13 @@ LAB_00425ba7:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_00425c1f;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_00425c1f:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 200;
@@ -14050,13 +14050,13 @@ LAB_00425c1f:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_00425c97;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_00425c97:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 400;
@@ -14080,13 +14080,13 @@ LAB_00425c97:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_00425d30;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_00425d30:
             enemies[lVar9].field0 = iVar1;
             enemies[lVar9].distance = 0x1450;
             enemies[lVar9].width = 600;
@@ -14109,13 +14109,13 @@ LAB_00425d30:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_00425da8;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_00425da8:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 600;
@@ -14138,13 +14138,13 @@ LAB_00425da8:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_00425e28;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_00425e28:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 400;
@@ -14167,13 +14167,13 @@ LAB_00425e28:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_00425ea8;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_00425ea8:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x1900;
             enemies[lVar9].width = 200;
@@ -14196,13 +14196,13 @@ LAB_00425ea8:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_00425f28;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_00425f28:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x1db0;
             enemies[lVar9].width = 200;
@@ -14225,13 +14225,13 @@ LAB_00425f28:
                   iVar8 = iVar8 + 1;
                 } while (iVar8 < iVar7);
                 iVar8 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_00425fa8;
               }
-              iVar8 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar8;
+              if (!((int)lVar9 != -1)) {
+                iVar8 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar8;
+              }
             }
-LAB_00425fa8:
             enemies[lVar9].field0 = iVar4;
             enemies[lVar9].distance = 0x1db0;
             enemies[lVar9].width = 400;
@@ -14254,13 +14254,13 @@ LAB_00425fa8:
                   iVar7 = iVar7 + 1;
                 } while (iVar7 < iVar8);
                 iVar7 = iVar8;
-                if ((int)lVar9 != -1) goto LAB_00426028;
               }
-              iVar7 = iVar8 + 1;
-              lVar9 = (long)iVar8;
-              enemy_count = iVar7;
+              if (!((int)lVar9 != -1)) {
+                iVar7 = iVar8 + 1;
+                lVar9 = (long)iVar8;
+                enemy_count = iVar7;
+              }
             }
-LAB_00426028:
             enemies[lVar9].field0 = iVar1;
             enemies[lVar9].distance = 0x1db0;
             enemies[lVar9].width = 600;
@@ -14283,13 +14283,13 @@ LAB_00426028:
                   iVar1 = iVar1 + 1;
                 } while (iVar1 < iVar7);
                 iVar1 = iVar7;
-                if ((int)lVar9 != -1) goto LAB_004260a7;
               }
-              iVar1 = iVar7 + 1;
-              lVar9 = (long)iVar7;
-              enemy_count = iVar1;
+              if (!((int)lVar9 != -1)) {
+                iVar1 = iVar7 + 1;
+                lVar9 = (long)iVar7;
+                enemy_count = iVar1;
+              }
             }
-LAB_004260a7:
             enemies[lVar9].field0 = iVar3;
             enemies[lVar9].distance = 0x2260;
             enemies[lVar9].width = 600;
@@ -14312,13 +14312,13 @@ LAB_004260a7:
                   iVar3 = iVar3 + 1;
                 } while (iVar3 < iVar1);
                 iVar3 = iVar1;
-                if ((int)lVar9 != -1) goto LAB_00426127;
               }
-              iVar3 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar3;
+              if (!((int)lVar9 != -1)) {
+                iVar3 = iVar1 + 1;
+                lVar9 = (long)iVar1;
+                enemy_count = iVar3;
+              }
             }
-LAB_00426127:
             enemies[lVar9].field0 = iVar2;
             enemies[lVar9].distance = 0x2260;
             enemies[lVar9].width = 400;
@@ -14340,12 +14340,12 @@ LAB_00426127:
                   }
                   iVar1 = iVar7 + 1;
                 } while (iVar1 < iVar3);
-                if (iVar2 != -1) goto LAB_004261a8;
               }
-              enemy_count = iVar3 + 1;
-              iVar2 = iVar3;
+              if (!(iVar2 != -1)) {
+                enemy_count = iVar3 + 1;
+                iVar2 = iVar3;
+              }
             }
-LAB_004261a8:
             enemies[(long)iVar2].field0 = iVar4;
             enemies[(long)iVar2].distance = 0x2260;
             enemies[(long)iVar2].width = 200;
@@ -14377,13 +14377,13 @@ LAB_004261a8:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar2);
               iVar4 = iVar2;
-              if ((int)lVar9 != -1) goto LAB_00424cae;
             }
-            iVar4 = iVar2 + 1;
-            lVar9 = (long)iVar2;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar2 + 1;
+              lVar9 = (long)iVar2;
+              enemy_count = iVar4;
+            }
           }
-LAB_00424cae:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 200;
@@ -14407,13 +14407,13 @@ LAB_00424cae:
                 iVar7 = iVar7 + 1;
               } while (iVar7 < iVar4);
               iVar7 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_00424d46;
             }
-            iVar7 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar7;
+            if (!((int)lVar9 != -1)) {
+              iVar7 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar7;
+            }
           }
-LAB_00424d46:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 200;
@@ -14437,13 +14437,13 @@ LAB_00424d46:
                 iVar8 = iVar8 + 1;
               } while (iVar8 < iVar7);
               iVar8 = iVar7;
-              if ((int)lVar9 != -1) goto LAB_00424de6;
             }
-            iVar8 = iVar7 + 1;
-            lVar9 = (long)iVar7;
-            enemy_count = iVar8;
+            if (!((int)lVar9 != -1)) {
+              iVar8 = iVar7 + 1;
+              lVar9 = (long)iVar7;
+              enemy_count = iVar8;
+            }
           }
-LAB_00424de6:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 200;
@@ -14467,13 +14467,13 @@ LAB_00424de6:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar8);
               iVar10 = iVar8;
-              if ((int)lVar9 != -1) goto LAB_00424e87;
             }
-            iVar10 = iVar8 + 1;
-            lVar9 = (long)iVar8;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar8 + 1;
+              lVar9 = (long)iVar8;
+              enemy_count = iVar10;
+            }
           }
-LAB_00424e87:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 4000;
           enemies[lVar9].width = 200;
@@ -14497,13 +14497,13 @@ LAB_00424e87:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00424f26;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_00424f26:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 200;
@@ -14526,13 +14526,13 @@ LAB_00424f26:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_00424fa6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_00424fa6:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 200;
@@ -14556,13 +14556,13 @@ LAB_00424fa6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00425046;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_00425046:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 200;
@@ -14585,13 +14585,13 @@ LAB_00425046:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004250c6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_004250c6:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x11f8;
           enemies[lVar9].width = 200;
@@ -14614,13 +14614,13 @@ LAB_004250c6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00425146;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_00425146:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -14643,13 +14643,13 @@ LAB_00425146:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004251c6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_004251c6:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -14672,13 +14672,13 @@ LAB_004251c6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0042523e;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0042523e:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -14701,13 +14701,13 @@ LAB_0042523e:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004252b6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_004252b6:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x1450;
           enemies[lVar9].width = 200;
@@ -14730,13 +14730,13 @@ LAB_004252b6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_0042532e;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_0042532e:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 200;
@@ -14759,13 +14759,13 @@ LAB_0042532e:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004253a6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_004253a6:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 200;
@@ -14788,13 +14788,13 @@ LAB_004253a6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00425426;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_00425426:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 200;
@@ -14817,13 +14817,13 @@ LAB_00425426:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar6);
               iVar10 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004254a6;
             }
-            iVar10 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar10;
+            }
           }
-LAB_004254a6:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x16a8;
           enemies[lVar9].width = 200;
@@ -14846,13 +14846,13 @@ LAB_004254a6:
                 iVar6 = iVar6 + 1;
               } while (iVar6 < iVar10);
               iVar6 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00425526;
             }
-            iVar6 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar6;
+            if (!((int)lVar9 != -1)) {
+              iVar6 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar6;
+            }
           }
-LAB_00425526:
           enemies[lVar9].field0 = iVar3;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 200;
@@ -14875,13 +14875,13 @@ LAB_00425526:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar6);
               iVar3 = iVar6;
-              if ((int)lVar9 != -1) goto LAB_004255a7;
             }
-            iVar3 = iVar6 + 1;
-            lVar9 = (long)iVar6;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar6 + 1;
+              lVar9 = (long)iVar6;
+              enemy_count = iVar3;
+            }
           }
-LAB_004255a7:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 200;
@@ -14904,13 +14904,13 @@ LAB_004255a7:
                 iVar10 = iVar10 + 1;
               } while (iVar10 < iVar3);
               iVar10 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_0042561f;
             }
-            iVar10 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar10;
+            if (!((int)lVar9 != -1)) {
+              iVar10 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar10;
+            }
           }
-LAB_0042561f:
           enemies[lVar9].field0 = iVar4;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 200;
@@ -14933,13 +14933,13 @@ LAB_0042561f:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar10);
               iVar3 = iVar10;
-              if ((int)lVar9 != -1) goto LAB_00425697;
             }
-            iVar3 = iVar10 + 1;
-            lVar9 = (long)iVar10;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar10 + 1;
+              lVar9 = (long)iVar10;
+              enemy_count = iVar3;
+            }
           }
-LAB_00425697:
           enemies[lVar9].field0 = iVar7;
           enemies[lVar9].distance = 0x1900;
           enemies[lVar9].width = 200;
@@ -14962,13 +14962,13 @@ LAB_00425697:
                 iVar4 = iVar4 + 1;
               } while (iVar4 < iVar3);
               iVar4 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_0042570f;
             }
-            iVar4 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar4;
+            if (!((int)lVar9 != -1)) {
+              iVar4 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar4;
+            }
           }
-LAB_0042570f:
           enemies[lVar9].field0 = iVar8;
           enemies[lVar9].distance = 7000;
           enemies[lVar9].width = 200;
@@ -14991,13 +14991,13 @@ LAB_0042570f:
                 iVar3 = iVar3 + 1;
               } while (iVar3 < iVar4);
               iVar3 = iVar4;
-              if ((int)lVar9 != -1) goto LAB_00425787;
             }
-            iVar3 = iVar4 + 1;
-            lVar9 = (long)iVar4;
-            enemy_count = iVar3;
+            if (!((int)lVar9 != -1)) {
+              iVar3 = iVar4 + 1;
+              lVar9 = (long)iVar4;
+              enemy_count = iVar3;
+            }
           }
-LAB_00425787:
           enemies[lVar9].field0 = iVar2;
           enemies[lVar9].distance = 7000;
           enemies[lVar9].width = 200;
@@ -15020,13 +15020,13 @@ LAB_00425787:
                 iVar2 = iVar2 + 1;
               } while (iVar2 < iVar3);
               iVar2 = iVar3;
-              if ((int)lVar9 != -1) goto LAB_004257fe;
             }
-            iVar2 = iVar3 + 1;
-            lVar9 = (long)iVar3;
-            enemy_count = iVar2;
+            if (!((int)lVar9 != -1)) {
+              iVar2 = iVar3 + 1;
+              lVar9 = (long)iVar3;
+              enemy_count = iVar2;
+            }
           }
-LAB_004257fe:
           enemies[lVar9].field0 = iVar1;
           enemies[lVar9].distance = 7000;
           enemies[lVar9].width = 200;
@@ -15048,12 +15048,12 @@ LAB_004257fe:
                 }
                 iVar3 = iVar4 + 1;
               } while (iVar3 < iVar2);
-              if (iVar1 != -1) goto LAB_00425878;
             }
-            enemy_count = iVar2 + 1;
-            iVar1 = iVar2;
+            if (!(iVar1 != -1)) {
+              enemy_count = iVar2 + 1;
+              iVar1 = iVar2;
+            }
           }
-LAB_00425878:
           enemies[(long)iVar1].field0 = iVar7;
           enemies[(long)iVar1].distance = 7000;
           enemies[(long)iVar1].width = 200;
@@ -15085,13 +15085,13 @@ LAB_00425878:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar2);
             iVar4 = iVar2;
-            if ((int)lVar9 != -1) goto LAB_00418bb6;
           }
-          iVar4 = iVar2 + 1;
-          lVar9 = (long)iVar2;
-          enemy_count = iVar4;
+          if (!((int)lVar9 != -1)) {
+            iVar4 = iVar2 + 1;
+            lVar9 = (long)iVar2;
+            enemy_count = iVar4;
+          }
         }
-LAB_00418bb6:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -15115,13 +15115,13 @@ LAB_00418bb6:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar4);
             iVar7 = iVar4;
-            if ((int)lVar9 != -1) goto LAB_00418c4e;
           }
-          iVar7 = iVar4 + 1;
-          lVar9 = (long)iVar4;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar4 + 1;
+            lVar9 = (long)iVar4;
+            enemy_count = iVar7;
+          }
         }
-LAB_00418c4e:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -15145,13 +15145,13 @@ LAB_00418c4e:
               iVar4 = iVar4 + 1;
             } while (iVar4 < iVar7);
             iVar10 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00418cee;
           }
-          iVar10 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar10;
+          if (!((int)lVar9 != -1)) {
+            iVar10 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar10;
+          }
         }
-LAB_00418cee:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -15175,13 +15175,13 @@ LAB_00418cee:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar10);
             iVar7 = iVar10;
-            if ((int)lVar9 != -1) goto LAB_00418d87;
           }
-          iVar7 = iVar10 + 1;
-          lVar9 = (long)iVar10;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar10 + 1;
+            lVar9 = (long)iVar10;
+            enemy_count = iVar7;
+          }
         }
-LAB_00418d87:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 4000;
         enemies[lVar9].width = 200;
@@ -15205,13 +15205,13 @@ LAB_00418d87:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00418e26;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_00418e26:
         enemies[lVar9].field0 = iVar10;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -15234,13 +15234,13 @@ LAB_00418e26:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00418ea6;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_00418ea6:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -15264,13 +15264,13 @@ LAB_00418ea6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00418f46;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_00418f46:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -15293,13 +15293,13 @@ LAB_00418f46:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00418fc6;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_00418fc6:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x11f8;
         enemies[lVar9].width = 200;
@@ -15322,13 +15322,13 @@ LAB_00418fc6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00419046;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_00419046:
         enemies[lVar9].field0 = iVar10;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -15351,13 +15351,13 @@ LAB_00419046:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004190c6;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_004190c6:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -15380,13 +15380,13 @@ LAB_004190c6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_0041913e;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_0041913e:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -15409,13 +15409,13 @@ LAB_0041913e:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004191b6;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_004191b6:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x1450;
         enemies[lVar9].width = 200;
@@ -15438,13 +15438,13 @@ LAB_004191b6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_0041922e;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_0041922e:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -15467,13 +15467,13 @@ LAB_0041922e:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_004192a6;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_004192a6:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -15496,13 +15496,13 @@ LAB_004192a6:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_0041931e;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_0041931e:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -15525,13 +15525,13 @@ LAB_0041931e:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00419396;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_00419396:
         enemies[lVar9].field0 = iVar4;
         enemies[lVar9].distance = 0x16a8;
         enemies[lVar9].width = 200;
@@ -15554,13 +15554,13 @@ LAB_00419396:
               iVar6 = iVar6 + 1;
             } while (iVar6 < iVar7);
             iVar6 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_0041940e;
           }
-          iVar6 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar6;
+          if (!((int)lVar9 != -1)) {
+            iVar6 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar6;
+          }
         }
-LAB_0041940e:
         enemies[lVar9].field0 = iVar10;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -15583,13 +15583,13 @@ LAB_0041940e:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar6);
             iVar7 = iVar6;
-            if ((int)lVar9 != -1) goto LAB_00419486;
           }
-          iVar7 = iVar6 + 1;
-          lVar9 = (long)iVar6;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar6 + 1;
+            lVar9 = (long)iVar6;
+            enemy_count = iVar7;
+          }
         }
-LAB_00419486:
         enemies[lVar9].field0 = iVar3;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -15612,13 +15612,13 @@ LAB_00419486:
               iVar3 = iVar3 + 1;
             } while (iVar3 < iVar7);
             iVar3 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00419507;
           }
-          iVar3 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar3;
+          if (!((int)lVar9 != -1)) {
+            iVar3 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar3;
+          }
         }
-LAB_00419507:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -15641,13 +15641,13 @@ LAB_00419507:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar3);
             iVar7 = iVar3;
-            if ((int)lVar9 != -1) goto LAB_00419587;
           }
-          iVar7 = iVar3 + 1;
-          lVar9 = (long)iVar3;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar3 + 1;
+            lVar9 = (long)iVar3;
+            enemy_count = iVar7;
+          }
         }
-LAB_00419587:
         enemies[lVar9].field0 = iVar8;
         enemies[lVar9].distance = 0x1900;
         enemies[lVar9].width = 200;
@@ -15670,13 +15670,13 @@ LAB_00419587:
               iVar3 = iVar3 + 1;
             } while (iVar3 < iVar7);
             iVar3 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_00419607;
           }
-          iVar3 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar3;
+          if (!((int)lVar9 != -1)) {
+            iVar3 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar3;
+          }
         }
-LAB_00419607:
         enemies[lVar9].field0 = iVar10;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -15699,13 +15699,13 @@ LAB_00419607:
               iVar7 = iVar7 + 1;
             } while (iVar7 < iVar3);
             iVar7 = iVar3;
-            if ((int)lVar9 != -1) goto LAB_00419687;
           }
-          iVar7 = iVar3 + 1;
-          lVar9 = (long)iVar3;
-          enemy_count = iVar7;
+          if (!((int)lVar9 != -1)) {
+            iVar7 = iVar3 + 1;
+            lVar9 = (long)iVar3;
+            enemy_count = iVar7;
+          }
         }
-LAB_00419687:
         enemies[lVar9].field0 = iVar2;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -15728,13 +15728,13 @@ LAB_00419687:
               iVar2 = iVar2 + 1;
             } while (iVar2 < iVar7);
             iVar2 = iVar7;
-            if ((int)lVar9 != -1) goto LAB_004196fe;
           }
-          iVar2 = iVar7 + 1;
-          lVar9 = (long)iVar7;
-          enemy_count = iVar2;
+          if (!((int)lVar9 != -1)) {
+            iVar2 = iVar7 + 1;
+            lVar9 = (long)iVar7;
+            enemy_count = iVar2;
+          }
         }
-LAB_004196fe:
         enemies[lVar9].field0 = iVar1;
         enemies[lVar9].distance = 7000;
         enemies[lVar9].width = 200;
@@ -15794,13 +15794,13 @@ LAB_0041976c:
           iVar1 = iVar1 + 1;
         } while (iVar1 < iVar2);
         iVar3 = iVar2;
-        if ((int)lVar9 != -1) goto LAB_0041ecde;
       }
-      iVar3 = iVar2 + 1;
-      lVar9 = (long)iVar2;
-      enemy_count = iVar3;
+      if (!((int)lVar9 != -1)) {
+        iVar3 = iVar2 + 1;
+        lVar9 = (long)iVar2;
+        enemy_count = iVar3;
+      }
     }
-LAB_0041ecde:
     enemies[lVar9].field0 = 0;
     enemies[lVar9].distance = 4000;
     enemies[lVar9].width = 200;
@@ -15823,13 +15823,13 @@ LAB_0041ecde:
           iVar2 = iVar2 + 1;
         } while (iVar2 < iVar3);
         iVar1 = iVar3;
-        if ((int)lVar9 != -1) goto LAB_0041ed56;
       }
-      iVar1 = iVar3 + 1;
-      lVar9 = (long)iVar3;
-      enemy_count = iVar1;
+      if (!((int)lVar9 != -1)) {
+        iVar1 = iVar3 + 1;
+        lVar9 = (long)iVar3;
+        enemy_count = iVar1;
+      }
     }
-LAB_0041ed56:
     enemies[lVar9].field0 = 2;
     enemies[lVar9].distance = 4000;
     enemies[lVar9].width = 200;
@@ -15853,13 +15853,13 @@ LAB_0042b799:
           iVar3 = iVar4 + 1;
         } while (iVar3 < iVar1);
 LAB_0041edcc:
-        if (iVar2 != -1) goto LAB_0041edd7;
       }
-LAB_0042d8d9:
-      iVar2 = iVar1;
-      enemy_count = iVar2 + 1;
+if (!(iVar2 != -1)) {
+  LAB_0042d8d9:
+        iVar2 = iVar1;
+        enemy_count = iVar2 + 1;
+}
     }
-LAB_0041edd7:
     pgVar5 = &enemies[(long)iVar2];
     pgVar5->field0 = 4;
   }
@@ -15882,13 +15882,13 @@ LAB_0041edd7:
             iVar1 = iVar1 + 1;
           } while (iVar1 < iVar2);
           iVar1 = iVar2;
-          if ((int)lVar9 != -1) goto LAB_0042a89e;
         }
-        iVar1 = iVar2 + 1;
-        lVar9 = (long)iVar2;
-        enemy_count = iVar1;
+        if (!((int)lVar9 != -1)) {
+          iVar1 = iVar2 + 1;
+          lVar9 = (long)iVar2;
+          enemy_count = iVar1;
+        }
       }
-LAB_0042a89e:
       enemies[lVar9].field0 = 1;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -15911,13 +15911,13 @@ LAB_0042a89e:
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar1);
           iVar2 = iVar1;
-          if ((int)lVar9 != -1) goto LAB_0042a916;
         }
-        iVar2 = iVar1 + 1;
-        lVar9 = (long)iVar1;
-        enemy_count = iVar2;
+        if (!((int)lVar9 != -1)) {
+          iVar2 = iVar1 + 1;
+          lVar9 = (long)iVar1;
+          enemy_count = iVar2;
+        }
       }
-LAB_0042a916:
       enemies[lVar9].field0 = 3;
       enemies[lVar9].distance = 4000;
       enemies[lVar9].width = 200;
@@ -15965,13 +15965,13 @@ LAB_0042a98c:
               iVar1 = iVar4 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if (iVar3 != -1) goto LAB_0042f954;
           }
-          enemy_count = iVar2 + 1;
-          iVar1 = iVar2 + 1;
-          iVar3 = iVar2;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar2 + 1;
+            iVar1 = iVar2 + 1;
+            iVar3 = iVar2;
+          }
         }
-LAB_0042f954:
         enemies[(long)iVar3].field0 = 0;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -15995,13 +15995,13 @@ LAB_0042f954:
               iVar2 = iVar4 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if (iVar3 != -1) goto LAB_0042f9d0;
           }
-          enemy_count = iVar1 + 1;
-          iVar2 = iVar1 + 1;
-          iVar3 = iVar1;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar2 = iVar1 + 1;
+            iVar3 = iVar1;
+          }
         }
-LAB_0042f9d0:
         enemies[(long)iVar3].field0 = 1;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16025,13 +16025,13 @@ LAB_0042f9d0:
               iVar1 = iVar4 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if (iVar3 != -1) goto LAB_0042fa4c;
           }
-          enemy_count = iVar2 + 1;
-          iVar1 = iVar2 + 1;
-          iVar3 = iVar2;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar2 + 1;
+            iVar1 = iVar2 + 1;
+            iVar3 = iVar2;
+          }
         }
-LAB_0042fa4c:
         enemies[(long)iVar3].field0 = 2;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16075,13 +16075,13 @@ LAB_0042fa4c:
               iVar1 = iVar4 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if (iVar3 != -1) goto LAB_0042fdb3;
           }
-          enemy_count = iVar2 + 1;
-          iVar1 = iVar2 + 1;
-          iVar3 = iVar2;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar2 + 1;
+            iVar1 = iVar2 + 1;
+            iVar3 = iVar2;
+          }
         }
-LAB_0042fdb3:
         enemies[(long)iVar3].field0 = 1;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16105,13 +16105,13 @@ LAB_0042fdb3:
               iVar3 = iVar4 + 1;
             } while (iVar3 < iVar1);
             iVar3 = iVar1;
-            if (iVar2 != -1) goto LAB_0042fe2f;
           }
-          enemy_count = iVar1 + 1;
-          iVar3 = iVar1 + 1;
-          iVar2 = iVar1;
+          if (!(iVar2 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar3 = iVar1 + 1;
+            iVar2 = iVar1;
+          }
         }
-LAB_0042fe2f:
         enemies[(long)iVar2].field0 = 3;
         enemies[(long)iVar2].distance = 4000;
         enemies[(long)iVar2].width = 200;
@@ -16135,13 +16135,13 @@ LAB_0042fe2f:
               iVar2 = iVar4 + 1;
             } while (iVar2 < iVar3);
             iVar2 = iVar3;
-            if (iVar1 != -1) goto LAB_0042feab;
           }
-          enemy_count = iVar3 + 1;
-          iVar2 = iVar3 + 1;
-          iVar1 = iVar3;
+          if (!(iVar1 != -1)) {
+            enemy_count = iVar3 + 1;
+            iVar2 = iVar3 + 1;
+            iVar1 = iVar3;
+          }
         }
-LAB_0042feab:
         enemies[(long)iVar1].field0 = 4;
         enemies[(long)iVar1].distance = 4000;
         enemies[(long)iVar1].width = 200;
@@ -16185,13 +16185,13 @@ LAB_0042feab:
                 iVar1 = iVar4 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if (iVar3 != -1) goto LAB_004305cd;
             }
-            enemy_count = iVar2 + 1;
-            iVar1 = iVar2 + 1;
-            iVar3 = iVar2;
+            if (!(iVar3 != -1)) {
+              enemy_count = iVar2 + 1;
+              iVar1 = iVar2 + 1;
+              iVar3 = iVar2;
+            }
           }
-LAB_004305cd:
           enemies[(long)iVar3].field0 = 1;
           enemies[(long)iVar3].distance = 4000;
           enemies[(long)iVar3].width = 200;
@@ -16215,13 +16215,13 @@ LAB_004305cd:
                 iVar2 = iVar4 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if (iVar3 != -1) goto LAB_00430648;
             }
-            enemy_count = iVar1 + 1;
-            iVar2 = iVar1 + 1;
-            iVar3 = iVar1;
+            if (!(iVar3 != -1)) {
+              enemy_count = iVar1 + 1;
+              iVar2 = iVar1 + 1;
+              iVar3 = iVar1;
+            }
           }
-LAB_00430648:
           enemies[(long)iVar3].field0 = 2;
           enemies[(long)iVar3].distance = 4000;
           enemies[(long)iVar3].width = 200;
@@ -16245,13 +16245,13 @@ LAB_00430648:
                 iVar1 = iVar4 + 1;
               } while (iVar1 < iVar2);
               iVar1 = iVar2;
-              if (iVar3 != -1) goto LAB_004306c3;
             }
-            enemy_count = iVar2 + 1;
-            iVar1 = iVar2 + 1;
-            iVar3 = iVar2;
+            if (!(iVar3 != -1)) {
+              enemy_count = iVar2 + 1;
+              iVar1 = iVar2 + 1;
+              iVar3 = iVar2;
+            }
           }
-LAB_004306c3:
           enemies[(long)iVar3].field0 = 3;
           enemies[(long)iVar3].distance = 4000;
           enemies[(long)iVar3].width = 200;
@@ -16275,13 +16275,13 @@ LAB_004306c3:
                 iVar2 = iVar4 + 1;
               } while (iVar2 < iVar1);
               iVar2 = iVar1;
-              if (iVar3 != -1) goto LAB_0043073e;
             }
-            enemy_count = iVar1 + 1;
-            iVar2 = iVar1 + 1;
-            iVar3 = iVar1;
+            if (!(iVar3 != -1)) {
+              enemy_count = iVar1 + 1;
+              iVar2 = iVar1 + 1;
+              iVar3 = iVar1;
+            }
           }
-LAB_0043073e:
           enemies[(long)iVar3].field0 = 4;
           enemies[(long)iVar3].distance = 4000;
           enemies[(long)iVar3].width = 200;
@@ -16303,12 +16303,12 @@ LAB_0043073e:
                 }
                 iVar3 = iVar4 + 1;
               } while (iVar3 < iVar2);
-              if (iVar1 != -1) goto LAB_004307b9;
             }
-            enemy_count = iVar2 + 1;
-            iVar1 = iVar2;
+            if (!(iVar1 != -1)) {
+              enemy_count = iVar2 + 1;
+              iVar1 = iVar2;
+            }
           }
-LAB_004307b9:
           pgVar5 = &enemies[(long)iVar1];
           pgVar5->field0 = 5;
           goto LAB_0041b389;
@@ -16331,13 +16331,13 @@ LAB_004307b9:
               iVar1 = iVar4 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if (iVar3 != -1) goto LAB_0042b827;
           }
-          enemy_count = iVar2 + 1;
-          iVar1 = iVar2 + 1;
-          iVar3 = iVar2;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar2 + 1;
+            iVar1 = iVar2 + 1;
+            iVar3 = iVar2;
+          }
         }
-LAB_0042b827:
         enemies[(long)iVar3].field0 = 0;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16361,13 +16361,13 @@ LAB_0042b827:
               iVar2 = iVar4 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if (iVar3 != -1) goto LAB_0042b8a7;
           }
-          enemy_count = iVar1 + 1;
-          iVar2 = iVar1 + 1;
-          iVar3 = iVar1;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar2 = iVar1 + 1;
+            iVar3 = iVar1;
+          }
         }
-LAB_0042b8a7:
         enemies[(long)iVar3].field0 = 1;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16391,13 +16391,13 @@ LAB_0042b8a7:
               iVar1 = iVar4 + 1;
             } while (iVar1 < iVar2);
             iVar1 = iVar2;
-            if (iVar3 != -1) goto LAB_0042b927;
           }
-          enemy_count = iVar2 + 1;
-          iVar1 = iVar2 + 1;
-          iVar3 = iVar2;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar2 + 1;
+            iVar1 = iVar2 + 1;
+            iVar3 = iVar2;
+          }
         }
-LAB_0042b927:
         enemies[(long)iVar3].field0 = 2;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
@@ -16421,13 +16421,13 @@ LAB_0042b927:
               iVar2 = iVar4 + 1;
             } while (iVar2 < iVar1);
             iVar2 = iVar1;
-            if (iVar3 != -1) goto LAB_0042b9a7;
           }
-          enemy_count = iVar1 + 1;
-          iVar2 = iVar1 + 1;
-          iVar3 = iVar1;
+          if (!(iVar3 != -1)) {
+            enemy_count = iVar1 + 1;
+            iVar2 = iVar1 + 1;
+            iVar3 = iVar1;
+          }
         }
-LAB_0042b9a7:
         enemies[(long)iVar3].field0 = 4;
         enemies[(long)iVar3].distance = 4000;
         enemies[(long)iVar3].width = 200;
