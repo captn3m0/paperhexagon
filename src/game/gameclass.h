@@ -11,7 +11,11 @@
 #ifndef PLAYAGON_GAMECLASS_H
 #define PLAYAGON_GAMECLASS_H
 
+#include <cstddef>
 #include <string>
+#include <vector>
+#include "ofxXmlSettings.h"
+#include "scoreclass.h"
 
 class musicclass;
 class graphicsclass;
@@ -83,6 +87,60 @@ public:
     int  bar_start;                       // 0x5448
     int  bar_end;                         // 0x544c
     int  bar_cur;                         // 0x5450
+    char _p_5454[0x5458 - 0x5454];
+    std::string levelnames[20];           // 0x5458  level/menu name strings
+    char _p_54f8[0x54fc - 0x54f8];
+    int  graphicsmode;                    // 0x54fc  (initfov: mode select)
+    int  camdepth;                        // 0x5500  (initfov: camera depth)
+    char _p_5504[0x5508 - 0x5504];
+    int  field_5508;                      // 0x5508  (initfov mode-6 factor)
+    char field_550c;                      // 0x550c  (initfov mode-6 flag)
+    char _p_550d[0x5518 - 0x550d];
+    int  arcademode_flag;                 // 0x5518
+    char _p_551c[0x5524 - 0x551c];
+    int  field_5524;                      // 0x5524
+    char _p_5528[0x5530 - 0x5528];
+    double field_5530;                    // 0x5530
+    char _p_5538[0x5550 - 0x5538];
+    std::vector<std::string> credits;     // 0x5550  credits list
+    int  field_5568;                      // 0x5568
+    unsigned char field_556c;             // 0x556c
+    char _p_556d[0x5570 - 0x556d];
+    int  field_5570;                      // 0x5570
+    int  field_5574;                      // 0x5574
+    int  field_5578;                      // 0x5578
+    int  field_557c;                      // 0x557c
+    int  field_5580;                      // 0x5580
+    char _p_5584[0x5588 - 0x5584];
+    double projsx;                        // 0x5588  (initfov projection scale)
+    double projsy;                        // 0x5590
+    char _p_5598[0x55b0 - 0x5598];
+    int  field_55b0;                      // 0x55b0
+    int  field_55b4;                      // 0x55b4
+    char _p_55b8[0x55bc - 0x55b8];
+    int  field_55bc;                      // 0x55bc
+    std::string arcadenames[30];          // 0x55c0  arcade leaderboard names
+    int  field_56b0;                      // 0x56b0
+    char _p_56b4[0x5728 - 0x56b4];
+    int  arcade_besttimes[6];             // 0x5728
+    char _p_5740[0x5744 - 0x5740];
+    int  field_5744;                      // 0x5744
+    int  field_5748;                      // 0x5748
+    int  field_574c;                      // 0x574c
+    std::string field_5750;               // 0x5750
+    char _p_5758[0x5760 - 0x5758];
+    scoreclass sc;                        // 0x5760  (embedded scoreclass, 0x4160)
+    std::vector<double> sintable;         // 0x98c0  per-degree sin table
+    std::vector<double> costable;         // 0x98d8  per-degree cos table
+    ofxXmlSettings xml98f0;               // 0x98f0
+    ofxXmlSettings xml9978;               // 0x9978
+    ofxXmlSettings xml9a00;               // 0x9a00
+    std::string field_9a88;               // 0x9a88
+    char flag_9a90;                       // 0x9a90
+    char _p_9a91[0xc1a4 - 0x9a91];        // (interior offsets named as files convert)
+    int  field_c1a4;                      // 0xc1a4
+    int  field_c1a8;                      // 0xc1a8
+    char _p_c1ac[0xc1c0 - 0xc1ac];        // -> 0xc1c0
 
     int   converttohundreth(int n);
     void  updatestate(musicclass&);
@@ -171,5 +229,25 @@ public:
     void  clearscore();
     std::string getcontrolname(std::string code);
 };
+
+// back-half layout proof (front half is validated by the harness diff)
+static_assert(offsetof(gameclass, levelnames)      == 0x5458, "levelnames");
+static_assert(offsetof(gameclass, graphicsmode)    == 0x54fc, "graphicsmode");
+static_assert(offsetof(gameclass, camdepth)        == 0x5500, "camdepth");
+static_assert(offsetof(gameclass, arcademode_flag) == 0x5518, "arcademode_flag");
+static_assert(offsetof(gameclass, credits)         == 0x5550, "credits");
+static_assert(offsetof(gameclass, projsx)          == 0x5588, "projsx");
+static_assert(offsetof(gameclass, arcadenames)     == 0x55c0, "arcadenames");
+static_assert(offsetof(gameclass, arcade_besttimes)== 0x5728, "arcade_besttimes");
+static_assert(offsetof(gameclass, field_5750)      == 0x5750, "field_5750");
+static_assert(offsetof(gameclass, sc)              == 0x5760, "sc");
+static_assert(offsetof(gameclass, sintable)        == 0x98c0, "sintable");
+static_assert(offsetof(gameclass, costable)        == 0x98d8, "costable");
+static_assert(offsetof(gameclass, xml98f0)         == 0x98f0, "xml98f0");
+static_assert(offsetof(gameclass, xml9978)         == 0x9978, "xml9978");
+static_assert(offsetof(gameclass, xml9a00)         == 0x9a00, "xml9a00");
+static_assert(offsetof(gameclass, field_9a88)      == 0x9a88, "field_9a88");
+static_assert(offsetof(gameclass, field_c1a4)      == 0xc1a4, "field_c1a4");
+static_assert(sizeof(gameclass) == 0xc1c0, "gameclass size");
 
 #endif  // PLAYAGON_GAMECLASS_H

@@ -223,37 +223,23 @@ gameclass::gameclass() {
     new (self + 0xb0) std::string();
     new (self + 0xd0) std::string();
     new (self + 0x108) std::string();
-    for (int i = 0; i < 20; i++)  new (self + 0x5458 + (long)i * 8) std::string();
-    new (self + 0x5550) std::vector<std::string>();       // credits list
-    for (int i = 0; i < 30; i++)  new (self + 0x55c0 + (long)i * 8) std::string();
-    new (self + 0x5750) std::string();
-    for (int i = 0; i < 500; i++) new (self + 0x5768 + (long)i * 0x10) std::string();
-    for (int i = 0; i < 500; i++) new (self + 0x76a8 + (long)i * 0x10) std::string();
-    new (self + 0x98b0) std::string();                    // username
-    new (self + 0x9a88) std::string();
-    new (self + 0x96b0) std::vector<std::string>();
-    new (self + 0x96c8) std::vector<std::string>();
-    // scoreclass is embedded @0x5760 with its own ctor (@0x464130); our decomp
-    // flattened its members into gameclass but never constructed several string
-    // members (reportScore faulted on them). Construct the sub-object properly.
-    // The old mislabelled map @0x96e0 overlapped scoreclass strings @0x96e8/f0.
-    new (self + 0x5760) scoreclass();
-    /* SCOPE-CUT: score — the real ofxHttpUtils (ofThread + Poco, 520 bytes)
-       does not fit the original layout's 0x190-byte slot at +0x9720; its
-       ctor overflowed into the username string @0x98b0 and beyond. All port
-       call sites into it are SCOPE-CUT, so leave the slot unconstructed. */
-    new (self + 0x9608) ofxXmlSettings();
-    new (self + 0x98f0) ofxXmlSettings();
-    new (self + 0x9978) ofxXmlSettings();
-    new (self + 0x9a00) ofxXmlSettings();
+    // The nontrivial back-half members (levelnames/arcadenames/credits/
+    // field_5750, the embedded scoreclass `sc`, the sin/cos vectors, the three
+    // XmlSettings, field_9a88) are real members now — constructed implicitly
+    // before this body runs, so there is no placement-new here. `sc`'s own ctor
+    // builds its 1000-row score arrays and strings (formerly hand-constructed at
+    // 0x5768/0x76a8/0x98b0/0x96b0/0x96c8, plus the duplicate xml @0x9608 that
+    // overlapped sc — that duplicate is gone). The ofxHttpUtils client @0x9720
+    // stays unconstructed (SCOPE-CUT: the real 520-byte client overflows its
+    // 0x190-byte slot; every call site into it is scope-cut).
 
     // --- per-degree sin/cos lookup tables (sin @0x98c0, cos @0x98d8) ------
     // Probed in the original (frida, entry [30]=0.5 / [90]=1.0 at 0x98c0):
     // 0x98c0 holds SIN, 0x98d8 holds COS. Every reader (setpoint, the
     // rotatepoint* trio) is byte- or hybrid-verified against these semantics;
     // swapping them mirrors the whole 3D scene.
-    std::vector<double> &sinv = *new (self + 0x98c0) std::vector<double>();
-    std::vector<double> &cosv = *new (self + 0x98d8) std::vector<double>();
+    std::vector<double> &sinv = sintable;
+    std::vector<double> &cosv = costable;
     double sv = 0.0, cv = 1.0;
     for (int i = 0; ; i += 2) {
         cosv.push_back(cv);
@@ -282,7 +268,7 @@ gameclass::gameclass() {
     loadgamescores();
 
     // settings  (SETTINGS:* — mirror of savesettings(), read direction)
-    ofxXmlSettings &settings = *reinterpret_cast<ofxXmlSettings *>(self + 0x9978);
+    ofxXmlSettings &settings = xml9978;
     if (!readsettings()) {                       // first launch: seed defaults
         settings.setValue("SETTINGS:fullscreen", 1);
         settings.setValue("SETTINGS:soundenabled", 1);
@@ -305,10 +291,10 @@ gameclass::gameclass() {
     }
     self[0x14]                              = settings.getValue("SETTINGS:fullscreen",   0) != 0; // bool
     *reinterpret_cast<int *>(self + 0xc)    = settings.getValue("SETTINGS:soundenabled", 1);
-    *reinterpret_cast<int *>(self + 0xc1a4) = settings.getValue("SETTINGS:vsync",        1);
-    *reinterpret_cast<int *>(self + 0xc1a8) = settings.getValue("SETTINGS:vcrash",       1);
+    field_c1a4                              = settings.getValue("SETTINGS:vsync",        1);
+    field_c1a8                              = settings.getValue("SETTINGS:vcrash",       1);
     self[0x5740]                            = settings.getValue("SETTINGS:arcademode",   0) != 0; // bool
-    *reinterpret_cast<std::string *>(self + 0x98b0) = settings.getValue("SETTINGS:username", std::string("PLAYER"));
+    sc.username                             = settings.getValue("SETTINGS:username", std::string("PLAYER"));
     self[0x98]                              = settings.getValue("SETTINGS:usejoypad",    1) != 0; // bool
     *reinterpret_cast<int *>(self + 0x94)   = settings.getValue("SETTINGS:profile",      0);
     *reinterpret_cast<std::string *>(self + 0x50) = settings.getValue("SETTINGS:left",    std::string("b4"));
