@@ -19,7 +19,7 @@ rule cc
   deps = gcc
 
 rule link
-  command = g++ -no-pie -fuse-ld=mold -o $out $in -lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo  -lfreetype -lpthread -ldl -lm
+  command = g++ -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo  -lfreetype -lpthread -ldl -lm
   description = LINK $out
 
 rule harness

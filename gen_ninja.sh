@@ -101,9 +101,13 @@ POCO="prebuilt/poco/lib/libPocoNet.a prebuilt/poco/lib/libPocoFoundation.a"
 SYSLIBS="-lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
  -lfreetype -lpthread -ldl -lm"
 
-# mold is optional — it only speeds up the link. Drop -fuse-ld=mold below if
-# your host does not have it.
-LDFLAGS="-no-pie -fuse-ld=mold"
+# Linker: bfd (the default GNU ld). NOT mold/gold — on GCC 16.1.1 (gcc/libstdc++
+# pkgrel -3, 2026-07-12) mold and gold lay out the static-init (.init_array) such
+# that libstdc++'s std::ios_base_library_init() dereferences a null wide-stream
+# buffer and SIGSEGVs before main(). bfd and lld both link a working binary; bfd
+# is the always-present default, so we pin it. (lld is a faster drop-in if
+# available: -fuse-ld=lld.)
+LDFLAGS="-no-pie -fuse-ld=bfd"
 
 # --- emit build.ninja -------------------------------------------------------
 mkdir -p obj dist .ninja
