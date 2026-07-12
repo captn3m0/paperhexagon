@@ -18796,8 +18796,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec)) + *(int *)(param_1 + 0xfc) +
               *(int *)(param_1 + 0x11c) + *(int *)(param_1 + 0x120),*(int *)(param_1 + 0xf0),iVar2,
               *(int *)(self + 0xec),*(int *)(param_1 + 0xf4));
-    if (self[0x5740] != (char)0x0) goto LAB_0043718b;
-LAB_004373a5:
     iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5488)),1);
     *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
     drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
@@ -18807,7 +18805,6 @@ LAB_004373a5:
                         *(int *)(param_1 + 4) + *(int *)(self + 0x5400) * 0xf,1);
   }
   else {
-LAB_0043718b:
     drawskewpoly_left(self,param_1,*(int *)(self + 0x5400) * -0x3c,*(int *)(param_1 + 0xe0) + -0x4b,
                       *(int *)(self + 0x5400) * -0x3c + 0x1b8 + *(int *)(param_1 + 0xf8),
                       *(int *)(param_1 + 0xe0) + -0x14);
@@ -18847,11 +18844,21 @@ LAB_0043718b:
         }
       }
     }
-    if ((self[0x5740] == (char)0x0) || (*(int *)(self + 0x5748) < 0)) goto LAB_004373a5;
-    drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) + -0x96,
-                        *(int *)(param_1 + 4) + -0x5f + *(int *)(self + 0x5400) * 0xf,
-                        *(int *)(param_1 + 8) + 0x96,
-                        *(int *)(param_1 + 4) + -0x23 + *(int *)(self + 0x5400) * 0xf,1);
+    if ((self[0x5740] == (char)0x0) || (*(int *)(self + 0x5748) < 0)) {
+      iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5488)),1);
+      *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
+      drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
+      ((*(int *)(param_1 + 4) - *(int *)(param_1 + 0x6c)) -
+      *(int *)(param_1 + 0x100)) + *(int *)(self + 0x5400) * 0xf,
+      *(int *)(param_1 + 8) + *(int *)(self + 0x114),
+      *(int *)(param_1 + 4) + *(int *)(self + 0x5400) * 0xf,1);
+    }
+    else {
+      drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) + -0x96,
+      *(int *)(param_1 + 4) + -0x5f + *(int *)(self + 0x5400) * 0xf,
+      *(int *)(param_1 + 8) + 0x96,
+      *(int *)(param_1 + 4) + -0x23 + *(int *)(self + 0x5400) * 0xf,1);
+    }
   }
   param_1[0x29fc] = (char)0x0;
   iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5468)),1);
