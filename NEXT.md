@@ -7,6 +7,14 @@ this one converts the reconstructed **raw-offset member access**
 tree reads like ordinary game source. Behavior must stay byte-identical; the
 decomp differential oracle is the proof after every class.
 
+## North-star goal (user, 2026): **no `reinterpret_cast` in `src/`**
+
+Baseline at start of this track: **1960** `reinterpret_cast` in `src/`
+(`grep -rho reinterpret_cast src/ | wc -l`). Each converted class drives this
+toward 0. Track it after every class. The genuinely un-modelable spots (rule 5
+below, e.g. scoreclass's scope-cut HTTP slot) are the last mile and may need a
+dedicated strategy rather than a member rename.
+
 ## Why this is safe here
 
 The real openFrameworks / STL type sizes match the strides the reconstruction
@@ -93,9 +101,16 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
       dropped (implicit construction); offset+size static_asserts prove layout
       (`sizeof==0x1d708`). Gate: MATCH-900 ×3, stage3 f364. (superhex dtor
       comment updated — it still deliberately skips musicclass's implicit dtor.)
-- [ ] `scoreclass` — 70 raw sites; header has NO named members yet (500-row
-      leaderboard arrays stride 0x10 = `{std::string; int; int}`, ofxXmlSettings,
-      unconstructed ofxHttpUtils slot, strings/map/vectors)
+- [x] `scoreclass` — named `boardA/boardB[500]` (via `struct row{name;score;
+      extra}` ctor = "ERROR"/0/0), `ofxXmlSettings xml`, response strings,
+      form_action/name + form_names/values vectors + form_map, POD flags/
+      counters; ctor collapsed to POD resets, dtor empty (implicit). Offset+size
+      asserts (`sizeof==0x4160`; caught two missed pad regions @0x3fb1/0x3fbc).
+      **5 residual `reinterpret_cast` remain** — all scope-cut HTTP punning: the
+      `_httpslot` (real ofxHttpUtils 0x208 ≠ original 0x190 slot) and the
+      form-as-`ofxHttpForm` cast (real ofxHttpForm 0x80/action@0x8 ≠ the
+      reconstruction's field model). Un-modelable by a rename; revisit for the
+      "no reinterpret_cast" last mile. Gate: MATCH-900 ×3, stage3 f364.
 - [ ] `superhex` — 48 raw sites; header is one `char _m[0x3ecd8-0x18]` blob.
       Sub-objects (gameclass/graphicsclass/musicclass/helpclass/deviceclass) are
       placement-new'd — keep those raw or name as typed sub-objects carefully;
