@@ -17555,34 +17555,30 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       rotatepointx(iVar6,iVar3);
       iVar3 = *(int *)(self + 0x53bc);
       *(int *)(self + 0x55ac) = 0;
-      if (iVar3 < 0) {
-        if (iVar3 == -1) {
-          if ((*(int *)(self + 0x54fc) == 3) || (self[0x550c] != (char)0x0)) {
-            *(int *)(self + 0x55ac) = 1000;
-            iVar4 = 1000;
-            *(unsigned long *)(self + 0x5360) = 0xc082c00000000000;
-            dVar10 = DAT_00788070;
-          }
-          else {
-            *(double *)(pgVar5 + -0x12c0) = *(double *)(pgVar5 + -0x12c0) + 0.0;
-            *(double *)(pgVar5 + -0x960) = *(double *)(pgVar5 + -0x960) + 0.0;
-            *(double *)pgVar5 = DAT_00788080 + *(double *)pgVar5;
-            rotatepointy(iVar6,-0x37);
-            iVar4 = *(int *)(self + 0x55ac);
-            dVar10 = *(double *)(self + 0x5360);
-          }
+      if (iVar3 == -1) {
+        if ((*(int *)(self + 0x54fc) == 3) || (self[0x550c] != (char)0x0)) {
+          *(int *)(self + 0x55ac) = 1000;
+          iVar4 = 1000;
+          *(unsigned long *)(self + 0x5360) = 0xc082c00000000000;
+          dVar10 = DAT_00788070;
         }
         else {
-          if (iVar3 != -2) goto LAB_00417bd5;
-          rotatepointx(iVar6,-*(int *)(self + 0x288c));
-          iVar3 = *(int *)(param_1 + 0x114);
+          *(double *)(pgVar5 + -0x12c0) = *(double *)(pgVar5 + -0x12c0) + 0.0;
+          *(double *)(pgVar5 + -0x960) = *(double *)(pgVar5 + -0x960) + 0.0;
+          *(double *)pgVar5 = DAT_00788080 + *(double *)pgVar5;
+          rotatepointy(iVar6,-0x37);
           iVar4 = *(int *)(self + 0x55ac);
-          *(double *)(self + 0x5360) = (double)-iVar3;
-          dVar10 = (double)-iVar3;
+          dVar10 = *(double *)(self + 0x5360);
         }
       }
+      else if (iVar3 == -2) {
+        rotatepointx(iVar6,-*(int *)(self + 0x288c));
+        iVar3 = *(int *)(param_1 + 0x114);
+        iVar4 = *(int *)(self + 0x55ac);
+        *(double *)(self + 0x5360) = (double)-iVar3;
+        dVar10 = (double)-iVar3;
+      }
       else {
-LAB_00417bd5:
         iVar4 = 0;
         dVar10 = *(double *)(self + 0x5360);
       }
@@ -18259,7 +18255,6 @@ LAB_004379af:
         *(int *)(self + 0x114) = iVar2;
       }
       else {
-LAB_004369c2:
         iVar2 = *(int *)(self + 0x114);
       }
       drawguipoly(self,param_1,*(int *)(param_1 + 600) + iVar2,0,iVar2,*(int *)(param_1 + 0xcc),0,
