@@ -495,7 +495,7 @@ static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
 
 {
     graphicsclass *gfx = (graphicsclass *)self;
-  char *slot;      // walks self+i*4, i.e. &start_r[i]/&start_g[i]/&start_b[i]/&end_*[i] in lockstep
+  int i;           // array index for the start_*/end_*/light_* walking loops below
   int trip_count;  // invert-loop trip counter (param_1==6/7 blocks)
   int remaining;   // usually a plain "copy 8 entries" countdown; in the param_1==6/7
                    // invert blocks it doubles as a prefetched start_g[i+1] scratch value
@@ -531,12 +531,12 @@ static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
     gfx->start_r[8] = 0x46;
     gfx->start_g[8] = 0xf9;
     gfx->start_b[8] = 0x10;
-    slot = self;
+    i = 0;
     do {
-      *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-      *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-      *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-      slot = slot + 4;
+      gfx->end_g[i] = gfx->start_g[i];
+      gfx->end_b[i] = gfx->start_b[i];
+      gfx->end_r[i] = gfx->start_r[i];
+      i = i + 1;
       remaining = remaining + -1;
     } while (remaining != 0);
     goto LAB_004502d0;
@@ -706,20 +706,20 @@ LAB_00451411:
         gfx->start_g[8] = 0;
         gfx->start_b[8] = 0;
         remaining = 0;  // here: prefetched start_g[i+1], not a countdown (see decl comment)
-        slot = self;
+        i = 0;
         while( true ) {
           trip_count = trip_count + 1;
-          *(int *)(slot + 0x2900) = 0xff - next_start_b;
-          *(int *)(slot + 0x28d8) = 0xff - next_start_b;
-          *(int *)(slot + 0x2950) = 0xff - remaining;
-          *(int *)(slot + 0x2928) = 0xff - next_start_r;
-          *(int *)(slot + 0x28b0) = 0xff - *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2888) = 0xff - *(int *)(slot + 0x2888);
+          gfx->end_r[i] = 0xff - next_start_b;
+          gfx->start_b[i] = 0xff - next_start_b;
+          gfx->end_b[i] = 0xff - remaining;
+          gfx->end_g[i] = 0xff - next_start_r;
+          gfx->start_g[i] = 0xff - gfx->start_g[i];
+          gfx->start_r[i] = 0xff - gfx->start_r[i];
           if (trip_count == 8) break;
-          remaining = *(int *)(slot + 0x28b4);
-          next_start_r = *(int *)(slot + 0x288c);
-          next_start_b = *(int *)(slot + 0x28dc);
-          slot = slot + 4;
+          remaining = gfx->start_g[i+1];
+          next_start_r = gfx->start_r[i+1];
+          next_start_b = gfx->start_b[i+1];
+          i = i + 1;
         }
         goto LAB_004502d0;
       }
@@ -752,12 +752,12 @@ LAB_00451411:
         gfx->start_r[8] = 0;
         gfx->start_g[8] = 0;
         gfx->start_b[8] = 0;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x2888);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x28d8);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_r[i];
+          gfx->end_b[i] = gfx->start_g[i];
+          gfx->end_r[i] = gfx->start_b[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         goto LAB_004502d0;
@@ -794,20 +794,20 @@ LAB_00451411:
         gfx->start_g[8] = 0x80;
         gfx->start_b[8] = 0;
         remaining = 0x80;  // here too: prefetched start_g[i+1] scratch, not a countdown
-        slot = self;
+        i = 0;
         while( true ) {
-          *(int *)(slot + 0x2900) = 0xff - next_start_b;
-          *(int *)(slot + 0x28d8) = 0xff - next_start_b;
-          *(int *)(slot + 0x2950) = 0xff - remaining;
-          *(int *)(slot + 0x2928) = 0xff - next_start_r;
-          *(int *)(slot + 0x28b0) = 0xff - *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2888) = 0xff - *(int *)(slot + 0x2888);
+          gfx->end_r[i] = 0xff - next_start_b;
+          gfx->start_b[i] = 0xff - next_start_b;
+          gfx->end_b[i] = 0xff - remaining;
+          gfx->end_g[i] = 0xff - next_start_r;
+          gfx->start_g[i] = 0xff - gfx->start_g[i];
+          gfx->start_r[i] = 0xff - gfx->start_r[i];
           trip_count = trip_count + -1;
           if (trip_count == 0) break;
-          remaining = *(int *)(slot + 0x28b4);
-          next_start_r = *(int *)(slot + 0x288c);
-          next_start_b = *(int *)(slot + 0x28dc);
-          slot = slot + 4;
+          remaining = gfx->start_g[i+1];
+          next_start_r = gfx->start_r[i+1];
+          next_start_b = gfx->start_b[i+1];
+          i = i + 1;
         }
         goto LAB_004502d0;
       }
@@ -840,12 +840,12 @@ LAB_00451411:
         gfx->start_r[8] = 0xf2;
         gfx->start_g[8] = 0xf2;
         gfx->start_b[8] = 0xf2;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         brightendpal(self);
@@ -883,12 +883,12 @@ LAB_00451411:
       gfx->start_r[8] = 0xf2;
       gfx->start_g[8] = 0xf9;
       gfx->start_b[8] = 0x10;
-      slot = self;
+      i = 0;
       do {
-        *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-        *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-        *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-        slot = slot + 4;
+        gfx->end_g[i] = gfx->start_g[i];
+        gfx->end_b[i] = gfx->start_b[i];
+        gfx->end_r[i] = gfx->start_r[i];
+        i = i + 1;
         remaining = remaining + -1;
       } while (remaining != 0);
       goto LAB_004502d0;
@@ -923,12 +923,12 @@ LAB_00451411:
         gfx->start_r[8] = 0xf9;
         gfx->start_g[8] = 0x46;
         gfx->start_b[8] = 0x10;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         goto LAB_004502d0;
@@ -962,12 +962,12 @@ LAB_00451411:
         gfx->start_r[8] = 0x6d;
         gfx->start_g[8] = 0x10;
         gfx->start_b[8] = 0xf9;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         goto LAB_004502d0;
@@ -1001,12 +1001,12 @@ LAB_00451411:
         gfx->start_r[8] = 0x10;
         gfx->start_g[8] = 0xd7;
         gfx->start_b[8] = 0xf9;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         goto LAB_004502d0;
@@ -1040,12 +1040,12 @@ LAB_00451411:
         gfx->start_r[8] = 0xf9;
         gfx->start_g[8] = 0x10;
         gfx->start_b[8] = 0xd7;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         goto LAB_004502d0;
@@ -1081,12 +1081,12 @@ LAB_00451411:
         gfx->start_r[8] = 0x79;
         gfx->start_g[8] = 0x79;
         gfx->start_b[8] = 0x79;
-        slot = self;
+        i = 0;
         do {
-          *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-          *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-          *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-          slot = slot + 4;
+          gfx->end_g[i] = gfx->start_g[i];
+          gfx->end_b[i] = gfx->start_b[i];
+          gfx->end_r[i] = gfx->start_r[i];
+          i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
         gfx->start_r[5] = 0x40;
@@ -1127,12 +1127,12 @@ LAB_00451411:
           gfx->start_r[8] = 0xff;
           gfx->start_g[8] = 0xff;
           gfx->start_b[8] = 0xff;
-          slot = self;
+          i = 0;
           do {
-            *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-            *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-            *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-            slot = slot + 4;
+            gfx->end_g[i] = gfx->start_g[i];
+            gfx->end_b[i] = gfx->start_b[i];
+            gfx->end_r[i] = gfx->start_r[i];
+            i = i + 1;
             remaining = remaining + -1;
           } while (remaining != 0);
           gfx->end_r[0] = 0;
@@ -1195,12 +1195,12 @@ LAB_00451411:
           gfx->start_r[8] = 0x79;
           gfx->start_g[8] = 0x18;
           gfx->start_b[8] = 0x18;
-          slot = self;
+          i = 0;
           do {
-            *(int *)(slot + 0x2928) = *(int *)(slot + 0x28b0);
-            *(int *)(slot + 0x2950) = *(int *)(slot + 0x28d8);
-            *(int *)(slot + 0x2900) = *(int *)(slot + 0x2888);
-            slot = slot + 4;
+            gfx->end_g[i] = gfx->start_g[i];
+            gfx->end_b[i] = gfx->start_b[i];
+            gfx->end_r[i] = gfx->start_r[i];
+            i = i + 1;
             remaining = remaining + -1;
           } while (remaining != 0);
           gfx->start_r[5] = 0x40;
@@ -1213,12 +1213,12 @@ LAB_00451411:
         }
         if (param_1 == 1000) {
           remaining = 8;
-          slot = self;
+          i = 0;
           do {
-            *(int *)(slot + 0x28b0) = *(int *)(slot + 0x29a0);
-            *(int *)(slot + 0x28d8) = *(int *)(slot + 0x29c8);
-            *(int *)(slot + 0x2888) = *(int *)(slot + 0x2978);
-            slot = slot + 4;
+            gfx->start_g[i] = gfx->light_g[i];
+            gfx->start_b[i] = gfx->light_b[i];
+            gfx->start_r[i] = gfx->light_r[i];
+            i = i + 1;
             remaining = remaining + -1;
           } while (remaining != 0);
           goto LAB_004502d0;
