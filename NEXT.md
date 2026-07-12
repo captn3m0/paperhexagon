@@ -114,18 +114,27 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
 - [ ] `graphicsclass` — ~150 casts (1787 offset refs), 13 pad blobs, ~68 members
       already named. Self-contained, header sizeof already MATCHES (0x14848), and
       it's oracle-validated (rendering). **Do next.** Sub-regions, gate each.
-- [~] `gameclass` — the keystone, IN PROGRESS (~1087 casts). Header now complete
-      to `sizeof==0xc1c0` (back half named + scoreclass embedded as `sc`; front
-      half: control strings/flags/arcadetimes/soundenabled-in-union named).
-      DONE files: ctor, dtor, scoreio, xmlscores (all 0 casts). Method proven:
-      add named member + offsetof assert, drop hand ctor/dtor construction,
-      convert access sites, gate. REMAINING files (still raw): gameclass.cpp
-      (~215), gameclass_drawgui_text_port.inl (407), gameclass_drawgui_shapes.inl
-      (49), gameclass_controls.inl (16), generatewave/transformscene/drawshims/
-      winlevel/switchtonormalmode/scoretext/initcredits + the ctor's last 2.
-      Many hit already-named offsets now; the rest need more front-half names
-      (geom_x/y/z arrays @0x2928/0x3288/0x3be8, the visual/effect scalars, enemy
-      array @0x150). PTS8 stays a C-cast (not reinterpret_cast — doesn't count).
+- [~] `gameclass` — the keystone, IN PROGRESS. Header COMPLETE to
+      `sizeof==0xc1c0` (back half + scoreclass `sc` + front-half config/control/
+      geometry all named, offsetof-asserted). DONE files (0 casts): ctor, dtor,
+      scoreio, xmlscores, controls, **gameclass.cpp** (scalars scripted, arrays/
+      union/initfov/sc by hand — mind the `&scalar`-indexed landmine: make it a
+      real array member, e.g. lastflags[300], never `(&field)[i]`).
+      Conversion tooling: scratchpad/conv2.py builds an offset->member map from
+      gameclass.h (scalars + 1-D arrays) and rewrites `*reinterpret_cast<T*>(
+      self|this + 0xNNN)` -> member. Works only where the base is `this`/a
+      `char* self = (char*)this` local.
+      REMAINING files, and a STRUCTURAL WALL: gameclass_drawgui_text_port.inl
+      (407) and gameclass_drawgui_shapes.inl (49) are NOT methods — they are
+      `static gameclass_drawgui_*_impl(char *self, char *param_1, char *param_2)`
+      free functions using C-casts (`*(int*)(self+off)`, don't count) + a few
+      reinterpret_casts. To name members: change the signature to typed pointers
+      (`gameclass*, graphicsclass*, helpclass*`), convert ALL accesses (C-casts
+      too, since `self+off` then rescales), and drop the caller's 3 casts. Same
+      free-function pattern in 5 graphicsclass .inls (compose3dframe[_ending],
+      text, setpal, draw3dscene_ending). Also still raw: generatewave/
+      transformscene/drawshims/winlevel/switchtonormalmode/scoretext/initcredits
+      (small) + the ctor's last 2. PTS8 stays a C-cast (not counted).
 - [ ] `helpclass` — already mostly named but header `sizeof==0x40` vs reserved
       0x48 (8 bytes short — one missing member/pad). Small fix; needed before
       superhex can type its `help` sub-object.
