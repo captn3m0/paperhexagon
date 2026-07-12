@@ -1,8 +1,8 @@
 
 // shims: unqualified graphicsclass methods called on char* self
-static void autopal(char *self, bool b) { reinterpret_cast<graphicsclass *>(self)->autopal(b); }
-static void brightendpal(char *self) { reinterpret_cast<graphicsclass *>(self)->brightendpal(); }
-static void updatepal(char *self, int l) { reinterpret_cast<graphicsclass *>(self)->updatepal(l); }
+static void autopal(char *self, bool b) { ((graphicsclass *)(self))->autopal(b); }
+static void brightendpal(char *self) { ((graphicsclass *)(self))->brightendpal(); }
+static void updatepal(char *self, int l) { ((graphicsclass *)(self))->updatepal(l); }
 
 static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
 
@@ -800,6 +800,6 @@ LAB_004502d0:
 }
 
 void graphicsclass::setpal(int param_1, bool param_2) {
-    graphicsclass_setpal_impl(reinterpret_cast<char *>(this), param_1, param_2);
+    graphicsclass_setpal_impl((char *)(this), param_1, param_2);
 }
 

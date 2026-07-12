@@ -29,7 +29,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       if (self[0x5740] == (char)0x0) {
         iVar2 = *(int *)(param_1 + 0x6c);
         iVar12 = *(int *)(self + 0x5544);
-        iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x54b0)),1);
+        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54b0)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
@@ -42,7 +42,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                       *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
       iVar2 = *(int *)param_1;
       iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
       pgVar8 = param_1;
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
@@ -68,7 +68,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               iVar2 = *(int *)(param_1 + 0x6c);
               iVar12 = *(int *)(param_1 + 0x74);
               iVar3 = *(int *)param_1;
-              iVar5 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("HYPER MODE"),1);
+              iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
               drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
                                 iVar2 + 0x4b);
 LAB_0043808c:
@@ -84,7 +84,7 @@ LAB_0043808c:
               iVar12 = *(int *)(param_1 + 0x74);
               param_1[0x29fc] = (char)0x0;
               iVar3 = *(int *)param_1;
-              iVar5 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("HYPER MODE"),1);
+              iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
               drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
                                 iVar2 + 0x4b);
               goto LAB_0043808c;
@@ -96,7 +96,7 @@ LAB_0043808c:
             iVar2 = *(int *)(param_1 + 0x6c);
             iVar12 = *(int *)(param_1 + 0x74);
             iVar3 = *(int *)param_1;
-            iVar5 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("HYPER MODE"),1);
+            iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
             pgVar8 = param_1;
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,iVar2 + 0x4b)
             ;
@@ -118,7 +118,7 @@ LAB_0043808c:
       }
 LAB_004379af:
       if (*(int *)(self + 0x118) == 0) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5460)),1);
+        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5460)),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x28;
         iVar3 = *(int *)(param_1 + 8);
         iVar5 = *(int *)(self + 0x114);
@@ -132,7 +132,7 @@ LAB_004379af:
     }
     if (self[0x550d] != (char)0x0) {
       if (*(int *)(self + 0x5510) == 1) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5478)),1);
+        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5478)),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
         drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
                             *(int *)(self + 0x5400) * -8 + 0x19,
@@ -169,8 +169,8 @@ LAB_004379af:
           else {
             // "BEST: <time>" — re-render the cached texture only when it changes
             std::string best = std::string("BEST: ") +
-                reinterpret_cast<gameclass *>(self)->getbest(*reinterpret_cast<helpclass *>(param_2));
-            std::string &cached = *reinterpret_cast<std::string *>(param_1 + 0x143b8);
+                ((gameclass *)(self))->getbest(*(helpclass *)(param_2));
+            std::string &cached = *(std::string *)(param_1 + 0x143b8);
             if (best != cached) {
               param_1[0x14844] = (char)0x0;
               cached = best;
@@ -178,7 +178,7 @@ LAB_004379af:
             iVar2 = *(int *)(self + 0x110);
           }
         }
-        uVar4 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
+        uVar4 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
         *(int *)(self + 0x118) = uVar4;
         drawguipoly(self,param_1,
                     *(int *)(param_1 + 0x274) + *(int *)(self + 0x118) + *(int *)(param_1 + 600) +
@@ -203,7 +203,7 @@ LAB_004379af:
                       (float)(*(int *)(self + 0x544c) - *(int *)(self + 0x5448)))),iVar3,7);
       }
       else {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(param_1 + 0x143b0)),2);
+        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + 0x143b0)),2);
         *(int *)(self + 0x118) = iVar2 + *(int *)(param_1 + 0x274);
         drawguipoly(self,param_1,*(int *)(param_1 + 600) + *(int *)(self + 0x118),0,
                     *(int *)(self + 0x118),*(int *)(param_1 + 0xb4),0,*(int *)(param_1 + 0xb4),0,0);
@@ -213,27 +213,27 @@ LAB_004379af:
       iVar2 = *(int *)(self + 0x28d4);
       *(int *)(self + 0x114) = 0;
       if (iVar2 == 1) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("LINE"),2);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("LINE"),2);
         *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
         iVar2 = *(int *)(self + 0x28d4);
       }
       if (iVar2 == 2) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("TRIANGLE"),2);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("TRIANGLE"),2);
         *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
         iVar2 = *(int *)(self + 0x28d4);
       }
       if (iVar2 == 3) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("SQUARE"),2);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("SQUARE"),2);
         *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
         iVar2 = *(int *)(self + 0x28d4);
       }
       if (iVar2 == 4) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("PENTAGON"),2);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("PENTAGON"),2);
         *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x274);
         iVar2 = *(int *)(self + 0x28d4);
       }
       if (iVar2 == 5) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("HEXAGON"),2);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("HEXAGON"),2);
         iVar2 = *(int *)(param_1 + 0x274) + iVar2;
         *(int *)(self + 0x114) = iVar2;
       }
@@ -247,9 +247,9 @@ LAB_004369c2:
     }
     ppvVar7 = local_48;
     local_5c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
-    (*reinterpret_cast<std::string *>(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
-    iVar2 = (int)(long)(*reinterpret_cast<std::string *>(self + 0x108)).length();
-    if ((long)*(int *)(param_1 + 0x2148) != (long)(*reinterpret_cast<std::string *>(self + 0x108)).length()) {
+    (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+    iVar2 = (int)(long)(*(std::string *)(self + 0x108)).length();
+    if ((long)*(int *)(param_1 + 0x2148) != (long)(*(std::string *)(self + 0x108)).length()) {
       *(int *)(param_1 + 0x2148) = iVar2;
       *(int *)(param_1 + 0x147ec) = 0xffffffff;
     }
@@ -281,7 +281,7 @@ LAB_004369c2:
       if (*(int *)(self + 0xc1b4) == 1) {
         iVar2 = *(int *)(param_1 + 0x6c);
         iVar12 = *(int *)(self + 0x5544);
-        iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("ACHIEVEMENTS"),1);
+        iVar3 = ((graphicsclass *)(param_1))->len(std::string("ACHIEVEMENTS"),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
@@ -289,14 +289,14 @@ LAB_004369c2:
                    iVar2 - iVar12,-1);
       }
       iVar2 = *(int *)(param_1 + 0x6c);
-      std::string uname = "USERNAME: " + *reinterpret_cast<std::string *>(self + 0x98b0);
-      iVar12 = reinterpret_cast<graphicsclass *>(param_1)->len(uname,1);
+      std::string uname = "USERNAME: " + *(std::string *)(self + 0x98b0);
+      iVar12 = ((graphicsclass *)(param_1))->len(uname,1);
       pgVar8 = param_1;
       drawskewpoly_center_button
                 (self,param_1,-0x1e,-5 - *(int *)(self + 0x5544),
                  iVar12 + *(int *)(param_1 + 0x130) + 0x14,iVar2,-1);
       if (*(int *)(self + 0xc1b4) == 1) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5460)),1);
+        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5460)),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
                   (self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
@@ -304,7 +304,7 @@ LAB_004369c2:
                    *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0x110),-1);
       }
       else if (*(int *)(self + 0xc1b4) == 0) {
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("STAGE SELECT XX"),1);
+        iVar2 = ((graphicsclass *)(param_1))->len(std::string("STAGE SELECT XX"),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
                   (self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
@@ -317,7 +317,7 @@ LAB_004369c2:
       }
       iVar2 = *(int *)param_1;
       iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5490)),1);
+      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5490)),1);
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
                  iVar12,-1);
@@ -325,7 +325,7 @@ LAB_004369c2:
     else if (iVar12 == 1) {
       if (*(int *)(self + 0xc1b4) == 1) {
         iVar2 = *(int *)(param_1 + 0x6c);
-        iVar12 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x54a8)),1);
+        iVar12 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54a8)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5,iVar12 + 0x19 + *(int *)(param_1 + 0x144),iVar2,-1);
@@ -336,7 +336,7 @@ LAB_004369c2:
                       *(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c),(bool)self[0x28]);
       iVar2 = *(int *)param_1;
       iVar12 = *(int *)(param_1 + 0x6c);
-      iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+      iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e,
                  iVar12,-1);
@@ -345,12 +345,12 @@ LAB_004369c2:
       if (iVar12 == 2) {
         iVar2 = *(int *)param_1;
         iVar12 = *(int *)(param_1 + 0x6c);
-        iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5498)),1);
+        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5498)),1);
         pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e
                    ,iVar12,-1);
-        iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x54a0)),1);
+        iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54a0)),1);
         *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
         iVar3 = *(int *)(param_1 + 8);
         iVar5 = *(int *)(self + 0x114);
@@ -365,13 +365,13 @@ LAB_00437a27:
       if (iVar12 == 3) {
         if ((self[0x9a90] != (char)0x0) && (*(int *)(self + 0xc1b4) == 1)) {
           iVar2 = *(int *)(param_1 + 0x6c);
-          iVar12 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("FAVOURITE"),1);
+          iVar12 = ((graphicsclass *)(param_1))->len(std::string("FAVOURITE"),1);
           drawskewpoly_center_button
                     (self,param_1,-0x1e,-5,iVar12 + 0x19 + *(int *)(param_1 + 0x144),iVar2,-1);
         }
         iVar2 = *(int *)param_1;
         iVar12 = *(int *)(param_1 + 0x6c);
-        iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5498)),1);
+        iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5498)),1);
         drawskewpoly_center_button
                   (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,iVar2 + 0x1e
                    ,iVar12,-1);
@@ -380,12 +380,12 @@ LAB_00437a27:
         if (iVar12 == 4) {
           iVar2 = *(int *)param_1;
           iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
           pgVar8 = param_1;
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
                      iVar2 + 0x1e,iVar12,-1);
-          iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("CHANGE TO FULLSCREEN"),1);
+          iVar2 = ((graphicsclass *)(param_1))->len(std::string("CHANGE TO FULLSCREEN"),1);
           *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
           iVar3 = *(int *)(param_1 + 8);
           iVar5 = *(int *)(self + 0x114);
@@ -398,7 +398,7 @@ LAB_00437a27:
         if (iVar12 == 5) {
           iVar2 = *(int *)param_1;
           iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
           pgVar8 = param_1;
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
@@ -415,7 +415,7 @@ LAB_00437a27:
         if (iVar12 == 6) {
           iVar2 = *(int *)param_1;
           iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
                      iVar2 + 0x1e,iVar12,-1);
@@ -428,7 +428,7 @@ LAB_00437a27:
                                 *(int *)(param_1 + 0x6c) + 0x14a);
               iVar2 = *(int *)(param_1 + 0x6c);
               iVar12 = *(int *)param_1;
-              iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("DEL  END"),1);
+              iVar3 = ((graphicsclass *)(param_1))->len(std::string("DEL  END"),1);
               pgVar8 = param_1;
               drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                                 iVar2 * 2 + 0x14a);
@@ -471,11 +471,11 @@ LAB_00437a27:
             }
             iVar2 = *(int *)param_1;
             iVar12 = *(int *)(param_1 + 0x6c);
-            iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+            iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
             drawskewpoly_center_button
                       (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
                        iVar2 + 0x1e,iVar12,-1);
-            iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("CHANGE TO FULLSCREEN"),1);
+            iVar2 = ((graphicsclass *)(param_1))->len(std::string("CHANGE TO FULLSCREEN"),1);
             *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
             iVar3 = *(int *)(param_1 + 8);
             iVar5 = *(int *)(self + 0x114);
@@ -487,7 +487,7 @@ LAB_00437a27:
           }
           iVar2 = *(int *)param_1;
           iVar12 = *(int *)(param_1 + 0x6c);
-          iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5458)),1);
+          iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5458)),1);
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - *(int *)(param_1 + 0x144),0,
                      iVar2 + 0x1e,iVar12,-1);
@@ -503,7 +503,7 @@ LAB_004368c5:
     drawskewpoly_left(self,param_1,0,*(int *)(param_1 + 0xd0) + -5,*(int *)param_1,
                       *(int *)(param_1 + 0xd4) + *(int *)(param_1 + 0x6c));
     if (0x3b < *(int *)(self + 0x5520)) {
-      iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5480)),1);
+      iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5480)),1);
       *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
       iVar3 = *(int *)(param_1 + 8);
       iVar5 = *(int *)(self + 0x114);
@@ -519,7 +519,7 @@ LAB_004368c5:
     iVar2 = *(int *)(self + 0x5400);
     iVar12 = *(int *)(param_1 + 0x6c);
     iVar3 = *(int *)(self + 0x5544);
-    iVar5 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x54b0)),1);
+    iVar5 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54b0)),1);
     pgVar8 = param_1;
     drawskewpoly_center_button
               (self,param_1,-*(int *)(param_1 + 0x274),
@@ -537,12 +537,12 @@ LAB_004368c5:
                     *(int *)(param_1 + 0x210)),*(int *)(param_1 + 0xe0) - *(int *)(param_1 + 0x210),
                     *(int *)param_1,*(int *)(param_1 + 0xe0) + *(int *)(param_1 + 0x6c));
   local_5c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
-  (*reinterpret_cast<std::string *>(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+  (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
   drawskewpoly_left(self,param_1,
                     *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec) +
                     ((((*(int *)param_1 - *(int *)(param_1 + 0x104)) - *(int *)(param_1 + 0x360)) -
                      *(int *)(param_1 + 0x210)) -
-                    (int)(long)(*reinterpret_cast<std::string *>(self + 0x108)).length() * *(int *)(param_1 + 0xc0)
+                    (int)(long)(*(std::string *)(self + 0x108)).length() * *(int *)(param_1 + 0xc0)
                     ),*(int *)(param_1 + 0xe0) - *(int *)(param_1 + 0x210),*(int *)param_1,
                     *(int *)(param_1 + 0xe0) + *(int *)(param_1 + 0xd8));
   if ((self[0x5740] == (char)0x0) || (*(int *)(self + 0x5748) < 0)) {
@@ -565,12 +565,12 @@ LAB_004368c5:
       local_5c = ((*(int *)(self + (long)(int)((~-(unsigned int)(self[0x5410] == (char)0x0) & 3) +
                                               *(int *)(self + 0x53bc)) * 4 + 0x28a0) / 0x3c) * 0x3c)
                  / 0x3c;
-      (*reinterpret_cast<std::string *>(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
+      (*(std::string *)(self + 0x108)) = ofToString(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
       drawskewpoly_left(self,param_1,
                         *(int *)(self + 0x5400) * *(int *)(param_1 + 0x2ec) +
                         ((((*(int *)param_1 - *(int *)(param_1 + 0x104)) - *(int *)(param_1 + 0x2e8)
                           ) - *(int *)(param_1 + 0x210)) -
-                        (int)(long)(*reinterpret_cast<std::string *>(self + 0x108)).length() *
+                        (int)(long)(*(std::string *)(self + 0x108)).length() *
                         *(int *)(param_1 + 0xc0)),
                         *(int *)(param_1 + 0xe8) - *(int *)(param_1 + 0x210),*(int *)param_1,
                         *(int *)(param_1 + 0xe8) + *(int *)(param_1 + 0xd8));
@@ -599,7 +599,7 @@ LAB_004368c5:
               *(int *)(self + 0xec),*(int *)(param_1 + 0xf4));
     if (self[0x5740] != (char)0x0) goto LAB_0043718b;
 LAB_004373a5:
-    iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5488)),1);
+    iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5488)),1);
     *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
     drawskewpoly_center(self,param_1,*(int *)(param_1 + 8) - *(int *)(self + 0x114),
                         ((*(int *)(param_1 + 4) - *(int *)(param_1 + 0x6c)) -
@@ -617,7 +617,7 @@ LAB_0043718b:
                         *(int *)(param_1 + 0x6c) + 0x14a);
       iVar2 = *(int *)(param_1 + 0x6c);
       iVar12 = *(int *)param_1;
-      iVar3 = reinterpret_cast<graphicsclass *>(param_1)->len(std::string("DEL  END"),1);
+      iVar3 = ((graphicsclass *)(param_1))->len(std::string("DEL  END"),1);
       pgVar8 = param_1;
       drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                         iVar2 * 2 + 0x14a);
@@ -655,7 +655,7 @@ LAB_0043718b:
                         *(int *)(param_1 + 4) + -0x23 + *(int *)(self + 0x5400) * 0xf,1);
   }
   param_1[0x29fc] = (char)0x0;
-  iVar2 = reinterpret_cast<graphicsclass *>(param_1)->len((*reinterpret_cast<std::string *>(self + 0x5468)),1);
+  iVar2 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x5468)),1);
   *(int *)(self + 0x114) = iVar2 + *(int *)(param_1 + 0x224);
   drawskewpoly_center_button
             (self,param_1,
@@ -669,7 +669,7 @@ LAB_00436938:
 }
 
 void gameclass::drawgui_shapes(graphicsclass &param_1, helpclass &param_2) {
-    gameclass_drawgui_shapes_impl(reinterpret_cast<char *>(this), reinterpret_cast<char *>(&param_1), reinterpret_cast<char *>(&param_2));
+    gameclass_drawgui_shapes_impl((char *)(this), (char *)(&param_1), (char *)(&param_2));
 }
 
 

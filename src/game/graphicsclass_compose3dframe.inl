@@ -54,7 +54,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         lVar3 = *(long *)param_2;
         lVar4 = *(long *)(param_2 + 0x18);
         *(int *)(param_1 + 0x124) = (iVar10 + iVar6) % 0x168;
-        reinterpret_cast<gameclass *>(param_1)->setpoint(iVar8,
+        ((gameclass *)(param_1))->setpoint(iVar8,
                             *(double *)(lVar3 + (long)iVar6 * 8) *
                             (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)),
                             (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)) *
@@ -83,7 +83,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         lVar3 = *(long *)param_2;
         *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar6) % 0x168;
         iVar8 = iVar10 + 1;
-        reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,*(double *)(lVar3 + (long)iVar6 * 8) * dVar14,
+        ((gameclass *)(param_1))->setpoint(iVar10,*(double *)(lVar3 + (long)iVar6 * 8) * dVar14,
                             dVar15 * dVar14,0.0,1);
         iVar6 = *(int *)(param_1 + 0xfc);
         iVar10 = iVar8;
@@ -108,7 +108,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         lVar4 = *(long *)(param_2 + 0x18);
         *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar6) % 0x168;
         iVar8 = iVar10 + 1;
-        reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,*(double *)(lVar3 + (long)iVar6 * 8) * dVar14,
+        ((gameclass *)(param_1))->setpoint(iVar10,*(double *)(lVar3 + (long)iVar6 * 8) * dVar14,
                             dVar14 * *(double *)(lVar4 + (long)iVar6 * 8),0.0,2);
         iVar6 = *(int *)(param_1 + 0xfc);
         iVar10 = iVar8;
@@ -131,7 +131,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
       lVar4 = *(long *)(param_2 + 0x18);
       *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar6) % 0x168;
       iVar8 = iVar10 + 1;
-      reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,
+      ((gameclass *)(param_1))->setpoint(iVar10,
                           *(double *)(lVar3 + (long)iVar6 * 8) *
                           (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)),
                           (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)) *
@@ -142,11 +142,11 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
     *(int *)(param_1 + 0x5418) = 0x18;
     if (iVar6 != 5) goto LAB_0044d9bc;
 LAB_0044e894:
-    reinterpret_cast<gameclass *>(param_1)->setpoint(0x18,*(double *)(param_1 + 0x2948),*(double *)(param_1 + 0x32a8),0.0
+    ((gameclass *)(param_1))->setpoint(0x18,*(double *)(param_1 + 0x2948),*(double *)(param_1 + 0x32a8),0.0
                         ,8);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 1,*(double *)(param_1 + 0x2928),
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 1,*(double *)(param_1 + 0x2928),
                         *(double *)(param_1 + 0x3288),0.0,8);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 2,*(double *)(param_1 + 0x2958),
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 2,*(double *)(param_1 + 0x2958),
                         *(double *)(param_1 + 0x32b8),0.0,8);
     iVar10 = *(int *)(param_1 + 0x5418);
     dVar14 = *(double *)(param_1 + 0x2978);
@@ -162,7 +162,7 @@ LAB_0044e894:
         lVar3 = *(long *)param_2;
         lVar4 = *(long *)(param_2 + 0x18);
         *(int *)(param_1 + 0x124) = (iVar10 + iVar8) % 0x168;
-        reinterpret_cast<gameclass *>(param_1)->setpoint(iVar12,
+        ((gameclass *)(param_1))->setpoint(iVar12,
                             *(double *)(lVar3 + (long)iVar8 * 8) *
                             (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)),
                             (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)) *
@@ -183,7 +183,7 @@ LAB_0044e894:
           dVar15 = *(double *)(*(long *)(param_2 + 0x18) + (long)iVar8 * 8);
           lVar3 = *(long *)param_2;
           *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar8) % 0x168;
-          reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,*(double *)(lVar3 + (long)iVar8 * 8) * dVar14,
+          ((gameclass *)(param_1))->setpoint(iVar10,*(double *)(lVar3 + (long)iVar8 * 8) * dVar14,
                               dVar15 * dVar14,0.0,1);
           iVar6 = *(int *)(param_1 + 0xfc);
           if (iVar6 + 5 < iVar10 + 1) break;
@@ -201,7 +201,7 @@ LAB_0044e894:
             lVar3 = *(long *)param_2;
             lVar4 = *(long *)(param_2 + 0x18);
             *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar8) % 0x168;
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,*(double *)(lVar3 + (long)iVar8 * 8) * dVar14,
+            ((gameclass *)(param_1))->setpoint(iVar10,*(double *)(lVar3 + (long)iVar8 * 8) * dVar14,
                                 dVar14 * *(double *)(lVar4 + (long)iVar8 * 8),0.0,2);
             iVar6 = *(int *)(param_1 + 0xfc);
             if (iVar6 + 0xb < iVar10 + 1) break;
@@ -217,7 +217,7 @@ LAB_0044e894:
               lVar3 = *(long *)param_2;
               lVar4 = *(long *)(param_2 + 0x18);
               *(int *)(param_1 + 0x124) = (*(int *)(param_1 + 0x144) + iVar10) % 0x168;
-              reinterpret_cast<gameclass *>(param_1)->setpoint(iVar8,
+              ((gameclass *)(param_1))->setpoint(iVar8,
                                   *(double *)(lVar3 + (long)iVar10 * 8) *
                                   (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)),
                                   (double)(*(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc)) *
@@ -242,17 +242,17 @@ LAB_0044d9bc:
     iVar10 = 0x18;
     if (iVar6 != 3) goto LAB_0044d9cb;
     *(int *)(param_1 + 0x53c4) = 4;
-    reinterpret_cast<gameclass *>(param_1)->setpoint(0x18,*(double *)(param_1 + 0x2938),*(double *)(param_1 + 0x3298),0.0
+    ((gameclass *)(param_1))->setpoint(0x18,*(double *)(param_1 + 0x2938),*(double *)(param_1 + 0x3298),0.0
                         ,8);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 1,*(double *)(param_1 + 0x2928),
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 1,*(double *)(param_1 + 0x2928),
                         *(double *)(param_1 + 0x3288),0.0,8);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 2,*(double *)(param_1 + 0x2958),
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 2,*(double *)(param_1 + 0x2958),
                         *(double *)(param_1 + 0x32b8),0.0,8);
     iVar10 = *(int *)(param_1 + 0x5418);
     dVar14 = *(double *)(param_1 + 0x2968);
     dVar15 = *(double *)(param_1 + 13000);
   }
-  reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 3,dVar14,dVar15,0.0,8);
+  ((gameclass *)(param_1))->setpoint(iVar10 + 3,dVar14,dVar15,0.0,8);
   iVar10 = *(int *)(param_1 + 0x5418) + 4;
   *(int *)(param_1 + 0x5418) = iVar10;
 LAB_0044d9cb:
@@ -270,29 +270,29 @@ LAB_0044d9cb:
   iVar8 = (iVar8 + 0x78) % 0x168;
   *(int *)(param_1 + 0x124) = iVar8;
   *(int *)(param_1 + 0x128) = (iVar8 + 0x78) % 0x168;
-  reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10,(double)iVar12 + dVar15 * dVar5,dVar14 * dVar5 + (double)iVar6,
+  ((gameclass *)(param_1))->setpoint(iVar10,(double)iVar12 + dVar15 * dVar5,dVar14 * dVar5 + (double)iVar6,
                       0.0,5);
-  reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 1,
+  ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 1,
                       (double)*(int *)(param_1 + 0x287c) +
                       *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8) * dVar5,
                       *(double *)(*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x124) * 8) *
                       dVar5 + (double)*(int *)(param_1 + 0x2880),0.0,5);
-  reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 2,
+  ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 2,
                       (double)*(int *)(param_1 + 0x287c) +
                       *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x128) * 8) * dVar5,
                       *(double *)(*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x128) * 8) *
                       dVar5 + (double)*(int *)(param_1 + 0x2880),0.0,5);
-  reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 3,
+  ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 3,
                       (double)*(int *)(param_1 + 0x287c) +
                       *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8) * dVar5,
                       *(double *)(*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x120) * 8) *
                       dVar5 + (double)*(int *)(param_1 + 0x2880),DAT_00788158,7);
-  reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 4,
+  ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 4,
                       (double)*(int *)(param_1 + 0x287c) +
                       *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8) * dVar5,
                       *(double *)(*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x124) * 8) *
                       dVar5 + (double)*(int *)(param_1 + 0x2880),DAT_00788158,7);
-  reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 5,
+  ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 5,
                       (double)*(int *)(param_1 + 0x287c) +
                       dVar5 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x128) * 8),
                       *(double *)(*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x128) * 8) *
@@ -302,42 +302,42 @@ LAB_0044d9cb:
   iVar10 = 6;
   if (0 < (int)uVar1) {
     dVar14 = (double)((int)uVar1 % 0xf + 10);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 6,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 6,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                         ,*(double *)
                           (*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x120) * 8) * dVar14
                          + (double)*(int *)(param_1 + 0x2880),0.0,(uVar1 & 1) + 6);
     dVar14 = (double)(*(int *)(param_1 + 0xe4) % 0xf + 10);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 7,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 7,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                         ,*(double *)
                           (*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x124) * 8) * dVar14
                          + (double)*(int *)(param_1 + 0x2880),0.0,*(int *)(param_1 + 0xe4) % 2 + 6);
     dVar14 = (double)(*(int *)(param_1 + 0xe4) % 0xf + 10);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 8,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 8,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x128) * 8)
                         ,*(double *)
                           (*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x128) * 8) * dVar14
                          + (double)*(int *)(param_1 + 0x2880),0.0,*(int *)(param_1 + 0xe4) % 2 + 6);
     dVar14 = (double)(*(int *)(param_1 + 0xe4) % 0xf + 2);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 9,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 9,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                         ,*(double *)
                           (*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x120) * 8) * dVar14
                          + (double)*(int *)(param_1 + 0x2880),0.0,*(int *)(param_1 + 0xe4) % 2 + 6);
     dVar14 = (double)(*(int *)(param_1 + 0xe4) % 0xf + 2);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 10,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 10,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                         ,*(double *)
                           (*(long *)(param_2 + 0x18) + (long)*(int *)(param_1 + 0x124) * 8) * dVar14
                          + (double)*(int *)(param_1 + 0x2880),0.0,*(int *)(param_1 + 0xe4) % 2 + 6);
     dVar14 = (double)(*(int *)(param_1 + 0xe4) % 0xf + 2);
-    reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x5418) + 0xb,
+    ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x5418) + 0xb,
                         (double)*(int *)(param_1 + 0x287c) +
                         dVar14 * *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x128) * 8)
                         ,*(double *)
@@ -389,14 +389,14 @@ LAB_0044d9cb:
             iVar10 = iVar6 * 4;
             iVar12 = iVar2 % 2 + 6;
             dVar14 = (double)(iVar8 / 5 + *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc));
-            reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x542c) + iVar10,
+            ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x542c) + iVar10,
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
                                                    (long)*(int *)(param_1 + 0x120) * 8),0.0,iVar12);
             dVar14 = (double)(*(int *)pgVar7 / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc));
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 1 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 1 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -404,7 +404,7 @@ LAB_0044d9cb:
             dVar14 = (double)(*(int *)(pgVar7 + 4) / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc) +
                              *(int *)pgVar7 / 5);
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 2 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 2 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -412,7 +412,7 @@ LAB_0044d9cb:
             dVar14 = (double)(*(int *)(pgVar7 + 4) / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc) +
                              *(int *)pgVar7 / 5);
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 3 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 3 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -422,14 +422,14 @@ LAB_0044d9cb:
             iVar10 = iVar6 * 4;
             iVar12 = iVar2 % 2 + 2;
             dVar14 = (double)(iVar8 / 5 + *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc));
-            reinterpret_cast<gameclass *>(param_1)->setpoint(*(int *)(param_1 + 0x542c) + iVar10,
+            ((gameclass *)(param_1))->setpoint(*(int *)(param_1 + 0x542c) + iVar10,
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
                                                    (long)*(int *)(param_1 + 0x120) * 8),0.0,iVar12);
             dVar14 = (double)(*(int *)pgVar7 / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc));
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 1 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 1 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -437,7 +437,7 @@ LAB_0044d9cb:
             dVar14 = (double)(*(int *)(pgVar7 + 4) / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc) +
                              *(int *)pgVar7 / 5);
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 2 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 2 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x124) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -445,7 +445,7 @@ LAB_0044d9cb:
             dVar14 = (double)(*(int *)(pgVar7 + 4) / 5 +
                              *(int *)(param_1 + 0xf0) + *(int *)(param_1 + 0x28bc) +
                              *(int *)pgVar7 / 5);
-            reinterpret_cast<gameclass *>(param_1)->setpoint(iVar10 + 3 + *(int *)(param_1 + 0x542c),
+            ((gameclass *)(param_1))->setpoint(iVar10 + 3 + *(int *)(param_1 + 0x542c),
                                 *(double *)(*(long *)param_2 + (long)*(int *)(param_1 + 0x120) * 8)
                                 * dVar14,dVar14 * *(double *)
                                                    (*(long *)(param_2 + 0x18) +
@@ -469,6 +469,6 @@ LAB_0044d9cb:
 }
 
 void graphicsclass::compose3dframe(gameclass &param_1, helpclass &param_2) {
-    graphicsclass_compose3dframe_impl(reinterpret_cast<char *>(this), reinterpret_cast<char *>(&param_1), reinterpret_cast<char *>(&param_2));
+    graphicsclass_compose3dframe_impl((char *)(this), (char *)(&param_1), (char *)(&param_2));
 }
 

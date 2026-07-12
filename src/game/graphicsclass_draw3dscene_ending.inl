@@ -1,6 +1,6 @@
 // shim: draw3dquad is a graphicsclass method; call it through the char* self/g.
 static void d3se_draw3dquad(char *self, char *g, int a, int b, int c, int d, int e) {
-    reinterpret_cast<graphicsclass *>(self)->draw3dquad(*reinterpret_cast<gameclass *>(g), a, b, c, d, e);
+    ((graphicsclass *)(self))->draw3dquad(*(gameclass *)(g), a, b, c, d, e);
 }
 
 
@@ -63,6 +63,6 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
 }
 
 void graphicsclass::draw3dscene_ending(gameclass &param_1) {
-    graphicsclass_draw3dscene_ending_impl(reinterpret_cast<char *>(this), reinterpret_cast<char *>(&param_1));
+    graphicsclass_draw3dscene_ending_impl((char *)(this), (char *)(&param_1));
 }
 
