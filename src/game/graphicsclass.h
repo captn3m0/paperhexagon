@@ -64,11 +64,7 @@ public:
     std::string timerstr;                 // 0x2140
     int    timer_val;                     // 0x2148 (ctor: -1)
     char   _pad0b[0x2170 - 0x214c];
-    ofTrueTypeFont font0;                 // 0x2170 (stride 0x168)
-    ofTrueTypeFont font1;                 // 0x22d8
-    ofTrueTypeFont font2;                 // 0x2440
-    ofTrueTypeFont font3;                 // 0x25a8
-    ofTrueTypeFont font4;                 // 0x2710 (ends 0x2878)
+    ofTrueTypeFont fonts[5];              // 0x2170 (stride 0x168, ends 0x2878)
     char   _pad0c[0x2884 - 0x2878];
     char   attached;                      // 0x2884
     char   _pad1[0x2888 - 0x2885];
@@ -183,7 +179,7 @@ typedef char _gfx_chk_g6c[(__builtin_offsetof(graphicsclass, gfield_6c) == 0x6c)
 typedef char _gfx_chk_g180[(__builtin_offsetof(graphicsclass, gfield_180) == 0x180) ? 1 : -1];
 typedef char _gfx_chk_g14[(__builtin_offsetof(graphicsclass, gfield_14) == 0x14) ? 1 : -1];
 typedef char _gfx_chk_timer[(__builtin_offsetof(graphicsclass, timerstr) == 0x2140) ? 1 : -1];
-typedef char _gfx_chk_font[(__builtin_offsetof(graphicsclass, font1) == 0x22d8) ? 1 : -1];
+typedef char _gfx_chk_font[(__builtin_offsetof(graphicsclass, fonts) == 0x2170) ? 1 : -1];
 typedef char _gfx_chk_texts[(__builtin_offsetof(graphicsclass, texts) == 0x12460) ? 1 : -1];
 typedef char _gfx_chk_glyph[(__builtin_offsetof(graphicsclass, glyphs) == 0x12dc0) ? 1 : -1];
 typedef char _gfx_chk_bigt[(__builtin_offsetof(graphicsclass, bigtexts) == 0x14080) ? 1 : -1];

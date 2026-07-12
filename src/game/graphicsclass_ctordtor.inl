@@ -9,7 +9,6 @@
 // the body and never freed — the original leaks it.
 
 graphicsclass::graphicsclass() {
-    char *self = reinterpret_cast<char *>(this);
     vcount = 0;                                                    // 0x87e8
     index_count = 0;                                               // 0x87ec
     for (int i = 0; i < 10; i++) {                                 // digit layout arrays
@@ -17,12 +16,12 @@ graphicsclass::graphicsclass() {
         digit_b[i] = -1;
     }
     timer_val = -1;                                                // 0x2148
-    *reinterpret_cast<int *>(self + 0x29f0) = 0;
-    *reinterpret_cast<int *>(self + 0x29f4) = 0;
-    *reinterpret_cast<int *>(self + 0x29f8) = 0;
-    self[0x29fc] = 0;
-    self[0x2a08] = 0;
-    *reinterpret_cast<long *>(self + 0x2a10) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
+    this->changepal_flag = 0;
+    (*(int *)((char*)this + 0x29f4)) = 0;
+    this->changepal_val = 0;
+    ((char*)this)[0x29fc] = 0;
+    this->fully_detached = 0;
+    (*(long *)((char*)this + 0x2a10)) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
     batch = new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1);
     hudint0 = -1;
     hudint1 = -1;

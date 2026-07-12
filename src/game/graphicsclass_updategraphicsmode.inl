@@ -22,16 +22,14 @@
 // the five sizes scale with the vertical stretch (sy), windowed they are the
 // fixed 12/25/38/51/58.
 void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
-    char *self = reinterpret_cast<char *>(this);
-    char *g = reinterpret_cast<char *>(&game);
     char gVar1;
     double dVar2;
     double dVar3;
     double dVar4;
 
-    self[0x1245c] = (char)0x1;
+    ((char*)this)[0x1245c] = (char)0x1;
     clearcache();
-    if (g[0x14] != (char)0x0) {
+    if (game.fullscreen != (char)0x0) {
         if (toggle) {
             ofToggleFullscreen();
         }
@@ -56,7 +54,7 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
         fontsizes[4] = 0x3a;
     }
     initfont();
-    gVar1 = g[0x14];
+    gVar1 = game.fullscreen;
     transformflag = gVar1;
     if (gVar1 == (char)0x0) {
         ofShowCursor();

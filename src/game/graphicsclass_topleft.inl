@@ -21,15 +21,12 @@ void graphicsclass::updatebigtopleft(int idx, int a) {
 }
 
 void graphicsclass::updatetopright(int idx, int a) {
-    char *self = reinterpret_cast<char *>(this);
     if (transformflag != 0) {
-        texts[idx].draw((float)((double)((*reinterpret_cast<int *>(self) -
-                                 *reinterpret_cast<int *>(self + 0xb0)) - a) * sx -
+        texts[idx].draw((float)((double)((gfield_0 - gfield_b0) - a) * sx -
                        (double)texts[idx].getWidth() + ox),
                (float)(6.0 * sy + oy));
     } else {
-        texts[idx].draw((float)((*reinterpret_cast<int *>(self) -
-                        *reinterpret_cast<int *>(self + 0xb0)) - a) - texts[idx].getWidth(),
+        texts[idx].draw((float)((gfield_0 - gfield_b0) - a) - texts[idx].getWidth(),
                6.0f);
     }
 }
