@@ -875,7 +875,6 @@ if (!(iVar1 != -1)) {
               }
               pgVar5 = &enemies[(long)iVar2];
               pgVar5->field0 = iVar1;
-LAB_0042b071:
               pgVar5->distance = 0x1130;
               pgVar5->width = 200;
               pgVar5->fieldc = 0;
@@ -1003,7 +1002,6 @@ LAB_0042b071:
               }
               pgVar5 = &enemies[(long)iVar2];
               pgVar5->field0 = (iVar1 + 3) % 4;
-LAB_0042dce9:
               pgVar5->distance = 4000;
               pgVar5->width = 200;
               pgVar5->fieldc = 0;
@@ -1193,7 +1191,6 @@ LAB_0042dce9:
               }
               pgVar5 = &enemies[(long)iVar3];
               pgVar5->field0 = (iVar1 + 3) % 4;
-LAB_0042ee09:
               pgVar5->distance = 0x11f8;
               pgVar5->width = 200;
               pgVar5->fieldc = 0;
@@ -2063,7 +2060,10 @@ LAB_0042ee09:
                       enemies[(long)iVar4].active = 1;
                       iVar1 = (iVar1 + 1) % 3;
                       iVar2 = iVar3;
-                      if (iVar3 == 0) goto LAB_0042ae41;
+                      if (iVar3 == 0) {
+                        enemy_count = 1;
+                        goto LAB_0041b378;
+                      }
                       iVar2 = -1;
                       iVar4 = 0;
                       if (iVar3 < 1) goto LAB_0042bc28;
@@ -2196,7 +2196,13 @@ LAB_0042ee09:
                     }
                     pgVar5 = &enemies[(long)iVar2];
                     pgVar5->field0 = (iVar1 + 2) % 3;
-                    goto LAB_0042ee09;
+                    pgVar5->distance = 0x11f8;
+                    pgVar5->width = 200;
+                    pgVar5->fieldc = 0;
+                    pgVar5->active = 1;
+                    wave_delay = 0x55;
+                    wave_delay = (wave_delay * 0x14) / field_2878;
+                    return;
                   }
                   fVar11 = (float)ofRandom(3.0f);
                   iVar1 = (int)fVar11;
@@ -2286,7 +2292,13 @@ LAB_0042ee09:
                   }
                   pgVar5 = &enemies[(long)iVar3];
                   pgVar5->field0 = (iVar1 + 1) % 3;
-                  goto LAB_0042dce9;
+                  pgVar5->distance = 4000;
+                  pgVar5->width = 200;
+                  pgVar5->fieldc = 0;
+                  pgVar5->active = 1;
+                  wave_delay = 0x55;
+                  wave_delay = (wave_delay * 0x14) / field_2878;
+                  return;
                 }
                 if (param_1 == 0x191) {
                   iVar2 = enemy_count;
@@ -2711,7 +2723,13 @@ if (!(iVar2 != -1)) {
                 }
                 pgVar5 = &enemies[(long)iVar2];
                 pgVar5->field0 = iVar1;
-                goto LAB_0042b071;
+                pgVar5->distance = 0x1130;
+                pgVar5->width = 200;
+                pgVar5->fieldc = 0;
+                pgVar5->active = 1;
+                wave_delay = 0x46;
+                wave_delay = (wave_delay * 0x14) / field_2878;
+                return;
               }
               if (iVar2 == 1) {
                 fVar11 = (float)ofRandom(6.0f);
@@ -2840,7 +2858,10 @@ if (!(iVar2 != -1)) {
                 enemies[(long)iVar2].active = 1;
                 iVar1 = (iVar1 + 5) % 6;
                 iVar2 = iVar3;
-                if (iVar3 == 0) goto LAB_0042ae41;
+                if (iVar3 == 0) {
+                  enemy_count = 1;
+                  goto LAB_0041b378;
+                }
                 iVar2 = -1;
                 iVar4 = 0;
                 if (0 < iVar3) {
@@ -3037,7 +3058,6 @@ if (!(iVar2 != -1)) {
                   }
                   pgVar5 = &enemies[(long)iVar2];
                   pgVar5->field0 = iVar3;
-LAB_0042e819:
                   pgVar5->distance = 0x1130;
                   pgVar5->width = 200;
                   pgVar5->fieldc = 0;
@@ -3147,7 +3167,6 @@ LAB_0042e819:
                 iVar1 = (iVar1 + 4) % 6;
                 iVar2 = iVar3;
                 if (iVar3 == 0) {
-LAB_0042ae41:
                   enemy_count = 1;
                   goto LAB_0041b378;
                 }
@@ -4031,7 +4050,10 @@ LAB_0041b378:
                     enemies[(long)iVar4].active = 1;
                     iVar1 = (iVar1 + 4) % 5;
                     iVar2 = iVar3;
-                    if (iVar3 == 0) goto LAB_0042ae41;
+                    if (iVar3 == 0) {
+                      enemy_count = 1;
+                      goto LAB_0041b378;
+                    }
                     iVar2 = -1;
                     iVar4 = 0;
                     if (0 < iVar3) {
@@ -4228,7 +4250,13 @@ LAB_0041b378:
                       }
                       pgVar5 = &enemies[(long)iVar2];
                       pgVar5->field0 = iVar3;
-                      goto LAB_0042e819;
+                      pgVar5->distance = 0x1130;
+                      pgVar5->width = 200;
+                      pgVar5->fieldc = 0;
+                      pgVar5->active = 1;
+                      wave_delay = 0x3c;
+                      wave_delay = (wave_delay * 0x14) / field_2878;
+                      return;
                     }
                     if (iVar2 != 3) {
                       if (iVar2 != 4) {
@@ -4699,7 +4727,10 @@ LAB_0041b378:
                     enemies[(long)iVar4].active = 1;
                     iVar1 = (iVar1 + 4) % 5;
                     iVar2 = iVar3;
-                    if (iVar3 == 0) goto LAB_0042ae41;
+                    if (iVar3 == 0) {
+                      enemy_count = 1;
+                      goto LAB_0041b378;
+                    }
                     iVar2 = -1;
                     iVar4 = 0;
                     if (0 < iVar3) {
@@ -4864,7 +4895,10 @@ LAB_0041b378:
                 enemies[lVar9].active = 1;
                 iVar1 = (iVar1 + 3) % 6;
                 iVar2 = iVar3;
-                if (iVar3 == 0) goto LAB_0042ae41;
+                if (iVar3 == 0) {
+                  enemy_count = 1;
+                  goto LAB_0041b378;
+                }
                 iVar2 = -1;
                 iVar4 = 0;
                 if (iVar3 < 1) goto LAB_0042bc28;
@@ -6310,7 +6344,6 @@ LAB_0041b383:
           }
           pgVar5 = &enemies[(long)iVar2];
           pgVar5->field0 = 4;
-LAB_00418abc:
           pgVar5->distance = 0x1450;
           pgVar5->width = 400;
           pgVar5->fieldc = 0;
@@ -6987,7 +7020,13 @@ LAB_00418abc:
               }
               pgVar5 = &enemies[(long)iVar3];
               pgVar5->field0 = iVar1 % 5;
-              goto LAB_00418abc;
+              pgVar5->distance = 0x1450;
+              pgVar5->width = 400;
+              pgVar5->fieldc = 0;
+              pgVar5->active = 1;
+              wave_delay = 0x78;
+              wave_delay = (wave_delay * 0x14) / field_2878;
+              return;
             }
             if (param_1 != 0x1f5) {
               wave_delay = (wave_delay * 0x14) / field_2878;
@@ -18205,7 +18244,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
               drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
                                 iVar2 + 0x4b);
-LAB_0043808c:
               goto LAB_004379af;
             }
           }
@@ -18221,7 +18259,7 @@ LAB_0043808c:
               iVar5 = ((graphicsclass *)(param_1))->len(std::string("HYPER MODE"),1);
               drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
                                 iVar2 + 0x4b);
-              goto LAB_0043808c;
+              goto LAB_004379af;
             }
           }
           else if ((iVar2 == 1) && (*(int *)(self + 0x53d0) == 1)) {
@@ -18261,9 +18299,14 @@ LAB_004379af:
         iVar2 = *(int *)(param_1 + 0x78) + 0xf;
         iVar12 = *(int *)(param_1 + 0x78) + 0x14 + *(int *)(param_1 + 0x6c);
         iVar6 = iVar3 - iVar5;
-        goto LAB_00437a27;
+        drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+        iVar2 = *(int *)(self + 0x5428);
+        *(int *)(self + 0x5424) = iVar2;
+        return;
       }
-      goto LAB_004368c5;
+      iVar2 = *(int *)(self + 0x5428);
+      *(int *)(self + 0x5424) = iVar2;
+      return;
     }
     if (self[0x550d] != (char)0x0) {
       if (*(int *)(self + 0x5510) == 1) {
@@ -18494,9 +18537,10 @@ LAB_004379af:
         iVar2 = *(int *)(param_1 + 0xdc) + -5;
         iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
         iVar6 = iVar3 - iVar5;
-LAB_00437a27:
         drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
-        goto LAB_004368c5;
+        iVar2 = *(int *)(self + 0x5428);
+        *(int *)(self + 0x5424) = iVar2;
+        return;
       }
       if (iVar12 == 3) {
         if ((self[0x9a90] != (char)0x0) && (*(int *)(self + 0xc1b4) == 1)) {
@@ -18529,7 +18573,10 @@ LAB_00437a27:
           iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1;
           iVar6 = iVar3 - iVar5;
           iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1 + *(int *)(param_1 + 0x6c);
-          goto LAB_00437a27;
+          drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+          iVar2 = *(int *)(self + 0x5428);
+          *(int *)(self + 0x5424) = iVar2;
+          return;
         }
         if (iVar12 == 5) {
           iVar2 = *(int *)param_1;
@@ -18610,7 +18657,9 @@ LAB_00437a27:
                 *(int *)(self + 0x5424) = iVar2;
                 return;
               }
-              goto LAB_004368c5;
+              iVar2 = *(int *)(self + 0x5428);
+              *(int *)(self + 0x5424) = iVar2;
+              return;
             }
             iVar2 = *(int *)param_1;
             iVar12 = *(int *)(param_1 + 0x6c);
@@ -18626,7 +18675,10 @@ LAB_00437a27:
             iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b;
             iVar6 = iVar3 - iVar5;
             iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b + *(int *)(param_1 + 0x6c);
-            goto LAB_00437a27;
+            drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+            iVar2 = *(int *)(self + 0x5428);
+            *(int *)(self + 0x5424) = iVar2;
+            return;
           }
           iVar2 = *(int *)param_1;
           iVar12 = *(int *)(param_1 + 0x6c);
@@ -18637,7 +18689,6 @@ LAB_00437a27:
         }
       }
     }
-LAB_004368c5:
     iVar2 = *(int *)(self + 0x5428);
     *(int *)(self + 0x5424) = iVar2;
     return;
@@ -18658,9 +18709,14 @@ LAB_004368c5:
       iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
       iVar6 = iVar3 - iVar5;
       iVar2 = *(int *)(param_1 + 0xdc) + -5;
-      goto LAB_00437a27;
+      drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+      iVar2 = *(int *)(self + 0x5428);
+      *(int *)(self + 0x5424) = iVar2;
+      return;
     }
-    goto LAB_004368c5;
+    iVar2 = *(int *)(self + 0x5428);
+    *(int *)(self + 0x5424) = iVar2;
+    return;
   }
   if (self[0x5740] == (char)0x0) {
     iVar2 = *(int *)(self + 0x5400);
