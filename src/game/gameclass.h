@@ -35,7 +35,11 @@ public:
     char fullscreen;                      // 0x14
     char _p_15[0x25 - 0x15];              // 0x15
     char assigned[8];                     // 0x25  per-control "bound" flags (0x2a unused)
-    char _p_2d[0x40 - 0x2d];              // 0x2d
+    char _p_2d[0x34 - 0x2d];              // 0x2d
+    unsigned char field_34;               // 0x34
+    char _p_35[0x38 - 0x35];              // 0x35
+    int  field_38;                        // 0x38
+    char _p_3c[0x40 - 0x3c];              // 0x3c
     std::string controlnames[7];          // 0x40  up,down,left,right,confirm,back,scores
     int  joyidx[7];                       // 0x78  parsed joypad indices (same order)
     int  profile;                         // 0x94
@@ -46,35 +50,65 @@ public:
     std::string str_d0;                   // 0xd0
     char _p_d8[0xe4 - 0xd8];              // 0xd8
     int  start_pulse;                     // 0xe4  (start() sets 50)
-    char _p1b[0xf0 - 0xe8];
+    char _p1b[0xec - 0xe8];               // 0xe8
+    int  field_ec;                        // 0xec
     int  start_camera;                    // 0xf0  (start() sets 320)
     char _p1c[0xfc - 0xf4];
     int  start_divisor;                   // 0xfc  (180 / this)
     char _p_100[0x108 - 0x100];           // 0x100
     std::string str_108;                  // 0x108
-    char _p_110[0x2860 - 0x110];          // 0x110
+    char _p_110[0x114 - 0x110];           // 0x110
+    int  field_114;                       // 0x114
+    int  field_118;                       // 0x118
+    char _p_11c[0x120 - 0x11c];           // 0x11c
+    int  field_120;                       // 0x120
+    int  field_124;                       // 0x124
+    char _p_128[0x12c - 0x128];           // 0x128
+    int  field_12c;                       // 0x12c
+    int  field_130;                       // 0x130
+    int  field_134;                       // 0x134
+    double field_138;                     // 0x138
+    int  field_140;                       // 0x140
+    char _p_144[0x14c - 0x144];           // 0x144
+    int  field_14c;                       // 0x14c
+    char _p_150[0x2860 - 0x150];          // 0x150  (500 enemyclass slots + rest)
     int  enemy_count;                     // 0x2860
     int  next_level_time;                 // 0x2864
     int  wave_delay;                      // 0x2868
     int  waves_generated;                 // 0x286c
     char _p1d1[0x2874 - 0x2870];
     int  wave_kind_flag;                  // 0x2874
-    char _p1d2[0x2884 - 0x2878];
+    int  field_2878;                      // 0x2878
+    char _p1d2[0x2884 - 0x287c];          // 0x287c
     int  start_val_a;                     // 0x2884
     int  start_val_b;                     // 0x2888
-    char _p1e[0x2898 - 0x288c];
+    char _p1e[0x2890 - 0x288c];           // 0x288c
+    int  field_2890;                      // 0x2890
+    int  field_2894;                      // 0x2894
     int  check_collisions_flag;           // 0x2898  (start() sets 1)
     char _p1f[0x28a0 - 0x289c];
     int  besttimes[6];                    // 0x28a0
     int  current_time;                    // 0x28b8
-    char _pa[0x28c8 - 0x28bc];
+    int  field_28bc;                      // 0x28bc
+    int  field_28c0;                      // 0x28c0
+    char _pa[0x28c8 - 0x28c4];            // 0x28c4
     int  damage_flash_timer;              // 0x28c8
     int  levelup_flag;                    // 0x28cc  (levelup sets 90)
     int  pulse_decay_timer;               // 0x28d0
     int  cur_stage_num;                   // 0x28d4  (levelup sets the stage)
-    char _pb[0x28e4 - 0x28d8];
+    int  field_28d8;                      // 0x28d8
+    int  field_28dc;                      // 0x28dc
+    char _pb[0x28e4 - 0x28e0];            // 0x28e0
     int  wave_pattern_seed;               // 0x28e4
-    char _pc[0x5388 - 0x28e8];
+    char _pc0[0x2928 - 0x28e8];           // 0x28e8
+    double geom_x[300];                   // 0x2928  transformed vertex X buffer
+    double geom_y[300];                   // 0x3288  transformed vertex Y buffer
+    double geom_z[300];                   // 0x3be8  transformed vertex Z buffer
+    int    lastflags[300];                // 0x4548  per-vertex "last" flag (setpoint)
+    char _pc1[0x5370 - 0x49f8];           // 0x49f8
+    double field_5370;                    // 0x5370
+    double field_5378;                    // 0x5378
+    double field_5380;                    // 0x5380
     int  seekangle_cur;                   // 0x5388
     int  visual_override_value;           // 0x538c
     int  visual_pulse_state;              // 0x5390
@@ -94,9 +128,16 @@ public:
     int  compl_a[3];                      // 0x53c8, 0x53cc, 0x53d0
     char _pf[0x53e0 - 0x53d4];
     int  compl_b[3];                      // 0x53e0, 0x53e4, 0x53e8
-    char _pg[0x5410 - 0x53ec];
+    char _pg[0x53f8 - 0x53ec];            // 0x53ec
+    int  field_53f8;                      // 0x53f8  (-1-menu sub-state)
+    char _pg1[0x5404 - 0x53fc];           // 0x53fc
+    int  field_5404;                      // 0x5404
+    char _pg2[0x540c - 0x5408];           // 0x5408
+    int  field_540c;                      // 0x540c
     char hyperflag;                       // 0x5410
-    char _ph[0x5430 - 0x5411];
+    char _ph[0x5414 - 0x5411];            // 0x5411
+    int  field_5414;                      // 0x5414
+    char _ph1[0x5430 - 0x5418];           // 0x5418
     int  levelthresh[6];                  // 0x5430..0x5444 (per-stage time
                                           // thresholds; declared at true size —
                                           // [1]-array dynamic indexing is UB
@@ -262,6 +303,11 @@ static_assert(offsetof(gameclass, str_108)         == 0x108,  "str_108");
 static_assert(offsetof(gameclass, tutorialflag)    == 0x5518, "tutorialflag");
 static_assert(offsetof(gameclass, arcadetimes)     == 0x56b0, "arcadetimes");
 static_assert(offsetof(gameclass, arcademode)      == 0x5740, "arcademode");
+static_assert(offsetof(gameclass, geom_x)          == 0x2928, "geom_x");
+static_assert(offsetof(gameclass, geom_y)          == 0x3288, "geom_y");
+static_assert(offsetof(gameclass, geom_z)          == 0x3be8, "geom_z");
+static_assert(offsetof(gameclass, lastflags)       == 0x4548, "lastflags");
+static_assert(offsetof(gameclass, field_5414)      == 0x5414, "field_5414");
 static_assert(offsetof(gameclass, levelnames)      == 0x5458, "levelnames");
 static_assert(offsetof(gameclass, graphicsmode)    == 0x54fc, "graphicsmode");
 static_assert(offsetof(gameclass, camdepth)        == 0x5500, "camdepth");

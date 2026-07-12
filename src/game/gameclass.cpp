@@ -49,7 +49,7 @@ void gameclass::switchtoarcademode() {
     besttimes[0] = 0;
     int t1 = besttimes[1];
     besttimes[1] = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5518) = 1;
+    tutorialflag = 1;
     arcade_besttimes[1] = t1;
     int t2 = besttimes[2];
     besttimes[2] = 0;
@@ -70,24 +70,21 @@ void gameclass::switchtoarcademode() {
 // empty stub here left the projection scale 0 and collapsed every vertex to
 // screen centre. Constants read from the binary at __dso_handle+0xd10..0xd40.
 void gameclass::initfov() {
-    char *self = reinterpret_cast<char *>(this);
-    *reinterpret_cast<double *>(self + 0x5590) = 707.0171784371619;
-    *reinterpret_cast<double *>(self + 0x5588) = 665.1074861379998;
-    switch (*reinterpret_cast<int *>(self + 0x54fc)) {
-    case 0: *reinterpret_cast<int *>(self + 0x5500) = 850;  break;
-    case 1: *reinterpret_cast<int *>(self + 0x5500) = 1300; break;
-    case 2: *reinterpret_cast<int *>(self + 0x5500) = 650;  break;
-    case 3: *reinterpret_cast<int *>(self + 0x5500) = 580;  break;
-    case 5: *reinterpret_cast<int *>(self + 0x5500) = 1200; break;
+    projsy = 707.0171784371619;
+    projsx = 665.1074861379998;
+    switch (graphicsmode) {
+    case 0: camdepth = 850;  break;
+    case 1: camdepth = 1300; break;
+    case 2: camdepth = 650;  break;
+    case 3: camdepth = 580;  break;
+    case 5: camdepth = 1200; break;
     case 6: {
-        float v = (float)*reinterpret_cast<int *>(self + 0x5508);
-        *reinterpret_cast<int *>(self + 0x5500) = 850;
-        *reinterpret_cast<double *>(self + 0x5588) =
-            (double)((1.600000023841858f * v) * 0.5f) / 0.5773502899955719;
-        *reinterpret_cast<double *>(self + 0x5590) =
-            (double)(0.5f * v) / 0.3394542643016722;
-        if (self[0x550c] != 0)
-            *reinterpret_cast<int *>(self + 0x5500) = 1050;
+        float v = (float)field_5508;
+        camdepth = 850;
+        projsx = (double)((1.600000023841858f * v) * 0.5f) / 0.5773502899955719;
+        projsy = (double)(0.5f * v) / 0.3394542643016722;
+        if (field_550c != 0)
+            camdepth = 1050;
         break;
     }
     }
@@ -98,8 +95,7 @@ void gameclass::doscorereport() {
     if (hyperflag != 0) {
         score_stage += 3;
     }
-    reinterpret_cast<scoreclass *>(reinterpret_cast<char *>(this) + 0x5760)
-        ->reportScore(score_stage, besttimes[score_stage]);
+    sc.reportScore(score_stage, besttimes[score_stage]);
 }
 
 int gameclass::converttohundreth(int n) {
@@ -114,7 +110,7 @@ int gameclass::completedstages() {
 }
 
 int gameclass::lastunlocked() {
-    int stage = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5524);
+    int stage = field_5524;
 
     if (stage == 0) {
         return 3;
@@ -142,9 +138,8 @@ int gameclass::sec(int n) {
 // The geometry buffers live in a big double array unioned at offset 0x8; these
 // helpers set / nudge the three coordinate sub-arrays (0x524, 0x650, 0x77c into it).
 void gameclass::setpoint(int i, double d1, double d2, double d3, int last) {
-    int *ia = reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x4548);
     PTS8(i + 0x524L) = d1;
-    ia[i] = last;
+    lastflags[i] = last;
     PTS8(i + 0x650L) = d2;
     PTS8(i + 0x77cL) = d3;
 }
@@ -314,12 +309,12 @@ void gameclass::drawrealline(graphicsclass &g, int p1, int p2, int p3, int p4,
 void gameclass::drawlevel(graphicsclass &g, int x, int y, int kind, int angle, int scale) {
     double *x_table = *reinterpret_cast<double **>(reinterpret_cast<char *>(this) + 0x98c0);
     double *y_table = *reinterpret_cast<double **>(reinterpret_cast<char *>(this) + 0x98d8);
-    int &saved_x = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x114);
-    int &saved_y = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x118);
-    int &saved_a0 = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x120);
-    int &saved_a1 = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x124);
-    int &saved_a2 = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x12c);
-    int &saved_a3 = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x130);
+    int &saved_x = field_114;
+    int &saved_y = field_118;
+    int &saved_a0 = field_120;
+    int &saved_a1 = field_124;
+    int &saved_a2 = field_12c;
+    int &saved_a3 = field_130;
     int &graphics_scale = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x2168);
     int &graphics_inner = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x124);
 
@@ -420,8 +415,8 @@ void gameclass::drawskewpoly_left(graphicsclass &g, int p1, int p2, int p3, int 
         return;
     }
     int skew = (int)((p4 - p2) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530);
+    field_134 = skew;
     drawgui3dquad(g, p1 - skew, p2, p1, p4, p3 + skew, p4, p3, p2, -1);
 }
 
@@ -431,8 +426,8 @@ void gameclass::drawskewpoly_right(graphicsclass &g, int p1, int p2, int p3, int
         return;
     }
     int skew = (int)((p4 - p2) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530);
+    field_134 = skew;
     drawgui3dquad(g, p1, p2, p1 - skew, p4, p3, p4, p3 + skew, p2, -1);
 }
 
@@ -442,16 +437,16 @@ void gameclass::drawskewpoly_center(graphicsclass &g, int p1, int p2, int p3, in
         return;
     }
     int skew = (int)((p4 - p2) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530) * p5);
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530 * p5);
+    field_134 = skew;
     drawgui3dquad(g, p1, p2, p1 - skew, p4, p3 + skew, p4, p3, p2, -1);
 }
 
 void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
-    int &tmp_x = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x114);
-    int &tmp_y = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x118);
-    int &tmp_skew = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134);
-    double skew_scale = *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530);
+    int &tmp_x = field_114;
+    int &tmp_y = field_118;
+    int &tmp_skew = field_134;
+    double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (a window-size-derived UI metric
     // set in initgfx to 0x50/0x32/100), NOT start_b[0] (0x28d8, the palette).
     int gbase = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x70);
@@ -514,10 +509,10 @@ void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
 }
 
 void gameclass::drawrightbutton(graphicsclass &g, int x, int y, bool pressed) {
-    int &tmp_x = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x114);
-    int &tmp_y = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x118);
-    int &tmp_skew = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134);
-    double skew_scale = *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530);
+    int &tmp_x = field_114;
+    int &tmp_y = field_118;
+    int &tmp_skew = field_134;
+    double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (window-size UI metric), not
     // start_b[0] (0x28d8, the palette). See drawleftbutton.
     int gbase = *reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x70);
@@ -581,26 +576,26 @@ void gameclass::drawrightbutton(graphicsclass &g, int x, int y, bool pressed) {
 void gameclass::drawskewpoly_center_button(graphicsclass &g, int p1, int p2, int p3, int p4,
                                            int p5) {
     int skew = (int)((((p4 + 4) - (p2 - 4)) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530)) * p5);
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530) * p5);
+    field_134 = skew;
     drawgui3dquad(g, p1 - 6, p2 - 4, (p1 - 6) - skew, p4 + 4,
                   p3 + 6 + skew, p4 + 4, p3 + 6, p2 - 4, 7);
 
     skew = (int)(((p4 - p2) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530)) * p5);
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530) * p5);
+    field_134 = skew;
     drawgui3dquad(g, p1, p2, p1 - skew, p4, p3 + skew, p4, p3, p2, 4);
 }
 
 void gameclass::drawskewpoly_left_border(graphicsclass &g, int p1, int p2, int p3, int p4) {
     int skew = (int)(((p4 + 2) - (p2 - 2)) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530);
+    field_134 = skew;
     drawgui3dquad(g, (p1 - 2) - skew, p2 - 2, p1 - 2, p4 + 2,
                   p3 + 2 + skew, p4 + 2, p3 + 2, p2 - 2, 7);
 
-    skew = (int)((p4 - p2) * *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+    skew = (int)((p4 - p2) * field_5530);
+    field_134 = skew;
     drawgui3dquad(g, p1 - skew, p2, p1, p4, p3 + skew, p4, p3, p2, -1);
 }
 
@@ -615,27 +610,27 @@ void gameclass::drawbox(graphicsclass &g, int left, int top, int right, int bott
 
 void gameclass::drawskewpoly_right_border(graphicsclass &g, int p1, int p2, int p3, int p4) {
     int skew = (int)(((p4 + 2) - (p2 - 2)) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530);
+    field_134 = skew;
     drawgui3dquad(g, p1 - 2, p2 - 2, (p1 - 2) - skew, p4 + 2,
                   p3 + 2, p4 + 2, p3 + 2 + skew, p2 - 2, 7);
 
-    skew = (int)((p4 - p2) * *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530));
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+    skew = (int)((p4 - p2) * field_5530);
+    field_134 = skew;
     drawgui3dquad(g, p1, p2, p1 - skew, p4, p3, p4, p3 + skew, p2, -1);
 }
 
 void gameclass::drawskewpoly_center_border(graphicsclass &g, int p1, int p2, int p3, int p4,
                                            int p5) {
     int skew = (int)((((p4 + 2) - (p2 - 2)) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530)) * p5);
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530) * p5);
+    field_134 = skew;
     drawgui3dquad(g, p1 - 2, p2 - 2, (p1 - 2) - skew, p4 + 2,
                   p3 + 2 + skew, p4 + 2, p3 + 2, p2 - 2, 7);
 
     skew = (int)(((p4 - p2) *
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x5530)) * p5);
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) = skew;
+        field_5530) * p5);
+    field_134 = skew;
     drawgui3dquad(g, p1, p2, p1 - skew, p4, p3 + skew, p4, p3, p2, -1);
 }
 
@@ -661,8 +656,8 @@ void gameclass::resetwaves() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+    field_28bc = 0;
+    field_28c0 = 0;
     wave_kind_flag = 0;
 }
 
@@ -769,22 +764,22 @@ void gameclass::stageselect() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+    field_28bc = 0;
+    field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2894) = 0;
+    field_2894 = 0;
     start_pulse = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28dc) = 0;
+    field_28dc = 0;
     start_divisor = 6;
-    *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138) = 0.0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5404) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28d8) = -1;
-    *reinterpret_cast<unsigned char *>(reinterpret_cast<char *>(this) + 0x34) = 1;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x53f8) = 1;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x38) = 1;
+    field_138 = 0.0;
+    field_140 = 0;
+    field_5414 = 0;
+    field_5404 = 0;
+    field_28d8 = -1;
+    field_34 = 1;
+    field_53f8 = 1;
+    field_38 = 1;
 }
 
 void gameclass::secretending(graphicsclass &g, musicclass &m) {
@@ -802,29 +797,29 @@ void gameclass::secretending(graphicsclass &g, musicclass &m) {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+    field_28bc = 0;
+    field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2894) = 0;
+    field_2894 = 0;
     start_pulse = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28dc) = 0;
+    field_28dc = 0;
     start_divisor = 6;
-    *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138) = 0.0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
+    field_138 = 0.0;
+    field_140 = 0;
+    field_5414 = 0;
 
     m.play(5);
     m.playef(3);
     stage_transition_state = 1;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2890) = 7;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x14c) = 0;
+    field_2890 = 7;
+    field_14c = 0;
     seekangle_cur = 0;
     g.setpal(0x1e, false);
     check_collisions_flag = 8;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x55b0) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x55b4) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x55bc) =
+    field_55b0 = 0;
+    field_55b4 = 0;
+    field_55bc =
         ofGetElapsedTimeMillis();
     g.clearbuffers();
     g.fulldetach();
@@ -842,17 +837,17 @@ void gameclass::restart() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+    field_28bc = 0;
+    field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2894) = 0;
+    field_2894 = 0;
     start_pulse = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28dc) = 0;
+    field_28dc = 0;
     start_divisor = 6;
-    *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138) = 0.0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
+    field_138 = 0.0;
+    field_140 = 0;
+    field_5414 = 0;
 }
 
 void gameclass::restarthyper() {
@@ -867,15 +862,15 @@ void gameclass::restarthyper() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+    field_28bc = 0;
+    field_28c0 = 0;
     wave_kind_flag = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2894) = 0;
+    field_2894 = 0;
     start_pulse = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28dc) = 0;
+    field_28dc = 0;
     start_divisor = 6;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28d8) = 0;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
+    field_28d8 = 0;
+    field_5414 = 0;
 }
 
 void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
@@ -892,46 +887,46 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         enemy_count = 0;
         waves_generated = 0;
         wave_delay = 0x3c;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+        field_28bc = 0;
+        field_28c0 = 0;
         wave_kind_flag = 0;
         rotation = 0;
         start_divisor = 6;
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138) = 0.0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140) = 0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
+        field_138 = 0.0;
+        field_140 = 0;
+        field_5414 = 0;
 
         m.play(3);
         m.playef(0xd);
         m.playef(3);
 
         stage_transition_state = 1;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2890) = 9;
+        field_2890 = 9;
         if (*reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x29f4) != 9) {
             g.setpal(9, false);
         }
 
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) =
+        field_134 =
             check_collisions_flag;
         do {
             check_collisions_flag = (int)ofRandom(2.0f) + 4;
-        } while (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) ==
+        } while (field_134 ==
                  check_collisions_flag);
 
         waves_generated = 0x33;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x540c) = 1;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2878) = 0x28;
+        field_540c = 1;
+        field_2878 = 0x28;
 
-        if (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5574) == -1) {
-            if (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x557c) == -1) {
-                *reinterpret_cast<unsigned char *>(reinterpret_cast<char *>(this) + 0x556c) =
+        if (field_5574 == -1) {
+            if (field_557c == -1) {
+                field_556c =
                     hyperflag;
-                *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5570) = curstage;
+                field_5570 = curstage;
             }
-            *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5578) = 1;
+            field_5578 = 1;
         }
 
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5574) = 2;
+        field_5574 = 2;
         *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) = 5;
         return;
     }
@@ -947,44 +942,44 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         enemy_count = 0;
         waves_generated = 0;
         wave_delay = 0x3c;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28bc) = 0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x28c0) = 0;
+        field_28bc = 0;
+        field_28c0 = 0;
         wave_kind_flag = 0;
         rotation = 0;
         start_divisor = 6;
-        *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138) = 0.0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140) = 0;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5414) = 0;
+        field_138 = 0.0;
+        field_140 = 0;
+        field_5414 = 0;
 
         m.play(2);
         m.playef(0xd);
         m.playef(3);
 
         stage_transition_state = 1;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2890) = 7;
+        field_2890 = 7;
         if (*reinterpret_cast<int *>(reinterpret_cast<char *>(&g) + 0x29f4) != 6) {
             g.setpal(6, false);
         }
 
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) =
+        field_134 =
             check_collisions_flag;
         do {
             check_collisions_flag = (int)ofRandom(2.0f) + 4;
-        } while (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x134) ==
+        } while (field_134 ==
                  check_collisions_flag);
 
         waves_generated = 0x33;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x540c) = 1;
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x2878) = 0x21;
+        field_540c = 1;
+        field_2878 = 0x21;
 
-        if (*reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x557c) == -1) {
-            *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5580) = 1;
-            *reinterpret_cast<unsigned char *>(reinterpret_cast<char *>(this) + 0x556c) =
+        if (field_557c == -1) {
+            field_5580 = 1;
+            field_556c =
                 hyperflag;
-            *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5570) = curstage;
+            field_5570 = curstage;
         }
 
-        *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x557c) = 1;
+        field_557c = 1;
         *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 200) = 5;
     }
 }
@@ -1129,7 +1124,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
     // NOT derived from start_camera@0xf0 (an earlier decompile mislabeled the
     // loads, freezing the rotation at (start_camera±k)%360 — the port-side
     // titleRot workaround in superhex::gamelogic papered over exactly that).
-    int &ec = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0xec);
+    int &ec = field_ec;
     int rotate_state = rotation_effect_state;
     if (rotate_state == 0) {
         int dir = check_collisions_flag;
@@ -1218,8 +1213,8 @@ void gameclass::updatevisualeffects(helpclass &h) {
         }
     }
 
-    double &pulse = *reinterpret_cast<double *>(reinterpret_cast<char *>(this) + 0x138);
-    int &pulse_state = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x140);
+    double &pulse = field_138;
+    int &pulse_state = field_140;
 
     if (pulse_state == 1) {
         pulse_cooldown = 0x14;
@@ -1281,7 +1276,7 @@ void gameclass::checkhighscore() {
     std::string &pending_name =
         *reinterpret_cast<std::string *>(reinterpret_cast<char *>(this) + 0x5750);
 
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x574c) = stage_base;
+    field_574c = stage_base;
     if (current_time <= highscores[stage_base + 4]) {
         return;
     }
@@ -1291,7 +1286,7 @@ void gameclass::checkhighscore() {
         insert_index--;
     }
 
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5748) = insert_index;
+    field_5748 = insert_index;
     for (int i = 4; i > insert_index; i--) {
         highscores[stage_base + i] = highscores[stage_base + i - 1];
         highscore_names[stage_base + i] = highscore_names[stage_base + i - 1];
@@ -1299,7 +1294,7 @@ void gameclass::checkhighscore() {
 
     highscores[stage_base + insert_index] = current_time;
     highscore_names[stage_base + insert_index] = pending_name;
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x5744) = 0x1b;
+    field_5744 = 0x1b;
 }
 
 std::string gameclass::stagename(int stage) {
