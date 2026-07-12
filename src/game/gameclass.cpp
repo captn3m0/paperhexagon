@@ -17669,108 +17669,113 @@ static const double DAT_007880d0 = -0.0;
 
 void gameclass::transformscene(graphicsclass &param_1_ref)
 
+// Rotate every level-geometry point by the camera yaw/pitch, then perspective-
+// project it into the screen-space int arrays at self+0x49f8 (x) / +0x4b4b0 (y).
+// NB the local scratch int that Ghidra folded into one register (orig iVar3) is
+// split below into point_count/angle/pitch/stage/fov: each successive reuse is
+// fully dead before the next is assigned, so this is a pure rename, not a
+// behavior change (verified by tracing every read/write in order).
 {
   char *self = (char *)this;
   char *param_1 = (char *)&param_1_ref;
-  double dVar1;
-  double dVar2;
-  int iVar3;
-  int iVar4;
-  char *pgVar5;
-  int iVar6;
-  char *pgVar7;
-  double dVar8;
-  double dVar9;
-  double dVar10;
-  
+  double wx;          // world/point x sample (from zptr - 0x12c0)
+  double wy;          // world/point y sample (from zptr - 0x960)
+  int depth_off;      // accumulated integer depth/zoom offset for this point
+  char *zptr;         // walking pointer into the per-point z/depth array (self+0x3be8)
+  int i;              // point index
+  char *screenptr;    // walking pointer into the per-point screen-int arrays (self+0x49f8 / +0x4b0)
+  double zdiv;        // perspective-divide denominator (|z| or 0.1 fallback)
+  double z;           // this point's transformed z/depth value
+  double camz;         // camera-depth offset subtracted from the y-screen calc
+
   *(unsigned long *)(self + 0x5360) = 0;
-  iVar3 = *(int *)(self + 0x5418) + *(int *)(self + 0x541c) + *(int *)(self + 0x5420);
-  *(int *)(self + 0x542c) = iVar3;
-  if (0 < iVar3) {
-    iVar3 = *(int *)(self + 0x5388);
-    pgVar7 = self + 0x49f8;
-    pgVar5 = self + 0x3be8;
-    iVar6 = 0;
+  int point_count = *(int *)(self + 0x5418) + *(int *)(self + 0x541c) + *(int *)(self + 0x5420);
+  *(int *)(self + 0x542c) = point_count;
+  if (0 < point_count) {
+    int angle = *(int *)(self + 0x5388);
+    screenptr = self + 0x49f8;
+    zptr = self + 0x3be8;
+    i = 0;
     do {
-      *(int *)(self + 0x55a4) = -iVar3;
-      rotatepointy(iVar6,-iVar3);
-      iVar3 = 0;
+      *(int *)(self + 0x55a4) = -angle;
+      rotatepointy(i,-angle);
+      int pitch = 0;
       *(int *)(self + 0x55a0) = 0;
       if (-1 < *(int *)(self + 0x539c)) {
-        iVar3 = *(int *)(self + 0x53a0);
-        *(int *)(self + 0x55a0) = iVar3;
+        pitch = *(int *)(self + 0x53a0);
+        *(int *)(self + 0x55a0) = pitch;
       }
       if (((*(int *)(self + 0x53bc) == 1) || (*(int *)(self + 0x557c) == 1)) ||
          (*(int *)(self + 0x53bc) == 4)) {
-        iVar3 = iVar3 + *(int *)(self + 0x53c0);
-        *(int *)(self + 0x55a0) = iVar3;
+        pitch = pitch + *(int *)(self + 0x53c0);
+        *(int *)(self + 0x55a0) = pitch;
       }
-      rotatepointx(iVar6,iVar3);
-      iVar3 = *(int *)(self + 0x53bc);
+      rotatepointx(i,pitch);
+      int stage = *(int *)(self + 0x53bc);
       *(int *)(self + 0x55ac) = 0;
-      if (iVar3 == -1) {
+      if (stage == -1) {
         if ((*(int *)(self + 0x54fc) == 3) || (self[0x550c] != (char)0x0)) {
           *(int *)(self + 0x55ac) = 1000;
-          iVar4 = 1000;
+          depth_off = 1000;
           *(unsigned long *)(self + 0x5360) = 0xc082c00000000000;
-          dVar10 = DAT_00788070;
+          camz = DAT_00788070;
         }
         else {
-          *(double *)(pgVar5 + -0x12c0) = *(double *)(pgVar5 + -0x12c0) + 0.0;
-          *(double *)(pgVar5 + -0x960) = *(double *)(pgVar5 + -0x960) + 0.0;
-          *(double *)pgVar5 = DAT_00788080 + *(double *)pgVar5;
-          rotatepointy(iVar6,-0x37);
-          iVar4 = *(int *)(self + 0x55ac);
-          dVar10 = *(double *)(self + 0x5360);
+          *(double *)(zptr + -0x12c0) = *(double *)(zptr + -0x12c0) + 0.0;
+          *(double *)(zptr + -0x960) = *(double *)(zptr + -0x960) + 0.0;
+          *(double *)zptr = DAT_00788080 + *(double *)zptr;
+          rotatepointy(i,-0x37);
+          depth_off = *(int *)(self + 0x55ac);
+          camz = *(double *)(self + 0x5360);
         }
       }
-      else if (iVar3 == -2) {
-        rotatepointx(iVar6,-*(int *)(self + 0x288c));
-        iVar3 = *(int *)(param_1 + 0x114);
-        iVar4 = *(int *)(self + 0x55ac);
-        *(double *)(self + 0x5360) = (double)-iVar3;
-        dVar10 = (double)-iVar3;
+      else if (stage == -2) {
+        rotatepointx(i,-*(int *)(self + 0x288c));
+        int fov = *(int *)(param_1 + 0x114);
+        depth_off = *(int *)(self + 0x55ac);
+        *(double *)(self + 0x5360) = (double)-fov;
+        camz = (double)-fov;
       }
       else {
-        iVar4 = 0;
-        dVar10 = *(double *)(self + 0x5360);
+        depth_off = 0;
+        camz = *(double *)(self + 0x5360);
       }
-      iVar3 = *(int *)(self + 0x5388);
+      angle = *(int *)(self + 0x5388);
       if (0xfa < *(int *)(self + 0xf0)) {
-        iVar4 = iVar4 + -1000 + *(int *)(self + 0xf0) * 4;
+        depth_off = depth_off + -1000 + *(int *)(self + 0xf0) * 4;
       }
-      iVar4 = iVar4 + *(int *)(self + 0x5500) + iVar3 * -5;
-      *(int *)(self + 0x55ac) = iVar4;
+      depth_off = depth_off + *(int *)(self + 0x5500) + angle * -5;
+      *(int *)(self + 0x55ac) = depth_off;
       if (-1 < *(int *)(self + 0x5390)) {
-        iVar4 = iVar4 + *(int *)(self + 0x5394);
-        *(int *)(self + 0x55ac) = iVar4;
+        depth_off = depth_off + *(int *)(self + 0x5394);
+        *(int *)(self + 0x55ac) = depth_off;
       }
-      dVar1 = *(double *)(pgVar5 + -0x12c0);
-      dVar2 = *(double *)(pgVar5 + -0x960);
-      *(double *)(pgVar5 + -0x12c0) = dVar1 + 0.0;
-      dVar9 = (double)iVar4 + *(double *)pgVar5;
-      *(double *)(pgVar5 + -0x960) = dVar2 + 0.0;
-      dVar8 = DAT_00788078;
-      if (dVar9 == 0.0) {
-        *(double *)pgVar5 = 0.1;
+      wx = *(double *)(zptr + -0x12c0);
+      wy = *(double *)(zptr + -0x960);
+      *(double *)(zptr + -0x12c0) = wx + 0.0;
+      z = (double)depth_off + *(double *)zptr;
+      *(double *)(zptr + -0x960) = wy + 0.0;
+      zdiv = DAT_00788078;
+      if (z == 0.0) {
+        *(double *)zptr = 0.1;
       }
       else {
-        if (dVar9 < 0.0) {
-          dVar9 = -dVar9;
+        if (z < 0.0) {
+          z = -z;
         }
-        *(double *)pgVar5 = dVar9;
-        dVar8 = dVar9;
+        *(double *)zptr = z;
+        zdiv = z;
       }
-      iVar6 = iVar6 + 1;
-      pgVar5 = pgVar5 + 8;
-      *(int *)pgVar7 =
+      i = i + 1;
+      zptr = zptr + 8;
+      *(int *)screenptr =
            (int)(((double)*(int *)(param_1 + 8) - *(double *)(self + 0x5358)) +
-                ((dVar1 + 0.0) * *(double *)(self + 0x5588)) / dVar8);
-      *(int *)(pgVar7 + 0x4b0) =
-           (int)(((double)*(int *)(param_1 + 0xc) - dVar10) +
-                ((dVar2 + 0.0) * *(double *)(self + 0x5590)) / dVar8);
-      pgVar7 = pgVar7 + 4;
-    } while (iVar6 < *(int *)(self + 0x542c));
+                ((wx + 0.0) * *(double *)(self + 0x5588)) / zdiv);
+      *(int *)(screenptr + 0x4b0) =
+           (int)(((double)*(int *)(param_1 + 0xc) - camz) +
+                ((wy + 0.0) * *(double *)(self + 0x5590)) / zdiv);
+      screenptr = screenptr + 4;
+    } while (i < *(int *)(self + 0x542c));
   }
   return;
 }
@@ -18171,12 +18176,21 @@ std::string gameclass::getcontrolname(std::string code) {
 
 static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param_2)
 
+// NB this is a dense cascade of per-menu-state button/HUD layout branches; most
+// of the scalar temporaries below (iVar2/iVar3/iVar5/iVar6/iVar12, pgVar8) are
+// reused by Ghidra for unrelated quantities (screen width, string lengths, x/y
+// coordinates, mode selectors, ...) in different branches, so they are left as
+// Ghidra named them rather than given one misleading name; text_w and highlight
+// have a single stable role throughout and are renamed accordingly. __n,
+// pvVar1, pvVar11, bVar14, local_58, and ppvVar7 are Ghidra decompilation
+// artifacts that are written (if at all) but never read anywhere in this
+// function; local_5c is likewise write-only. All are left untouched.
 {
   size_t __n;
   void *pvVar1;
   int iVar2;
   int iVar3;
-  int uVar4;
+  int text_w;      // label width from ->len(), stored to self+0x118
   int iVar5;
   int iVar6;
   void **ppvVar7;
@@ -18184,11 +18198,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   void *pvVar11;
   int iVar12;
   bool bVar14;
-  int iVar15;
+  int highlight;   // drawskewpoly_center_button color/highlight flag (-1 or 0)
   int local_5c;
   long local_58 [2];
   void *local_48 [3];
-  
+
   iVar2 = *(int *)(self + 0x5418) + *(int *)(self + 0x5420) + *(int *)(self + 0x541c);
   *(int *)(self + 0x5424) = 0;
   *(int *)(self + 0x5428) = iVar2;
@@ -18291,11 +18305,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         *(int *)(self + 0x114) = iVar2 / 2 + 0x28;
         iVar3 = *(int *)(param_1 + 8);
         iVar5 = *(int *)(self + 0x114);
-        iVar15 = -1;
+        highlight = -1;
         iVar2 = *(int *)(param_1 + 0x78) + 0xf;
         iVar12 = *(int *)(param_1 + 0x78) + 0x14 + *(int *)(param_1 + 0x6c);
         iVar6 = iVar3 - iVar5;
-        drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+        drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
         iVar2 = *(int *)(self + 0x5428);
         *(int *)(self + 0x5424) = iVar2;
         return;
@@ -18353,8 +18367,8 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             iVar2 = *(int *)(self + 0x110);
           }
         }
-        uVar4 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
-        *(int *)(self + 0x118) = uVar4;
+        text_w = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar2 * 8 + 0x143a0)),1);
+        *(int *)(self + 0x118) = text_w;
         drawguipoly(self,param_1,
                     *(int *)(param_1 + 0x274) + *(int *)(self + 0x118) + *(int *)(param_1 + 600) +
                     *(int *)(self + 0x28d0),0,
@@ -18529,11 +18543,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
         iVar3 = *(int *)(param_1 + 8);
         iVar5 = *(int *)(self + 0x114);
-        iVar15 = -1;
+        highlight = -1;
         iVar2 = *(int *)(param_1 + 0xdc) + -5;
         iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
         iVar6 = iVar3 - iVar5;
-        drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+        drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
         iVar2 = *(int *)(self + 0x5428);
         *(int *)(self + 0x5424) = iVar2;
         return;
@@ -18565,11 +18579,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
           iVar3 = *(int *)(param_1 + 8);
           iVar5 = *(int *)(self + 0x114);
-          iVar15 = 0;
+          highlight = 0;
           iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1;
           iVar6 = iVar3 - iVar5;
           iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0xb1 + *(int *)(param_1 + 0x6c);
-          drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+          drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
           iVar2 = *(int *)(self + 0x5428);
           *(int *)(self + 0x5424) = iVar2;
           return;
@@ -18667,11 +18681,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
             iVar3 = *(int *)(param_1 + 8);
             iVar5 = *(int *)(self + 0x114);
-            iVar15 = 0;
+            highlight = 0;
             iVar2 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b;
             iVar6 = iVar3 - iVar5;
             iVar12 = *(int *)(self + 0xc1b8) * 0x28 + 0x6b + *(int *)(param_1 + 0x6c);
-            drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+            drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
             iVar2 = *(int *)(self + 0x5428);
             *(int *)(self + 0x5424) = iVar2;
             return;
@@ -18701,11 +18715,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       *(int *)(self + 0x114) = iVar2 / 2 + 0x14;
       iVar3 = *(int *)(param_1 + 8);
       iVar5 = *(int *)(self + 0x114);
-      iVar15 = -1;
+      highlight = -1;
       iVar12 = *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0xdc);
       iVar6 = iVar3 - iVar5;
       iVar2 = *(int *)(param_1 + 0xdc) + -5;
-      drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,iVar15);
+      drawskewpoly_center_button(self,param_1,iVar6,iVar2,iVar3 + iVar5,iVar12,highlight);
       iVar2 = *(int *)(self + 0x5428);
       *(int *)(self + 0x5424) = iVar2;
       return;
