@@ -218,11 +218,6 @@ gameclass::gameclass() {
     // observable in the frame-0 enemy-region hash even with enemy_count 0.
     for (int i = 0; i < 500; i++)
         new (self + 0x150 + (long)i * 0x14) enemyclass();
-    for (long off = 0x40; off <= 0x70; off += 8)          // control key strings
-        new (self + off) std::string();
-    new (self + 0xb0) std::string();
-    new (self + 0xd0) std::string();
-    new (self + 0x108) std::string();
     // The nontrivial back-half members (levelnames/arcadenames/credits/
     // field_5750, the embedded scoreclass `sc`, the sin/cos vectors, the three
     // XmlSettings, field_9a88) are real members now — constructed implicitly
@@ -289,21 +284,21 @@ gameclass::gameclass() {
         settings.setValue("SETTINGS:down",    std::string("p1"));
         writesettings();
     }
-    self[0x14]                              = settings.getValue("SETTINGS:fullscreen",   0) != 0; // bool
-    *reinterpret_cast<int *>(self + 0xc)    = settings.getValue("SETTINGS:soundenabled", 1);
-    field_c1a4                              = settings.getValue("SETTINGS:vsync",        1);
-    field_c1a8                              = settings.getValue("SETTINGS:vcrash",       1);
-    self[0x5740]                            = settings.getValue("SETTINGS:arcademode",   0) != 0; // bool
-    sc.username                             = settings.getValue("SETTINGS:username", std::string("PLAYER"));
-    self[0x98]                              = settings.getValue("SETTINGS:usejoypad",    1) != 0; // bool
-    *reinterpret_cast<int *>(self + 0x94)   = settings.getValue("SETTINGS:profile",      0);
-    *reinterpret_cast<std::string *>(self + 0x50) = settings.getValue("SETTINGS:left",    std::string("b4"));
-    *reinterpret_cast<std::string *>(self + 0x58) = settings.getValue("SETTINGS:right",   std::string("b5"));
-    *reinterpret_cast<std::string *>(self + 0x60) = settings.getValue("SETTINGS:confirm", std::string("b0"));
-    *reinterpret_cast<std::string *>(self + 0x68) = settings.getValue("SETTINGS:back",    std::string("b1"));
-    *reinterpret_cast<std::string *>(self + 0x70) = settings.getValue("SETTINGS:scores",  std::string("b6"));
-    *reinterpret_cast<std::string *>(self + 0x40) = settings.getValue("SETTINGS:up",      std::string("p0"));
-    *reinterpret_cast<std::string *>(self + 0x48) = settings.getValue("SETTINGS:down",    std::string("p1"));
+    fullscreen        = settings.getValue("SETTINGS:fullscreen",   0) != 0; // bool
+    soundenabled      = settings.getValue("SETTINGS:soundenabled", 1);
+    field_c1a4        = settings.getValue("SETTINGS:vsync",        1);
+    field_c1a8        = settings.getValue("SETTINGS:vcrash",       1);
+    arcademode        = settings.getValue("SETTINGS:arcademode",   0) != 0; // bool
+    sc.username       = settings.getValue("SETTINGS:username", std::string("PLAYER"));
+    usejoypad         = settings.getValue("SETTINGS:usejoypad",    1) != 0; // bool
+    profile           = settings.getValue("SETTINGS:profile",      0);
+    controlnames[2]   = settings.getValue("SETTINGS:left",    std::string("b4"));
+    controlnames[3]   = settings.getValue("SETTINGS:right",   std::string("b5"));
+    controlnames[4]   = settings.getValue("SETTINGS:confirm", std::string("b0"));
+    controlnames[5]   = settings.getValue("SETTINGS:back",    std::string("b1"));
+    controlnames[6]   = settings.getValue("SETTINGS:scores",  std::string("b6"));
+    controlnames[0]   = settings.getValue("SETTINGS:up",      std::string("p0"));
+    controlnames[1]   = settings.getValue("SETTINGS:down",    std::string("p1"));
     process_customjoypad(0);                     // re-derive joypad indices from the codes
 
     // arcade leaderboards  (S:* — loadarcadescores supplies its own defaults)

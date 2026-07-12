@@ -25,16 +25,32 @@ class gameclass {
 public:
     char _p0[0x8];
     union {                               // 0x8
-        int    state8;
+        struct {
+            int state8;                   // 0x8
+            int soundenabled;             // 0xc
+        };
         double pts8[1];                   // geometry buffer base (indexed dynamically)
     };
-    char _p1a[0xe4 - 0x10];
+    char _p_10[0x14 - 0x10];              // 0x10
+    char fullscreen;                      // 0x14
+    char _p_15[0x40 - 0x15];              // 0x15
+    std::string controlnames[7];          // 0x40  up,down,left,right,confirm,back,scores
+    char _p_78[0x94 - 0x78];              // 0x78
+    int  profile;                         // 0x94
+    char usejoypad;                       // 0x98
+    char _p_99[0xb0 - 0x99];              // 0x99
+    std::string str_b0;                   // 0xb0
+    char _p_b8[0xd0 - 0xb8];              // 0xb8
+    std::string str_d0;                   // 0xd0
+    char _p_d8[0xe4 - 0xd8];              // 0xd8
     int  start_pulse;                     // 0xe4  (start() sets 50)
     char _p1b[0xf0 - 0xe8];
     int  start_camera;                    // 0xf0  (start() sets 320)
     char _p1c[0xfc - 0xf4];
     int  start_divisor;                   // 0xfc  (180 / this)
-    char _p1d0[0x2860 - 0x100];
+    char _p_100[0x108 - 0x100];           // 0x100
+    std::string str_108;                  // 0x108
+    char _p_110[0x2860 - 0x110];          // 0x110
     int  enemy_count;                     // 0x2860
     int  next_level_time;                 // 0x2864
     int  wave_delay;                      // 0x2868
@@ -96,7 +112,7 @@ public:
     int  field_5508;                      // 0x5508  (initfov mode-6 factor)
     char field_550c;                      // 0x550c  (initfov mode-6 flag)
     char _p_550d[0x5518 - 0x550d];
-    int  arcademode_flag;                 // 0x5518
+    int  tutorialflag;                    // 0x5518  (VARIABLES:tutorialflag)
     char _p_551c[0x5524 - 0x551c];
     int  field_5524;                      // 0x5524
     char _p_5528[0x5530 - 0x5528];
@@ -120,10 +136,10 @@ public:
     char _p_55b8[0x55bc - 0x55b8];
     int  field_55bc;                      // 0x55bc
     std::string arcadenames[30];          // 0x55c0  arcade leaderboard names
-    int  field_56b0;                      // 0x56b0
-    char _p_56b4[0x5728 - 0x56b4];
+    int  arcadetimes[6][5];               // 0x56b0  (row stride 0x14 -> 0x5728)
     int  arcade_besttimes[6];             // 0x5728
-    char _p_5740[0x5744 - 0x5740];
+    char arcademode;                      // 0x5740
+    char _p_5741[0x5744 - 0x5741];
     int  field_5744;                      // 0x5744
     int  field_5748;                      // 0x5748
     int  field_574c;                      // 0x574c
@@ -230,11 +246,21 @@ public:
     std::string getcontrolname(std::string code);
 };
 
-// back-half layout proof (front half is validated by the harness diff)
+// layout proof
+static_assert(offsetof(gameclass, soundenabled)    == 0xc,    "soundenabled");
+static_assert(offsetof(gameclass, fullscreen)      == 0x14,   "fullscreen");
+static_assert(offsetof(gameclass, controlnames)    == 0x40,   "controlnames");
+static_assert(offsetof(gameclass, profile)         == 0x94,   "profile");
+static_assert(offsetof(gameclass, usejoypad)       == 0x98,   "usejoypad");
+static_assert(offsetof(gameclass, str_b0)          == 0xb0,   "str_b0");
+static_assert(offsetof(gameclass, str_d0)          == 0xd0,   "str_d0");
+static_assert(offsetof(gameclass, str_108)         == 0x108,  "str_108");
+static_assert(offsetof(gameclass, tutorialflag)    == 0x5518, "tutorialflag");
+static_assert(offsetof(gameclass, arcadetimes)     == 0x56b0, "arcadetimes");
+static_assert(offsetof(gameclass, arcademode)      == 0x5740, "arcademode");
 static_assert(offsetof(gameclass, levelnames)      == 0x5458, "levelnames");
 static_assert(offsetof(gameclass, graphicsmode)    == 0x54fc, "graphicsmode");
 static_assert(offsetof(gameclass, camdepth)        == 0x5500, "camdepth");
-static_assert(offsetof(gameclass, arcademode_flag) == 0x5518, "arcademode_flag");
 static_assert(offsetof(gameclass, credits)         == 0x5550, "credits");
 static_assert(offsetof(gameclass, projsx)          == 0x5588, "projsx");
 static_assert(offsetof(gameclass, arcadenames)     == 0x55c0, "arcadenames");

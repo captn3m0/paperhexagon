@@ -1,155 +1,141 @@
 // Score persistence: long ofxXmlSettings getValue/setValue sequences,
-// recovered as (tag, field) pairs by tools/xmlgen.py.
-
-#define XML_(self) (*reinterpret_cast<ofxXmlSettings *>((self) + 0x98f0))
+// recovered as (tag, field) pairs by tools/xmlgen.py. xml98f0 = game/arcade
+// scores, xml9978 = settings, xml9a00 = arcade leaderboards.
 
 void gameclass::loadgamescores() {
-    char *self = reinterpret_cast<char *>(this);
-    *reinterpret_cast<int *>(self + 0x28a0) = XML_(self).getValue("VARIABLES:besttime0", 0);
-    *reinterpret_cast<int *>(self + 0x28a4) = XML_(self).getValue("VARIABLES:besttime1", 0);
-    *reinterpret_cast<int *>(self + 0x28a8) = XML_(self).getValue("VARIABLES:besttime2", 0);
-    *reinterpret_cast<int *>(self + 0x28ac) = XML_(self).getValue("VARIABLES:besttime3", 0);
-    *reinterpret_cast<int *>(self + 0x28b0) = XML_(self).getValue("VARIABLES:besttime4", 0);
-    *reinterpret_cast<int *>(self + 0x28b4) = XML_(self).getValue("VARIABLES:besttime5", 0);
-    *reinterpret_cast<int *>(self + 0x53c8) = XML_(self).getValue("VARIABLES:unlockedhyper0", 0);
-    *reinterpret_cast<int *>(self + 0x53cc) = XML_(self).getValue("VARIABLES:unlockedhyper1", 0);
-    *reinterpret_cast<int *>(self + 0x53d0) = XML_(self).getValue("VARIABLES:unlockedhyper2", 0);
-    *reinterpret_cast<int *>(self + 0x53e0) = XML_(self).getValue("VARIABLES:finishedhyper0", 0);
-    *reinterpret_cast<int *>(self + 0x53e4) = XML_(self).getValue("VARIABLES:finishedhyper1", 0);
-    *reinterpret_cast<int *>(self + 0x53e8) = XML_(self).getValue("VARIABLES:finishedhyper2", 0);
-    *reinterpret_cast<int *>(self + 0x5518) = XML_(self).getValue("VARIABLES:tutorialflag", 0);
+    besttimes[0] = xml98f0.getValue("VARIABLES:besttime0", 0);
+    besttimes[1] = xml98f0.getValue("VARIABLES:besttime1", 0);
+    besttimes[2] = xml98f0.getValue("VARIABLES:besttime2", 0);
+    besttimes[3] = xml98f0.getValue("VARIABLES:besttime3", 0);
+    besttimes[4] = xml98f0.getValue("VARIABLES:besttime4", 0);
+    besttimes[5] = xml98f0.getValue("VARIABLES:besttime5", 0);
+    compl_a[0] = xml98f0.getValue("VARIABLES:unlockedhyper0", 0);
+    compl_a[1] = xml98f0.getValue("VARIABLES:unlockedhyper1", 0);
+    compl_a[2] = xml98f0.getValue("VARIABLES:unlockedhyper2", 0);
+    compl_b[0] = xml98f0.getValue("VARIABLES:finishedhyper0", 0);
+    compl_b[1] = xml98f0.getValue("VARIABLES:finishedhyper1", 0);
+    compl_b[2] = xml98f0.getValue("VARIABLES:finishedhyper2", 0);
+    tutorialflag = xml98f0.getValue("VARIABLES:tutorialflag", 0);
 }
 
 // Wipe the current record. In normal mode just save the cleared scores; in
 // arcade mode also rebuild the six leaderboards to their default entries and
 // snapshot the (now-zero) best times into the arcade record.
 void gameclass::clearscore() {
-    char *self = reinterpret_cast<char *>(this);
     for (int i = 0; i < 6; i++)
-        *reinterpret_cast<int *>(self + 0x28a0 + i * 4) = 0;   // besttimes
-    *reinterpret_cast<int *>(self + 0x28b8) = 0;               // current_time
-    *reinterpret_cast<int *>(self + 0x28d4) = 0;               // cur_stage_num
-    *reinterpret_cast<int *>(self + 0x53c8) = 0;
-    *reinterpret_cast<int *>(self + 0x53cc) = 0;
-    *reinterpret_cast<int *>(self + 0x53d0) = 0;
-    *reinterpret_cast<int *>(self + 0x53e0) = 0;
-    *reinterpret_cast<int *>(self + 0x53e4) = 0;
-    *reinterpret_cast<int *>(self + 0x53e8) = 0;
+        besttimes[i] = 0;
+    current_time = 0;
+    cur_stage_num = 0;
+    compl_a[0] = 0;
+    compl_a[1] = 0;
+    compl_a[2] = 0;
+    compl_b[0] = 0;
+    compl_b[1] = 0;
+    compl_b[2] = 0;
 
-    if (self[0x5740] == 0) {                                   // normal mode
+    if (arcademode == 0) {                                     // normal mode
         savescore();
         savearcadescores();
         return;
     }
-    self[0x5740] = 0;                                          // arcade mode
+    arcademode = 0;                                            // arcade mode
     savescore();
-    self[0x5740] = 1;
+    arcademode = 1;
 
     static const char *const names[5] = {"HEXAGON", "PENTAGON", "SQUARE", "TRIANGLE", "LINE"};
     static const int times[5] = {3600, 2700, 1800, 1200, 600};
     for (int k = 0; k < 6; k++)
         for (int j = 0; j < 5; j++) {
-            *reinterpret_cast<std::string *>(self + (long)(k * 5 + j) * 8 + 0x55c0) = names[j];
-            *reinterpret_cast<int *>(self + (long)k * 0x14 + 0x56b0 + j * 4) = times[j];
+            arcadenames[k * 5 + j] = names[j];
+            arcadetimes[k][j] = times[j];
         }
 
-    *reinterpret_cast<int *>(self + 0x53c8) = 1;
-    *reinterpret_cast<int *>(self + 0x53cc) = 1;
-    *reinterpret_cast<int *>(self + 0x53d0) = 1;
-    *reinterpret_cast<int *>(self + 0x53e0) = 1;
-    *reinterpret_cast<int *>(self + 0x53e4) = 1;
-    *reinterpret_cast<int *>(self + 0x53e8) = 1;
+    compl_a[0] = 1;
+    compl_a[1] = 1;
+    compl_a[2] = 1;
+    compl_b[0] = 1;
+    compl_b[1] = 1;
+    compl_b[2] = 1;
     for (int i = 0; i < 6; i++) {
-        *reinterpret_cast<int *>(self + 0x5728 + i * 4) = *reinterpret_cast<int *>(self + 0x28a0 + i * 4);
-        *reinterpret_cast<int *>(self + 0x28a0 + i * 4) = 0;
+        arcade_besttimes[i] = besttimes[i];
+        besttimes[i] = 0;
     }
-    *reinterpret_cast<int *>(self + 0x5518) = 1;
+    tutorialflag = 1;
     savearcadescores();
 }
 
-// Load the six arcade leaderboards from the arcade XML (0x9a00), defaulting each
-// entry to the built-in stage name / threshold time, plus the six best times.
+// Load the six arcade leaderboards from the arcade XML, defaulting each entry to
+// the built-in stage name / threshold time, plus the six best times.
 void gameclass::loadarcadescores() {
-    char *self = reinterpret_cast<char *>(this);
-    ofxXmlSettings &xml = *reinterpret_cast<ofxXmlSettings *>(self + 0x9a00);
     static const char *const dname[5] = {"HEXAGON", "PENTAGON", "SQUARE", "TRIANGLE", "LINE"};
     static const int dtime[5] = {3600, 2700, 1800, 1200, 600};
     for (int k = 0; k < 6; k++) {
         for (int j = 0; j < 5; j++) {
             int i = k * 5 + j;
-            *reinterpret_cast<std::string *>(self + (long)i * 8 + 0x55c0) =
-                xml.getValue("S:n" + ofToString(i), std::string(dname[j]));
+            arcadenames[i] = xml9a00.getValue("S:n" + ofToString(i), std::string(dname[j]));
         }
         for (int j = 0; j < 5; j++) {
             int i = k * 5 + j;
-            *reinterpret_cast<int *>(self + (long)k * 0x14 + 0x56b0 + j * 4) =
-                xml.getValue("S:s" + ofToString(i), dtime[j]);
+            arcadetimes[k][j] = xml9a00.getValue("S:s" + ofToString(i), dtime[j]);
         }
     }
     for (int i = 0; i < 6; i++)
-        *reinterpret_cast<int *>(self + 0x5728 + i * 4) = xml.getValue("S:b" + ofToString(i), 0);
+        arcade_besttimes[i] = xml9a00.getValue("S:b" + ofToString(i), 0);
 }
 
-// Persist the six arcade leaderboards to the arcade XML (0x9a00): each of the 30
-// entries as a name ("S:n<i>") + score ("S:s<i>"), plus the six arcade best
-// times ("S:b<i>"), then write the file.
+// Persist the six arcade leaderboards to the arcade XML: each of the 30 entries
+// as a name ("S:n<i>") + score ("S:s<i>"), plus the six arcade best times
+// ("S:b<i>"), then write the file.
 void gameclass::savearcadescores() {
-    char *self = reinterpret_cast<char *>(this);
-    ofxXmlSettings &xml = *reinterpret_cast<ofxXmlSettings *>(self + 0x9a00);
     for (int k = 0; k < 6; k++) {
         for (int j = 0; j < 5; j++) {
             int i = k * 5 + j;
-            xml.setValue("S:n" + ofToString(i),
-                         *reinterpret_cast<std::string *>(self + (long)i * 8 + 0x55c0));
+            xml9a00.setValue("S:n" + ofToString(i), arcadenames[i]);
         }
         for (int j = 0; j < 5; j++) {
             int i = k * 5 + j;
-            xml.setValue("S:s" + ofToString(i),
-                         *reinterpret_cast<int *>(self + (long)k * 0x14 + 0x56b0 + j * 4));
+            xml9a00.setValue("S:s" + ofToString(i), arcadetimes[k][j]);
         }
     }
     for (int i = 0; i < 6; i++)
-        xml.setValue("S:b" + ofToString(i), *reinterpret_cast<int *>(self + 0x5728 + i * 4));
+        xml9a00.setValue("S:b" + ofToString(i), arcade_besttimes[i]);
     writearcadescores();
 }
 
 void gameclass::savesettings() {
-    char *self = reinterpret_cast<char *>(this);
-    ofxXmlSettings &xml = *reinterpret_cast<ofxXmlSettings *>(self + 0x9978);
-    xml.setValue("SETTINGS:fullscreen",   self[0x14] != 0 ? 1 : 0);
-    xml.setValue("SETTINGS:soundenabled", *reinterpret_cast<int *>(self + 0xc));
-    xml.setValue("SETTINGS:vsync",        *reinterpret_cast<int *>(self + 0xc1a4));
-    xml.setValue("SETTINGS:vcrash",       *reinterpret_cast<int *>(self + 0xc1a8));
-    xml.setValue("SETTINGS:arcademode",   self[0x5740] != 0 ? 1 : 0);
-    xml.setValue("SETTINGS:username",  *reinterpret_cast<std::string *>(self + 0x98b0));
-    xml.setValue("SETTINGS:usejoypad",    self[0x98] != 0 ? 1 : 0);
-    xml.setValue("SETTINGS:profile",      *reinterpret_cast<int *>(self + 0x94));
-    xml.setValue("SETTINGS:left",    *reinterpret_cast<std::string *>(self + 0x50));
-    xml.setValue("SETTINGS:right",   *reinterpret_cast<std::string *>(self + 0x58));
-    xml.setValue("SETTINGS:confirm", *reinterpret_cast<std::string *>(self + 0x60));
-    xml.setValue("SETTINGS:back",    *reinterpret_cast<std::string *>(self + 0x68));
-    xml.setValue("SETTINGS:scores",  *reinterpret_cast<std::string *>(self + 0x70));
-    xml.setValue("SETTINGS:up",      *reinterpret_cast<std::string *>(self + 0x40));
-    xml.setValue("SETTINGS:down",    *reinterpret_cast<std::string *>(self + 0x48));
+    xml9978.setValue("SETTINGS:fullscreen",   fullscreen != 0 ? 1 : 0);
+    xml9978.setValue("SETTINGS:soundenabled", soundenabled);
+    xml9978.setValue("SETTINGS:vsync",        field_c1a4);
+    xml9978.setValue("SETTINGS:vcrash",       field_c1a8);
+    xml9978.setValue("SETTINGS:arcademode",   arcademode != 0 ? 1 : 0);
+    xml9978.setValue("SETTINGS:username",     sc.username);
+    xml9978.setValue("SETTINGS:usejoypad",    usejoypad != 0 ? 1 : 0);
+    xml9978.setValue("SETTINGS:profile",      profile);
+    xml9978.setValue("SETTINGS:left",    controlnames[2]);
+    xml9978.setValue("SETTINGS:right",   controlnames[3]);
+    xml9978.setValue("SETTINGS:confirm", controlnames[4]);
+    xml9978.setValue("SETTINGS:back",    controlnames[5]);
+    xml9978.setValue("SETTINGS:scores",  controlnames[6]);
+    xml9978.setValue("SETTINGS:up",      controlnames[0]);
+    xml9978.setValue("SETTINGS:down",    controlnames[1]);
     writesettings();
 }
 
 void gameclass::savescore() {
-    char *self = reinterpret_cast<char *>(this);
-    if (self[0x5740] == 0) {          // normal mode: persist the game scores
-    XML_(self).setValue("VARIABLES:besttime0", *reinterpret_cast<int *>(self + 0x28a0));
-    XML_(self).setValue("VARIABLES:besttime1", *reinterpret_cast<int *>(self + 0x28a4));
-    XML_(self).setValue("VARIABLES:besttime2", *reinterpret_cast<int *>(self + 0x28a8));
-    XML_(self).setValue("VARIABLES:besttime3", *reinterpret_cast<int *>(self + 0x28ac));
-    XML_(self).setValue("VARIABLES:besttime4", *reinterpret_cast<int *>(self + 0x28b0));
-    XML_(self).setValue("VARIABLES:besttime5", *reinterpret_cast<int *>(self + 0x28b4));
-    XML_(self).setValue("VARIABLES:unlockedhyper0", *reinterpret_cast<int *>(self + 0x53c8));
-    XML_(self).setValue("VARIABLES:unlockedhyper1", *reinterpret_cast<int *>(self + 0x53cc));
-    XML_(self).setValue("VARIABLES:unlockedhyper2", *reinterpret_cast<int *>(self + 0x53d0));
-    XML_(self).setValue("VARIABLES:finishedhyper0", *reinterpret_cast<int *>(self + 0x53e0));
-    XML_(self).setValue("VARIABLES:finishedhyper1", *reinterpret_cast<int *>(self + 0x53e4));
-    XML_(self).setValue("VARIABLES:finishedhyper2", *reinterpret_cast<int *>(self + 0x53e8));
-    XML_(self).setValue("VARIABLES:tutorialflag", *reinterpret_cast<int *>(self + 0x5518));
+    if (arcademode == 0) {            // normal mode: persist the game scores
+        xml98f0.setValue("VARIABLES:besttime0", besttimes[0]);
+        xml98f0.setValue("VARIABLES:besttime1", besttimes[1]);
+        xml98f0.setValue("VARIABLES:besttime2", besttimes[2]);
+        xml98f0.setValue("VARIABLES:besttime3", besttimes[3]);
+        xml98f0.setValue("VARIABLES:besttime4", besttimes[4]);
+        xml98f0.setValue("VARIABLES:besttime5", besttimes[5]);
+        xml98f0.setValue("VARIABLES:unlockedhyper0", compl_a[0]);
+        xml98f0.setValue("VARIABLES:unlockedhyper1", compl_a[1]);
+        xml98f0.setValue("VARIABLES:unlockedhyper2", compl_a[2]);
+        xml98f0.setValue("VARIABLES:finishedhyper0", compl_b[0]);
+        xml98f0.setValue("VARIABLES:finishedhyper1", compl_b[1]);
+        xml98f0.setValue("VARIABLES:finishedhyper2", compl_b[2]);
+        xml98f0.setValue("VARIABLES:tutorialflag", tutorialflag);
         writegamescores();
         return;
     }
