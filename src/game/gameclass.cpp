@@ -19164,7 +19164,7 @@ LAB_0043965a:
                 *(int *)(param_1 + 0x33c);
         ((graphicsclass *)(param_1))->print(iVar3,*(int *)(param_1 + 0x204) + *(int *)(param_1 + 0x244), frac,0xd7,0xd7,0xd7,0);
       }
-      goto LAB_0043aab9;
+      return;
     }
     if (*(int *)(self + 0x53bc) != -2) {
       return;
@@ -19513,7 +19513,6 @@ LAB_00439a18:
         iVar7 = 0xe1 - *(int *)(param_2 + 0x30);
         iVar3 = 0;
         ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x110),(*(std::string *)(self + 0x5460)),iVar7,iVar7,iVar7,1 );
-LAB_0043b63a:
       }
       else if (*(int *)(self + 0xc1b4) == 0) {
         iVar3 = *(int *)(self + 0xc1b8);
@@ -19528,18 +19527,17 @@ LAB_0043b63a:
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x110) + 0x23,std::string("OPTIONS"),iVar3,iVar3, iVar3,1);
           }
           else {
-            if (iVar3 != 2) goto LAB_0043b5a2;
-            iVar3 = 0xe1 - *(int *)(param_2 + 0x30);
-            ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x110) + 0x23,std::string("CREDITS"),iVar3,iVar3, iVar3,1);
+            if (iVar3 == 2) {
+              iVar3 = 0xe1 - *(int *)(param_2 + 0x30);
+              ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x110) + 0x23,std::string("CREDITS"),iVar3,iVar3, iVar3,1);
+            }
           }
         }
-LAB_0043b5a2:
         iVar3 = ((graphicsclass *)(param_1))->len(std::string("PRESS SPACE TO SELECT"),1);
         *(int *)(self + 0x114) = iVar3 / 2 + 0x14;
         iVar3 = 0;
         ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x6c)) +
                    *(int *)(self + 0x5400) * 0xf,std::string("PRESS SPACE TO SELECT"),0xff,0xff,0xff,1);
-        goto LAB_0043b63a;
       }
       iVar3 = *(int *)param_1 + -10;
       ((graphicsclass *)(param_1))->rprint(iVar3,*(int *)(param_1 + 0x134),(*(std::string *)(self + 0x5490)),0xff,0xff,0xff);
@@ -20510,16 +20508,16 @@ LAB_0043b5a2:
             uVar4 = *(int *)(self + 0x114);
             iVar3 = 0;
             ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
-            goto LAB_0043bee2;
           }
           if (iVar3 == 1) {
             uVar4 = *(int *)(self + 0x114);
             ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
           }
           else {
-            if (iVar3 != 2) goto LAB_00439406;
-            uVar4 = *(int *)(self + 0x114);
-            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
+            if (iVar3 == 2) {
+              uVar4 = *(int *)(self + 0x114);
+              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
+            }
           }
         }
         else if (iVar3 == 0) {
@@ -20534,11 +20532,12 @@ LAB_0043b5a2:
             ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4, 1);
           }
           else {
-            if (iVar3 != 2) goto LAB_00439406;
-            uVar4 = *(int *)(self + 0x114);
-            local_7c = *(int *)(self + 0x53c8) + *(int *)(self + 0x53cc) + *(int *)(self + 0x53d0) +
-                       *(int *)(self + 0x53e0) + *(int *)(self + 0x53e4) + *(int *)(self + 0x53e8);
-            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4, 1);
+            if (iVar3 == 2) {
+              uVar4 = *(int *)(self + 0x114);
+              local_7c = *(int *)(self + 0x53c8) + *(int *)(self + 0x53cc) + *(int *)(self + 0x53d0) +
+                         *(int *)(self + 0x53e0) + *(int *)(self + 0x53e4) + *(int *)(self + 0x53e8);
+              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4, 1);
+            }
           }
         }
       }
@@ -20549,9 +20548,7 @@ LAB_0043b5a2:
              *(int *)(param_1 + 0x84);
         iVar3 = 0;
         ((graphicsclass *)(param_1))->bigprint(0,*(int *)(self + 0x118),std::string("GAME COMPLETE"),uVar4,uVar4,uVar4,1,2) ;
-LAB_0043bee2:
       }
-LAB_00439406:
       if (*(int *)(self + 0x5520) < 0x3c) {
         return;
       }
@@ -20566,7 +20563,6 @@ LAB_00439406:
       }
     }
   }
-LAB_0043aab9:
   // PORT: the original's manual COW-string refcount decrement + _Rep::_M_destroy
   // of the last temporary is handled automatically by C++ RAII here.
   return;
