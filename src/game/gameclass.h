@@ -108,7 +108,13 @@ public:
     double geom_y[300];                   // 0x3288  transformed vertex Y buffer
     double geom_z[300];                   // 0x3be8  transformed vertex Z buffer
     int    lastflags[300];                // 0x4548  per-vertex "last" flag (setpoint)
-    char _pc1[0x5370 - 0x49f8];           // 0x49f8
+    union {                               // 0x49f8
+        char _pc1[0x5370 - 0x49f8];        // raw view (still used elsewhere via byte offsets)
+        struct {
+            int screenx[300];              // 0x49f8  transformscene: per-point screen-space x
+            int screeny[300];              // 0x4ea8  transformscene: per-point screen-space y
+        };
+    };
     double field_5370;                    // 0x5370
     double field_5378;                    // 0x5378
     double field_5380;                    // 0x5380
