@@ -348,7 +348,7 @@ void getUserDir(char *buf);
 // g++ acts on — it deletes/merges the x/y stores (setpoint lost both,
 // translatepoint folded all three writes into z), which renders the 3D scene
 // empty. Explicit offset arithmetic off `this` sidesteps the array bound.
-#define PTS8(k) (*(double *)((char *)this + 0x8 + (long)(k) * 8))
+#define PTS8(k) (*(double *)((char *)(&this->pts8[0]) + (long)(k) * 8))
 
 void gameclass::switchtoarcademode() {
     compl_a[0] = 1;
@@ -16653,8 +16653,8 @@ void gameclass::drawlevel(graphicsclass &g, int x, int y, int kind, int angle, i
     int &saved_a1 = field_124;
     int &saved_a2 = field_12c;
     int &saved_a3 = field_130;
-    int &graphics_scale = (*(int *)((char*)&g + 0x2168));
-    int &graphics_inner = (*(int *)((char*)&g + 0x124));
+    int &graphics_scale = (*(int *)(&g._pad0b[28]));
+    int &graphics_inner = g.gfield_124;
 
     kind += 1;
     if (kind == 1) {
@@ -16741,7 +16741,7 @@ void gameclass::drawguipoly(graphicsclass &g, int p1, int p2, int p3, int p4,
 
 // forward a line (given endpoints + graphicsclass line-width @0x94) to drawgui3dquad.
 void gameclass::drawline(graphicsclass &g, int p1, int p2, int p3, int p4, int p5) {
-    int w = (*(int *)((char*)&g + 0x94));
+    int w = (g.gfield_94);
     drawgui3dquad(g, p1 - 1, p2 - w, p1 - 1, w + p4, p3 + 1, w + p4, p3 + 1, p4 - w, p5);
 }
 
@@ -16787,7 +16787,7 @@ void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
     double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (a window-size-derived UI metric
     // set in initgfx to 0x50/0x32/100), NOT start_b[0] (0x28d8, the palette).
-    int gbase = (*(int *)((char*)&g + 0x70));
+    int gbase = (g.gfield_70);
     const double dx3 = 0.3;
     const double dx1 = 0.1;
     const double dyq = 0.25;
@@ -16853,7 +16853,7 @@ void gameclass::drawrightbutton(graphicsclass &g, int x, int y, bool pressed) {
     double skew_scale = field_5530;
     // Button geometry base: graphicsclass+0x70 (window-size UI metric), not
     // start_b[0] (0x28d8, the palette). See drawleftbutton.
-    int gbase = (*(int *)((char*)&g + 0x70));
+    int gbase = (g.gfield_70);
     const double dx1 = 0.1;
     const double dx3 = 0.3;
     const double dyq = 0.25;
@@ -17225,7 +17225,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 9;
-        if ((*(int *)((char*)&g + 0x29f4)) != 9) {
+        if ((*(int *)(&g._pad3[0])) != 9) {
             g.setpal(9, false);
         }
 
@@ -17279,7 +17279,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         stage_transition_state = 1;
         field_2890 = 7;
-        if ((*(int *)((char*)&g + 0x29f4)) != 6) {
+        if ((*(int *)(&g._pad3[0])) != 6) {
             g.setpal(6, false);
         }
 
@@ -17592,7 +17592,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
 
 void gameclass::checkhighscore() {
     int stage_base = (curstage + (hyperflag ? 3 : 0)) * 5;
-    int *highscores = ((int *)((char*)this + 0x56b0));
+    int *highscores = (&this->arcadetimes[0][0]);
     std::string *highscore_names =
         (&arcadenames[0]);
     std::string &pending_name =

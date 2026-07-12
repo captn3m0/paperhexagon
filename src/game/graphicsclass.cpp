@@ -2108,15 +2108,14 @@ LAB_0044edf0:
   gc->field_114 = gc->start_val_a / (0x168 / numSides);
   vertIdx = gc->enemy_count;
   if (0 < vertIdx) {
-    wallPtr = param_1 + 0x154;
     numSides = 0;  // reused here as the wall-array loop counter
     do {
-      curAngle = *(int *)wallPtr;  // reused here as this wall's raw distance value
-      if ((curAngle < gc->visual_override_value) && (wallPtr[0xc] != (char)0x0)) {
+      curAngle = gc->enemies[numSides].distance;  // this wall's raw distance value
+      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != (char)0x0)) {
         parityFlag = gc->field_ec;  // reused here as curAngle for this wall
         sideCount = gc->start_divisor;
         gc->field_124 = parityFlag;
-        wallSide = *(int *)(wallPtr + -4);
+        wallSide = gc->enemies[numSides].field0;
         *(int *)(&gfx->_pad0c[0]) = wallSide;
         if (wallSide < sideCount) {
           if (-1 < wallSide) {
@@ -2204,7 +2203,6 @@ LAB_0044edf0:
         }
       }
       numSides = numSides + 1;
-      wallPtr = wallPtr + 0x14;
     } while (numSides < vertIdx);
   }
   gc->field_5424 = 0;
@@ -2465,7 +2463,7 @@ void graphicsclass::updatetimer(int value) {
     int width  = gfield_0;
     int margin = gfield_b8;
     float origin = (float)((width - margin - len(timerstr, 2)) - 4);
-    *(float *)((char *)this + 0x14838) = origin;        // scratch @hud[2].x
+    this->hud[2].x = origin;        // scratch @hud[2].x
 
     n = timer_ndigits;
     for (int i = 0; i < n; i++) {
@@ -2537,11 +2535,11 @@ graphicsclass::graphicsclass() {
     }
     timer_val = -1;                                                // 0x2148
     this->changepal_flag = 0;
-    (*(int *)((char*)this + 0x29f4)) = 0;
+    (*(int *)(&this->_pad3[0])) = 0;
     this->changepal_val = 0;
     ((char*)this)[0x29fc] = 0;
     this->fully_detached = 0;
-    (*(long *)((char*)this + 0x2a10)) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
+    (*(long *)(&this->_pad4b[7])) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
     batch = new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1);
     hudint0 = -1;
     hudint1 = -1;
