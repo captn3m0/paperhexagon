@@ -32,15 +32,15 @@ gameclass::gameclass() {
     gameclass *gc = (gameclass *)self;
 
     // --- scalar field defaults --------------------------------------------
-    *(unsigned long *)(self + 0x5550) = 0;
-    *(unsigned long *)(self + 0x5558) = 0;
-    *(unsigned long *)(self + 0x5560) = 0;
-    *(unsigned long *)(self + 0x98c0) = 0;
-    *(unsigned long *)(self + 0x98c8) = 0;
-    *(unsigned long *)(self + 0x98d0) = 0;
-    *(unsigned long *)(self + 0x98d8) = 0;
-    *(unsigned long *)(self + 0x98e0) = 0;
-    *(unsigned long *)(self + 0x98e8) = 0;
+    *(unsigned long *)(&gc->credits) = 0;
+    *(unsigned long *)((char *)(&gc->credits) + 8) = 0;
+    *(unsigned long *)((char *)(&gc->credits) + 16) = 0;
+    *(unsigned long *)(&gc->sintable) = 0;
+    *(unsigned long *)((char *)(&gc->sintable) + 8) = 0;
+    *(unsigned long *)((char *)(&gc->sintable) + 16) = 0;
+    *(unsigned long *)(&gc->costable) = 0;
+    *(unsigned long *)((char *)(&gc->costable) + 8) = 0;
+    *(unsigned long *)((char *)(&gc->costable) + 16) = 0;
     gc->field_c1a8 = 1;
     *(int *)(&gc->_p_c1ac[0]) = 0;
     *(int *)(&gc->_p0[0]) = 0xdac;   // default max wall-render distance
@@ -19644,11 +19644,11 @@ LAB_00439a18:
               iVar3 = *(int *)(param_1 + 8) - gfx->gfield_168;
               gfx->rprint(iVar3,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
+                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
               iVar3 = *(int *)(param_1 + 8) + gfx->gfield_168;
               gfx->print(iVar3,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x58 + idx * 8)),0xff,0xff,0xff,0);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x58 + idx * 8)),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 0xb);
             gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/2"),0xa4,0xa4,0xa4,1);
@@ -19686,10 +19686,10 @@ LAB_00439a18:
             do {
               gfx->rprint((*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
+                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
               gfx->print(*(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 6);
             gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19703,10 +19703,10 @@ LAB_00439a18:
             do {
               gfx->rprint((*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + idx * 8)),0xff,0xff,0xff);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x60 + idx * 8)),0xff,0xff,0xff);
               gfx->print(*(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 5);
             gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
@@ -19747,10 +19747,10 @@ LAB_00439a18:
             do {
               gfx->rprint((*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
+                         (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
               gfx->print(*(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e,
                          gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 6);
             gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19764,10 +19764,10 @@ LAB_00439a18:
             do {
               gfx->rprint((*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + idx * 8)),0xff,0xff,0xff);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x60 + idx * 8)),0xff,0xff,0xff);
               gfx->print(*(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e, (int)idx * gfx->gfield_174 +
                          gfx->gfield_174 / 2 + gfx->gfield_16c,
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+                         (*(std::string *)(*(long *)(&gc->credits) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
               idx = idx + 1;
             } while (idx != 5);
             gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4 ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
@@ -19784,11 +19784,11 @@ LAB_00439a18:
             iVar3 = (*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e;
             gfx->rprint(iVar3,
                        gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                       (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
+                       (*(std::string *)(*(long *)(&gc->credits) + idx * 8)),0xff,0xff,0xff);
             iVar3 = *(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e;
             gfx->print(iVar3,
                        gfx->gfield_174 * (int)idx + gfx->gfield_16c,
-                       (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+                       (*(std::string *)(*(long *)(&gc->credits) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
             idx = idx + 1;
           } while (idx != 6);
           gfx->print(0, (*(int *)(param_1 + 4) - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
@@ -19804,12 +19804,12 @@ LAB_00439a18:
             iVar7 = (*(int *)(param_1 + 8) - gfx->gfield_168) + -0x1e;
             gfx->rprint(iVar7,
                        gfx->gfield_174 * iVar3 +
-                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(self + 0x5550) + idx)),
+                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(&gc->credits) + idx)),
                        0xff,0xff,0xff);
             iVar7 = *(int *)(param_1 + 8) + gfx->gfield_168 + -0x1e;
             gfx->print(iVar7,
                        gfx->gfield_174 * iVar3 +
-                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(self + 0x5550) + 0x28 + idx)),
+                       gfx->gfield_174 / 2 + gfx->gfield_16c,(*(std::string *)(*(long *)(&gc->credits) + 0x28 + idx)),
                        0xff,0xff,0xff,0);
             iVar3 = iVar3 + 1;
             idx = idx + 8;
@@ -20120,9 +20120,9 @@ LAB_00439a18:
           gfx->print(0,iVar3 + *(int *)(param_1 + 0x8b4),std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
           iVar7 = 0;
           gfx->print(0,iVar3 + *(int *)(param_1 + 0x918),std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),0xff,0xff,0xff,1 );
-          iVar7 = *(int *)(self + 0x95e8);
+          iVar7 = *(int *)((char *)(&gc->sc) + 16008);
           if (iVar7 == 0) {
-            if (*(int *)(self + 0x95ec) == 0) {
+            if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
               iVar7 = help->glow + 0x80;
               gfx->print(0,iVar3 + *(int *)(param_1 + 0x5bc),std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
             }
@@ -20132,7 +20132,7 @@ LAB_00439a18:
               iVar7 = help->glow + 0x80;
               gfx->print(0,iVar3 + *(int *)(param_1 + 0x5f8),std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
             }
-            iVar7 = *(int *)(self + 0x95e8);
+            iVar7 = *(int *)((char *)(&gc->sc) + 16008);
           }
           if (iVar7 == 1) {
             iVar7 = help->glow;
@@ -20144,10 +20144,10 @@ LAB_00439a18:
           uVar16 = *(unsigned int *)(&gc->_p_c1ac[12]);
           uVar15 = uVar16;
           do {
-            if ((uVar15 < 500) && ((int)uVar15 < *(int *)(self + 0x95e8))) {
+            if ((uVar15 < 500) && ((int)uVar15 < *(int *)((char *)(&gc->sc) + 16008))) {
               // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
               // name string @ +8, score int @ +0x10
-              uVar16 = *(unsigned int *)(self + 0x95f0);
+              uVar16 = *(unsigned int *)((char *)(&gc->sc) + 16016);
               if (uVar16 == uVar15) {
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(param_1 + 0x1444);
@@ -20188,7 +20188,7 @@ LAB_00439a18:
                      0xff,0xff,0xff,1 );
           iVar7 = 0;
           gfx->print(0,iVar3 + *(int *)(param_1 + 0x8b4),std::string("PRESS UP AND DOWN TO SCROLL"),0xff,0xff,0xff,1 );
-          if (*(int *)(self + 0x95ec) == 0) {
+          if (*(int *)((char *)(&gc->sc) + 16012) == 0) {
             iVar7 = help->glow + 0x80;
             gfx->print(0,iVar3 + *(int *)(param_1 + 0x5bc),std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
           }
@@ -20198,10 +20198,10 @@ LAB_00439a18:
             uVar16 = 0;
           }
           do {
-            if ((uVar16 < 500) && ((int)uVar16 < *(int *)(self + 0x95ec))) {
+            if ((uVar16 < 500) && ((int)uVar16 < *(int *)((char *)(&gc->sc) + 16012))) {
               // row entry (base 0x76a, same layout as menu 6): rank @ +0x14,
               // name @ +8, score @ +0x10
-              uVar15 = *(unsigned int *)(self + 0x95f4);
+              uVar15 = *(unsigned int *)((char *)(&gc->sc) + 16020);
               if (uVar15 == uVar16) {
                 iVar9 = help->glow;
                 rowy = *(int *)(&gc->_pg1[4]) * -0x32 + *(int *)(param_1 + 0x1444);
