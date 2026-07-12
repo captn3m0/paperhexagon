@@ -2020,8 +2020,8 @@ void superhex::generickeypoll() {
     // Consolidated input flags (0x3d..0x44): up, down, left, right, confirm,
     // (unused here), clear/esc, tab -- each ORs together its arrow/WASD/alt
     // key bindings, keyed off the raw keystate array built by keyPressed().
-    for (int off = 0x3d; off <= 0x44; off++)
-        *((char*)this + off) = 0;
+    for (int i = 0; i < 8; i++)   // _gc.assigned[] is at superhex+0x3d
+        _gc.assigned[i] = 0;
 
     if ((*(_tail + 0x168)) || (*(_tail + 0x45)) || (*(_tail + 0x65)))  // LEFT/A/a
         _gc.assigned[2] = 1;
