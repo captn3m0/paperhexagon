@@ -146,7 +146,7 @@ void graphicsclass::flashlight() {
 // base into the vertex coordinate array vdata[]@0x2a28 (x, y). colour indexes the
 // per-side light tables. When the gameclass 3D flag (g+0x14) is set, project.
 void graphicsclass::draw3dtriangle(gameclass &g, int i1, int i2, int i3, int colour) {
-    if (*(reinterpret_cast<char *>(&g) + 0x14) != 0) {  // project through sx/sy + ox/oy
+    if (g.fullscreen != 0) {  // project through sx/sy + ox/oy (gameclass flag @0x14)
         batch->setColor(light_r[colour], light_g[colour], light_b[colour], 0xff);
         int j = vindex[i1];
         tri[0].set((float)((double)vdata[j] * sx + ox),
@@ -267,8 +267,7 @@ void graphicsclass::setgbendpal(int r0, int g0, int b0, int r1, int g1, int b1,
 // Draw the 3D playfield: the background rings (shape depends on stage geometry),
 // then each visible wall/obstacle quad, the player cursor, and the centre hexagon.
 void graphicsclass::draw3dscene(gameclass &gc) {
-    char *g = reinterpret_cast<char *>(&gc);
-    int state = *reinterpret_cast<int *>(g + 0xfc);
+    int state = gc.start_divisor;
 
     if (state == 4) {
         draw3dquad(gc, 1, 2, 8, 7, 1);
@@ -277,7 +276,7 @@ void graphicsclass::draw3dscene(gameclass &gc) {
         draw3dquad(gc, 0x13, 0x14, 0xe, 0xd, 2);
         draw3dquad(gc, 0x14, 0x15, 0xf, 0xe, 2);
         draw3dquad(gc, 0x15, 0x12, 0xc, 0xf, 2);
-        state = *reinterpret_cast<int *>(g + 0xfc);
+        state = gc.start_divisor;
     } else if (state == 5) {
         draw3dquad(gc, 1, 2, 8, 7, 1);
         draw3dquad(gc, 3, 4, 10, 9, 1);
@@ -287,7 +286,7 @@ void graphicsclass::draw3dscene(gameclass &gc) {
         draw3dquad(gc, 0x14, 0x15, 0xf, 0xe, 2);
         draw3dquad(gc, 0x15, 0x16, 0x10, 0xf, 2);
         draw3dquad(gc, 0x16, 0x12, 0xc, 0x10, 2);
-        state = *reinterpret_cast<int *>(g + 0xfc);
+        state = gc.start_divisor;
     } else if (state == 6) {
         draw3dquad(gc, 1, 2, 8, 7, 1);
         draw3dquad(gc, 3, 4, 10, 9, 1);
@@ -298,44 +297,43 @@ void graphicsclass::draw3dscene(gameclass &gc) {
         draw3dquad(gc, 0x15, 0x16, 0x10, 0xf, 2);
         draw3dquad(gc, 0x16, 0x17, 0x11, 0x10, 2);
         draw3dquad(gc, 0x17, 0x12, 0xc, 0x11, 2);
-        state = *reinterpret_cast<int *>(g + 0xfc);
+        state = gc.start_divisor;
     }
 
-    int wave_base = *reinterpret_cast<int *>(g + 0x5418);
-    *reinterpret_cast<int *>(g + 0x542c) = *reinterpret_cast<int *>(g + 0x541c) + wave_base;
-    *reinterpret_cast<int *>(g + 0x114) =
-        *reinterpret_cast<int *>(g + 0x2884) / (0x168 / state);
+    int wave_base = gc.field_5418;
+    gc.field_542c = gc.field_541c + wave_base;
+    gc.field_114 = gc.start_val_a / (0x168 / state);
 
-    int enemy_count = *reinterpret_cast<int *>(g + 0x2860);
+    int enemy_count = gc.enemy_count;
     if (enemy_count > 0) {
         for (int i = 0; i < enemy_count; i++) {
-            char *e = g + 0x150 + i * 0x14;
-            if (*reinterpret_cast<int *>(e + 4) < *reinterpret_cast<int *>(g + 0x538c) &&
-                *reinterpret_cast<int *>(e) < *reinterpret_cast<int *>(g + 0xfc) &&
-                *(e + 0x10) != 0) {
-                int base = *reinterpret_cast<int *>(g + 0x542c) + i * 4;
-                int colour = (*reinterpret_cast<int *>(e) == *reinterpret_cast<int *>(g + 0x114))
+            enemyclass &e = gc.enemies[i];
+            if (e.distance < gc.visual_override_value &&
+                e.field0 < gc.start_divisor &&
+                e.active != 0) {
+                int base = gc.field_542c + i * 4;
+                int colour = (e.field0 == gc.field_114)
                                  ? (i & 1) + 6
                                  : (i & 1) + 2;
                 draw3dquad(gc, base, base + 1, base + 2, base + 3, colour);
             }
         }
-        wave_base = *reinterpret_cast<int *>(g + 0x5418);
+        wave_base = gc.field_5418;
     }
-    *reinterpret_cast<int *>(g + 0x542c) = wave_base;
+    gc.field_542c = wave_base;
 
-    if (*reinterpret_cast<int *>(g + 0xe4) != 0) {
-        int b = *reinterpret_cast<int *>(g + 0x542c);
+    if (gc.start_pulse != 0) {
+        int b = gc.field_542c;
         draw3dquad(gc, b + 6, b + 7, b + 10, b + 9, 7);
-        b = *reinterpret_cast<int *>(g + 0x542c);
+        b = gc.field_542c;
         draw3dquad(gc, b + 7, b + 8, b + 0xb, b + 10, 7);
-        b = *reinterpret_cast<int *>(g + 0x542c);
+        b = gc.field_542c;
         draw3dquad(gc, b + 8, b + 6, b + 9, b + 0xb, 7);
-        wave_base = *reinterpret_cast<int *>(g + 0x542c);
+        wave_base = gc.field_542c;
     }
 
     draw3dtriangle(gc, wave_base, wave_base + 1, wave_base + 2, 5);
-    int b = *reinterpret_cast<int *>(g + 0x542c);
+    int b = gc.field_542c;
     draw3dtriangle(gc, b + 3, b + 4, b + 5, 7);
 }
 

@@ -16,6 +16,7 @@
 #include <vector>
 #include "ofxXmlSettings.h"
 #include "scoreclass.h"
+#include "enemyclass.h"
 
 class musicclass;
 class graphicsclass;
@@ -71,7 +72,7 @@ public:
     int  field_140;                       // 0x140
     char _p_144[0x14c - 0x144];           // 0x144
     int  field_14c;                       // 0x14c
-    char _p_150[0x2860 - 0x150];          // 0x150  (500 enemyclass slots + rest)
+    enemyclass enemies[500];              // 0x150  (stride 0x14 -> 0x2860)
     int  enemy_count;                     // 0x2860
     int  next_level_time;                 // 0x2864
     int  wave_delay;                      // 0x2868
@@ -137,7 +138,12 @@ public:
     char hyperflag;                       // 0x5410
     char _ph[0x5414 - 0x5411];            // 0x5411
     int  field_5414;                      // 0x5414
-    char _ph1[0x5430 - 0x5418];           // 0x5418
+    int  field_5418;                      // 0x5418  wave render bases
+    int  field_541c;                      // 0x541c
+    int  field_5420;                      // 0x5420
+    int  field_5424;                      // 0x5424
+    int  field_5428;                      // 0x5428
+    int  field_542c;                      // 0x542c
     int  levelthresh[6];                  // 0x5430..0x5444 (per-stage time
                                           // thresholds; declared at true size —
                                           // [1]-array dynamic indexing is UB
@@ -304,6 +310,8 @@ static_assert(offsetof(gameclass, str_108)         == 0x108,  "str_108");
 static_assert(offsetof(gameclass, tutorialflag)    == 0x5518, "tutorialflag");
 static_assert(offsetof(gameclass, arcadetimes)     == 0x56b0, "arcadetimes");
 static_assert(offsetof(gameclass, arcademode)      == 0x5740, "arcademode");
+static_assert(offsetof(gameclass, enemies)         == 0x150,  "enemies");
+static_assert(sizeof(enemyclass) == 0x14, "enemyclass size");
 static_assert(offsetof(gameclass, geom_x)          == 0x2928, "geom_x");
 static_assert(offsetof(gameclass, geom_y)          == 0x3288, "geom_y");
 static_assert(offsetof(gameclass, geom_z)          == 0x3be8, "geom_z");

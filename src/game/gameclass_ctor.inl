@@ -216,9 +216,7 @@ gameclass::gameclass() {
     // 500 enemy slots @0x150: the original ctor loops enemyclass() over them
     // (0x4474c0), leaving {0, 0xa0, 0xf, 0, inactive} residue in every slot —
     // observable in the frame-0 enemy-region hash even with enemy_count 0.
-    for (int i = 0; i < 500; i++)
-        new (self + 0x150 + (long)i * 0x14) enemyclass();
-    // The nontrivial back-half members (levelnames/arcadenames/credits/
+    // The 500 enemyclass slots @0x150 and all the nontrivial back-half members (levelnames/arcadenames/credits/
     // field_5750, the embedded scoreclass `sc`, the sin/cos vectors, the three
     // XmlSettings, field_9a88) are real members now — constructed implicitly
     // before this body runs, so there is no placement-new here. `sc`'s own ctor
