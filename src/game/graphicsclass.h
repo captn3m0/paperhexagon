@@ -26,7 +26,12 @@ class graphicsclass {
 public:
     graphicsclass();
     ~graphicsclass();
-    char   _pad0[0x18];
+    int  gfield_0;                        // 0x0
+    int  gfield_4;                        // 0x4
+    int  gfield_8;                        // 0x8
+    int  gfield_c;                        // 0xc
+    int  gfield_10;                       // 0x10
+    int  gfield_14;                       // 0x14
     int    winw;                          // 0x18 (setwindowsize)
     int    winh;                          // 0x1c
     double sx;                            // 0x20 scale
@@ -35,7 +40,27 @@ public:
     double oy;                            // 0x38
     char   transformflag;                 // 0x40 (scale/offset transform active)
     int    fontsizes[5];                  // 0x44 (five HUD font pixel sizes)
-    char   _pad0a[0x2140 - 0x58];
+    char _pad0a0[0x6c - 0x58];            // 0x58
+    int  gfield_6c;   int  gfield_70;   int  gfield_74;   int  gfield_78;   // 0x6c
+    int  gfield_7c;   int  gfield_80;   int  gfield_84;   int  gfield_88;
+    int  gfield_8c;   int  gfield_90;   int  gfield_94;   int  gfield_98;
+    int  gfield_9c;   int  gfield_a0;   int  gfield_a4;   int  gfield_a8;
+    int  gfield_ac;   int  gfield_b0;   int  gfield_b4;   int  gfield_b8;
+    int  gfield_bc;   int  gfield_c0;   int  gfield_c4;   int  gfield_c8;
+    int  gfield_cc;   int  gfield_d0;   int  gfield_d4;   int  gfield_d8;
+    int  gfield_dc;   int  gfield_e0;   int  gfield_e4;   int  gfield_e8;
+    int  gfield_ec;   int  gfield_f0;   int  gfield_f4;   int  gfield_f8;
+    int  gfield_fc;   int  gfield_100;  int  gfield_104;  int  gfield_108;
+    int  gfield_10c;  int  gfield_110;  int  gfield_114;  int  gfield_118;
+    int  gfield_11c;  int  gfield_120;  int  gfield_124;  int  gfield_128;
+    int  gfield_12c;  int  gfield_130;  int  gfield_134;                   // -> 0x138
+    char _pad0a_138[0x140 - 0x138];       // 0x138 (double punned as int; C-cast)
+    int  gfield_140;  int  gfield_144;  int  gfield_148;  int  gfield_14c; // 0x140
+    int  gfield_150;  int  gfield_154;  int  gfield_158;  int  gfield_15c;
+    int  gfield_160;  int  gfield_164;  int  gfield_168;  int  gfield_16c;
+    int  gfield_170;  int  gfield_174;  int  gfield_178;  int  gfield_17c;
+    int  gfield_180;                                                       // -> 0x184
+    char   _pad0a[0x2140 - 0x184];        // 0x184
     std::string timerstr;                 // 0x2140
     int    timer_val;                     // 0x2148 (ctor: -1)
     char   _pad0b[0x2170 - 0x214c];
@@ -154,6 +179,9 @@ public:
 };
 
 // layout proof (gnu++98-safe compile-time asserts)
+typedef char _gfx_chk_g6c[(__builtin_offsetof(graphicsclass, gfield_6c) == 0x6c) ? 1 : -1];
+typedef char _gfx_chk_g180[(__builtin_offsetof(graphicsclass, gfield_180) == 0x180) ? 1 : -1];
+typedef char _gfx_chk_g14[(__builtin_offsetof(graphicsclass, gfield_14) == 0x14) ? 1 : -1];
 typedef char _gfx_chk_timer[(__builtin_offsetof(graphicsclass, timerstr) == 0x2140) ? 1 : -1];
 typedef char _gfx_chk_font[(__builtin_offsetof(graphicsclass, font1) == 0x22d8) ? 1 : -1];
 typedef char _gfx_chk_texts[(__builtin_offsetof(graphicsclass, texts) == 0x12460) ? 1 : -1];
