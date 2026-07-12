@@ -1395,7 +1395,6 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
   long sinTable;            // helpclass sin lookup table pointer
   double markerScale;       // small radial scale for the cursor/pointer marker
   int numSides;             // side count of the polygon tunnel (gameclass+0xfc)
-  char *wallPtr;            // cursor into the wall/obstacle array
   int curAngle;             // current rotation angle (gameclass+0xec)
   int stepsLeft;            // countdown counter for the angle-chase loop
   int vertIdx;              // next output vertex slot index
@@ -1624,7 +1623,7 @@ LAB_0044d9bc:
                         gc->geom_y[6],0.0,8);
     vertIdx = gc->field_5418;
     depth = gc->geom_x[8];
-    ySample = *(double *)(param_1 + 13000);
+    ySample = gc->geom_y[8];
   }
   gc->setpoint(vertIdx + 3,depth,ySample,0.0,8);
   vertIdx = gc->field_5418 + 4;
@@ -1725,15 +1724,14 @@ LAB_0044d9cb:
        gc->start_val_a / (0x168 / gc->start_divisor);
   vertIdx = gc->enemy_count;
   if (0 < vertIdx) {
-    wallPtr = param_1 + 0x154;
-    numSides = 0;  // reused here as the wall-array loop counter
+    numSides = 0;  // reused here as the wall-array loop counter (and enemies[] index)
     do {
-      curAngle = *(int *)wallPtr;  // reused here as this wall's raw distance value
-      if ((curAngle < gc->visual_override_value) && (wallPtr[0xc] != (char)0x0)) {
+      curAngle = gc->enemies[numSides].distance;  // reused here as this wall's raw distance value
+      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != (char)0x0)) {
         wallAngle = gc->field_ec;
         parityFlag = gc->start_divisor;  // reused here as side count for the wallSide compare below
         gc->field_124 = wallAngle;
-        wallSide = *(int *)(wallPtr + -4);
+        wallSide = gc->enemies[numSides].field0;
         *(int *)(&gfx->_pad0c[0]) = wallSide;
         if (wallSide < parityFlag) {
           if (-1 < wallSide) {
@@ -1768,24 +1766,24 @@ LAB_0044d9cb:
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_120 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)wallPtr / 5 +
+            depth = (double)(gc->enemies[numSides].distance / 5 +
                              gc->start_camera + gc->field_28bc);
             gc->setpoint(vertIdx + 1 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)(wallPtr + 4) / 5 +
+            depth = (double)(gc->enemies[numSides].width / 5 +
                              gc->start_camera + gc->field_28bc +
-                             *(int *)wallPtr / 5);
+                             gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 2 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)(wallPtr + 4) / 5 +
+            depth = (double)(gc->enemies[numSides].width / 5 +
                              gc->start_camera + gc->field_28bc +
-                             *(int *)wallPtr / 5);
+                             gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 3 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
                                 * depth,depth * *(double *)
@@ -1801,24 +1799,24 @@ LAB_0044d9cb:
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_120 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)wallPtr / 5 +
+            depth = (double)(gc->enemies[numSides].distance / 5 +
                              gc->start_camera + gc->field_28bc);
             gc->setpoint(vertIdx + 1 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)(wallPtr + 4) / 5 +
+            depth = (double)(gc->enemies[numSides].width / 5 +
                              gc->start_camera + gc->field_28bc +
-                             *(int *)wallPtr / 5);
+                             gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 2 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
-            depth = (double)(*(int *)(wallPtr + 4) / 5 +
+            depth = (double)(gc->enemies[numSides].width / 5 +
                              gc->start_camera + gc->field_28bc +
-                             *(int *)wallPtr / 5);
+                             gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 3 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
                                 * depth,depth * *(double *)
@@ -1834,7 +1832,6 @@ LAB_0044d9cb:
         }
       }
       numSides = numSides + 1;
-      wallPtr = wallPtr + 0x14;
     } while (numSides < vertIdx);
   }
   gc->field_5424 = 0;
