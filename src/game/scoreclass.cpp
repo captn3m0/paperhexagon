@@ -64,14 +64,14 @@ void scoreclass::reportScore(int score, int difficulty) {
     form_action = "http://www.scoreoid.com/api/createScore";
     // SCOPE-CUT: the form region @0x3f40 is modelled as separate members but is
     // physically the ofxHttpForm; the http client @_httpslot is unconstructed.
-    reinterpret_cast<ofxHttpUtils *>(_httpslot)->addForm(
-        *reinterpret_cast<ofxHttpForm *>(&form_action));
+    static_cast<ofxHttpUtils *>(static_cast<void *>(_httpslot))->addForm(
+        *static_cast<ofxHttpForm *>(static_cast<void *>(&form_action)));
 }
 
 // Register the response listener and start the async HTTP client thread.
 void scoreclass::init() {
     ofLogNotice("scoreid") << "init";
-    ofxHttpUtils *http = reinterpret_cast<ofxHttpUtils *>(_httpslot);   // SCOPE-CUT slot
+    ofxHttpUtils *http = static_cast<ofxHttpUtils *>(static_cast<void *>(_httpslot));   // SCOPE-CUT slot
     ofAddListener(http->newResponseEvent, this, &scoreclass::newResponse);
     http->start();
 }
@@ -93,8 +93,8 @@ void scoreclass::getleaderboard(int difficulty) {
     form_names.push_back("limit");      form_values.push_back("100");
     form_names.push_back("difficulty"); form_values.push_back(ofToString(difficulty));
     form_action = "http://www.scoreoid.com/api/getBestScores";
-    reinterpret_cast<ofxHttpUtils *>(_httpslot)->addForm(          // SCOPE-CUT slot
-        *reinterpret_cast<ofxHttpForm *>(&form_action));
+    static_cast<ofxHttpUtils *>(static_cast<void *>(_httpslot))->addForm(          // SCOPE-CUT slot
+        *static_cast<ofxHttpForm *>(static_cast<void *>(&form_action)));
 }
 
 // Parse a getBestScores XML reply into the downloaded leaderboard (boardB:
