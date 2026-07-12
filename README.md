@@ -71,7 +71,7 @@ generator is the **only** scripting in the pipeline. Re-run it *only when the
 set of source files changes* — adding or removing a `.cpp`/`.c`. Editing a
 source or a header does **not** need it: every compile edge carries a proper
 `gcc -MMD` depfile (`deps = gcc`), so Ninja recompiles precisely the objects
-affected by a header/`.inl` edit and nothing more.
+affected by a header edit and nothing more.
 
 ```sh
 ./gen_ninja.sh           # -> build.ninja (74 compile edges), only if the file SET changed
@@ -112,7 +112,7 @@ clean/
 ├── gen_ninja.sh              regenerates build.ninja (run only if source SET changes)
 ├── build_poco.sh            one-time: builds Poco Foundation+Net from vendor/poco
 ├── src/
-│   ├── game/                 the 9 decompiled game classes (.cpp) + .inl + .h
+│   ├── game/                 the 9 decompiled game classes (.cpp + .h)
 │   └── port/                 main(), getUserDir(), freeimage_stubs.c (the mock)
 ├── vendor/
 │   ├── of_core/              openFrameworks 0.7.1 core + headers it needs
@@ -189,14 +189,13 @@ follows (this is a deliberate design — see the notes for why):
 
 ## About the code
 
-- **Translation units are `.cpp`; `.inl` files are textual includes.** Each
-  game class is one `.cpp` that `#include`s several `.inl` fragments (e.g.
-  `gameclass.cpp` pulls in `gameclass_ctor.inl`, `gameclass_generatewave.inl`,
-  `gameclass_drawgui_text_port.inl`, …). The `.inl` files are **not** standalone
-  translation units — they are pieces of their parent class compiled in a
-  specific order and context. **Do not rename `.inl` to `.cpp`**: they would
-  then be compiled independently and fail (out-of-context, duplicate symbols).
-  This is why only the 9 `.cpp` files appear as compile edges.
+- **One `.cpp` per game class.** Each class is a single translation unit; the
+  decomp-era `.inl` fragments have been merged back into their parent `.cpp` in
+  place (they were textual includes compiled in a specific order/context inside
+  the one TU, never standalone). This makes `gameclass.cpp` large — it holds the
+  ~557 KB generated `generatewave` wave-pattern table — but it must stay in
+  gameclass's TU (a separate `.cpp` would be a separate TU and fail on
+  out-of-context / duplicate symbols). Only the 9 `.cpp` files are compile edges.
 
 - **The game classes access members by raw offset** (`*(int*)(self + 0xNNN)`)
   because the reconstruction recovered the binary's struct *layout*, not its

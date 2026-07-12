@@ -118,7 +118,7 @@ mkdir -p obj dist .ninja
   printf 'cflags = -O1 -g -w %s\n\n' "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any
-  # header/.inl edit.
+  # header edit.
   printf 'rule cxx\n  command = g++ -MMD -MF $out.d $cxxflags -c $in -o $out\n'
   printf '  description = CXX $in\n  depfile = $out.d\n  deps = gcc\n\n'
   printf 'rule cc\n  command = gcc -MMD -MF $out.d $cflags -c $in -o $out\n'
