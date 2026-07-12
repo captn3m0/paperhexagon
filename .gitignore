@@ -14,3 +14,4 @@
 # earmarked for submodule conversion (see README "Dependencies"). Not tracked
 # here to avoid a dangling gitlink; it stays on disk for the local build.
 /vendor/freeimage/
+/vendor/freeimage
