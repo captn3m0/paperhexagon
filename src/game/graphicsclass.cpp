@@ -2096,7 +2096,7 @@ LAB_0044ede2:
                         gc->geom_y[6],0.0,8);
     vertIdx = gc->field_5418;
     depth = gc->geom_x[8];
-    ySample = *(double *)(param_1 + 13000);
+    ySample = gc->geom_y[8];
   }
   gc->setpoint(vertIdx + 3,depth,ySample,0.0,8);
   numSides = gc->start_divisor;
@@ -2772,8 +2772,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   } while (i != 1000);
   if (mode == 0) {
     gfx->gfield_0 = 0x300;
-    *(int *)(self + 4) = 0x1e0;
-    *(int *)(self + 8) = 0x180;
+    gfx->gfield_4 = 0x1e0;
+    gfx->gfield_8 = 0x180;
     gfx->gfield_c = 0xf0;
     gfx->gfield_10 = 0x300;
     gfx->gfield_14 = 0x1e0;
@@ -2805,7 +2805,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_bc = 0x12;
     gfx->gfield_c0 = 0x23;
     gfx->gfield_c4 = 0x15f;
-    *(int *)(self + 200) = 0x176;
+    gfx->gfield_c8 = 0x176;
     gfx->gfield_cc = 0x48;
     gfx->gfield_d0 = 0xb4;
     gfx->gfield_d4 = 0x10e;
@@ -2830,7 +2830,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_120 = 0;
     gfx->gfield_124 = 5;
     gfx->gfield_128 = 2;
-    *(int *)(self + 300) = 2;
+    gfx->gfield_12c = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
     *(int *)(&gfx->_pad0a_138[0]) = 0x46;
@@ -2855,8 +2855,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   }
   else if (mode == 1) {
     gfx->gfield_0 = 0x1e0;
-    *(int *)(self + 4) = 0x140;
-    *(int *)(self + 8) = 0xf0;
+    gfx->gfield_4 = 0x140;
+    gfx->gfield_8 = 0xf0;
     gfx->gfield_c = 0xa0;
     gfx->gfield_10 = 0x1e0;
     gfx->gfield_14 = 0x140;
@@ -2888,7 +2888,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_bc = 10;
     gfx->gfield_c0 = 0x16;
     gfx->gfield_c4 = 0xf9;
-    *(int *)(self + 200) = 0x108;
+    gfx->gfield_c8 = 0x108;
     gfx->gfield_cc = 0x30;
     gfx->gfield_d0 = 0x70;
     gfx->gfield_d4 = 0xa9;
@@ -2913,7 +2913,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_120 = 0x17;
     gfx->gfield_124 = 3;
     gfx->gfield_128 = 2;
-    *(int *)(self + 300) = 2;
+    gfx->gfield_12c = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
     *(int *)(&gfx->_pad0a_138[0]) = 0x46;
@@ -2938,8 +2938,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   }
   else if (mode == 2) {
     gfx->gfield_0 = 0x3c0;
-    *(int *)(self + 4) = 0x280;
-    *(int *)(self + 8) = 0x1e0;
+    gfx->gfield_4 = 0x280;
+    gfx->gfield_8 = 0x1e0;
     gfx->gfield_c = 0x140;
     gfx->gfield_10 = 0x3c0;
     gfx->gfield_14 = 0x280;
@@ -2971,7 +2971,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_bc = 0x14;
     gfx->gfield_c0 = 0x2c;
     gfx->gfield_c4 = 0x1b7;
-    *(int *)(self + 200) = 0x1d4;
+    gfx->gfield_c8 = 0x1d4;
     gfx->gfield_cc = 0x60;
     gfx->gfield_d0 = 0xe1;
     gfx->gfield_d4 = 0x152;
@@ -2996,7 +2996,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_120 = 0;
     gfx->gfield_124 = 5;
     gfx->gfield_128 = 2;
-    *(int *)(self + 300) = 2;
+    gfx->gfield_12c = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
     *(int *)(&gfx->_pad0a_138[0]) = 0x46;
@@ -3021,8 +3021,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   }
   else if (mode == 5) {
     gfx->gfield_0 = 0x238;
-    *(int *)(self + 4) = 0x140;
-    *(int *)(self + 8) = 0x11c;
+    gfx->gfield_4 = 0x140;
+    gfx->gfield_8 = 0x11c;
     gfx->gfield_c = 0xa0;
     gfx->gfield_10 = 0x238;
     gfx->gfield_14 = 0x140;
@@ -3054,7 +3054,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_bc = 10;
     gfx->gfield_c0 = 0x16;
     gfx->gfield_c4 = 0xf9;
-    *(int *)(self + 200) = 0x108;
+    gfx->gfield_c8 = 0x108;
     gfx->gfield_cc = 0x30;
     gfx->gfield_d0 = 0x70;
     gfx->gfield_d4 = 0xa9;
@@ -3079,7 +3079,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_120 = 0x17;
     gfx->gfield_124 = 3;
     gfx->gfield_128 = 2;
-    *(int *)(self + 300) = 2;
+    gfx->gfield_12c = 2;
     gfx->gfield_130 = 0x16;
     gfx->gfield_134 = 1;
     *(int *)(&gfx->_pad0a_138[0]) = 0x46;
@@ -3104,8 +3104,8 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   }
   else if (mode == 3) {
     gfx->gfield_0 = 0x400;
-    *(int *)(self + 4) = 0x300;
-    *(int *)(self + 8) = 0x200;
+    gfx->gfield_4 = 0x300;
+    gfx->gfield_8 = 0x200;
     gfx->gfield_c = 0x180;
     gfx->gfield_10 = 0x400;
     gfx->gfield_14 = 0x300;
@@ -3137,7 +3137,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_bc = 0x14;
     gfx->gfield_c0 = 0x2c;
     gfx->gfield_c4 = 0x1b7;
-    *(int *)(self + 200) = 0x1d4;
+    gfx->gfield_c8 = 0x1d4;
     gfx->gfield_cc = 0x60;
     gfx->gfield_d0 = 0x11d;
     gfx->gfield_d4 = 0x18e;
@@ -3162,7 +3162,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_120 = 0;
     gfx->gfield_124 = 5;
     gfx->gfield_128 = 2;
-    *(int *)(self + 300) = 2;
+    gfx->gfield_12c = 2;
     gfx->gfield_130 = 0x2c;
     gfx->gfield_134 = 4;
     *(int *)(&gfx->_pad0a_138[0]) = 100;
@@ -3200,22 +3200,22 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       if (adj < 0) {
         adj = adj + 0x1f;
       }
-      *(int *)(self + 4) = adj >> 5;
+      gfx->gfield_4 = adj >> 5;
       scale = (double)(adj >> 5) / dVar16;
-      *(int *)(self + 8) = (int)((double)devh * half);
+      gfx->gfield_8 = (int)((double)devh * half);
       gfx->gfield_c = (int)((double)devh * half);
       *(double *)(&gfx->_pad4b[23]) = scale;
     }
     else {
       gfx->gfield_0 = devw;
-      *(int *)(self + 4) = devh;
+      gfx->gfield_4 = devh;
       half = DAT_00788130;
       gfx->gfield_10 = devw;
       dVar16 = DAT_00788320;
       gfx->gfield_14 = devh;
       square = false;
       scale = (double)devh / dVar16;
-      *(int *)(self + 8) = (int)((double)devw * half);
+      gfx->gfield_8 = (int)((double)devw * half);
       *(double *)(&gfx->_pad4b[23]) = scale;
       gfx->gfield_c = (int)((double)devh * half);
     }
@@ -3278,7 +3278,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     dVar14 = DAT_00788260 * scale;
     gfx->gfield_c4 = (int)dVar12;
     dVar12 = DAT_00788268 * scale;
-    *(int *)(self + 200) = (int)dVar14;
+    gfx->gfield_c8 = (int)dVar14;
     gfx->gfield_cc = (int)dVar20;
     gfx->gfield_d4 = (int)dVar12;
     dVar14 = DAT_00788278 * scale;
@@ -3317,7 +3317,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     dVar14 = DAT_007882c0 * scale;
     gfx->gfield_114 = (int)dVar12;
     gfx->gfield_128 = (int)(scale + scale);
-    *(int *)(self + 300) = (int)(scale + scale);
+    gfx->gfield_12c = (int)(scale + scale);
     dVar12 = DAT_007882c8 * scale;
     dVar15 = DAT_007882d0 * scale;
     gfx->gfield_130 = (int)dVar14;
@@ -3370,7 +3370,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       i = i + 1;
     } while (i != 1000);
     if (square) {
-      *(int *)(self + 4) = devh;
+      gfx->gfield_4 = devh;
       dVar16 = (double)devh / dVar16;
       dVar11 = dVar11 * dVar16;
       gfx->gfield_74 = (int)((double)gfx->gfield_74 + dVar11);
