@@ -18904,32 +18904,61 @@ void gameclass::drawgui_shapes(graphicsclass &param_1, helpclass &param_2) {
 static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2)
 
 {
-  int uVar1;
-  int uVar2;
+  // NOTE: this function is one giant reused-scratch-register decompile. A
+  // handful of locals below have one consistent role throughout and were
+  // renamed; iVar3/iVar5/iVar6/iVar7/iVar8/iVar9/uVar15/uVar16/dVar21/
+  // local_98/local_7c are each reused for several *unrelated* things
+  // (x/y positions, string lengths, stage/row indices, fade values...) in
+  // different branches, so they're left under their Ghidra names rather
+  // than given a name that would be wrong in some of their uses.
+  int color2;
+  int color3;
   int iVar3;
-  int uVar4;
+  // color1/color2/color3: scratch ints that hold an r/g/b (or greyscale)
+  // channel byte just before a print()/bigprint() call; which of the three
+  // maps to r/g/b varies per call site. color1 is also reused twice, very
+  // briefly, to hold a text width (see the two call sites below flagged
+  // "reused as a width here").
+  int color1;
   int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
-  int iVar10;
-  long *plVar11;
-  char cVar14;
+  // rowy: computed y-coordinate for a leaderboard/rank row, fed straight
+  // into the following print()/rprint() call.
+  int rowy;
+  // unused_cowptr/unused_strbuf_*: dead stack temps left over from the
+  // decompiled std::string COW refcount juggling. They're written but
+  // never read back (RAII handles the real string lifetime in the port);
+  // kept as inert no-ops rather than deleted since this pass is rename-only.
+  long *unused_cowptr;
+  // keych: 'A'..'Z' iterator for the on-screen keyboard picker (two
+  // identical loops render the same picker row twice).
+  char keych;
   unsigned int uVar15;
   unsigned int uVar16;
-  unsigned long uVar18;
-  long lVar19;
-  char *pgVar20;
+  // blinklevel: 0xff or 200 depending on the blink/pulse phase bit, used as
+  // the r=g channel (b=0) for the flashing "WARNING" text.
+  unsigned long blinklevel;
+  // idx: generic loop index / byte offset. Dominant role is the credits
+  // list loop counter (0..N over the self+0x5550 vector); reused once,
+  // briefly, for an unrelated texture-frame byte offset (flagged below).
+  long idx;
+  // keyxptr: walks the array of on-screen-keyboard key x-positions
+  // (self+param_1 + 0x121c, stride 0x68) while keych advances 'A'->'Z'.
+  char *keyxptr;
   double dVar21;
-  double dVar22;
+  // drawy: y draw-position for the countdown/record texture, paired with
+  // the (unrenamed, similarly tangled) dVar21 x-position.
+  double drawy;
   int local_98;
   int local_7c;
-  long local_78 [2];
-  long local_68 [2];
-  long local_58 [2];
-  long local_48 [3];
-  
+  long unused_strbuf_a [2];
+  long unused_strbuf_b [2];
+  long unused_strbuf_c [2];
+  long unused_strbuf_src [3];
+
   if ((*(int *)(self + 0xe4) < 2) || (*(int *)(self + 0xf0) < 300)) {
     if (-1 < *(int *)(self + 0x53bc)) {
       if (self[0x550d] != (char)0x0) {
@@ -18979,8 +19008,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                 iVar3 = *(int *)(self + 0x110);
               }
             }
-            uVar4 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar3 * 8 + 0x143a0)),1);
-            *(int *)(self + 0x118) = uVar4;
+            // color1 reused as a text width here, not a color.
+            color1 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)iVar3 * 8 + 0x143a0)),1);
+            *(int *)(self + 0x118) = color1;
             ((graphicsclass *)(param_1))->updatetopleft(*(int *)(self + 0x110),*(int *)(self + 0x28d0));
           }
           else if ((*(unsigned int *)(self + 0x28c8) & 8) == 0) {
@@ -19030,7 +19060,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             ((graphicsclass *)(param_1))->updatebigtopleft(*(int *)(self + 0x28d4) + 0x15,*(int *)(param_1 + 0x84) + -1);
           }
         }
-        plVar11 = local_48;
+        unused_cowptr = unused_strbuf_src;
         local_7c = ((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c;
         (*(std::string *)(self + 0x108)) = ofToString(0);
         iVar3 = (int)(long)(*(std::string *)(self + 0x108)).length();
@@ -19048,16 +19078,19 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         ((graphicsclass *)(param_1))->updatetimer(((*(int *)(self + 0x28b8) / 0x3c) * 0x3c) / 0x3c);
         if (self[0x14] != (char)0x0) {
-          dVar22 = (double)*(float *)(param_1 + 0x14824) * *(double *)(param_1 + 0x28) +
+          drawy = (double)*(float *)(param_1 + 0x14824) * *(double *)(param_1 + 0x28) +
                    *(double *)(param_1 + 0x38);
           dVar21 = (double)*(float *)(param_1 + 84000) * *(double *)(param_1 + 0x20) +
                    *(double *)(param_1 + 0x30);
-          lVar19 = (long)(*(int *)(self + 0x28b8) % 0x3c) * 0x50;
-          ((ofTexture *)(param_1 + lVar19 + 0x12dc0))->draw((float)dVar21, (float)dVar22);
+          // idx reused as a texture-frame byte offset here, unrelated to the
+          // credits-loop counter role documented at its declaration.
+          idx = (long)(*(int *)(self + 0x28b8) % 0x3c) * 0x50;
+          ((ofTexture *)(param_1 + idx + 0x12dc0))->draw((float)dVar21, (float)drawy);
           return;
         }
-        lVar19 = (long)(*(int *)(self + 0x28b8) % 0x3c) * 0x50;
-        ((ofTexture *)(param_1 + lVar19 + 0x12dc0))->draw((float)(*(int *)(param_1 + 84000)), (float)(*(int *)(param_1 + 0x14824)));
+        // idx reused as a texture-frame byte offset here too (see above).
+        idx = (long)(*(int *)(self + 0x28b8) % 0x3c) * 0x50;
+        ((ofTexture *)(param_1 + idx + 0x12dc0))->draw((float)(*(int *)(param_1 + 84000)), (float)(*(int *)(param_1 + 0x14824)));
         return;
       }
       ofSetColor(0xff,0xff,0xff);
@@ -19092,8 +19125,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             *(int *)(self + 0x544c) = *(int *)(self + 0x28b8);
           }
         }
-        uVar4 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)*(int *)(self + 0x110) * 8 + 0x143a0)),1);
-        *(int *)(self + 0x118) = uVar4;
+        // color1 reused as a text width here, not a color.
+        color1 = ((graphicsclass *)(param_1))->len((*(std::string *)(param_1 + (long)*(int *)(self + 0x110) * 8 + 0x143a0)),1);
+        *(int *)(self + 0x118) = color1;
         iVar3 = *(int *)(param_1 + 0x238) + *(int *)(self + 0x28d0);
         ((graphicsclass *)(param_1))->print(iVar3,*(int *)(param_1 + 0x204),(*(std::string *)(self + 0x108)),0xff,0xff,0xff, 0);
       }
@@ -19216,7 +19250,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         ((graphicsclass *)(param_1))->print(iVar3,
                    *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x84) +
                    *(int *)(param_1 + 0x224),((gameclass *)(self))->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
-        local_68[0] = local_48[0];
+        unused_strbuf_b[0] = unused_strbuf_src[0];
       }
       else {
         iVar3 = *(int *)(param_1 + 0x8c);
@@ -19269,7 +19303,7 @@ joined_r0x0043da3a:
         ((graphicsclass *)(param_1))->print(iVar3,
                    *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x84) +
                    *(int *)(param_1 + 0x224),((gameclass *)(self))->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
-        local_68[0] = local_48[0];
+        unused_strbuf_b[0] = unused_strbuf_src[0];
         goto joined_r0x0043da3a;
       }
       if (iVar3 == 4) {
@@ -19333,7 +19367,7 @@ joined_r0x0043da3a:
         ((graphicsclass *)(param_1))->print(iVar3,
                    *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x84) +
                    *(int *)(param_1 + 0x224),((gameclass *)(self))->getbestmenu(iVar7, *(helpclass *)(param_2)),0xff,0xff,0xff,0);
-        local_68[0] = local_48[0];
+        unused_strbuf_b[0] = unused_strbuf_src[0];
         goto joined_r0x0043da3a;
       }
       if (iVar3 == 3) {
@@ -19374,12 +19408,12 @@ joined_r0x0043da3a:
       }
       else if (iVar3 == 2) {
         if (*(int *)(self + 0x53cc) != 1) goto LAB_00439a18;
-        uVar4 = *(int *)(param_1 + 0x29e4);
-        uVar1 = *(int *)(param_1 + 0x29bc);
-        uVar2 = *(int *)(param_1 + 0x2994);
+        color1 = *(int *)(param_1 + 0x29e4);
+        color2 = *(int *)(param_1 + 0x29bc);
+        color3 = *(int *)(param_1 + 0x2994);
         ((graphicsclass *)(param_1))->bigprint(*(int *)(param_1 + 0x88),
-                   *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224),std::string("HEXAGONER"),uVar2,
-                   uVar1,uVar4,0,2);
+                   *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224),std::string("HEXAGONER"),color3,
+                   color2,color1,0,2);
         ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 0x8c),
                    *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x224),
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
@@ -19403,21 +19437,21 @@ joined_r0x0043da3a:
                      *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x84)
                      + *(int *)(param_1 + 0x224),((gameclass *)(self))->getbest(*(helpclass *)(param_2)),0xff,0xff,0xff,0);
         }
-        uVar4 = *(int *)(param_1 + 0x29e4);
-        uVar1 = *(int *)(param_1 + 0x29bc);
-        uVar2 = *(int *)(param_1 + 0x2994);
+        color1 = *(int *)(param_1 + 0x29e4);
+        color2 = *(int *)(param_1 + 0x29bc);
+        color3 = *(int *)(param_1 + 0x2994);
         ((graphicsclass *)(param_1))->rprint(*(int *)param_1 - *(int *)(param_1 + 0x224),
-                   *(int *)(param_1 + 0x74) - *(int *)(param_1 + 0x224),std::string("HYPER MODE"),uVar2,
-                   uVar1,uVar4);
+                   *(int *)(param_1 + 0x74) - *(int *)(param_1 + 0x224),std::string("HYPER MODE"),color3,
+                   color2,color1);
       }
       else {
         if ((iVar3 != 1) || (*(int *)(self + 0x53d0) != 1)) {
 LAB_00439a18:
-          uVar4 = *(int *)(param_1 + 0x2994);
-          uVar1 = *(int *)(param_1 + 0x29e4);
-          uVar2 = *(int *)(param_1 + 0x29bc);
+          color1 = *(int *)(param_1 + 0x2994);
+          color2 = *(int *)(param_1 + 0x29e4);
+          color3 = *(int *)(param_1 + 0x29bc);
           iVar3 = 0;
-          ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224), std::string("LOCKED"),uVar4,uVar2,uVar1,1,2);
+          ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224), std::string("LOCKED"),color1,color3,color2,1,2);
           iVar3 = *(int *)(self + 0x53fc);
           if (iVar3 == 3) {
             iVar3 = 0;
@@ -19444,12 +19478,12 @@ LAB_00439a18:
           *(int *)(self + 0x118) = 1;
           return;
         }
-        uVar4 = *(int *)(param_1 + 0x29e4);
-        uVar1 = *(int *)(param_1 + 0x29bc);
-        uVar2 = *(int *)(param_1 + 0x2994);
+        color1 = *(int *)(param_1 + 0x29e4);
+        color2 = *(int *)(param_1 + 0x29bc);
+        color3 = *(int *)(param_1 + 0x2994);
         ((graphicsclass *)(param_1))->bigprint(*(int *)(param_1 + 0x88),
-                   *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224),std::string("HEXAGONEST"),uVar2,
-                   uVar1,uVar4,0,2);
+                   *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x224),std::string("HEXAGONEST"),color3,
+                   color2,color1,0,2);
         ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 0x8c),
                    *(int *)(param_1 + 0x74) + *(int *)(param_1 + 0x80) + *(int *)(param_1 + 0x224),
                    std::string("DIFFICULTY:"),0xa4,0xa4,0xa4,0);
@@ -19476,12 +19510,12 @@ LAB_00439a18:
                      ((gameclass *)(self))->converttotimer(*(int *)(self + 0x5714), *(helpclass *)(param_2)) + ")",
                      0xff,0xff,0xff,0);
         }
-        uVar4 = *(int *)(param_1 + 0x29e4);
-        uVar1 = *(int *)(param_1 + 0x29bc);
-        uVar2 = *(int *)(param_1 + 0x2994);
+        color1 = *(int *)(param_1 + 0x29e4);
+        color2 = *(int *)(param_1 + 0x29bc);
+        color3 = *(int *)(param_1 + 0x2994);
         ((graphicsclass *)(param_1))->rprint(*(int *)param_1 - *(int *)(param_1 + 0x224),
-                   *(int *)(param_1 + 0x74) - *(int *)(param_1 + 0x224),std::string("HYPER MODE"),uVar2,
-                   uVar1,uVar4);
+                   *(int *)(param_1 + 0x74) - *(int *)(param_1 + 0x224),std::string("HYPER MODE"),color3,
+                   color2,color1);
       }
     }
     if (*(int *)(self + 0x118) != 0) {
@@ -19596,18 +19630,18 @@ LAB_00439a18:
               return;
             }
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4, 1);
-            lVar19 = 0;
+            idx = 0;
             do {
               iVar3 = *(int *)(param_1 + 8) - *(int *)(param_1 + 0x168);
               ((graphicsclass *)(param_1))->rprint(iVar3,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + lVar19 * 8)),0xff,0xff,0xff);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
               iVar3 = *(int *)(param_1 + 8) + *(int *)(param_1 + 0x168);
               ((graphicsclass *)(param_1))->print(iVar3,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x58 + lVar19 * 8)),0xff,0xff,0xff,0);
-              lVar19 = lVar19 + 1;
-            } while (lVar19 != 0xb);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x58 + idx * 8)),0xff,0xff,0xff,0);
+              idx = idx + 1;
+            } while (idx != 0xb);
             ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4) ,std::string("PAGE 2/2"),0xa4,0xa4,0xa4,1);
           }
         }
@@ -19639,16 +19673,16 @@ LAB_00439a18:
           }
           else if (iVar3 == 1) {
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4, 1);
-            lVar19 = 0;
+            idx = 0;
             do {
               ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + lVar19 * 8)),0xff,0xff,0xff);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
               ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + lVar19 * 8)),0xff,0xff,0xff,0);
-              lVar19 = lVar19 + 1;
-            } while (lVar19 != 6);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+              idx = idx + 1;
+            } while (idx != 6);
             ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4) ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
           }
           else {
@@ -19656,16 +19690,16 @@ LAB_00439a18:
               return;
             }
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4, 1);
-            lVar19 = 0;
+            idx = 0;
             do {
-              ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e, (int)lVar19 * *(int *)(param_1 + 0x174) +
+              ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e, (int)idx * *(int *)(param_1 + 0x174) +
                          *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + lVar19 * 8)),0xff,0xff,0xff);
-              ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e, (int)lVar19 * *(int *)(param_1 + 0x174) +
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + idx * 8)),0xff,0xff,0xff);
+              ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e, (int)idx * *(int *)(param_1 + 0x174) +
                          *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + lVar19 * 8)),0xff,0xff,0xff,0);
-              lVar19 = lVar19 + 1;
-            } while (lVar19 != 5);
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+              idx = idx + 1;
+            } while (idx != 5);
             ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4) ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
           }
         }
@@ -19700,16 +19734,16 @@ LAB_00439a18:
           }
           else if (iVar3 == 1) {
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4, 1);
-            lVar19 = 0;
+            idx = 0;
             do {
               ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + lVar19 * 8)),0xff,0xff,0xff);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
               ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e,
-                         *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + lVar19 * 8)),0xff,0xff,0xff,0);
-              lVar19 = lVar19 + 1;
-            } while (lVar19 != 6);
+                         *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+              idx = idx + 1;
+            } while (idx != 6);
             ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4) ,std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
           }
           else {
@@ -19717,16 +19751,16 @@ LAB_00439a18:
               return;
             }
             ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4, 1);
-            lVar19 = 0;
+            idx = 0;
             do {
-              ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e, (int)lVar19 * *(int *)(param_1 + 0x174) +
+              ((graphicsclass *)(param_1))->rprint((*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e, (int)idx * *(int *)(param_1 + 0x174) +
                          *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + lVar19 * 8)),0xff,0xff,0xff);
-              ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e, (int)lVar19 * *(int *)(param_1 + 0x174) +
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x60 + idx * 8)),0xff,0xff,0xff);
+              ((graphicsclass *)(param_1))->print(*(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e, (int)idx * *(int *)(param_1 + 0x174) +
                          *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),
-                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + lVar19 * 8)),0xff,0xff,0xff,0);
-              lVar19 = lVar19 + 1;
-            } while (lVar19 != 5);
+                         (*(std::string *)(*(long *)(self + 0x5550) + 0x88 + idx * 8)),0xff,0xff,0xff,0);
+              idx = idx + 1;
+            } while (idx != 5);
             ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4) ,std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
           }
         }
@@ -19736,18 +19770,18 @@ LAB_00439a18:
       if (iVar3 != 0) {
         if (iVar3 == 1) {
           ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4,1) ;
-          lVar19 = 0;
+          idx = 0;
           do {
             iVar3 = (*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e;
             ((graphicsclass *)(param_1))->rprint(iVar3,
-                       *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                       (*(std::string *)(*(long *)(self + 0x5550) + lVar19 * 8)),0xff,0xff,0xff);
+                       *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                       (*(std::string *)(*(long *)(self + 0x5550) + idx * 8)),0xff,0xff,0xff);
             iVar3 = *(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e;
             ((graphicsclass *)(param_1))->print(iVar3,
-                       *(int *)(param_1 + 0x174) * (int)lVar19 + *(int *)(param_1 + 0x16c),
-                       (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + lVar19 * 8)),0xff,0xff,0xff,0);
-            lVar19 = lVar19 + 1;
-          } while (lVar19 != 6);
+                       *(int *)(param_1 + 0x174) * (int)idx + *(int *)(param_1 + 0x16c),
+                       (*(std::string *)(*(long *)(self + 0x5550) + 0x30 + idx * 8)),0xff,0xff,0xff,0);
+            idx = idx + 1;
+          } while (idx != 6);
           ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4), std::string("PAGE 2/3"),0xa4,0xa4,0xa4,1);
         }
         else {
@@ -19755,21 +19789,21 @@ LAB_00439a18:
             return;
           }
           ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0x170),std::string("TESTING AND FEEDBACK BY"),0xc4,0xc4,0xc4,1) ;
-          lVar19 = 0x60;
+          idx = 0x60;
           iVar3 = 0;
           do {
             iVar7 = (*(int *)(param_1 + 8) - *(int *)(param_1 + 0x168)) + -0x1e;
             ((graphicsclass *)(param_1))->rprint(iVar7,
                        *(int *)(param_1 + 0x174) * iVar3 +
-                       *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),(*(std::string *)(*(long *)(self + 0x5550) + lVar19)),
+                       *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),(*(std::string *)(*(long *)(self + 0x5550) + idx)),
                        0xff,0xff,0xff);
             iVar7 = *(int *)(param_1 + 8) + *(int *)(param_1 + 0x168) + -0x1e;
             ((graphicsclass *)(param_1))->print(iVar7,
                        *(int *)(param_1 + 0x174) * iVar3 +
-                       *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),(*(std::string *)(*(long *)(self + 0x5550) + 0x28 + lVar19)),
+                       *(int *)(param_1 + 0x174) / 2 + *(int *)(param_1 + 0x16c),(*(std::string *)(*(long *)(self + 0x5550) + 0x28 + idx)),
                        0xff,0xff,0xff,0);
             iVar3 = iVar3 + 1;
-            lVar19 = lVar19 + 8;
+            idx = idx + 8;
           } while (iVar3 != 5);
           ((graphicsclass *)(param_1))->print(0, (*(int *)(param_1 + 4) - *(int *)(param_1 + 0x7c)) + *(int *)(param_1 + 0xb4), std::string("PAGE 3/3"),0xa4,0xa4,0xa4,1);
         }
@@ -19822,22 +19856,22 @@ LAB_00439a18:
       }
       if ((uVar16 & 0x10) == 0) {
         *(int *)(self + 0x114) = 0xff;
-        uVar18 = 0xff;
+        blinklevel = 0xff;
       }
       else {
         *(int *)(self + 0x114) = 200;
-        uVar18 = 200;
+        blinklevel = 200;
       }
       iVar3 = 0;
-      ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0xd0) - *(int *)(param_1 + 0xd8),std::string("WARNING"), uVar18,uVar18,0,1,3);
-      uVar4 = *(int *)(self + 0x114);
+      ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0xd0) - *(int *)(param_1 + 0xd8),std::string("WARNING"), blinklevel,blinklevel,0,1,3);
+      color1 = *(int *)(self + 0x114);
       iVar3 = 0;
-      ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8),std::string("THIS WILL DELETE YOUR PROGRESS"), uVar4,uVar4,0,1);
-      uVar4 = *(int *)(self + 0x114);
+      ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8),std::string("THIS WILL DELETE YOUR PROGRESS"), color1,color1,0,1);
+      color1 = *(int *)(self + 0x114);
       iVar3 = 0;
       ((graphicsclass *)(param_1))->print(0,
                  *(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8) + *(int *)(param_1 + 0xb4),
-                 std::string("ARE YOU SURE?"),uVar4,uVar4,0,1);
+                 std::string("ARE YOU SURE?"),color1,color1,0,1);
       iVar3 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x54a0)),1);
       *(int *)(self + 0x114) = iVar3 / 2 + 0x14;
       iVar3 = 0;
@@ -20107,11 +20141,11 @@ LAB_00439a18:
               uVar16 = *(unsigned int *)(self + 0x95f0);
               if (uVar16 == uVar15) {
                 iVar9 = *(int *)(param_2 + 0x30);
-                iVar10 = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1444);
-                ((graphicsclass *)(param_1))->rprint(iVar10, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
+                rowy = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1444);
+                ((graphicsclass *)(param_1))->rprint(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
                 iVar9 = *(int *)(param_2 + 0x30);
-                iVar10 = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1480);
-                ((graphicsclass *)(param_1))->print(iVar10, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
+                rowy = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1480);
+                ((graphicsclass *)(param_1))->print(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = *(int *)(param_2 + 0x30);
                 iVar7 = *(int *)(self + 0x5400) * 0x32 + *(int *)(param_1 + 0x1af4);
                 ((graphicsclass *)(param_1))->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),((gameclass *)(self))->converttotimer(*(int *)(self + ((long)(int)uVar16 + 0x576) * 0x10 + 0x10), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
@@ -20161,11 +20195,11 @@ LAB_00439a18:
               uVar15 = *(unsigned int *)(self + 0x95f4);
               if (uVar15 == uVar16) {
                 iVar9 = *(int *)(param_2 + 0x30);
-                iVar10 = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1444);
-                ((graphicsclass *)(param_1))->rprint(iVar10, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
+                rowy = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1444);
+                ((graphicsclass *)(param_1))->rprint(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar16 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),ofToString<int>(*(int *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 0x14)), 0xff - iVar9,0x80,0x80);
                 iVar9 = *(int *)(param_2 + 0x30);
-                iVar10 = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1480);
-                ((graphicsclass *)(param_1))->print(iVar10, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
+                rowy = *(int *)(self + 0x5400) * -0x32 + *(int *)(param_1 + 0x1480);
+                ((graphicsclass *)(param_1))->print(rowy, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),(*(std::string *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 8)), 0xff - iVar9,0x80,0x80,0);
                 iVar9 = *(int *)(param_2 + 0x30);
                 iVar7 = *(int *)(self + 0x5400) * 0x32 + *(int *)(param_1 + 0x1af4);
                 ((graphicsclass *)(param_1))->rprint(iVar7, iVar3 + *(int *)(param_1 + (long)(int)((uVar15 - *(int *)(self + 0xc1b8)) * 0x19 + 0x78) * 4 + 0x1fc),((gameclass *)(self))->converttotimer(*(int *)(self + ((long)(int)uVar15 + 0x76a) * 0x10 + 0x10), *(helpclass *)(param_2)), 0xff - iVar9,0x80,0x80);
@@ -20253,20 +20287,20 @@ LAB_00439a18:
           }
           else {
             ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0x544),(*(std::string *)(self + 0x98b0)),0xff,0xff,0xff, 1,2);
-            uVar4 = *(int *)(param_1 + 0x5b4);
+            color1 = *(int *)(param_1 + 0x5b4);
             iVar3 = *(int *)(param_1 + 0x17c4);
             iVar7 = ((graphicsclass *)(param_1))->len((*(std::string *)(self + 0x98b0)),2);
-            ((graphicsclass *)(param_1))->bigprint(iVar3 + iVar7 / 2,uVar4,std::string("_"),0xff,0xff,0xff,0,2);
+            ((graphicsclass *)(param_1))->bigprint(iVar3 + iVar7 / 2,color1,std::string("_"),0xff,0xff,0xff,0,2);
           }
-          pgVar20 = param_1 + 0x121c;
-          cVar14 = 'A';
+          keyxptr = param_1 + 0x121c;
+          keych = 'A';
           do {
-            std::string letter(1, cVar14);
-            iVar3 = *(int *)pgVar20;
+            std::string letter(1, keych);
+            iVar3 = *(int *)keyxptr;
             ((graphicsclass *)(param_1))->print(iVar3,*(int *)(param_1 + 0x724),letter,0xd7,0xd7, 0xd7,0);
-            cVar14 = cVar14 + '\x01';
-            pgVar20 = pgVar20 + 0x68;
-          } while (cVar14 != '[');
+            keych = keych + '\x01';
+            keyxptr = keyxptr + 0x68;
+          } while (keych != '[');
           iVar3 = *(int *)(param_1 + 0x1cac);
           ((graphicsclass *)(param_1))->print(iVar3,*(int *)(param_1 + 0x724),std::string(" "),0xd7,0xd7, 0xd7,0);  // PORT: space-bar key
           iVar3 = *(int *)(param_1 + (long)(*(int *)param_1 + -0x14) * 4 + 0x119c);
@@ -20385,62 +20419,62 @@ LAB_00439a18:
         do {
           local_98 = *(int *)(self + 0x5748);
           if (local_98 == iVar7) {
-            uVar4 = *(int *)(param_1 + 0x29e0);
+            color1 = *(int *)(param_1 + 0x29e0);
             if (*(int *)(param_2 + 0x34) % 0x20 < 0x11) {
-              uVar1 = *(int *)(param_1 + 0x29b8);
-              uVar2 = *(int *)(param_1 + 0x2990);
+              color2 = *(int *)(param_1 + 0x29b8);
+              color3 = *(int *)(param_1 + 0x2990);
               // disasm 0x43bfd7..0x43c0c9: entered name + two-space pad, right-aligned
               // by len("W") on the skewed column
               iVar8 = *(int *)(param_1 + 0xe0);
-              iVar10 = *(int *)(self + 0x5400);
+              rowy = *(int *)(self + 0x5400);
               dVar21 = *(double *)(self + 0x5530);
               iVar6 = ((graphicsclass *)(param_1))->len(std::string("W"),1);
-              iVar10 = (int)((((double)(local_98 * 0x1b) * dVar21 + (double)(iVar10 * -0x3c + 0xc6)) - (double)iVar6) - DAT_007880b8);
-              ((graphicsclass *)(param_1))->rprint(iVar10,local_98 * 0x1b + iVar8,(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)) + "  ",uVar2,uVar1,uVar4 );
+              rowy = (int)((((double)(local_98 * 0x1b) * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)iVar6) - DAT_007880b8);
+              ((graphicsclass *)(param_1))->rprint(rowy,local_98 * 0x1b + iVar8,(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)) + "  ",color3,color2,color1 );
             }
             else {
-              uVar1 = *(int *)(param_1 + 0x2990);
-              uVar2 = *(int *)(param_1 + 0x29b8);
+              color2 = *(int *)(param_1 + 0x2990);
+              color3 = *(int *)(param_1 + 0x29b8);
               iVar8 = *(int *)(param_1 + 0xe0);
               iVar6 = local_98 * 0x1b;
-              iVar10 = *(int *)(self + 0x5400);
+              rowy = *(int *)(self + 0x5400);
               dVar21 = *(double *)(self + 0x5530);
               iVar5 = ((graphicsclass *)(param_1))->len(std::string("W"),1);
-              iVar10 = (int)((((double)iVar6 * dVar21 + (double)(iVar10 * -0x3c + 0xc6)) - (double)iVar5) - DAT_007880b8);
-              ((graphicsclass *)(param_1))->rprint(iVar10,iVar8 + iVar6,(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)) + "  ",uVar1,uVar2,uVar4);
-              uVar4 = *(int *)(param_1 + 0x29b8);
-              uVar1 = *(int *)(param_1 + 0x2990);
-              uVar2 = *(int *)(param_1 + 0x29e0);
-              iVar10 = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0xc6) + (double)iVar6 * *(double *)(self + 0x5530));
-              ((graphicsclass *)(param_1))->rprint(iVar10,iVar6 + *(int *)(param_1 + 0xe0),std::string("_"),uVar1, uVar4,uVar2);
+              rowy = (int)((((double)iVar6 * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)iVar5) - DAT_007880b8);
+              ((graphicsclass *)(param_1))->rprint(rowy,iVar8 + iVar6,(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)) + "  ",color2,color3,color1);
+              color1 = *(int *)(param_1 + 0x29b8);
+              color2 = *(int *)(param_1 + 0x2990);
+              color3 = *(int *)(param_1 + 0x29e0);
+              rowy = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0xc6) + (double)iVar6 * *(double *)(self + 0x5530));
+              ((graphicsclass *)(param_1))->rprint(rowy,iVar6 + *(int *)(param_1 + 0xe0),std::string("_"),color2, color1,color3);
             }
             local_98 = local_98 * 0x1b;
-            uVar4 = *(int *)(param_1 + 0x29b8);
-            uVar1 = *(int *)(param_1 + 0x2990);
-            uVar2 = *(int *)(param_1 + 0x29e0);
-            iVar10 = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0x148) + (double)local_98 * *(double *)(self + 0x5530));
-            ((graphicsclass *)(param_1))->rprint(iVar10,local_98 + *(int *)(param_1 + 0xe0),((gameclass *)(self))->converttotimer(*(int *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 4 + 0x56b0), *(helpclass *)(param_2)),uVar1, uVar4,uVar2);
+            color1 = *(int *)(param_1 + 0x29b8);
+            color2 = *(int *)(param_1 + 0x2990);
+            color3 = *(int *)(param_1 + 0x29e0);
+            rowy = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0x148) + (double)local_98 * *(double *)(self + 0x5530));
+            ((graphicsclass *)(param_1))->rprint(rowy,local_98 + *(int *)(param_1 + 0xe0),((gameclass *)(self))->converttotimer(*(int *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 4 + 0x56b0), *(helpclass *)(param_2)),color2, color1,color3);
           }
           else {
             // disasm 0x43c290..0x43c39c: name @ 0x55c0[idx] (white), time from
             // score array @ 0x56b0[idx] (gray)
-            iVar10 = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0xc6) + (double)iVar9 * *(double *)(self + 0x5530));
-            ((graphicsclass *)(param_1))->rprint(iVar10,iVar9 + *(int *)(param_1 + 0xe0),(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)),0xff,0xff, 0xff);
-            iVar10 = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0x148) + (double)iVar9 * *(double *)(self + 0x5530));
-            ((graphicsclass *)(param_1))->rprint(iVar10,iVar9 + *(int *)(param_1 + 0xe0),((gameclass *)(self))->converttotimer(*(int *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 4 + 0x56b0), *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
+            rowy = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0xc6) + (double)iVar9 * *(double *)(self + 0x5530));
+            ((graphicsclass *)(param_1))->rprint(rowy,iVar9 + *(int *)(param_1 + 0xe0),(*(std::string *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 8 + 0x55c0)),0xff,0xff, 0xff);
+            rowy = (int)((double)(*(int *)(self + 0x5400) * -0x3c + 0x148) + (double)iVar9 * *(double *)(self + 0x5530));
+            ((graphicsclass *)(param_1))->rprint(rowy,iVar9 + *(int *)(param_1 + 0xe0),((gameclass *)(self))->converttotimer(*(int *)(self + (long)(iVar7 + *(int *)(self + 0x574c)) * 4 + 0x56b0), *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
           }
           iVar7 = iVar7 + 1;
           iVar9 = iVar9 + 0x1b;
         } while (iVar7 != 5);
         if (-1 < *(int *)(self + 0x5748)) {
           iVar3 = 0x20;
-          cVar14 = 'A';
+          keych = 'A';
           do {
             // disasm 0x43c508..0x43c580: A..Z picker row at y=0x14a, 26px apart
-            ((graphicsclass *)(param_1))->print(iVar3,0x14a,ofToString<char>(cVar14),0xd7,0xd7,0xd7,0);
-            cVar14 = cVar14 + '\x01';
+            ((graphicsclass *)(param_1))->print(iVar3,0x14a,ofToString<char>(keych),0xd7,0xd7,0xd7,0);
+            keych = keych + '\x01';
             iVar3 = iVar3 + 0x1a;
-          } while (cVar14 != '[');
+          } while (keych != '[');
           iVar3 = 0x2c4;
           ((graphicsclass *)(param_1))->print(0x2c4,0x14a,std::string("_"),0xd7,0xd7,0xd7,0);
           iVar3 = *(int *)param_1 + -0x14;
@@ -20499,67 +20533,67 @@ LAB_00439a18:
       }
       if ((uVar16 & 0x10) == 0) {
         *(int *)(self + 0x114) = 0xff;
-        uVar4 = 0xff;
+        color1 = 0xff;
       }
       else {
         *(int *)(self + 0x114) = 200;
-        uVar4 = 200;
+        color1 = 200;
       }
       iVar3 = 0;
-      ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0xd0),std::string("CONGRATULATIONS"),uVar4,uVar4,uVar4,1,2) ;
+      ((graphicsclass *)(param_1))->bigprint(0,*(int *)(param_1 + 0xd0),std::string("CONGRATULATIONS"),color1,color1,color1,1,2) ;
       if (*(int *)(self + 0x551c) == 1) {
-        uVar4 = *(int *)(self + 0x114);
+        color1 = *(int *)(self + 0x114);
         iVar3 = 0;
-        ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8),std::string("LEVEL COMPLETE"), uVar4,uVar4,uVar4,1);
+        ((graphicsclass *)(param_1))->print(0,*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8),std::string("LEVEL COMPLETE"), color1,color1,color1,1);
         *(int *)(self + 0x118) =
              ((*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8) + *(int *)(param_1 + 0xb4)) -
              *(int *)(param_1 + 0x17c)) - *(int *)(param_1 + 0x20c);
         iVar3 = *(int *)(self + 0x53bc);
         if (self[0x5410] == (char)0x0) {
           if (iVar3 == 0) {
-            uVar4 = *(int *)(self + 0x114);
+            color1 = *(int *)(self + 0x114);
             iVar3 = 0;
-            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
+            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
           }
           if (iVar3 == 1) {
-            uVar4 = *(int *)(self + 0x114);
-            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
+            color1 = *(int *)(self + 0x114);
+            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
           }
           else {
             if (iVar3 == 2) {
-              uVar4 = *(int *)(self + 0x114);
-              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),uVar4,uVar4,uVar4, 1);
+              color1 = *(int *)(self + 0x114);
+              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
             }
           }
         }
         else if (iVar3 == 0) {
-          uVar4 = *(int *)(self + 0x114);
+          color1 = *(int *)(self + 0x114);
           local_7c = *(int *)(self + 0x53c8) + *(int *)(self + 0x53cc) + *(int *)(self + 0x53d0) +
                      *(int *)(self + 0x53e0) + *(int *)(self + 0x53e4) + *(int *)(self + 0x53e8);
-          ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4,1) ;
+          ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1,1) ;
           if (iVar3 == 1) {
-            uVar4 = *(int *)(self + 0x114);
+            color1 = *(int *)(self + 0x114);
             local_7c = *(int *)(self + 0x53c8) + *(int *)(self + 0x53cc) + *(int *)(self + 0x53d0) +
                        *(int *)(self + 0x53e0) + *(int *)(self + 0x53e4) + *(int *)(self + 0x53e8);
-            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4, 1);
+            ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1, 1);
           }
           else {
             if (iVar3 == 2) {
-              uVar4 = *(int *)(self + 0x114);
+              color1 = *(int *)(self + 0x114);
               local_7c = *(int *)(self + 0x53c8) + *(int *)(self + 0x53cc) + *(int *)(self + 0x53d0) +
                          *(int *)(self + 0x53e0) + *(int *)(self + 0x53e4) + *(int *)(self + 0x53e8);
-              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",uVar4,uVar4,uVar4, 1);
+              ((graphicsclass *)(param_1))->print(0,*(int *)(self + 0x118),ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1, 1);
             }
           }
         }
       }
       else if (*(int *)(self + 0x551c) == 2) {
-        uVar4 = *(int *)(self + 0x114);
+        color1 = *(int *)(self + 0x114);
         *(int *)(self + 0x118) =
              (*(int *)(param_1 + 0xd0) + *(int *)(param_1 + 0xd8) + *(int *)(param_1 + 0xb4)) -
              *(int *)(param_1 + 0x84);
         iVar3 = 0;
-        ((graphicsclass *)(param_1))->bigprint(0,*(int *)(self + 0x118),std::string("GAME COMPLETE"),uVar4,uVar4,uVar4,1,2) ;
+        ((graphicsclass *)(param_1))->bigprint(0,*(int *)(self + 0x118),std::string("GAME COMPLETE"),color1,color1,color1,1,2) ;
       }
       if (*(int *)(self + 0x5520) < 0x3c) {
         return;
