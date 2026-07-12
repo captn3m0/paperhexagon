@@ -1299,6 +1299,7 @@ static void d3se_draw3dquad(char *self, char *g, int a, int b, int c, int d, int
 static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
 
 {
+    gameclass *gc = (gameclass *)param_1;
   int num_sides;   // shape side count (param_1+0xfc); reused below as an
                    // (enemy_idx * 4) quad-vertex offset once the shape dispatch is done
   int wave_base;
@@ -1306,7 +1307,7 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
   unsigned int enemy_idx;
   int unused_iVar5;   // declared but never used (dead Ghidra artifact)
 
-  num_sides = *(int *)(param_1 + 0xfc);
+  num_sides = gc->start_divisor;
   if (num_sides == 4) {
     d3se_draw3dquad(self, param_1, 1,2,8,7,1);
     d3se_draw3dquad(self, param_1, 3,0,6,9,1);
@@ -1336,21 +1337,21 @@ static void graphicsclass_draw3dscene_ending_impl(char *self, char *param_1)
     d3se_draw3dquad(self, param_1, 0x16,0x17,0x11,0x10,2);
     d3se_draw3dquad(self, param_1, 0x17,0x12,0xc,0x11,2);
   }
-  *(int *)(param_1 + 0x542c) = *(int *)(param_1 + 0x5418) + *(int *)(param_1 + 0x541c);
-  if (0 < *(int *)(param_1 + 0x2860)) {
+  gc->field_542c = gc->field_5418 + gc->field_541c;
+  if (0 < gc->enemy_count) {
     enemy_ptr = param_1 + 0x154;
     enemy_idx = 0;
     do {
-      if (((*(int *)enemy_ptr < *(int *)(param_1 + 0x538c)) &&
-          (*(int *)(enemy_ptr + -4) < *(int *)(param_1 + 0xfc))) && (enemy_ptr[0xc] != (char)0x0)) {
-        wave_base = *(int *)(param_1 + 0x542c);
+      if (((*(int *)enemy_ptr < gc->visual_override_value) &&
+          (*(int *)(enemy_ptr + -4) < gc->start_divisor)) && (enemy_ptr[0xc] != (char)0x0)) {
+        wave_base = gc->field_542c;
         num_sides = enemy_idx * 4;  // reused as quad_offset here, see decl comment
         d3se_draw3dquad(self, param_1, wave_base + num_sides,wave_base + 1 + num_sides,wave_base + 2 + num_sides,
                    wave_base + 3 + num_sides,(enemy_idx & 1) + 2);
       }
       enemy_idx = enemy_idx + 1;
       enemy_ptr = enemy_ptr + 0x14;
-    } while ((int)enemy_idx < *(int *)(param_1 + 0x2860));
+    } while ((int)enemy_idx < gc->enemy_count);
   }
   return;
 }
