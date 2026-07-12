@@ -307,18 +307,6 @@
 0x34	glow_counter	int
 0x38	glow_dir	int
 
-### musicclass  (10 named members)
-0x18	musicbuf[18000]	int	stride=0x4
-0x1d4d8	field_1d4d8	int
-0x1d4dc	loadedsong	int
-0x1d4e0	music[6]	ofSoundPlayer	stride=0x18
-0x1d570	effects[16]	ofSoundPlayer	stride=0x18
-0x1d6f0	curtrack	int
-0x1d6f4	fade_1d6f4	int
-0x1d6f8	fadein	int
-0x1d6fc	replaycount	int
-0x1d700	effectsmuted	char
-
 ### deviceclass  (5 named members)
 0x0	text[20]	std::string	stride=0x8
 0xa0	devicemode	int
