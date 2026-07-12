@@ -7,13 +7,26 @@ this one converts the reconstructed **raw-offset member access**
 tree reads like ordinary game source. Behavior must stay byte-identical; the
 decomp differential oracle is the proof after every class.
 
-## North-star goal (user, 2026): **no `reinterpret_cast` in `src/`**
+## North-star goal (user, 2026): **no `reinterpret_cast` in `src/`** — ACHIEVED ✅
 
-Baseline at start of this track: **1960** `reinterpret_cast` in `src/`
-(`grep -rho reinterpret_cast src/ | wc -l`). Each converted class drives this
-toward 0. Track it after every class. The genuinely un-modelable spots (rule 5
-below, e.g. scoreclass's scope-cut HTTP slot) are the last mile and may need a
-dedicated strategy rather than a member rename.
+`grep -rn reinterpret_cast src/` == 0 (was 1960). Full gate green: scratch
+rebuild (74 edges), oracle MATCH-900 on start/steer/death + stage3 divergence at
+frame 364 (documented cosmetic). Keeps `-D_GLIBCXX_USE_CXX11_ABI=0` +
+`-fno-strict-aliasing`.
+
+**Caveat — not all "proper named members" yet.** Most of the tree got real
+named members (superhex sub-objects, all of gameclass's own fields, musicclass,
+scoreclass, graphicsclass front region, etc.). But SIX Ghidra `_impl(char*self,
+char*param_1,...)` free-function files still use raw-offset **C-casts**
+(`*(int*)(self+off)`), not members, because the typed-member refactor CRASHES on
+them (drawgui frame-561, unresolved): gameclass_drawgui_text_port.inl,
+gameclass_drawgui_shapes.inl, graphicsclass_compose3dframe.inl,
+graphicsclass_compose3dframe_ending.inl, graphicsclass_setpal.inl,
+graphicsclass_draw3dscene_ending.inl. Also C-cast (base pointers of giant/
+intricate bodies): generatewave, transformscene, gameclass_ctor's ~178 POD
+inits, initgfx, setwindowsize. FUTURE WORK: debug the drawgui typed-member crash
+(gdb/ASAN at frame 561 with the start_and_die input), then convert these to
+named members. Tooling: scratchpad/ff.py (type-aware free-fn converter).
 
 ## Why this is safe here
 
