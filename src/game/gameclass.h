@@ -33,9 +33,11 @@ public:
     };
     char _p_10[0x14 - 0x10];              // 0x10
     char fullscreen;                      // 0x14
-    char _p_15[0x40 - 0x15];              // 0x15
+    char _p_15[0x25 - 0x15];              // 0x15
+    char assigned[8];                     // 0x25  per-control "bound" flags (0x2a unused)
+    char _p_2d[0x40 - 0x2d];              // 0x2d
     std::string controlnames[7];          // 0x40  up,down,left,right,confirm,back,scores
-    char _p_78[0x94 - 0x78];              // 0x78
+    int  joyidx[7];                       // 0x78  parsed joypad indices (same order)
     int  profile;                         // 0x94
     char usejoypad;                       // 0x98
     char _p_99[0xb0 - 0x99];              // 0x99
@@ -249,7 +251,9 @@ public:
 // layout proof
 static_assert(offsetof(gameclass, soundenabled)    == 0xc,    "soundenabled");
 static_assert(offsetof(gameclass, fullscreen)      == 0x14,   "fullscreen");
+static_assert(offsetof(gameclass, assigned)        == 0x25,   "assigned");
 static_assert(offsetof(gameclass, controlnames)    == 0x40,   "controlnames");
+static_assert(offsetof(gameclass, joyidx)          == 0x78,   "joyidx");
 static_assert(offsetof(gameclass, profile)         == 0x94,   "profile");
 static_assert(offsetof(gameclass, usejoypad)       == 0x98,   "usejoypad");
 static_assert(offsetof(gameclass, str_b0)          == 0xb0,   "str_b0");

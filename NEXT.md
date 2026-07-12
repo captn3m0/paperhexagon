@@ -114,12 +114,18 @@ aborts on portaudio; that is not a regression and the oracle run is unaffected.
 - [ ] `graphicsclass` — ~150 casts (1787 offset refs), 13 pad blobs, ~68 members
       already named. Self-contained, header sizeof already MATCHES (0x14848), and
       it's oracle-validated (rendering). **Do next.** Sub-regions, gate each.
-- [ ] `gameclass` — the keystone. ~700+ casts (6707 offset refs), 18 pad blobs,
-      ~81 members named. Header is INCOMPLETE: `sizeof==0x5458` but the object is
-      0xc1c0 — it reaches far past its declared end via raw offsets. Completing
-      the header to 0xc1c0 (all fields named) both cleans gameclass AND unblocks
-      superhex. Embeds `scoreclass` @0x5760 (now a complete typed class ✓ — name
-      it). Do region by region, gate each.
+- [~] `gameclass` — the keystone, IN PROGRESS (~1087 casts). Header now complete
+      to `sizeof==0xc1c0` (back half named + scoreclass embedded as `sc`; front
+      half: control strings/flags/arcadetimes/soundenabled-in-union named).
+      DONE files: ctor, dtor, scoreio, xmlscores (all 0 casts). Method proven:
+      add named member + offsetof assert, drop hand ctor/dtor construction,
+      convert access sites, gate. REMAINING files (still raw): gameclass.cpp
+      (~215), gameclass_drawgui_text_port.inl (407), gameclass_drawgui_shapes.inl
+      (49), gameclass_controls.inl (16), generatewave/transformscene/drawshims/
+      winlevel/switchtonormalmode/scoretext/initcredits + the ctor's last 2.
+      Many hit already-named offsets now; the rest need more front-half names
+      (geom_x/y/z arrays @0x2928/0x3288/0x3be8, the visual/effect scalars, enemy
+      array @0x150). PTS8 stays a C-cast (not reinterpret_cast — doesn't count).
 - [ ] `helpclass` — already mostly named but header `sizeof==0x40` vs reserved
       0x48 (8 bytes short — one missing member/pad). Small fix; needed before
       superhex can type its `help` sub-object.

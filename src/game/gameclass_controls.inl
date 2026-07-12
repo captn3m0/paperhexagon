@@ -2,15 +2,14 @@
 // (up 0x40, down 0x48, left 0x50, right 0x58, confirm 0x60, back 0x68,
 // scores 0x70), mark it assigned, and re-derive the joypad mapping.
 void gameclass::assigncontrol(int which, std::string val) {
-    char *self = reinterpret_cast<char *>(this);
     switch (which) {
-    case 2: *reinterpret_cast<std::string *>(self + 0x50) = val; self[0x27] = 1; break;
-    case 3: *reinterpret_cast<std::string *>(self + 0x58) = val; self[0x28] = 1; break;
-    case 4: *reinterpret_cast<std::string *>(self + 0x60) = val; self[0x29] = 1; break;
-    case 5: *reinterpret_cast<std::string *>(self + 0x68) = val; self[0x2b] = 1; break;
-    case 6: *reinterpret_cast<std::string *>(self + 0x70) = val; self[0x2c] = 1; break;
-    case 7: *reinterpret_cast<std::string *>(self + 0x40) = val; self[0x25] = 1; break;
-    case 8: *reinterpret_cast<std::string *>(self + 0x48) = val; self[0x26] = 1; break;
+    case 2: controlnames[2] = val; assigned[2] = 1; break;   // left  @0x50 / 0x27
+    case 3: controlnames[3] = val; assigned[3] = 1; break;   // right @0x58 / 0x28
+    case 4: controlnames[4] = val; assigned[4] = 1; break;   // confirm
+    case 5: controlnames[5] = val; assigned[6] = 1; break;   // back  @0x68 / 0x2b
+    case 6: controlnames[6] = val; assigned[7] = 1; break;   // scores @0x70 / 0x2c
+    case 7: controlnames[0] = val; assigned[0] = 1; break;   // up    @0x40 / 0x25
+    case 8: controlnames[1] = val; assigned[1] = 1; break;   // down  @0x48 / 0x26
     }
     process_customjoypad(0);
 }
@@ -23,14 +22,13 @@ static int parsejoy(const std::string &code) {
 void gameclass::process_customjoypad(int mode) {
     if (mode != 0)
         return;
-    char *self = reinterpret_cast<char *>(this);
-    *reinterpret_cast<int *>(self + 0x80) = parsejoy(*reinterpret_cast<std::string *>(self + 0x50)); // left
-    *reinterpret_cast<int *>(self + 0x84) = parsejoy(*reinterpret_cast<std::string *>(self + 0x58)); // right
-    *reinterpret_cast<int *>(self + 0x78) = parsejoy(*reinterpret_cast<std::string *>(self + 0x40)); // up
-    *reinterpret_cast<int *>(self + 0x7c) = parsejoy(*reinterpret_cast<std::string *>(self + 0x48)); // down
-    *reinterpret_cast<int *>(self + 0x88) = parsejoy(*reinterpret_cast<std::string *>(self + 0x60)); // confirm
-    *reinterpret_cast<int *>(self + 0x8c) = parsejoy(*reinterpret_cast<std::string *>(self + 0x68)); // back
-    *reinterpret_cast<int *>(self + 0x90) = parsejoy(*reinterpret_cast<std::string *>(self + 0x70)); // scores
+    joyidx[2] = parsejoy(controlnames[2]);   // left
+    joyidx[3] = parsejoy(controlnames[3]);   // right
+    joyidx[0] = parsejoy(controlnames[0]);   // up
+    joyidx[1] = parsejoy(controlnames[1]);   // down
+    joyidx[4] = parsejoy(controlnames[4]);   // confirm
+    joyidx[5] = parsejoy(controlnames[5]);   // back
+    joyidx[6] = parsejoy(controlnames[6]);   // scores
 }
 
 // Turn a stored control code ("<kind><index>") into a display name: b=button,
