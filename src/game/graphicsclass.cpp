@@ -31,8 +31,8 @@ void graphicsclass::setwindowsize(deviceclass &dev, int param_2, int param_3, in
   char *self = (char *)this;
   char *param_1 = (char *)&dev;
   if (param_2 == 0) {
-    int uVar3 = ofGetScreenWidth();
-    *(int *)(self + 0x18) = uVar3;
+    int screen_w = ofGetScreenWidth();
+    *(int *)(self + 0x18) = screen_w;
     param_4 = ofGetScreenHeight();
     param_3 = *(int *)(self + 0x18);
     *(int *)(self + 0x1c) = param_4;
@@ -41,24 +41,24 @@ void graphicsclass::setwindowsize(deviceclass &dev, int param_2, int param_3, in
     *(int *)(self + 0x18) = param_3;
     *(int *)(self + 0x1c) = param_4;
   }
-  int iVar1 = *(int *)(param_1 + 0xa8);
-  int iVar2 = *(int *)(param_1 + 0xac);
-  double dVar5 = (double)((float)param_3 / (float)iVar1);
-  *(double *)(self + 0x20) = dVar5;
-  double dVar6 = (double)((float)param_4 / (float)iVar2);
-  *(double *)(self + 0x28) = dVar6;
+  int ref_w = *(int *)(param_1 + 0xa8);
+  int ref_h = *(int *)(param_1 + 0xac);
+  double scale_x = (double)((float)param_3 / (float)ref_w);
+  *(double *)(self + 0x20) = scale_x;
+  double scale_y = (double)((float)param_4 / (float)ref_h);
+  *(double *)(self + 0x28) = scale_y;
   if (DAT_00788128 < (double)((float)param_3 / (float)param_4)) {
     *(double *)(self + 0x38) = 0.0;
-    *(double *)(self + 0x20) = dVar6;
-    double v = ((double)param_3 - (double)iVar1 * dVar6) * DAT_00788130;
+    *(double *)(self + 0x20) = scale_y;
+    double v = ((double)param_3 - (double)ref_w * scale_y) * DAT_00788130;
     double r = v;
     if (v < DAT_007880b8) r = 0.0;
     *(double *)(self + 0x30) = r;
     return;
   }
   *(double *)(self + 0x30) = 0.0;
-  *(double *)(self + 0x28) = dVar5;
-  double v = ((double)param_4 - (double)iVar2 * dVar5) * DAT_00788130;
+  *(double *)(self + 0x28) = scale_x;
+  double v = ((double)param_4 - (double)ref_h * scale_x) * DAT_00788130;
   double r = v;
   if (v < DAT_007880b8) r = 0.0;
   *(double *)(self + 0x38) = r;
