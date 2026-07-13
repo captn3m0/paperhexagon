@@ -23,7 +23,7 @@ OF=$OFROOT/libs/openFrameworks
 
 # --- source list ------------------------------------------------------------
 
-GAME_TUS="deviceclass enemyclass gameclass graphicsclass helpclass \
+GAME_TUS="deviceclass enemyclass gameclass gameclass_generatewave gameclass_drawgui_shapes gameclass_drawgui_text graphicsclass graphicsclass_initgfx helpclass superhex_gamelogic superhex_gameinput \
           highscoreclass musicclass scoreclass superhex"
 
 # OF core minus video/ (gstreamer 0.10 API) and communication/ (serial), and

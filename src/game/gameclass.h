@@ -287,6 +287,7 @@ public:
     void  drawguipoly(graphicsclass&, int, int, int, int, int, int, int, int);
     void  drawline(graphicsclass&, int, int, int, int, int);
     void  addenemy(int, int, int, int);
+    void  spawnwall(int side, int distance, int width, int kind);
     void  clearenemies();
     void  resetwaves();
     void  updatevisualeffects(helpclass&);
