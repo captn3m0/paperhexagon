@@ -271,3 +271,54 @@ members (~530 lines: 0,100..108,123,300,301,400,401,403,407,500,502,601,1000);
 the other ~7,000 lines are welded to the 25-label shared slot-allocator web —
 the real fix remains option (b) above (turn the inlined slot-search into real
 `addenemy()` calls, wave by wave), now much cheaper to gate per step.
+
+## Session 2026-07-13/14 — wave extraction + option (b) underway
+
+**DONE (4 commits, each full-gate green: 5-input MATCH-900 + autoplay
+MATCH-1500):**
+- `c08ddc1` — the 19 goto-free `== N` branches extracted verbatim as
+  `gameclass::wave_<id>()` members (0,100-103,105,106,108,123,300,301,400,
+  401,403,407,500,502,601,1000). Fall-through bodies (100-family) keep falling
+  to their shared epilogue; returning bodies get `wave_N(); return;` sites.
+- `8d98602` — waves **104** (dispatched as `param_1 < 105`, why the `== N`
+  scan missed it) and **107** (fall-through after `!= 107`) rewritten from
+  ~490 lines of inlined slot-allocs to 15 addenemy / 10 spawnwall calls.
+- `55b2919` — **option (b) opener:** welded waves **302** (triangle-stage
+  sibling of 301, 6 gotos into shared tails) + **402** (RNG-free marker wave
+  with a *dead-write* oddity: 5th spawn never activates but its slot-search
+  grows enemy_count — kept, commented). First web GC: goto-only tail
+  LAB_0042b2b0/0042b284/0042bc1a + the dead label-carrier body deleted.
+- `89aa449` — welded wave **201** (6 variants incl. duplicate v2/v4 rings and
+  a re-seeded v5; exited through THREE deduplicated joins). LAB_0041b383 +
+  width-200 join GC'd. **The whole 200-region is now goto-free.**
+
+generatewave.cpp: 7933 → 6245 lines; **27 gotos / 18 labels remain** (was
+49/25), all in the 110-125 / 404-406 / 500-501 / 600 / 1001 / 200 family,
+welded to clusters: C {LAB_0042ae30,0042d88e,00427655}, D {0041c650,0041c624,
+00427aa0}, E {0041daa0,0042ae5e,0041da4c}, F {0041b640,0042ae50,0041976c},
+G {0042b799,0041edcc,0042d8d9,0042d8cb,0042a98c,0042ae6c — the function-end
+web, incl. wave 200's own tail}.
+
+**The proven per-wave recipe (repeat until goto-free):**
+1. Decode the wave's spawn list from source (each inlined slot-search +
+   field writes == one spawnwall/addenemy; gotos land in shared tails that
+   finish the last spawn — trace which join writes which field0/width/delay).
+2. `FORCE_WAVE=<id> FORCE_WAVE_COUNT=40 FRAMES=180 tests/harness.sh capture
+   start_and_die` on the OLD binary; validate every record against the
+   closed-form formula (scratchpad fwcheck.py pattern: spawns as a function
+   of the recorded resolved seed; support multi-candidate for variant waves).
+   This proves the decode INCLUDING the goto-web paths before touching code.
+3. Rewrite as `wave_<id>()` (spawnwall for direct distances, addenemy where
+   the wave's own body already used base-relative), replace body with
+   `wave_<id>(); return;`, declare in gameclass.h.
+4. Delete tails/labels that lost their last goto source (assert brace balance
+   and grep the label names — deleted-label references in comments are fine).
+5. Rebuild, re-run FORCE_WAVE (40 samples) on the NEW binary, then the full
+   gate. Commit per wave/cluster.
+
+Gotchas learned: the resolved seed under FORCE_WAVE is launch-nondeterministic
+(Frida) even for a single call — never byte-compare one record across
+binaries; compare seed-RELATIVE shapes (RNG-free waves like 402 CAN be
+byte-compared). `delta` only lists fields that changed that call. Ghidra
+splits one wave across partial joins at different dedup granularity (201 used
+three), and duplicate variants are real (201 v2 == v4).
