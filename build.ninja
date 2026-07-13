@@ -3,8 +3,8 @@
 ninja_required_version = 1.10
 builddir = .ninja
 
-cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 -DOF_SOUND_PLAYER_OPENAL  -DOF_SOUNDSTREAM_PORTAUDIO -Isrc/game -Ivendor/of_core/libs/openFrameworks -Ivendor/of_core/libs/openFrameworks/3d -Ivendor/of_core/libs/openFrameworks/app -Ivendor/of_core/libs/openFrameworks/communication -Ivendor/of_core/libs/openFrameworks/events  -Ivendor/of_core/libs/openFrameworks/gl -Ivendor/of_core/libs/openFrameworks/graphics -Ivendor/of_core/libs/openFrameworks/math -Ivendor/of_core/libs/openFrameworks/sound -Ivendor/of_core/libs/openFrameworks/types -Ivendor/of_core/libs/openFrameworks/utils  -Ivendor/of_core/libs/openFrameworks/video -Ivendor/of_core/libs/poco/include -Ivendor/of_core/libs/freetype/include  -Ivendor/of_core/libs/freetype/include/freetype2 -Ivendor/of_core/libs/glew/include  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/addons/ofxXmlSettings/src -Ivendor/of_core/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxHttpUtils/src  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4
-cflags = -O1 -g -w -Ivendor/of_core/libs/kiss/include -Ivendor/of_core/libs/kiss/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/libs/tess2/Sources
+cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14  -DOF_SOUND_PLAYER_OPENAL  -DOF_SOUNDSTREAM_PORTAUDIO -Isrc/game -Ivendor/of_core/libs/openFrameworks -Ivendor/of_core/libs/openFrameworks/3d -Ivendor/of_core/libs/openFrameworks/app -Ivendor/of_core/libs/openFrameworks/communication -Ivendor/of_core/libs/openFrameworks/events  -Ivendor/of_core/libs/openFrameworks/gl -Ivendor/of_core/libs/openFrameworks/graphics -Ivendor/of_core/libs/openFrameworks/math -Ivendor/of_core/libs/openFrameworks/sound -Ivendor/of_core/libs/openFrameworks/types -Ivendor/of_core/libs/openFrameworks/utils  -Ivendor/of_core/libs/openFrameworks/video -Ivendor/of_core/libs/poco/include -Ivendor/of_core/libs/freetype/include  -Ivendor/of_core/libs/freetype/include/freetype2 -Ivendor/of_core/libs/glew/include  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/addons/ofxXmlSettings/src -Ivendor/of_core/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxHttpUtils/src  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4
+cflags = -O1 -g -w  -Ivendor/of_core/libs/kiss/include -Ivendor/of_core/libs/kiss/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/libs/tess2/Sources
 
 rule cxx
   command = g++ -MMD -MF $out.d $cxxflags -c $in -o $out
@@ -19,7 +19,7 @@ rule cc
   deps = gcc
 
 rule link
-  command = g++ -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo  -lfreetype -lpthread -ldl -lm
+  command = g++  -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo  -lfreetype -lpthread -ldl -lm
   description = LINK $out
 
 rule harness

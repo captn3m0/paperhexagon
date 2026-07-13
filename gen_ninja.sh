@@ -109,6 +109,12 @@ SYSLIBS="-lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
 # available: -fuse-ld=lld.)
 LDFLAGS="-no-pie -fuse-ld=bfd"
 
+# Sanitizer toggle (off by default). Build a checked binary with e.g.
+#   SAN='-fsanitize=undefined' ./gen_ninja.sh && ninja
+# Added to both compile and link. UBSAN/ASAN give a much stronger correctness
+# signal than the golden anchor once the layout/ABI hacks are gone.
+SAN="${SAN:-}"
+
 # --- emit build.ninja -------------------------------------------------------
 mkdir -p obj dist .ninja
 {
@@ -117,9 +123,9 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
-  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s\n' \
-         "$DEFS" "$OF_INC" "$HOST_PKGCFG"
-  printf 'cflags = -O1 -g -w %s\n\n' "$C_INC"
+  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s\n' \
+         "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
+  printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any
   # header edit.
@@ -128,7 +134,7 @@ mkdir -p obj dist .ninja
   printf 'rule cc\n  command = gcc -MMD -MF $out.d $cflags -c $in -o $out\n'
   printf '  description = CC $in\n  depfile = $out.d\n  deps = gcc\n\n'
 
-  printf 'rule link\n  command = g++ %s -o $out $in %s\n' "$LDFLAGS" "$SYSLIBS"
+  printf 'rule link\n  command = g++ %s %s -o $out $in %s\n' "$SAN" "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
 
   # `ninja test` — headless golden-trace regression gate (see tests/README.md).
