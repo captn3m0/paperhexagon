@@ -162,7 +162,7 @@ gameclass::gameclass() {
     gc->field_5578 = 0;
     gc->field_557c = -1;   // recovered 2026-07-04: dropped ctor store
     gc->field_5580 = 0;
-    gc->field_559c = 0;
+    gc->splash_fade_timer = 0;
     gc->field_55b0 = 0;
     gc->field_55b4 = 0;
     gc->_p_55b8[0] = 0;

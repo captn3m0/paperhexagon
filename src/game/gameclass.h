@@ -210,9 +210,9 @@ public:
     char _p_5584[0x5588 - 0x5584];
     double projsx;                        // 0x5588  (initfov projection scale)
     double projsy;                        // 0x5590
-    char field_5598;
+    char splash_fade_active;              // 0x5598  splash-icon fade-out running
     char _p_5599[3];
-    int field_559c;
+    int splash_fade_timer;                // 0x559c  frames left; begin-chime at 0
     int field_55a0;
     int field_55a4;
     int field_55a8;

@@ -21,15 +21,15 @@ void superhex::gamelogic() {
 
     /* SCOPE-CUT: score — scoreclass::updatescoreapi() */
 
-    // Splash-icon fade-out flag/timer set by setup() (0x55b0/0x55b4).
-    if ((_gc.field_5598)) {
-        if ((_gc.field_559c) < 1) {
-            (_gc.field_5598) = 0;
+    // Splash-icon fade-out, armed by setup() (45 frames).
+    if ((_gc.splash_fade_active)) {
+        if ((_gc.splash_fade_timer) < 1) {
+            (_gc.splash_fade_active) = 0;
             // orig 0x45cfc6: the title "begin" chime fires when the countdown
             // expires (frame 45); the call itself is traced game logic.
             (&_music)->playef(15);
         } else {
-            ((_gc.field_559c))--;
+            ((_gc.splash_fade_timer))--;
         }
     }
 

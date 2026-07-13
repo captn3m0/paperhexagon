@@ -81,8 +81,8 @@ void superhex::setup() {
     (_gc.field_a4) = 0;
     gc->start(_music);
     _gc.field_38 = 2;
-    (_gc.field_5598) = 1;
-    (_gc.field_559c) = 0x2d;
+    (_gc.splash_fade_active) = 1;
+    (_gc.splash_fade_timer) = 45;
 
     prepareGame();
     // Boot to the title (curstage=-1, as the ctor sets) — the original renders
