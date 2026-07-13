@@ -1,10 +1,11 @@
 'use strict';
-// trace_common.js — shared engine for the differential-testing oracle.
+// trace_common.js — Frida engine for the golden-trace harness (CANONICAL).
 //
-// Loaded (via eval) by the thin per-side wrappers tools/trace_orig.js and
-// tools/trace_port.js, which set globalThis.TRACE_DEF = { side, root }.
-// Both binaries are unstripped and share mangled symbol names, so ONE field
-// list + hook list below drives both sides. Output is a JSONL trace:
+// Forked from decomp/tools/trace_common.js; THIS copy is the maintained one
+// (the decomp copy serves only the frozen decomp-vs-orig oracle). Loaded via
+// eval by harness.sh's generated loader, which sets
+// globalThis.TRACE_DEF = { side, root } and pre-loads trace_layout.js.
+// Output is a JSONL trace:
 //
 //   {"t":"meta",  ...}                        one header line (names, config)
 //   {"t":"input", "f":N, "ev":"press", ...}   injected input events
