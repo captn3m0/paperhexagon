@@ -308,6 +308,7 @@ public:
     void  wave_401();
     void  wave_402();
     void  wave_403();
+    void  wave_406();
     void  wave_407();
     void  wave_500();
     void  wave_501();
