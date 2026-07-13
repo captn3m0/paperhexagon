@@ -17682,7 +17682,6 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   double wx;          // world/point x sample (from zptr - 0x12c0)
   double wy;          // world/point y sample (from zptr - 0x960)
   int depth_off;      // accumulated integer depth/zoom offset for this point
-  char *zptr;         // walking pointer into the per-point z/depth array (self+0x3be8)
   int i;              // point index
   double zdiv;        // perspective-divide denominator (|z| or 0.1 fallback)
   double z;           // this point's transformed z/depth value
@@ -17693,7 +17692,6 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   gc->field_542c = point_count;
   if (0 < point_count) {
     int angle = gc->seekangle_cur;
-    zptr = self + 0x3be8;
     i = 0;
     do {
       gc->field_55a4 = -angle;
@@ -17720,9 +17718,9 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
           camz = DAT_00788070;
         }
         else {
-          *(double *)(zptr + -0x12c0) = *(double *)(zptr + -0x12c0) + 0.0;
-          *(double *)(zptr + -0x960) = *(double *)(zptr + -0x960) + 0.0;
-          *(double *)zptr = DAT_00788080 + *(double *)zptr;
+          gc->geom_x[i] = gc->geom_x[i] + 0.0;
+          gc->geom_y[i] = gc->geom_y[i] + 0.0;
+          gc->geom_z[i] = DAT_00788080 + gc->geom_z[i];
           rotatepointy(i,-0x37);
           depth_off = gc->field_55ac;
           camz = gc->field_5360;
@@ -17749,23 +17747,22 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         depth_off = depth_off + gc->visual_pulse_value;
         gc->field_55ac = depth_off;
       }
-      wx = *(double *)(zptr + -0x12c0);
-      wy = *(double *)(zptr + -0x960);
-      *(double *)(zptr + -0x12c0) = wx + 0.0;
-      z = (double)depth_off + *(double *)zptr;
-      *(double *)(zptr + -0x960) = wy + 0.0;
+      wx = gc->geom_x[i];
+      wy = gc->geom_y[i];
+      gc->geom_x[i] = wx + 0.0;
+      z = (double)depth_off + gc->geom_z[i];
+      gc->geom_y[i] = wy + 0.0;
       zdiv = DAT_00788078;
       if (z == 0.0) {
-        *(double *)zptr = 0.1;
+        gc->geom_z[i] = 0.1;
       }
       else {
         if (z < 0.0) {
           z = -z;
         }
-        *(double *)zptr = z;
+        gc->geom_z[i] = z;
         zdiv = z;
       }
-      zptr = zptr + 8;
       gc->screenx[i] =
            (int)(((double)gfx->gfield_8 - gc->field_5358) +
                 ((wx + 0.0) * gc->projsx) / zdiv);
@@ -20457,7 +20454,7 @@ LAB_00439a18:
             color2 = gfx->light_r[6];
             color3 = gfx->light_b[6];
             rowy = (int)((double)(gc->_pg1[1] * -0x3c + 0x148) + (double)local_98 * gc->field_5530);
-            gfx->rprint(rowy,local_98 + gfx->gfield_e0,gc->converttotimer(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0, *(helpclass *)(param_2)),color2, color1,color3);
+            gfx->rprint(rowy,local_98 + gfx->gfield_e0,gc->converttotimer(gc->arcadetimes[(iVar7 + gc->field_574c) / 5][(iVar7 + gc->field_574c) % 5], *(helpclass *)(param_2)),color2, color1,color3);
           }
           else {
             // disasm 0x43c290..0x43c39c: name @ 0x55c0[idx] (white), time from
@@ -20465,7 +20462,7 @@ LAB_00439a18:
             rowy = (int)((double)(gc->_pg1[1] * -0x3c + 0xc6) + (double)iVar9 * gc->field_5530);
             gfx->rprint(rowy,iVar9 + gfx->gfield_e0,(gc->arcadenames[(iVar7 + gc->field_574c)]),0xff,0xff, 0xff);
             rowy = (int)((double)(gc->_pg1[1] * -0x3c + 0x148) + (double)iVar9 * gc->field_5530);
-            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,gc->converttotimer(self + (long)(iVar7 + gc->field_574c) * 4 + 0x56b0, *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
+            gfx->rprint(rowy,iVar9 + gfx->gfield_e0,gc->converttotimer(gc->arcadetimes[(iVar7 + gc->field_574c) / 5][(iVar7 + gc->field_574c) % 5], *(helpclass *)(param_2)),0xd7,0xd7, 0xd7);
           }
           iVar7 = iVar7 + 1;
           iVar9 = iVar9 + 0x1b;
