@@ -51,11 +51,8 @@ Done (each a separate commit):
 - drawgui restructures: hyper-mode chain (LAB_004379af), interleaved P/Q pair,
   menu skips (b63a/b5a2/439406/bee2/aab9/965a).
 
-**Remaining 28** (all the same root pattern — Ghidra **deduplicated shared code
-reached by `goto` from multiple mutually-exclusive cases**):
-- **~25 in generatewave**: a deeply interconnected **shared slot-allocator web**
-  (labels like LAB_0041b378 reached from 7+ sites across 3000 lines; the inlined
-  `addenemy` slot-search + enemy-config that Ghidra factored into shared tails).
+**Remaining 3** (was 28; the generatewave web — ~25 labels — was fully
+eliminated 2026-07-14, see the session section at the bottom):
 - **3 in drawgui_text**: the difficulty-menu best-time display
   (LAB_0043aef7 / joined_r0x0043da3a / LAB_00439a18) — per-difficulty
   `if(hyper){TOP;goto}else BEST;goto` merges.
@@ -292,14 +289,25 @@ MATCH-1500):**
   a re-seeded v5; exited through THREE deduplicated joins). LAB_0041b383 +
   width-200 join GC'd. **The whole 200-region is now goto-free.**
 
-generatewave.cpp: 7933 → 6245 lines; **27 gotos / 18 labels remain** (was
-49/25), all in the 110-125 / 404-406 / 500-501 / 600 / 1001 / 200 family,
-welded to clusters: C {LAB_0042ae30,0042d88e,00427655}, D {0041c650,0041c624,
-00427aa0}, E {0041daa0,0042ae5e,0041da4c}, F {0041b640,0042ae50,0041976c},
-G {0042b799,0041edcc,0042d8d9,0042d8cb,0042a98c,0042ae6c — the function-end
-web, incl. wave 200's own tail}.
+**COMPLETE 2026-07-14 — generatewave is 100% goto/label-free.** Second half
+of the session (8 more commits, bf82037..3e87662): waves 501+600+1001
+(cluster C), 406 (partial-join cascade), 112 (reverse spiral, cluster D
+source), the cluster-D GC that **exposed wave 109** (it has no param check —
+it's the fall-through of the 110-family else, hidden inside what looked like
+a dead carrier; the brace-balance assert caught it), 109 (110's mirror,
+cluster E), 125 (self-contained), 120 (cluster F), and finally 200 (the
+11-variant stage-0 base set, cluster G, three deduplicated completions).
 
-**The proven per-wave recipe (repeat until goto-free):**
+**generatewave.cpp: 7933 → 1184 lines, 0 gotos, 0 labels, 33
+`gameclass::wave_<id>()` members.** The dispatch tree is now calls only.
+Every conversion was certified: FORCE_WAVE formula fit on the OLD binary
+first (proves the goto-web decode), same fit on the NEW binary, full 6-golden
+gate. Remaining gotos in src/ are elsewhere: superhex_gamelogic.cpp's named
+labels (tick_check2 etc., its own track) and drawgui_text's 3 menu labels
+(see the "Remaining 28" section above — now "Remaining 3").
+
+**The proven per-wave recipe (kept for reference — the generatewave pass is
+done; reuse it if another Ghidra-web file needs the same treatment):**
 1. Decode the wave's spawn list from source (each inlined slot-search +
    field writes == one spawnwall/addenemy; gotos land in shared tails that
    finish the last spawn — trace which join writes which field0/width/delay).
