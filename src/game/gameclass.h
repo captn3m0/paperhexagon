@@ -310,9 +310,12 @@ public:
     void  wave_403();
     void  wave_407();
     void  wave_500();
+    void  wave_501();
     void  wave_502();
+    void  wave_600();
     void  wave_601();
     void  wave_1000();
+    void  wave_1001();
     void  clearenemies();
     void  resetwaves();
     void  updatevisualeffects(helpclass&);

@@ -148,362 +148,14 @@ void gameclass::generatewave(int param_1)
               wave_delay = (wave_delay * 20) / field_2878;
               return;
             }
-            iVar2 = enemy_count;
-            if (iVar2 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-              iVar1 = 1;
-            }
-            else {
-              lVar9 = -1;
-              iVar1 = 0;
-              if (0 < iVar2) {
-                do {
-                  if (enemies[(long)iVar1].active == 0) {
-                    lVar9 = (long)iVar1;
-                    iVar1 = iVar2;
-                  }
-                  iVar1 = iVar1 + 1;
-                } while (iVar1 < iVar2);
-                iVar1 = iVar2;
-              }
-              if (!((int)lVar9 != -1)) {
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
-              }
-            }
-            enemies[lVar9].field0 = 0;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            if (iVar1 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-              iVar2 = 1;
-            }
-            else {
-              lVar9 = -1;
-              iVar2 = 0;
-              if (0 < iVar1) {
-                do {
-                  if (enemies[(long)iVar2].active == 0) {
-                    lVar9 = (long)iVar2;
-                    iVar2 = iVar1;
-                  }
-                  iVar2 = iVar2 + 1;
-                } while (iVar2 < iVar1);
-                iVar2 = iVar1;
-              }
-              if (!((int)lVar9 != -1)) {
-                iVar2 = iVar1 + 1;
-                lVar9 = (long)iVar1;
-                enemy_count = iVar2;
-              }
-            }
-            enemies[lVar9].field0 = 1;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            if (iVar2 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-              iVar1 = 1;
-            }
-            else {
-              lVar9 = -1;
-              iVar1 = 0;
-              if (0 < iVar2) {
-                do {
-                  if (enemies[(long)iVar1].active == 0) {
-                    lVar9 = (long)iVar1;
-                    iVar1 = iVar2;
-                  }
-                  iVar1 = iVar1 + 1;
-                } while (iVar1 < iVar2);
-                iVar1 = iVar2;
-              }
-              if (!((int)lVar9 != -1)) {
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
-              }
-            }
-            enemies[lVar9].field0 = 2;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            if (iVar1 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-              iVar2 = 1;
-            }
-            else {
-              lVar9 = -1;
-              iVar2 = 0;
-              if (0 < iVar1) {
-                do {
-                  if (enemies[(long)iVar2].active == 0) {
-                    lVar9 = (long)iVar2;
-                    iVar2 = iVar1;
-                  }
-                  iVar2 = iVar2 + 1;
-                } while (iVar2 < iVar1);
-                iVar2 = iVar1;
-              }
-              if (!((int)lVar9 != -1)) {
-                iVar2 = iVar1 + 1;
-                lVar9 = (long)iVar1;
-                enemy_count = iVar2;
-              }
-            }
-            enemies[lVar9].field0 = 3;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            if (iVar2 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-              iVar1 = 1;
-            }
-            else {
-              lVar9 = -1;
-              iVar1 = 0;
-              if (0 < iVar2) {
-                do {
-                  if (enemies[(long)iVar1].active == 0) {
-                    lVar9 = (long)iVar1;
-                    iVar1 = iVar2;
-                  }
-                  iVar1 = iVar1 + 1;
-                } while (iVar1 < iVar2);
-                iVar1 = iVar2;
-              }
-              if (!((int)lVar9 != -1)) {
-                iVar1 = iVar2 + 1;
-                lVar9 = (long)iVar2;
-                enemy_count = iVar1;
-              }
-            }
-            enemies[lVar9].field0 = 4;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            if (iVar1 == 0) {
-              enemy_count = 1;
-              lVar9 = 0;
-            }
-            else {
-              lVar9 = -1;
-              iVar2 = 0;
-              if (0 < iVar1) {
-                do {
-                  if (enemies[(long)iVar2].active == 0) {
-                    lVar9 = (long)iVar2;
-                    iVar2 = iVar1;
-                  }
-                  iVar2 = iVar2 + 1;
-                } while (iVar2 < iVar1);
-              }
-              if (!((int)lVar9 != -1)) {
-                lVar9 = (long)iVar1;
-                enemy_count = iVar1 + 1;
-              }
-            }
-            enemies[lVar9].field0 = 5;
-            enemies[lVar9].distance = 4000;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            wave_delay = 50;
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_1001();
             return;
           }
           if (param_1 != 600) {
             wave_delay = (wave_delay * 20) / field_2878;
             return;
           }
-          iVar2 = enemy_count;
-          if (iVar2 == 0) {
-            enemy_count = 1;
-            lVar9 = 0;
-            iVar1 = 1;
-          }
-          else {
-            lVar9 = -1;
-            iVar1 = 0;
-            if (0 < iVar2) {
-              do {
-                if (enemies[(long)iVar1].active == 0) {
-                  lVar9 = (long)iVar1;
-                  iVar1 = iVar2;
-                }
-                iVar1 = iVar1 + 1;
-              } while (iVar1 < iVar2);
-              iVar1 = iVar2;
-            }
-            if (!((int)lVar9 != -1)) {
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
-            }
-          }
-          enemies[lVar9].field0 = 0;
-          enemies[lVar9].distance = 4000;
-          enemies[lVar9].width = 400;
-          enemies[lVar9].fieldc = 0;
-          enemies[lVar9].active = 1;
-          if (iVar1 == 0) {
-            enemy_count = 1;
-            lVar9 = 0;
-            iVar2 = 1;
-          }
-          else {
-            lVar9 = -1;
-            iVar2 = 0;
-            if (0 < iVar1) {
-              do {
-                if (enemies[(long)iVar2].active == 0) {
-                  lVar9 = (long)iVar2;
-                  iVar2 = iVar1;
-                }
-                iVar2 = iVar2 + 1;
-              } while (iVar2 < iVar1);
-              iVar2 = iVar1;
-            }
-            if (!((int)lVar9 != -1)) {
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
-            }
-          }
-          enemies[lVar9].field0 = 2;
-          enemies[lVar9].distance = 4000;
-          enemies[lVar9].width = 400;
-          enemies[lVar9].fieldc = 0;
-          enemies[lVar9].active = 1;
-          if (iVar2 == 0) {
-            enemy_count = 1;
-            lVar9 = 0;
-            iVar1 = 1;
-          }
-          else {
-            lVar9 = -1;
-            iVar1 = 0;
-            if (0 < iVar2) {
-              do {
-                if (enemies[(long)iVar1].active == 0) {
-                  lVar9 = (long)iVar1;
-                  iVar1 = iVar2;
-                }
-                iVar1 = iVar1 + 1;
-              } while (iVar1 < iVar2);
-              iVar1 = iVar2;
-            }
-            if (!((int)lVar9 != -1)) {
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
-            }
-          }
-          enemies[lVar9].field0 = 4;
-          enemies[lVar9].distance = 4000;
-          enemies[lVar9].width = 400;
-          enemies[lVar9].fieldc = 0;
-          enemies[lVar9].active = 1;
-          if (iVar1 == 0) {
-            enemy_count = 1;
-            lVar9 = 0;
-            iVar2 = 1;
-          }
-          else {
-            lVar9 = -1;
-            iVar2 = 0;
-            if (0 < iVar1) {
-              do {
-                if (enemies[(long)iVar2].active == 0) {
-                  lVar9 = (long)iVar2;
-                  iVar2 = iVar1;
-                }
-                iVar2 = iVar2 + 1;
-              } while (iVar2 < iVar1);
-              iVar2 = iVar1;
-            }
-            if (!((int)lVar9 != -1)) {
-              iVar2 = iVar1 + 1;
-              lVar9 = (long)iVar1;
-              enemy_count = iVar2;
-            }
-          }
-          enemies[lVar9].field0 = 0;
-          enemies[lVar9].distance = 5200;
-          enemies[lVar9].width = 400;
-          enemies[lVar9].fieldc = 0;
-          enemies[lVar9].active = 1;
-          if (iVar2 == 0) {
-            enemy_count = 1;
-            lVar9 = 0;
-            iVar1 = 1;
-          }
-          else {
-            lVar9 = -1;
-            iVar1 = 0;
-            if (0 < iVar2) {
-              do {
-                if (enemies[(long)iVar1].active == 0) {
-                  lVar9 = (long)iVar1;
-                  iVar1 = iVar2;
-                }
-                iVar1 = iVar1 + 1;
-              } while (iVar1 < iVar2);
-              iVar1 = iVar2;
-            }
-            if (!((int)lVar9 != -1)) {
-              iVar1 = iVar2 + 1;
-              lVar9 = (long)iVar2;
-              enemy_count = iVar1;
-            }
-          }
-          enemies[lVar9].field0 = 2;
-          enemies[lVar9].distance = 5200;
-          enemies[lVar9].width = 400;
-          enemies[lVar9].fieldc = 0;
-          enemies[lVar9].active = 1;
-          if (iVar1 == 0) {
-            enemy_count = 1;
-            iVar2 = iVar1;
-          }
-          else {
-            iVar2 = -1;
-            iVar3 = 0;
-            if (0 < iVar1) {
-              do {
-                iVar4 = iVar3;
-                if (enemies[(long)iVar3].active == 0) {
-                  iVar4 = iVar1;
-                  iVar2 = iVar3;
-                }
-                iVar3 = iVar4 + 1;
-              } while (iVar3 < iVar1);
-            }
-            if (!(iVar2 != -1)) {
-              enemy_count = iVar1 + 1;
-              iVar2 = iVar1;
-            }
-          }
-          pgVar5 = &enemies[(long)iVar2];
-          pgVar5->field0 = 4;
-          pgVar5->distance = 5200;
-          pgVar5->width = 400;
-          pgVar5->fieldc = 0;
-          pgVar5->active = 1;
-          wave_delay = 120;
-          wave_delay = (wave_delay * 20) / field_2878;
+          wave_600();
           return;
         }
         if (param_1 == 407) {
@@ -520,355 +172,7 @@ void gameclass::generatewave(int param_1)
               wave_delay = (wave_delay * 20) / field_2878;
               return;
             }
-            fVar11 = (float)ofRandom(100.0f);
-            if ((int)fVar11 < 51) {
-              fVar11 = (float)ofRandom(4.0f);
-              iVar1 = (int)fVar11;
-              iVar2 = enemy_count;
-              wave_pattern_seed = iVar1;
-              if (iVar2 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar2) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar2;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar2);
-                  iVar3 = iVar2;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = iVar1 % 4;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 200;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              iVar2 = (iVar1 + 3) % 4;
-              if (iVar3 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar4 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar4 = 0;
-                if (0 < iVar3) {
-                  do {
-                    if (enemies[(long)iVar4].active == 0) {
-                      lVar9 = (long)iVar4;
-                      iVar4 = iVar3;
-                    }
-                    iVar4 = iVar4 + 1;
-                  } while (iVar4 < iVar3);
-                  iVar4 = iVar3;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar4 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar4;
-                }
-              }
-              enemies[lVar9].field0 = iVar2;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar4 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar4) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar4;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar4);
-                  iVar3 = iVar4;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar4 + 1;
-                  lVar9 = (long)iVar4;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = (iVar1 + 2) % 4;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar3 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar4 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar4 = 0;
-                if (0 < iVar3) {
-                  do {
-                    if (enemies[(long)iVar4].active == 0) {
-                      lVar9 = (long)iVar4;
-                      iVar4 = iVar3;
-                    }
-                    iVar4 = iVar4 + 1;
-                  } while (iVar4 < iVar3);
-                  iVar4 = iVar3;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar4 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar4;
-                }
-              }
-              enemies[lVar9].field0 = (iVar1 + 1) % 4;
-              enemies[lVar9].distance = 4600;
-              enemies[lVar9].width = 1400;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar4 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar4) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar4;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar4);
-                  iVar3 = iVar4;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar4 + 1;
-                  lVar9 = (long)iVar4;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = iVar1 % 4;
-              enemies[lVar9].distance = 5200;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar3 != 0) {
-                lVar9 = -1;
-                iVar1 = 0;
-                if (0 < iVar3) {
-                  do {
-                    if (enemies[(long)iVar1].active == 0) {
-                      lVar9 = (long)iVar1;
-                      iVar1 = iVar3;
-                    }
-                    iVar1 = iVar1 + 1;
-                  } while (iVar1 < iVar3);
-                  goto LAB_00427655;
-                }
-                goto LAB_0042d88e;
-              }
-LAB_0042ae30:
-              enemy_count = 1;
-              lVar9 = 0;
-            }
-            else {
-              fVar11 = (float)ofRandom(4.0f);
-              iVar1 = (int)fVar11;
-              iVar2 = enemy_count;
-              wave_pattern_seed = iVar1;
-              if (iVar2 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar2) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar2;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar2);
-                  iVar3 = iVar2;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar2 + 1;
-                  lVar9 = (long)iVar2;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = iVar1 % 4;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 200;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              iVar2 = (iVar1 + 1) % 4;
-              if (iVar3 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar4 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar4 = 0;
-                if (0 < iVar3) {
-                  do {
-                    if (enemies[(long)iVar4].active == 0) {
-                      lVar9 = (long)iVar4;
-                      iVar4 = iVar3;
-                    }
-                    iVar4 = iVar4 + 1;
-                  } while (iVar4 < iVar3);
-                  iVar4 = iVar3;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar4 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar4;
-                }
-              }
-              enemies[lVar9].field0 = iVar2;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar4 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar4) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar4;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar4);
-                  iVar3 = iVar4;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar4 + 1;
-                  lVar9 = (long)iVar4;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = (iVar1 + 2) % 4;
-              enemies[lVar9].distance = 4000;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar3 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar4 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar4 = 0;
-                if (0 < iVar3) {
-                  do {
-                    if (enemies[(long)iVar4].active == 0) {
-                      lVar9 = (long)iVar4;
-                      iVar4 = iVar3;
-                    }
-                    iVar4 = iVar4 + 1;
-                  } while (iVar4 < iVar3);
-                  iVar4 = iVar3;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar4 = iVar3 + 1;
-                  lVar9 = (long)iVar3;
-                  enemy_count = iVar4;
-                }
-              }
-              enemies[lVar9].field0 = (iVar1 + 3) % 4;
-              enemies[lVar9].distance = 4600;
-              enemies[lVar9].width = 1400;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar4 == 0) {
-                enemy_count = 1;
-                lVar9 = 0;
-                iVar3 = 1;
-              }
-              else {
-                lVar9 = -1;
-                iVar3 = 0;
-                if (0 < iVar4) {
-                  do {
-                    if (enemies[(long)iVar3].active == 0) {
-                      lVar9 = (long)iVar3;
-                      iVar3 = iVar4;
-                    }
-                    iVar3 = iVar3 + 1;
-                  } while (iVar3 < iVar4);
-                  iVar3 = iVar4;
-                }
-                if (!((int)lVar9 != -1)) {
-                  iVar3 = iVar4 + 1;
-                  lVar9 = (long)iVar4;
-                  enemy_count = iVar3;
-                }
-              }
-              enemies[lVar9].field0 = iVar1 % 4;
-              enemies[lVar9].distance = 5200;
-              enemies[lVar9].width = 800;
-              enemies[lVar9].fieldc = 0;
-              enemies[lVar9].active = 1;
-              if (iVar3 == 0) goto LAB_0042ae30;
-              lVar9 = -1;
-              iVar1 = 0;
-              if (iVar3 < 1) {
-LAB_0042d88e:
-                lVar9 = (long)iVar3;
-                enemy_count = iVar3 + 1;
-              }
-              else {
-                do {
-                  if (enemies[(long)iVar1].active == 0) {
-                    lVar9 = (long)iVar1;
-                    iVar1 = iVar3;
-                  }
-                  iVar1 = iVar1 + 1;
-                } while (iVar1 < iVar3);
-LAB_00427655:
-                if ((int)lVar9 == -1) goto LAB_0042d88e;
-              }
-            }
-            enemies[lVar9].field0 = iVar2;
-            enemies[lVar9].distance = 5800;
-            enemies[lVar9].width = 200;
-            enemies[lVar9].fieldc = 0;
-            enemies[lVar9].active = 1;
-            wave_delay = 160;
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_501();
             return;
           }
           if (param_1 != 406) {
@@ -6174,6 +5478,34 @@ void gameclass::wave_500()
   return;
 }
 
+void gameclass::wave_501()
+{
+  // 50/50 mirrored spiral: big 1400 wall one side off the seed, then a
+  // trailing 200 wall behind it
+  int coin = (int)ofRandom(100.0f);
+  if (coin < 51) {
+    int seed = (int)ofRandom(4.0f);
+    wave_pattern_seed = seed;
+    spawnwall(seed % 4, 4000, 200, 0);
+    spawnwall((seed + 3) % 4, 4000, 800, 0);
+    spawnwall((seed + 2) % 4, 4000, 800, 0);
+    spawnwall((seed + 1) % 4, 4600, 1400, 0);
+    spawnwall(seed % 4, 5200, 800, 0);
+    spawnwall((seed + 3) % 4, 5800, 200, 0);
+  } else {
+    int seed = (int)ofRandom(4.0f);
+    wave_pattern_seed = seed;
+    spawnwall(seed % 4, 4000, 200, 0);
+    spawnwall((seed + 1) % 4, 4000, 800, 0);
+    spawnwall((seed + 2) % 4, 4000, 800, 0);
+    spawnwall((seed + 3) % 4, 4600, 1400, 0);
+    spawnwall(seed % 4, 5200, 800, 0);
+    spawnwall((seed + 1) % 4, 5800, 200, 0);
+  }
+  wave_delay = 160;
+  wave_delay = (wave_delay * 20) / field_2878;
+}
+
 void gameclass::wave_502()
 {
   float fVar11;
@@ -6196,6 +5528,18 @@ void gameclass::wave_502()
   wave_delay = 300;
   wave_delay = (wave_delay * 20) / field_2878;
   return;
+}
+
+void gameclass::wave_600()
+{
+  spawnwall(0, 4000, 400, 0);
+  spawnwall(2, 4000, 400, 0);
+  spawnwall(4, 4000, 400, 0);
+  spawnwall(0, 5200, 400, 0);
+  spawnwall(2, 5200, 400, 0);
+  spawnwall(4, 5200, 400, 0);
+  wave_delay = 120;
+  wave_delay = (wave_delay * 20) / field_2878;
 }
 
 void gameclass::wave_601()
@@ -6242,4 +5586,17 @@ void gameclass::wave_1000()
   wave_delay = 1200;
   wave_delay = (wave_delay * 20) / field_2878;
   return;
+}
+
+void gameclass::wave_1001()
+{
+  // full 6-side ring (ending/whiteout sequence wall)
+  spawnwall(0, 4000, 200, 0);
+  spawnwall(1, 4000, 200, 0);
+  spawnwall(2, 4000, 200, 0);
+  spawnwall(3, 4000, 200, 0);
+  spawnwall(4, 4000, 200, 0);
+  spawnwall(5, 4000, 200, 0);
+  wave_delay = 50;
+  wave_delay = (wave_delay * 20) / field_2878;
 }
