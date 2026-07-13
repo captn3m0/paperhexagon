@@ -17679,8 +17679,8 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
   char *param_1 = (char *)&param_1_ref;
     gameclass *gc = (gameclass *)self;
     graphicsclass *gfx = (graphicsclass *)param_1;
-  double wx;          // world/point x sample (from zptr - 0x12c0)
-  double wy;          // world/point y sample (from zptr - 0x960)
+  double wx;          // world/point x sample (geom_x[i])
+  double wy;          // world/point y sample (geom_y[i])
   int depth_off;      // accumulated integer depth/zoom offset for this point
   int i;              // point index
   double zdiv;        // perspective-divide denominator (|z| or 0.1 fallback)

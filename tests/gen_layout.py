@@ -95,20 +95,26 @@ PAD_RE=re.compile(r'^_p(ad)?[0-9A-Za-z_]')   # _pNN _padNN _p_NN _pg1 _ph ... (n
 # which emits name[i] when >1 element, bare name otherwise).
 def nelem(sz,t): k=kind(t); return sz if k=='c' else (sz//8 if k=='d' else sz//4)
 def wild(base,n,sz,t): return f'{base}.{n}[*]' if nelem(sz,t)>1 else f'{base}.{n}'
+# (3) draw-derived fields: rendering scratch written during draw(), not update()
+# logic state -- listed by MEMBER NAME (not the old byte offsets in noise.txt,
+# which stop corresponding to these members once the layout/ABI changes).
+DRAW_NOISE={
+  'gc':['geom_x','geom_y','geom_z','screenx',        # transformed-vertex buffers
+        'bar_start','bar_end','bar_cur',             # NEW-RECORD bar rebase
+        'field_118','field_120','field_124','field_134',  # per-draw GUI counters
+        'field_5380',                                # compose3dframe scratch
+        'field_5418','field_541c','field_5420','field_5424','field_5428','field_542c',
+        'levelup_flag'],                             # decays per draw via the banner path
+  'gfx':['vcount'],
+}
 noise=[]
-for base,rows in (('gc',gc),('gfx',gfx)):
+rowsby={'gc':gc,'gfx':gfx}
+for base,rows in rowsby.items():
     for o,sz,n,t,c in rows:
         if HEAP_RE.search(t) or PAD_RE.match(n): noise.append(wild(base,n,sz,t))
-try:
-    for line in open(NOISE):
-        line=line.split('#')[0].strip()
-        if not line: continue
-        m=re.match(r'(gc|gfx)\+(0x[0-9a-f]+)',line)
-        if m:
-            base=m.group(1); off=int(m.group(2),16); r=gc if base=='gc' else gfx
-            for o,sz,n,t,c in r:
-                if o<=off<o+sz: noise.append(wild(base,n,sz,t)); break
-except FileNotFoundError: pass
+for base,names in DRAW_NOISE.items():
+    for o,sz,n,t,c in rowsby[base]:
+        if n in names: noise.append(wild(base,n,sz,t))
 layout['noise']=sorted(set(noise))
 open(OUT,'w').write('globalThis.TRACE_LAYOUT = '+json.dumps(layout)+';\n')
 print(f"trace_layout.js: gc@{gc_base} gfx@{gfx_base} enemies@{enc} stride={layout['enemies']['stride']} countOff={countoff}, {sum(len(w['members']) for w in windows)} window members")
