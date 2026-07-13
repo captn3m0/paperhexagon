@@ -168,6 +168,10 @@ const cfg = {
     rng_seed: 0xC0FFEE,
     hooks: { rng: true, time: true, mute_music: true, fix_sound_position: true },
     exit_when_done: true,
+    autopilot: false,                // steer a live run to keep the player alive
+    force_wave: null,                // {param, count} - directly call generatewave(param)
+    fast: true,                      // no-op the 60fps frame governor (see below)
+    debug_geom: false,               // per-vertex geometry DIAG hooks (slow!)
 };
 (function loadConfig() {
     const path = DEF.root + '/config.json';
@@ -175,7 +179,8 @@ const cfg = {
     try { text = File.readAllText(path); } catch (e) { return; }
     const user = JSON.parse(text);
     for (const k of ['out', 'frames', 'rng_seed', 'input', 'exit_when_done',
-                     'debug_ra', 'fake_timer'])
+                     'debug_ra', 'fake_timer', 'autopilot', 'shots', 'dump_waves',
+                     'force_wave', 'fast', 'debug_geom'])
         if (user[k] !== undefined) cfg[k] = user[k];
     if (user.hooks)
         for (const k in user.hooks) cfg.hooks[k] = user.hooks[k];
@@ -229,10 +234,15 @@ let frames = 0;          // completed update() calls
 let seenUpdate = false;
 let rngCount = 0;
 
+// Windows marked diag (draw-scratch buffers, always noise-masked) are only
+// captured under cfg.debug_geom -- they cost ~8.4KB of floats per frame.
+const traceWindows = (LAY ? LAY.windows : WINDOWS)
+    .filter(w => !w.diag || cfg.debug_geom);
+
 emit({
     t: 'meta', side: DEF.side, binary: mainMod.path, base: mainMod.base.toString(),
     frames: cfg.frames, rng_seed: cfg.rng_seed, hooks: cfg.hooks,
-    input: cfg.input, windows: (LAY ? LAY.windows : WINDOWS), names: NAMES, bases: BASES,
+    input: cfg.input, windows: traceWindows, names: NAMES, bases: BASES,
     enemies: (LAY ? LAY.enemies : ENEMIES), noise: (LAY ? LAY.noise : NOISE),
     wallclock: new Date().toISOString(),
 });
@@ -274,6 +284,29 @@ if (cfg.hooks.time) {
     if (timef)
         Interceptor.replace(timef.addr, new NativeCallback(
             () => nowMs() / 1000.0, 'float', []));
+}
+// Uncap the frame rate: OF paces to 60fps via a direct usleep() inside the
+// GLUT idle_cb. Game state is a function of the frame index alone (clock +
+// RNG are frame-derived), so that sleep only adds wall time. Skip usleep
+// while inside idle_cb only — other callers (audio, GL) keep real sleeps via
+// nanosleep (calling the patched usleep address again would recurse).
+// Proven: uncapped runs MATCH the 60fps-captured goldens.
+if (cfg.fast) {
+    const icb = symAddr['_ZN15ofAppGlutWindow7idle_cbEv'];
+    if (icb) {
+        let inIdle = false;
+        Interceptor.attach(icb, { onEnter() { inIdle = true; },
+                                  onLeave() { inIdle = false; } });
+        const ts = Memory.alloc(16);
+        const nanosleep = new NativeFunction(gexport('nanosleep'), 'int',
+                                             ['pointer', 'pointer']);
+        Interceptor.replace(gexport('usleep'), new NativeCallback(us => {
+            if (inIdle) return 0;
+            ts.writeU64(Math.floor(us / 1e6));
+            ts.add(8).writeU64((us % 1e6) * 1000);
+            return nanosleep(ts, NULL);
+        }, 'int', ['uint']));
+    }
 }
 if (cfg.hooks.fix_sound_position) {
     // the original keys camera zoom off music position; port SCOPE-CUTs it
@@ -336,16 +369,27 @@ function fnv1a(bytes) {
 
 function snapshot(app) {
     const w = {};
-    for (const win of LAY.windows) {
-        const base = app.add(BASES[win.base]);
+    for (const win of traceWindows) {
+        if (win._lo === undefined) {   // span cache: ONE native read per window
+            let lo = Infinity, hi = 0;
+            for (const m of win.members) {
+                if (m[1] < lo) lo = m[1];
+                if (m[1] + m[2] > hi) hi = m[1] + m[2];
+            }
+            win._lo = lo; win._hi = hi;
+        }
+        // A readByteArray is a JS<->native hop (~0.1ms); per-member reads were
+        // ~120 hops/frame and dominated the frame budget. Read the window's
+        // whole span once and slice members out of the shared DataView.
+        const dv = new DataView(app.add(BASES[win.base] + win._lo)
+                                   .readByteArray(win._hi - win._lo));
         const wv = {};
         for (const m of win.members) {          // m = [name, off, size, cnt, kind]
-            const name = m[0], size = m[2], kind = m[4];
-            const dv = new DataView(base.add(m[1]).readByteArray(size));
+            const name = m[0], off = m[1] - win._lo, size = m[2], kind = m[4];
             let a;
-            if (kind === 'd') { a = []; for (let i = 0; i + 8 <= size; i += 8) a.push(dv.getFloat64(i, true)); }
-            else if (kind === 'c') { a = []; for (let i = 0; i < size; i++) a.push(dv.getUint8(i)); }
-            else { a = []; for (let i = 0; i + 4 <= size; i += 4) a.push(dv.getInt32(i, true)); }
+            if (kind === 'd') { a = []; for (let i = 0; i + 8 <= size; i += 8) a.push(dv.getFloat64(off + i, true)); }
+            else if (kind === 'c') { a = []; for (let i = 0; i < size; i++) a.push(dv.getUint8(off + i)); }
+            else { a = []; for (let i = 0; i + 4 <= size; i += 4) a.push(dv.getInt32(off + i, true)); }
             wv[name] = a.length === 1 ? a[0] : a;
         }
         w[win.key] = wv;
@@ -356,6 +400,15 @@ function snapshot(app) {
     const eBytes = new Uint8Array(eBuf);
     const dv = new DataView(eBuf);
     const count = app.add(BASES.gc + E.countOff).readS32();
+    // Mask game-irrelevant leftover in INACTIVE slots (field0/dist/width/kind at
+    // bytes 0..15; active flag at byte 16 is kept). Only the active set and the
+    // fields of ACTIVE walls affect gameplay -- reactivating a slot overwrites all
+    // fields, so a free slot's stale bytes (incl. decompiler dead-writes) never
+    // reach the game. Keeps the oracle a behavior gate, not a byte gate.
+    for (let i = 0; i < E.slots; i++) {
+        const o = i * E.stride;
+        if (eBytes[o + 16] === 0) for (let b = 0; b < 16; b++) eBytes[o + b] = 0;
+    }
     const slots = [];
     const lim = Math.min(Math.max(count, 0), E.slots);
     for (let i = 0; i < lim && slots.length < E.detailCap; i++) {
@@ -365,6 +418,183 @@ function snapshot(app) {
                     eBytes[o + 16]]);
     }
     return { w: w, en: { n: count, hash: fnv1a(eBytes), slots: slots } };
+}
+
+// ---------------------------------------------------------------------------
+// autopilot: read wall/player state each frame and hold LEFT/RIGHT so a live
+// run survives, letting the harness observe mid-run behaviour (e.g. the
+// walls-vanish glitch at ~15-20s) instead of dying at the first wall.
+//
+// Model (see superhex.cpp gamelogic/gameinput): the player orbits at a fixed
+// radius in one of `start_divisor` sectors; walls (`enemies[]`, field0=sector,
+// distance=inner-edge radius, active) march inward by `field_2878`/frame and
+// kill when one reaches the player's sector (~dist 150). LEFT(356) raises the
+// angle (sector+1), RIGHT(358) lowers it (sector-1); rot speed = field_2890.
+// ---------------------------------------------------------------------------
+const KEY_LEFT = 356, KEY_RIGHT = 358;
+let apHeld = 0;                       // 0 | KEY_LEFT | KEY_RIGHT currently held
+function apRead(gcp, name) { const o = LAY.ctl[name]; return o == null ? null : gcp.add(o).readS32(); }
+function apSetKey(want) {              // reconcile held direction with `want`
+    if (want === apHeld) return;
+    if (apHeld) { keyReleased(appPtr, apHeld); emit({ t: 'input', f: frames, ev: 'release', key: apHeld, ap: true }); }
+    if (want)   { keyPressed(appPtr, want);    emit({ t: 'input', f: frames, ev: 'press',   key: want,  ap: true }); }
+    apHeld = want;
+}
+function autopilot(gcp) {
+    const stage = apRead(gcp, 'curstage');
+    const pulse = apRead(gcp, 'start_pulse');
+    const dead  = apRead(gcp, 'field_550d');
+    // only steer during live, collidable play; otherwise let go of the keys.
+    if (stage == null || stage < 0 || stage > 3 || pulse == null || pulse >= 1 || dead) {
+        apSetKey(0); return;
+    }
+    const sides = apRead(gcp, 'start_divisor');
+    if (!sides || sides < 1) { apSetKey(0); return; }
+    const angle = ((apRead(gcp, 'start_val_b') % 360) + 360) % 360;
+    const rot   = Math.max(apRead(gcp, 'field_2890') || 7, 1);
+    const step  = Math.max(apRead(gcp, 'field_2878') || 22, 1);
+    const degPer = 360 / sides;
+    // Gather active collidable walls (sector < sides). Each wall's inner-edge
+    // radius shrinks by `step`/frame; the player orbits at radius ~150 and dies
+    // when a wall crosses 150 on the player's sector. A thick wall (width>199)
+    // blocks its whole sector across radii 1..150 (the game snaps rotation into
+    // it, then kills at the crossing).
+    const sec = [], dist0 = [], wid = [];
+    const E = LAY.enemies, count = Math.min(Math.max(apRead(gcp, 'enemy_count') || 0, 0), E.slots);
+    const eBase = appPtr.add(BASES.gc + E.off);
+    for (let i = 0; i < count; i++) {
+        const o = i * E.stride;
+        if (eBase.add(o + 16).readU8() === 0) continue;      // active @0x10
+        const s = eBase.add(o).readS32();                    // field0 = sector
+        if (s < 0 || s >= sides) continue;                   // >=10 are pulse markers, not walls
+        sec.push(s); dist0.push(eBase.add(o + 4).readS32()); wid.push(eBase.add(o + 8).readS32());
+    }
+    const W = sec.length;
+    const secAt = (a) => Math.floor((((a % 360) + 360) % 360) / degPer) % sides;
+    const clearOn = (s, f) => {                              // nearest approaching wall on `s` at sim-frame f
+        let m = Infinity;
+        for (let i = 0; i < W; i++) if (sec[i] === s) { const d = dist0[i] - f * step; if (d > 150) m = Math.min(m, d); }
+        return m;
+    };
+    // Receding-horizon rollout: hold rotation delta `act` until we reach a clear
+    // sector, then coast. Return frames survived (HORIZON = clean) and the tightest
+    // gap seen (tie-break). Chasing the current-safest sector greedily always lags a
+    // rotating "spiral" gap; simulating the walls forward lets the bot commit to the
+    // action that will still be alive several frames out. Re-planned every frame.
+    const HORIZON = 48, SAFE = 700, DEATH_LO = 150 - step - 1;
+    const roll = (act) => {
+        let a = angle, tight = Infinity;
+        for (let f = 1; f <= HORIZON; f++) {
+            const before = secAt(a);
+            const move = (f > 1 && clearOn(before, f - 1) > SAFE) ? 0 : act;   // coast once safe
+            a += move;
+            const s = secAt(a);
+            for (let i = 0; i < W; i++) {                    // lethal this frame?
+                if (sec[i] !== s) continue;
+                const d = dist0[i] - f * step;
+                if ((d >= DEATH_LO && d <= 152) || (wid[i] > 199 && d >= 1 && d <= 150))
+                    return { f: f - 1, tight: tight };
+            }
+            const c = clearOn(s, f);
+            if (c < tight) tight = c;
+        }
+        return { f: HORIZON, tight: tight };
+    };
+    // COMMIT to a direction. When both ways survive (symmetric escape) a per-frame
+    // "pick the best" stutters L/R and nets zero rotation, pinning the player on the
+    // doomed sector -- so: if coasting is safe for the whole horizon, coast (and ease
+    // to centre); else keep the current rotation as long as it survives; only when it
+    // would die within the horizon do we (re)pick the longer-surviving direction.
+    const coast = roll(0);
+    let want;
+    if (coast.f === HORIZON) {
+        const cs = secAt(angle), center = cs * degPer + degPer / 2;
+        const diff = (((angle - center) % 360) + 540) % 360 - 180;
+        want = diff > rot ? KEY_RIGHT : diff < -rot ? KEY_LEFT : 0;
+    } else if (apHeld && roll(apHeld === KEY_LEFT ? rot : -rot).f === HORIZON) {
+        want = apHeld;
+    } else {
+        const L = roll(rot), R = roll(-rot);
+        want = (L.f > R.f || (L.f === R.f && L.tight >= R.tight)) ? KEY_LEFT : KEY_RIGHT;
+    }
+    apSetKey(want);
+}
+
+// wave spawn-logger: record the exact obstacles generatewave() adds per call
+// (param + [field0,distance,width] of each newly-activated slot), so the tangled
+// fall-through waves can be rewritten from ground truth instead of guesswork.
+if (cfg.dump_waves) {
+    const gwAddr = symAddr['_ZN9gameclass12generatewaveEi'];
+    const E2 = LAY.enemies;
+    if (gwAddr) Interceptor.attach(gwAddr, {
+        onEnter(args) {
+            this.p = args[1].toInt32();
+            this.gc = args[0];
+            this.rng = rngCount;
+            this.before = new Uint8Array(args[0].add(E2.off).readByteArray(E2.slots * E2.stride).slice(0));
+            this.st0 = {}; for (const k in LAY.ctl) if (LAY.ctl[k] != null) this.st0[k] = this.gc.add(LAY.ctl[k]).readS32();
+        },
+        onLeave() {
+            const buf = this.gc.add(E2.off).readByteArray(E2.slots * E2.stride);
+            const after = new Uint8Array(buf), dv = new DataView(buf), sp = [];
+            for (let i = 0; i < E2.slots; i++) {
+                const o = i * E2.stride;
+                if (this.before[o + 16] === 0 && after[o + 16] !== 0)
+                    sp.push([dv.getInt32(o, true), dv.getInt32(o + 4, true), dv.getInt32(o + 8, true)]);
+            }
+            const delta = {};
+            for (const k in LAY.ctl) if (LAY.ctl[k] != null) {
+                const v = this.gc.add(LAY.ctl[k]).readS32();
+                if (v !== this.st0[k]) delta[k] = v;
+            }
+            emit({ t: 'wave', f: frames, param: this.p, spawns: sp, rng: rngCount - this.rng,
+                   seed: LAY.ctl.wave_pattern_seed != null ? this.gc.add(LAY.ctl.wave_pattern_seed).readS32() : null,
+                   div: this.st0.start_divisor, ccf: this.st0.check_collisions_flag,
+                   f2878: this.st0.field_2878, wd0: this.st0.wave_delay, delta: delta });
+        }
+    });
+}
+
+// force_wave: directly invoke gameclass::generatewave(param) many times in a
+// row (each on a freshly-zeroed enemies[] array), instead of waiting for
+// normal gameplay to naturally pick a rare param — some wave IDs are never
+// selected by the level's own wave-sequencing logic within reachable play,
+// so there is no other way to observe their ground truth.
+if (cfg.force_wave) {
+    const fw = cfg.force_wave;
+    const gwFn = new NativeFunction(mustSym('_ZN9gameclass12generatewaveEi'), 'void', ['pointer', 'int']);
+    const E2fw = LAY.enemies;
+    let fwFrame = fw.at_frame || 30, fwDone = false;
+    Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
+        onLeave() {
+            if (fwDone || frames < fwFrame) return;
+            fwDone = true;
+            const gcp = appPtr.add(BASES.gc);
+            for (let i = 0; i < fw.count; i++) {
+                gcp.add(E2fw.off).writeByteArray(new Array(E2fw.slots * E2fw.stride).fill(0));
+                gcp.add(LAY.ctl.enemy_count).writeS32(0);
+                const st0 = {}; for (const k in LAY.ctl) if (LAY.ctl[k] != null) st0[k] = gcp.add(LAY.ctl[k]).readS32();
+                const rngBefore = rngCount;
+                gwFn(gcp, fw.param);
+                const buf = gcp.add(E2fw.off).readByteArray(E2fw.slots * E2fw.stride);
+                const dv = new DataView(buf), bytes = new Uint8Array(buf), sp = [];
+                for (let j = 0; j < E2fw.slots; j++) {
+                    const o = j * E2fw.stride;
+                    if (bytes[o + 16] !== 0)
+                        sp.push([dv.getInt32(o, true), dv.getInt32(o + 4, true), dv.getInt32(o + 8, true)]);
+                }
+                const delta = {};
+                for (const k in LAY.ctl) if (LAY.ctl[k] != null) {
+                    const v = gcp.add(LAY.ctl[k]).readS32();
+                    if (v !== st0[k]) delta[k] = v;
+                }
+                emit({ t: 'force_wave', i, param: fw.param, spawns: sp, rng: rngCount - rngBefore,
+                       seed: LAY.ctl.wave_pattern_seed != null ? gcp.add(LAY.ctl.wave_pattern_seed).readS32() : null,
+                       f2878: st0.field_2878, delta: delta });
+            }
+            outFile.flush();
+        }
+    });
 }
 
 let fakeTimerDone = false;
@@ -394,6 +624,7 @@ Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
             emit({ t: 'input', f: frames, ev: ev.ev, key: ev.key });
             (ev.ev === 'press' ? keyPressed : keyReleased)(appPtr, ev.key);
         }
+        if (cfg.autopilot && LAY && LAY.ctl) autopilot(appPtr.add(BASES.gc));
     },
     onLeave(_ret) {
         const s = snapshot(appPtr);
@@ -409,8 +640,11 @@ Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
     },
 });
 
-// DIAG: read the geometry buffer right after compose3dframe (before
-// transformscene) to separate the two, plus sintable[321].
+// DIAG (cfg.debug_geom only): read the geometry buffer right after
+// compose3dframe (before transformscene) to separate the two, plus
+// sintable[321]. The setpoint attach below fires per drawn VERTEX — hundreds
+// of Frida hops per frame — so these hooks must stay off in normal runs.
+if (cfg.debug_geom) {
 try {
     let cfGc = null, cfHc = null, cfDone = false;
     Interceptor.attach(mustSym('_ZN13graphicsclass14compose3dframeER9gameclassR9helpclass'), {
@@ -463,6 +697,41 @@ try {
         }
     });
 } catch (e) { console.log('[sp] hook failed: ' + e); }
+}   // end cfg.debug_geom
+
+// ---------------------------------------------------------------------------
+// screenshots: dump the rendered frame at requested indices via glReadPixels,
+// as <root>/shot_<frame>.ppm. State diffing can't see a purely visual defect
+// (walls off-screen from a bad camera, blank frame, etc.) -- this can.
+// ---------------------------------------------------------------------------
+if (cfg.shots && cfg.shots.length) {
+    let glReadPixels = null;
+    try {
+        glReadPixels = new NativeFunction(gexport('glReadPixels'), 'void',
+            ['int', 'int', 'int', 'int', 'int', 'int', 'pointer']);
+    } catch (e) { console.log('[shot] no glReadPixels: ' + e); }
+    if (glReadPixels) {
+        const SW = 768, SH = 480, GL_RGB = 0x1907, GL_UBYTE = 0x1401;
+        const px = Memory.alloc(SW * SH * 3);
+        const wanted = {};
+        for (const s of cfg.shots) wanted[s] = 1;
+        Interceptor.attach(mustSym('_ZN8superhex4drawEv'), {
+            onLeave() {
+                if (!wanted[frames]) return;
+                glReadPixels(0, 0, SW, SH, GL_RGB, GL_UBYTE, px);
+                const src = new Uint8Array(px.readByteArray(SW * SH * 3));
+                const out = new Uint8Array(SW * SH * 3);       // GL origin is bottom-left: flip rows
+                const row = SW * 3;
+                for (let y = 0; y < SH; y++) out.set(src.subarray((SH - 1 - y) * row, (SH - y) * row), y * row);
+                const fp = new File(DEF.root + '/shot_' + frames + '.ppm', 'wb');
+                fp.write('P6\n' + SW + ' ' + SH + '\n255\n');
+                fp.write(out.buffer);
+                fp.close();
+                console.log('[shot] wrote shot_' + frames + '.ppm');
+            }
+        });
+    }
+}
 
 console.log('[trace] ' + DEF.side + ': hooks installed, tracing ' + cfg.frames +
             ' frames to ' + cfg.out);

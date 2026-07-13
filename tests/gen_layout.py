@@ -61,13 +61,18 @@ WINDOWS_BY_NAME=[
   ('xV','gfx',['vcount','index_count']),
   ('gX','gc',['geom_x']),('gY','gc',['geom_y']),('gZ','gc',['geom_z']),('gSX','gc',['screenx']),
 ]
+# Draw-derived scratch buffers: 8.4KB/frame of always-noise-masked floats.
+# Captured only under debug_geom (render investigations), skipped in the gate.
+DIAG_WINDOWS={'gX','gY','gZ','gSX'}
 rows={'gc':gc,'gfx':gfx}
 windows=[]
 for key,base,names in WINDOWS_BY_NAME:
     nameset=set(names); order={n:i for i,n in enumerate(names)}
     mems=sorted(([n,o,sz,c,kind(t)] for o,sz,n,t,c in rows[base] if n in nameset),
                 key=lambda m: order[m[0]])
-    windows.append({'key':key,'base':base,'members':mems})
+    win={'key':key,'base':base,'members':mems}
+    if key in DIAG_WINDOWS: win['diag']=True
+    windows.append(win)
 enc,ens=off_of(gc,'enemies'); ensize=en[-1][0]+en[-1][1] if en else 0x14
 countoff=off_of(gc,'enemy_count')[0]
 layout={'bases':{'gc':gc_base,'gfx':gfx_base},'windows':windows,
@@ -81,6 +86,14 @@ def offn(rows,name):
         if n==name: return o
     return None
 layout['hook']={'pulse':offn(gc,'start_pulse'),'timer':offn(gc,'current_time'),'stage':offn(gc,'curstage')}
+# ctl = gameclass members the autopilot reads/uses to steer a live run (resolved
+# by name so the bot survives relayout). enemies{} above carries the wall array.
+CTL_MEMBERS=['start_val_b','start_divisor','field_2890','field_2878','start_pulse',
+             'start_camera','curstage','enemy_count','check_collisions_flag','field_550d',
+             'wave_delay','field_5414','field_140','field_540c','waves_generated',
+             'wave_kind_flag','visual_pulse_state','visual_sweep_state','field_28bc','field_14c',
+             'wave_pattern_seed']
+layout['ctl']={n:offn(gc,n) for n in CTL_MEMBERS}
 # noise = fields that can never match run-to-run or across layouts:
 #  (1) heap-pointer members (std::string / vector / raw pointers) -- process-unique
 #  (2) draw-derived geometry buffers -- rendering scratch, not update() logic state

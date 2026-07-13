@@ -1,0 +1,7 @@
+# renames.txt — member renames since the frozen golden was captured.
+# verify.py applies these to the GOLDEN's keys at load, so semantic renames
+# don't need a recapture (and don't silently drop fields from the gate).
+#
+# One per line, original name -> CURRENT name (update in place, no chaining):
+#   gc.field_5598 = gc.splash_fade_active
+# Also fix the same name in gen_layout.py's WINDOWS_BY_NAME/CTL_MEMBERS/DRAW_NOISE.
