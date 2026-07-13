@@ -288,6 +288,26 @@ public:
     void  drawline(graphicsclass&, int, int, int, int, int);
     void  addenemy(int, int, int, int);
     void  spawnwall(int side, int distance, int width, int kind);
+    // generatewave's goto-free wave branches, one member per wave ID
+    void  wave_0();
+    void  wave_100();
+    void  wave_101();
+    void  wave_102();
+    void  wave_103();
+    void  wave_105();
+    void  wave_106();
+    void  wave_108();
+    void  wave_123();
+    void  wave_300();
+    void  wave_301();
+    void  wave_400();
+    void  wave_401();
+    void  wave_403();
+    void  wave_407();
+    void  wave_500();
+    void  wave_502();
+    void  wave_601();
+    void  wave_1000();
     void  clearenemies();
     void  resetwaves();
     void  updatevisualeffects(helpclass&);

@@ -27,67 +27,19 @@ void gameclass::generatewave(int param_1)
   if (param_1 != 200) {
     if (200 < param_1) {
       if (param_1 == 403) {
-        spawnwall(20, 4000, 1, 0);              // lose-a-side marker
-        spawnwall(0, 4800, 200, 0);
-        spawnwall(1, 4800, 200, 0);
-        spawnwall(2, 4800, 200, 0);
-        spawnwall(4, 4800, 200, 0);
-        wave_delay = 5;
-        field_5414 = 1;
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_403();
         return;
       }
       else {
         if (param_1 < 404) {
           if (param_1 == 301) {
-            int variant = (int)ofRandom(5.0f);
-            wave_pattern_seed = variant;
-            int seed = (int)ofRandom(4.0f);
-            wave_pattern_seed = seed;
-            if (variant == 0) {
-              spawnwall(seed, 4000, 200, 0);
-              spawnwall(seed, 4400, 200, 0);
-              spawnwall((seed + 2) % 4, 4000, 200, 0);
-              spawnwall((seed + 2) % 4, 4400, 200, 0);
-              wave_delay = 70;
-            } else if (variant == 1) {
-              spawnwall(seed % 4, 4000, 200, 0);
-              spawnwall((seed + 2) % 4, 4600, 200, 0);
-              spawnwall((seed + 1) % 4, 4000, 200, 0);
-              spawnwall((seed + 3) % 4, 4000, 200, 0);
-              wave_delay = 85;
-            } else if (variant == 2) {
-              spawnwall(seed % 4, 4000, 200, 0);
-              spawnwall((seed + 1) % 4, 4000, 200, 0);
-              spawnwall((seed + 2) % 4, 4000, 200, 0);
-              spawnwall((seed + 1) % 4, 4600, 200, 0);
-              spawnwall((seed + 2) % 4, 4600, 200, 0);
-              spawnwall((seed + 3) % 4, 4600, 200, 0);
-              wave_delay = 85;
-            } else if (variant == 3) {
-              spawnwall(seed % 4, 4000, 200, 0);
-              spawnwall((seed + 1) % 4, 4000, 200, 0);
-              spawnwall((seed + 2) % 4, 4000, 200, 0);
-              wave_delay = 60;
-            } else {
-              for (int ring = 0; ring < 5; ring++) {
-                int dist = 4000 + ring * 1000;
-                spawnwall(seed % 4, dist, 200, 0);
-                spawnwall((ring % 2 == 0 ? seed + 1 : seed + 2) % 4, dist, 200, 0);
-                spawnwall((ring % 2 == 0 ? seed + 2 : seed + 3) % 4, dist, 200, 0);
-              }
-              wave_delay = 250;
-            }
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_301();
             return;
           }
           else {
             if (301 < param_1) {
               if (param_1 == 400) {
-                spawnwall(20, 4000, 1, 0);
-                spawnwall(0, 4800, 200, 0);
-                spawnwall(1, 4800, 200, 0);
-                spawnwall(2, 4800, 200, 0);
+                wave_400();
                 return;
               }
               else {
@@ -492,10 +444,7 @@ void gameclass::generatewave(int param_1)
                   return;
                 }
                 if (param_1 == 401) {
-                  spawnwall(20, 4000, 1, 0);
-                  spawnwall(0, 4800, 200, 0);
-                  spawnwall(2, 4800, 200, 0);
-                  spawnwall(3, 4800, 200, 0);
+                  wave_401();
                   return;
                 }
                 else {
@@ -1488,48 +1437,7 @@ LAB_0041b378:
               }
               if (param_1 != 205) {
                 if (param_1 == 300) {
-                  int variant = (int)ofRandom(5.0f);
-                  wave_pattern_seed = variant;
-                  int seed = (int)ofRandom(5.0f);
-                  wave_pattern_seed = seed;
-                  if (variant == 0) {
-                    spawnwall(seed, 4000, 200, 0);
-                    spawnwall(seed, 4400, 200, 0);
-                    spawnwall((seed + 3) % 5, 4000, 200, 0);
-                    spawnwall((seed + 3) % 5, 4400, 200, 0);
-                    wave_delay = 70;
-                  } else if (variant == 1) {
-                    spawnwall((seed + 1) % 5, 4000, 200, 0);
-                    spawnwall((seed + 2) % 5, 4000, 200, 0);
-                    spawnwall((seed + 3) % 5, 4000, 200, 0);
-                    spawnwall((seed + 4) % 5, 4000, 200, 0);
-                    wave_delay = 60;
-                  } else if (variant == 2) {
-                    spawnwall(seed % 5, 4000, 200, 0);
-                    spawnwall((seed + 2) % 5, 4000, 200, 0);
-                    spawnwall((seed + 4) % 5, 4000, 200, 0);
-                    spawnwall(seed % 5, 4400, 200, 0);
-                    spawnwall((seed + 2) % 5, 4400, 200, 0);
-                    spawnwall((seed + 4) % 5, 4400, 200, 0);
-                    wave_delay = 60;
-                  } else if (variant == 3) {
-                    spawnwall(seed % 5, 4000, 200, 0);
-                    spawnwall((seed + 1) % 5, 4000, 200, 0);
-                    spawnwall((seed + 2) % 5, 4000, 200, 0);
-                    spawnwall((seed + 4) % 5, 4000, 200, 0);
-                    wave_delay = 60;
-                  } else {
-                    // ring 0 and 2 skip (seed+3)%5; ring 1 skips seed%5 (NOT a
-                    // shift of the other rings' pattern -- verified vs source).
-                    static const int kOffsets[3][4] = {{0,1,2,4},{1,2,3,4},{0,1,2,4}};
-                    for (int ring = 0; ring < 3; ring++) {
-                      int dist = 4000 + ring * 1000;
-                      for (int k = 0; k < 4; k++)
-                        spawnwall((seed + kOffsets[ring][k]) % 5, dist, 200, 0);
-                    }
-                    wave_delay = 160;
-                  }
-                  wave_delay = (wave_delay * 20) / field_2878;
+                  wave_300();
                   return;
                 }
               }
@@ -1712,61 +1620,17 @@ LAB_0041b383:
           return;
         }
         if (param_1 == 502) {
-          fVar11 = (float)ofRandom(3.0f);
-          iVar1 = (int)fVar11;
-          iVar2 = enemy_count;
-          wave_pattern_seed = iVar1;
-          spawnwall(iVar1 % 3, 4000, 3200, 0);
-          iVar2 = (iVar1 + 1) % 3;
-          spawnwall(iVar2, 4000, 200, 0);
-          iVar1 = (iVar1 + 2) % 3;
-          spawnwall(iVar1, 4600, 200, 0);
-          spawnwall(iVar2, 5200, 200, 0);
-          spawnwall(iVar1, 5800, 200, 0);
-          spawnwall(iVar2, 6400, 200, 0);
-          spawnwall(iVar1, 7000, 200, 0);
-          wave_delay = 300;
-          wave_delay = (wave_delay * 20) / field_2878;
+          wave_502();
           return;
         }
         if (502 < param_1) {
           if (param_1 == 601) {
-            iVar2 = enemy_count;
-            spawnwall(0, 4000, 100, 0);
-            spawnwall(0, 4150, 100, 0);
-            spawnwall(0, 4300, 100, 0);
-            spawnwall(0, 4450, 100, 0);
-            spawnwall(0, 4600, 100, 0);
-            spawnwall(0, 4750, 100, 0);
-            spawnwall(0, 4900, 100, 0);
-            spawnwall(0, 5050, 100, 0);
-            spawnwall(0, 5200, 100, 0);
-            spawnwall(0, 5350, 100, 0);
-            spawnwall(3, 4000, 100, 0);
-            spawnwall(3, 4150, 100, 0);
-            spawnwall(3, 4300, 100, 0);
-            spawnwall(3, 4450, 100, 0);
-            spawnwall(3, 4600, 100, 0);
-            spawnwall(3, 4750, 100, 0);
-            spawnwall(3, 4900, 100, 0);
-            spawnwall(3, 5050, 100, 0);
-            spawnwall(3, 5200, 100, 0);
-            spawnwall(3, 5350, 100, 0);
-            wave_delay = 120;
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_601();
             return;
           }
           if (601 < param_1) {
             if (param_1 == 1000) {
-              iVar2 = enemy_count;
-              spawnwall(0, 4000, 5000, 0);
-              spawnwall(1, 4000, 5000, 0);
-              spawnwall(2, 4000, 5000, 0);
-              spawnwall(3, 4000, 5000, 0);
-              spawnwall(4, 4000, 5000, 0);
-              spawnwall(5, 4000, 5000, 0);
-              wave_delay = 1200;
-              wave_delay = (wave_delay * 20) / field_2878;
+              wave_1000();
               return;
             }
             if (param_1 != 1001) {
@@ -2132,29 +1996,13 @@ LAB_0041b383:
           return;
         }
         if (param_1 == 407) {
-          spawnwall(21, 4000, 1, 0);              // grow-a-side marker
-          for (int ring = 0; ring < 3; ring++)
-            for (int side = 0; side < 5; side++)
-              spawnwall(side, 4800 + ring * 400, 200, 0);
-          wave_delay = 5;
-          field_5414 = 1;
-          wave_delay = (wave_delay * 20) / field_2878;
+          wave_407();
           return;
         }
         else {
           if (407 < param_1) {
             if (param_1 == 500) {
-              int seed = (int)ofRandom(5.0f);
-              wave_pattern_seed = seed;
-              spawnwall(seed % 5, 4000, 400, 0);
-              spawnwall((seed + 1) % 5, 4000, 800, 0);
-              spawnwall((seed + 2) % 5, 4000, 400, 0);
-              spawnwall((seed + 3) % 5, 5000, 400, 0);
-              spawnwall((seed + 4) % 5, 5000, 400, 0);
-              spawnwall((seed + 2) % 5, 5200, 400, 0);
-              spawnwall(seed % 5, 5200, 400, 0);
-              wave_delay = 120;
-              wave_delay = (wave_delay * 20) / field_2878;
+              wave_500();
               return;
             }
             if (param_1 != 501) {
@@ -2901,180 +2749,34 @@ LAB_00427655:
       return;
     }
     if (param_1 == 108) {
-      fVar11 = (float)ofRandom(6.0f);
-      iVar3 = (int)fVar11;
-      wave_pattern_seed = iVar3;
-      iVar2 = enemy_count;
-      iVar1 = (iVar3 + 1) % 6;
-      spawnwall(iVar1, 4000, 200, 0);
-      iVar2 = (iVar3 + 2) % 6;
-      spawnwall(iVar2, 4000, 200, 0);
-      iVar4 = (iVar3 + 3) % 6;
-      spawnwall(iVar4, 4000, 200, 0);
-      iVar7 = (iVar3 + 4) % 6;
-      spawnwall(iVar7, 4000, 200, 0);
-      iVar8 = (iVar3 + 5) % 6;
-      spawnwall(iVar8, 4000, 200, 0);
-      spawnwall(iVar3 % 6, 4800, 2400, 0);
-      spawnwall(iVar1, 4800, 600, 0);
-      spawnwall(iVar2, 5000, 400, 0);
-      spawnwall(iVar7, 5000, 400, 0);
-      spawnwall(iVar8, 4800, 600, 0);
-      spawnwall(iVar2, 6000, 400, 0);
-      spawnwall(iVar4, 5800, 1000, 0);
-      spawnwall(iVar7, 6000, 400, 0);
-      spawnwall(iVar1, 6800, 400, 0);
-      spawnwall(iVar8, 6800, 400, 0);
-      wave_delay = 200;
-      wave_delay = (wave_delay * 20) / field_2878;
+      wave_108();
       return;
     }
     if (param_1 < 109) {
       if (param_1 == 103) {
-        visual_pulse_trigger = 1;
-        addenemy(22,-1000,1,0);
-        fVar11 = (float)ofRandom(6.0f);
-        wave_pattern_seed = (int)fVar11;
-        addenemy((int)fVar11 % 6,0,3520,0);
-        addenemy((wave_pattern_seed + 3) % 6,0,3520,0);
-        addenemy((wave_pattern_seed + 1) % 6,0,300,0);
-        addenemy((wave_pattern_seed + 2) % 6,800,300,0);
-        addenemy((wave_pattern_seed + 1) % 6,1600,300,0);
-        addenemy((wave_pattern_seed + 2) % 6,2400,300,0);
-        addenemy((wave_pattern_seed + 1) % 6,3200,300,0);
-        addenemy((wave_pattern_seed + 4) % 6,0,300,0);
-        addenemy((wave_pattern_seed + 5) % 6,800,300,0);
-        addenemy((wave_pattern_seed + 4) % 6,1600,300,0);
-        addenemy((wave_pattern_seed + 5) % 6,2400,300,0);
-        addenemy((wave_pattern_seed + 4) % 6,3200,300,0);
-        wave_delay = 240;
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_103();
         return;
       }
       if (param_1 < 104) {
         if (param_1 == 100) {
-          fVar11 = (float)ofRandom(6.0f);
-          wave_pattern_seed = (int)fVar11;
-          addenemy((int)fVar11 % 6,-1000,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,-1000,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,-1000,200,0);
-          fVar11 = (float)ofRandom(6.0f);
-          wave_pattern_seed = (int)fVar11;
-          addenemy((int)fVar11 % 6,-2000,200,0);
-          addenemy((wave_pattern_seed + 3) % 6,-2000,200,0);
-          wave_delay = 50;
+          wave_100();
         }
         else if (param_1 < 101) {
           if (param_1 == 0) {
-            fVar11 = (float)ofRandom(6.0f);
-            wave_pattern_seed = (int)fVar11;
-            addenemy(((int)fVar11 + 5) % 6,0,200,0);
-            addenemy((wave_pattern_seed + 4) % 6,0,200,0);
-            addenemy((wave_pattern_seed + 3) % 6,0,200,0);
-            addenemy((wave_pattern_seed + 2) % 6,0,200,0);
-            addenemy((wave_pattern_seed + 1) % 6,0,200,0);
-            addenemy(wave_pattern_seed % 6,600,200,0);
-            addenemy((wave_pattern_seed + 5) % 6,600,200,0);
-            addenemy((wave_pattern_seed + 4) % 6,600,200,0);
-            addenemy((wave_pattern_seed + 3) % 6,600,200,0);
-            addenemy((wave_pattern_seed + 2) % 6,600,200,0);
-            addenemy((wave_pattern_seed + 1) % 6,1200,200,0);
-            addenemy(wave_pattern_seed % 6,1200,200,0);
-            addenemy((wave_pattern_seed + 5) % 6,1200,200,0);
-            addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
-            addenemy((wave_pattern_seed + 3) % 6,1200,200,0);
-            addenemy((wave_pattern_seed + 2) % 6,1800,200,0);
-            addenemy((wave_pattern_seed + 1) % 6,1800,200,0);
-            addenemy(wave_pattern_seed % 6,1800,200,0);
-            addenemy((wave_pattern_seed + 5) % 6,1800,200,0);
-            addenemy((wave_pattern_seed + 4) % 6,1800,200,0);
-            addenemy((wave_pattern_seed + 3) % 6,2400,200,0);
-            addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
-            addenemy((wave_pattern_seed + 1) % 6,2400,200,0);
-            addenemy(wave_pattern_seed % 6,2400,200,0);
-            addenemy((wave_pattern_seed + 5) % 6,2400,200,0);
-            addenemy((wave_pattern_seed + 4) % 6,3000,200,0);
-            addenemy((wave_pattern_seed + 3) % 6,3000,200,0);
-            addenemy((wave_pattern_seed + 2) % 6,3000,200,0);
-            addenemy((wave_pattern_seed + 1) % 6,3000,200,0);
-            addenemy(wave_pattern_seed % 6,3000,200,0);
-            wave_delay = 200;
+            wave_0();
           }
         }
         else if (param_1 == 101) {
-          fVar11 = (float)ofRandom(6.0f);
-          wave_pattern_seed = (int)fVar11;
-          addenemy((int)fVar11 % 6,0,200,0);
-          addenemy((wave_pattern_seed + 1) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 5) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 3) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 5) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 7) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 8) % 6,1200,200,0);
-          addenemy(wave_pattern_seed % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 1) % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 5) % 6,2400,200,0);
-          wave_delay = 200;
+          wave_101();
         }
         else if (param_1 == 102) {
-          fVar11 = (float)ofRandom(6.0f);
-          wave_pattern_seed = (int)fVar11;
-          addenemy((int)fVar11 % 6,0,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,0,200,0);
-          addenemy((wave_pattern_seed + 1) % 6,600,200,0);
-          addenemy((wave_pattern_seed + 3) % 6,600,200,0);
-          addenemy((wave_pattern_seed + 5) % 6,600,200,0);
-          addenemy(wave_pattern_seed % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
-          addenemy((wave_pattern_seed + 1) % 6,1800,200,0);
-          addenemy((wave_pattern_seed + 3) % 6,1800,200,0);
-          addenemy((wave_pattern_seed + 5) % 6,1800,200,0);
-          addenemy(wave_pattern_seed % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 4) % 6,2400,200,0);
-          addenemy((wave_pattern_seed + 1) % 6,3200,400,0);
-          addenemy((wave_pattern_seed + 4) % 6,3200,400,0);
-          wave_delay = 220;
+          wave_102();
         }
         wave_delay = (wave_delay * 20) / field_2878;
         return;
       }
       if (param_1 == 105) {
-        fVar11 = (float)ofRandom(6.0f);
-        iVar3 = (int)fVar11;
-        wave_pattern_seed = iVar3;
-        iVar2 = enemy_count;
-        iVar1 = (iVar3 + 1) % 6;
-        spawnwall(iVar1, 4000, 200, 0);
-        iVar2 = (iVar3 + 2) % 6;
-        spawnwall(iVar2, 4000, 400, 0);
-        iVar4 = (iVar3 + 3) % 6;
-        spawnwall(iVar4, 4000, 600, 0);
-        iVar7 = (iVar3 + 4) % 6;
-        spawnwall(iVar7, 4000, 800, 0);
-        iVar8 = (iVar3 + 5) % 6;
-        spawnwall(iVar8, 4000, 1000, 0);
-        spawnwall(iVar3 % 6, 4800, 300, 0);
-        spawnwall(iVar1, 5000, 300, 0);
-        spawnwall(iVar2, 5200, 300, 0);
-        spawnwall(iVar4, 5400, 300, 0);
-        spawnwall(iVar7, 5600, 300, 0);
-        spawnwall(iVar8, 5800, 300, 0);
-        spawnwall(iVar3 % 6, 6000, 300, 0);
-        spawnwall(iVar1, 6200, 1100, 0);
-        spawnwall(iVar2, 6400, 900, 0);
-        spawnwall(iVar4, 6600, 700, 0);
-        spawnwall(iVar7, 6800, 500, 0);
-        spawnwall(iVar8, 7000, 300, 0);
-        wave_delay = 300;
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_105();
         return;
       }
       if (param_1 < 105) {
@@ -3270,34 +2972,7 @@ LAB_00427655:
         return;
       }
       if (param_1 == 106) {
-        fVar11 = (float)ofRandom(6.0f);
-        iVar3 = (int)fVar11;
-        wave_pattern_seed = iVar3;
-        iVar2 = enemy_count;
-        iVar1 = (iVar3 + 5) % 6;
-        spawnwall(iVar1, 4000, 200, 0);
-        iVar2 = (iVar3 + 4) % 6;
-        spawnwall(iVar2, 4000, 350, 0);
-        iVar4 = (iVar3 + 3) % 6;
-        spawnwall(iVar4, 4000, 600, 0);
-        iVar7 = (iVar3 + 2) % 6;
-        spawnwall(iVar7, 4000, 750, 0);
-        iVar8 = (iVar3 + 1) % 6;
-        spawnwall(iVar8, 4000, 900, 0);
-        spawnwall(iVar3 % 6, 4750, 200, 0);
-        spawnwall(iVar1, 4900, 200, 0);
-        spawnwall(iVar2, 5050, 200, 0);
-        spawnwall(iVar4, 5200, 200, 0);
-        spawnwall(iVar7, 5350, 200, 0);
-        spawnwall(iVar8, 5500, 200, 0);
-        spawnwall(iVar3 % 6, 5650, 200, 0);
-        spawnwall(iVar1, 5800, 910, 0);
-        spawnwall(iVar2, 5950, 760, 0);
-        spawnwall(iVar4, 6100, 610, 0);
-        spawnwall(iVar7, 6250, 450, 0);
-        spawnwall(iVar8, 6400, 300, 0);
-        wave_delay = 200;
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_106();
         return;
       }
       if (param_1 != 107) {
@@ -5779,33 +5454,7 @@ LAB_0041daa0:
       else {
         if (121 < param_1) {
           if (param_1 == 123) {
-            fVar11 = (float)ofRandom(6.0f);
-            iVar1 = (int)fVar11;
-            iVar2 = enemy_count;
-            wave_pattern_seed = iVar1;
-            spawnwall(iVar1 % 6, 4000, 5400, 0);
-            spawnwall((iVar1 + 5) % 6, 4000, 5400, 0);
-            iVar3 = (iVar1 + 1) % 6;
-            spawnwall(iVar3, 4000, 200, 0);
-            iVar2 = (iVar1 + 2) % 6;
-            spawnwall(iVar2, 4000, 200, 0);
-            iVar4 = (iVar1 + 3) % 6;
-            spawnwall(iVar4, 4000, 200, 0);
-            spawnwall(iVar2, 5200, 200, 0);
-            spawnwall(iVar4, 5200, 400, 0);
-            iVar1 = (iVar1 + 4) % 6;
-            spawnwall(iVar1, 5200, 600, 0);
-            spawnwall(iVar3, 6400, 600, 0);
-            spawnwall(iVar2, 6400, 400, 0);
-            spawnwall(iVar4, 6400, 200, 0);
-            spawnwall(iVar2, 7600, 200, 0);
-            spawnwall(iVar4, 7600, 400, 0);
-            spawnwall(iVar1, 7600, 600, 0);
-            spawnwall(iVar3, 8800, 600, 0);
-            spawnwall(iVar2, 8800, 400, 0);
-            spawnwall(iVar4, 8800, 200, 0);
-            wave_delay = 350;
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_123();
             return;
           }
           if (param_1 != 125) {
@@ -7928,6 +7577,516 @@ LAB_0042ae6c:
   pgVar5->fieldc = 0;
   pgVar5->active = 1;
   wave_delay = 60;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+
+void gameclass::wave_0()
+{
+  float fVar11;
+
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy(((int)fVar11 + 5) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,0,200,0);
+  addenemy(wave_pattern_seed % 6,600,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,1200,200,0);
+  addenemy(wave_pattern_seed % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,1800,200,0);
+  addenemy(wave_pattern_seed % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,2400,200,0);
+  addenemy(wave_pattern_seed % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,3000,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,3000,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,3000,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,3000,200,0);
+  addenemy(wave_pattern_seed % 6,3000,200,0);
+  wave_delay = 200;
+}
+
+void gameclass::wave_100()
+{
+  float fVar11;
+
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy((int)fVar11 % 6,-1000,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,-1000,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,-1000,200,0);
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy((int)fVar11 % 6,-2000,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,-2000,200,0);
+  wave_delay = 50;
+}
+
+void gameclass::wave_101()
+{
+  float fVar11;
+
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy((int)fVar11 % 6,0,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 7) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 8) % 6,1200,200,0);
+  addenemy(wave_pattern_seed % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,2400,200,0);
+  wave_delay = 200;
+}
+
+void gameclass::wave_102()
+{
+  float fVar11;
+
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy((int)fVar11 % 6,0,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,0,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,600,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,600,200,0);
+  addenemy(wave_pattern_seed % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,1200,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 3) % 6,1800,200,0);
+  addenemy((wave_pattern_seed + 5) % 6,1800,200,0);
+  addenemy(wave_pattern_seed % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 2) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 4) % 6,2400,200,0);
+  addenemy((wave_pattern_seed + 1) % 6,3200,400,0);
+  addenemy((wave_pattern_seed + 4) % 6,3200,400,0);
+  wave_delay = 220;
+}
+
+void gameclass::wave_103()
+{
+  float fVar11;
+
+  visual_pulse_trigger = 1;
+  addenemy(22,-1000,1,0);
+  fVar11 = (float)ofRandom(6.0f);
+  wave_pattern_seed = (int)fVar11;
+  addenemy((int)fVar11 % 6,0,3520,0);
+  addenemy((wave_pattern_seed + 3) % 6,0,3520,0);
+  addenemy((wave_pattern_seed + 1) % 6,0,300,0);
+  addenemy((wave_pattern_seed + 2) % 6,800,300,0);
+  addenemy((wave_pattern_seed + 1) % 6,1600,300,0);
+  addenemy((wave_pattern_seed + 2) % 6,2400,300,0);
+  addenemy((wave_pattern_seed + 1) % 6,3200,300,0);
+  addenemy((wave_pattern_seed + 4) % 6,0,300,0);
+  addenemy((wave_pattern_seed + 5) % 6,800,300,0);
+  addenemy((wave_pattern_seed + 4) % 6,1600,300,0);
+  addenemy((wave_pattern_seed + 5) % 6,2400,300,0);
+  addenemy((wave_pattern_seed + 4) % 6,3200,300,0);
+  wave_delay = 240;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_105()
+{
+  float fVar11;
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int iVar7;
+  int iVar8;
+
+  fVar11 = (float)ofRandom(6.0f);
+  iVar3 = (int)fVar11;
+  wave_pattern_seed = iVar3;
+  iVar2 = enemy_count;
+  iVar1 = (iVar3 + 1) % 6;
+  spawnwall(iVar1, 4000, 200, 0);
+  iVar2 = (iVar3 + 2) % 6;
+  spawnwall(iVar2, 4000, 400, 0);
+  iVar4 = (iVar3 + 3) % 6;
+  spawnwall(iVar4, 4000, 600, 0);
+  iVar7 = (iVar3 + 4) % 6;
+  spawnwall(iVar7, 4000, 800, 0);
+  iVar8 = (iVar3 + 5) % 6;
+  spawnwall(iVar8, 4000, 1000, 0);
+  spawnwall(iVar3 % 6, 4800, 300, 0);
+  spawnwall(iVar1, 5000, 300, 0);
+  spawnwall(iVar2, 5200, 300, 0);
+  spawnwall(iVar4, 5400, 300, 0);
+  spawnwall(iVar7, 5600, 300, 0);
+  spawnwall(iVar8, 5800, 300, 0);
+  spawnwall(iVar3 % 6, 6000, 300, 0);
+  spawnwall(iVar1, 6200, 1100, 0);
+  spawnwall(iVar2, 6400, 900, 0);
+  spawnwall(iVar4, 6600, 700, 0);
+  spawnwall(iVar7, 6800, 500, 0);
+  spawnwall(iVar8, 7000, 300, 0);
+  wave_delay = 300;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_106()
+{
+  float fVar11;
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int iVar7;
+  int iVar8;
+
+  fVar11 = (float)ofRandom(6.0f);
+  iVar3 = (int)fVar11;
+  wave_pattern_seed = iVar3;
+  iVar2 = enemy_count;
+  iVar1 = (iVar3 + 5) % 6;
+  spawnwall(iVar1, 4000, 200, 0);
+  iVar2 = (iVar3 + 4) % 6;
+  spawnwall(iVar2, 4000, 350, 0);
+  iVar4 = (iVar3 + 3) % 6;
+  spawnwall(iVar4, 4000, 600, 0);
+  iVar7 = (iVar3 + 2) % 6;
+  spawnwall(iVar7, 4000, 750, 0);
+  iVar8 = (iVar3 + 1) % 6;
+  spawnwall(iVar8, 4000, 900, 0);
+  spawnwall(iVar3 % 6, 4750, 200, 0);
+  spawnwall(iVar1, 4900, 200, 0);
+  spawnwall(iVar2, 5050, 200, 0);
+  spawnwall(iVar4, 5200, 200, 0);
+  spawnwall(iVar7, 5350, 200, 0);
+  spawnwall(iVar8, 5500, 200, 0);
+  spawnwall(iVar3 % 6, 5650, 200, 0);
+  spawnwall(iVar1, 5800, 910, 0);
+  spawnwall(iVar2, 5950, 760, 0);
+  spawnwall(iVar4, 6100, 610, 0);
+  spawnwall(iVar7, 6250, 450, 0);
+  spawnwall(iVar8, 6400, 300, 0);
+  wave_delay = 200;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_108()
+{
+  float fVar11;
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int iVar7;
+  int iVar8;
+
+  fVar11 = (float)ofRandom(6.0f);
+  iVar3 = (int)fVar11;
+  wave_pattern_seed = iVar3;
+  iVar2 = enemy_count;
+  iVar1 = (iVar3 + 1) % 6;
+  spawnwall(iVar1, 4000, 200, 0);
+  iVar2 = (iVar3 + 2) % 6;
+  spawnwall(iVar2, 4000, 200, 0);
+  iVar4 = (iVar3 + 3) % 6;
+  spawnwall(iVar4, 4000, 200, 0);
+  iVar7 = (iVar3 + 4) % 6;
+  spawnwall(iVar7, 4000, 200, 0);
+  iVar8 = (iVar3 + 5) % 6;
+  spawnwall(iVar8, 4000, 200, 0);
+  spawnwall(iVar3 % 6, 4800, 2400, 0);
+  spawnwall(iVar1, 4800, 600, 0);
+  spawnwall(iVar2, 5000, 400, 0);
+  spawnwall(iVar7, 5000, 400, 0);
+  spawnwall(iVar8, 4800, 600, 0);
+  spawnwall(iVar2, 6000, 400, 0);
+  spawnwall(iVar4, 5800, 1000, 0);
+  spawnwall(iVar7, 6000, 400, 0);
+  spawnwall(iVar1, 6800, 400, 0);
+  spawnwall(iVar8, 6800, 400, 0);
+  wave_delay = 200;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_123()
+{
+  float fVar11;
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+
+  fVar11 = (float)ofRandom(6.0f);
+  iVar1 = (int)fVar11;
+  iVar2 = enemy_count;
+  wave_pattern_seed = iVar1;
+  spawnwall(iVar1 % 6, 4000, 5400, 0);
+  spawnwall((iVar1 + 5) % 6, 4000, 5400, 0);
+  iVar3 = (iVar1 + 1) % 6;
+  spawnwall(iVar3, 4000, 200, 0);
+  iVar2 = (iVar1 + 2) % 6;
+  spawnwall(iVar2, 4000, 200, 0);
+  iVar4 = (iVar1 + 3) % 6;
+  spawnwall(iVar4, 4000, 200, 0);
+  spawnwall(iVar2, 5200, 200, 0);
+  spawnwall(iVar4, 5200, 400, 0);
+  iVar1 = (iVar1 + 4) % 6;
+  spawnwall(iVar1, 5200, 600, 0);
+  spawnwall(iVar3, 6400, 600, 0);
+  spawnwall(iVar2, 6400, 400, 0);
+  spawnwall(iVar4, 6400, 200, 0);
+  spawnwall(iVar2, 7600, 200, 0);
+  spawnwall(iVar4, 7600, 400, 0);
+  spawnwall(iVar1, 7600, 600, 0);
+  spawnwall(iVar3, 8800, 600, 0);
+  spawnwall(iVar2, 8800, 400, 0);
+  spawnwall(iVar4, 8800, 200, 0);
+  wave_delay = 350;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_300()
+{
+  int variant = (int)ofRandom(5.0f);
+  wave_pattern_seed = variant;
+  int seed = (int)ofRandom(5.0f);
+  wave_pattern_seed = seed;
+  if (variant == 0) {
+    spawnwall(seed, 4000, 200, 0);
+    spawnwall(seed, 4400, 200, 0);
+    spawnwall((seed + 3) % 5, 4000, 200, 0);
+    spawnwall((seed + 3) % 5, 4400, 200, 0);
+    wave_delay = 70;
+  } else if (variant == 1) {
+    spawnwall((seed + 1) % 5, 4000, 200, 0);
+    spawnwall((seed + 2) % 5, 4000, 200, 0);
+    spawnwall((seed + 3) % 5, 4000, 200, 0);
+    spawnwall((seed + 4) % 5, 4000, 200, 0);
+    wave_delay = 60;
+  } else if (variant == 2) {
+    spawnwall(seed % 5, 4000, 200, 0);
+    spawnwall((seed + 2) % 5, 4000, 200, 0);
+    spawnwall((seed + 4) % 5, 4000, 200, 0);
+    spawnwall(seed % 5, 4400, 200, 0);
+    spawnwall((seed + 2) % 5, 4400, 200, 0);
+    spawnwall((seed + 4) % 5, 4400, 200, 0);
+    wave_delay = 60;
+  } else if (variant == 3) {
+    spawnwall(seed % 5, 4000, 200, 0);
+    spawnwall((seed + 1) % 5, 4000, 200, 0);
+    spawnwall((seed + 2) % 5, 4000, 200, 0);
+    spawnwall((seed + 4) % 5, 4000, 200, 0);
+    wave_delay = 60;
+  } else {
+    // ring 0 and 2 skip (seed+3)%5; ring 1 skips seed%5 (NOT a
+    // shift of the other rings' pattern -- verified vs source).
+    static const int kOffsets[3][4] = {{0,1,2,4},{1,2,3,4},{0,1,2,4}};
+    for (int ring = 0; ring < 3; ring++) {
+      int dist = 4000 + ring * 1000;
+      for (int k = 0; k < 4; k++)
+        spawnwall((seed + kOffsets[ring][k]) % 5, dist, 200, 0);
+    }
+    wave_delay = 160;
+  }
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_301()
+{
+  int variant = (int)ofRandom(5.0f);
+  wave_pattern_seed = variant;
+  int seed = (int)ofRandom(4.0f);
+  wave_pattern_seed = seed;
+  if (variant == 0) {
+    spawnwall(seed, 4000, 200, 0);
+    spawnwall(seed, 4400, 200, 0);
+    spawnwall((seed + 2) % 4, 4000, 200, 0);
+    spawnwall((seed + 2) % 4, 4400, 200, 0);
+    wave_delay = 70;
+  } else if (variant == 1) {
+    spawnwall(seed % 4, 4000, 200, 0);
+    spawnwall((seed + 2) % 4, 4600, 200, 0);
+    spawnwall((seed + 1) % 4, 4000, 200, 0);
+    spawnwall((seed + 3) % 4, 4000, 200, 0);
+    wave_delay = 85;
+  } else if (variant == 2) {
+    spawnwall(seed % 4, 4000, 200, 0);
+    spawnwall((seed + 1) % 4, 4000, 200, 0);
+    spawnwall((seed + 2) % 4, 4000, 200, 0);
+    spawnwall((seed + 1) % 4, 4600, 200, 0);
+    spawnwall((seed + 2) % 4, 4600, 200, 0);
+    spawnwall((seed + 3) % 4, 4600, 200, 0);
+    wave_delay = 85;
+  } else if (variant == 3) {
+    spawnwall(seed % 4, 4000, 200, 0);
+    spawnwall((seed + 1) % 4, 4000, 200, 0);
+    spawnwall((seed + 2) % 4, 4000, 200, 0);
+    wave_delay = 60;
+  } else {
+    for (int ring = 0; ring < 5; ring++) {
+      int dist = 4000 + ring * 1000;
+      spawnwall(seed % 4, dist, 200, 0);
+      spawnwall((ring % 2 == 0 ? seed + 1 : seed + 2) % 4, dist, 200, 0);
+      spawnwall((ring % 2 == 0 ? seed + 2 : seed + 3) % 4, dist, 200, 0);
+    }
+    wave_delay = 250;
+  }
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_400()
+{
+  spawnwall(20, 4000, 1, 0);
+  spawnwall(0, 4800, 200, 0);
+  spawnwall(1, 4800, 200, 0);
+  spawnwall(2, 4800, 200, 0);
+  return;
+}
+
+void gameclass::wave_401()
+{
+  spawnwall(20, 4000, 1, 0);
+  spawnwall(0, 4800, 200, 0);
+  spawnwall(2, 4800, 200, 0);
+  spawnwall(3, 4800, 200, 0);
+  return;
+}
+
+void gameclass::wave_403()
+{
+  spawnwall(20, 4000, 1, 0);              // lose-a-side marker
+  spawnwall(0, 4800, 200, 0);
+  spawnwall(1, 4800, 200, 0);
+  spawnwall(2, 4800, 200, 0);
+  spawnwall(4, 4800, 200, 0);
+  wave_delay = 5;
+  field_5414 = 1;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_407()
+{
+  spawnwall(21, 4000, 1, 0);              // grow-a-side marker
+  for (int ring = 0; ring < 3; ring++)
+    for (int side = 0; side < 5; side++)
+      spawnwall(side, 4800 + ring * 400, 200, 0);
+  wave_delay = 5;
+  field_5414 = 1;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_500()
+{
+  int seed = (int)ofRandom(5.0f);
+  wave_pattern_seed = seed;
+  spawnwall(seed % 5, 4000, 400, 0);
+  spawnwall((seed + 1) % 5, 4000, 800, 0);
+  spawnwall((seed + 2) % 5, 4000, 400, 0);
+  spawnwall((seed + 3) % 5, 5000, 400, 0);
+  spawnwall((seed + 4) % 5, 5000, 400, 0);
+  spawnwall((seed + 2) % 5, 5200, 400, 0);
+  spawnwall(seed % 5, 5200, 400, 0);
+  wave_delay = 120;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_502()
+{
+  float fVar11;
+  int iVar1;
+  int iVar2;
+
+  fVar11 = (float)ofRandom(3.0f);
+  iVar1 = (int)fVar11;
+  iVar2 = enemy_count;
+  wave_pattern_seed = iVar1;
+  spawnwall(iVar1 % 3, 4000, 3200, 0);
+  iVar2 = (iVar1 + 1) % 3;
+  spawnwall(iVar2, 4000, 200, 0);
+  iVar1 = (iVar1 + 2) % 3;
+  spawnwall(iVar1, 4600, 200, 0);
+  spawnwall(iVar2, 5200, 200, 0);
+  spawnwall(iVar1, 5800, 200, 0);
+  spawnwall(iVar2, 6400, 200, 0);
+  spawnwall(iVar1, 7000, 200, 0);
+  wave_delay = 300;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_601()
+{
+  int iVar2;
+
+  iVar2 = enemy_count;
+  spawnwall(0, 4000, 100, 0);
+  spawnwall(0, 4150, 100, 0);
+  spawnwall(0, 4300, 100, 0);
+  spawnwall(0, 4450, 100, 0);
+  spawnwall(0, 4600, 100, 0);
+  spawnwall(0, 4750, 100, 0);
+  spawnwall(0, 4900, 100, 0);
+  spawnwall(0, 5050, 100, 0);
+  spawnwall(0, 5200, 100, 0);
+  spawnwall(0, 5350, 100, 0);
+  spawnwall(3, 4000, 100, 0);
+  spawnwall(3, 4150, 100, 0);
+  spawnwall(3, 4300, 100, 0);
+  spawnwall(3, 4450, 100, 0);
+  spawnwall(3, 4600, 100, 0);
+  spawnwall(3, 4750, 100, 0);
+  spawnwall(3, 4900, 100, 0);
+  spawnwall(3, 5050, 100, 0);
+  spawnwall(3, 5200, 100, 0);
+  spawnwall(3, 5350, 100, 0);
+  wave_delay = 120;
+  wave_delay = (wave_delay * 20) / field_2878;
+  return;
+}
+
+void gameclass::wave_1000()
+{
+  int iVar2;
+
+  iVar2 = enemy_count;
+  spawnwall(0, 4000, 5000, 0);
+  spawnwall(1, 4000, 5000, 0);
+  spawnwall(2, 4000, 5000, 0);
+  spawnwall(3, 4000, 5000, 0);
+  spawnwall(4, 4000, 5000, 0);
+  spawnwall(5, 4000, 5000, 0);
+  wave_delay = 1200;
   wave_delay = (wave_delay * 20) / field_2878;
   return;
 }
