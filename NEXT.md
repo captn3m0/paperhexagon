@@ -250,3 +250,24 @@ frame-561 crash: bisect the file (convert half), or gdb the port at that frame.
       `char _m[0x3ecd8-0x18]` blob today.
 
 Keep this file's checkboxes current as classes land.
+
+## Session 2026-07-13 (harness + generatewave groundwork)
+
+**Harness is now cheap:** full 5-input gate ~25 s (was ~110 s), goldens 332 KB
+zstd (was 82 MB). Frame governor uncapped (FAST=1), parallel inputs (JOBS=4),
+V8 runtime, batched snapshot reads, gen_layout cached. See tests/README.md.
+
+**Member renames no longer need a golden recapture:** add a line to
+`tests/renames.txt` (`gc.old = gc.new`) + update the same name in
+`gen_layout.py` lists. `verify.py` FAILS on coverage loss, so a forgotten map
+entry is caught, not silently un-gated. First use: `field_5598/559c` →
+`splash_fade_active/timer`. **This unblocks the semantic-naming pass over the
+~555 remaining `field_XXXX` names.**
+
+**generatewave:** all 87 hex literals decimalized (IDs/distances/widths/delays
+read as game values). Branch analysis (goto/label extents per wave ID): 23
+wave branches are goto-free and extractable verbatim as `gameclass::wave_<id>()`
+members (~530 lines: 0,100..108,123,300,301,400,401,403,407,500,502,601,1000);
+the other ~7,000 lines are welded to the 25-label shared slot-allocator web —
+the real fix remains option (b) above (turn the inlined slot-search into real
+`addenemy()` calls, wave by wave), now much cheaper to gate per step.
