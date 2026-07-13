@@ -294,8 +294,10 @@ public:
     void  wave_101();
     void  wave_102();
     void  wave_103();
+    void  wave_104();
     void  wave_105();
     void  wave_106();
+    void  wave_107();
     void  wave_108();
     void  wave_123();
     void  wave_300();
