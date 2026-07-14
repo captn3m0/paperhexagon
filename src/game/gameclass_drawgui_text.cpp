@@ -428,14 +428,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   else if (gc->curstage == -1) {
     iVar3 = gc->field_53f8;
     if (iVar3 == 0) {
-      iVar3 = 5;
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
       iVar3 = -10;
       gfx->bigprint(0xfffffff6,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
       if (gc->arcademode != 0) {
-        iVar3 = 600;
         gfx->rprint(600,gfx->gfield_10c + 0x3c,std::string("ARCADE MODE"),255,255,255);
       }
       if (gc->field_c1b4 == 1) {
@@ -471,7 +469,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     }
     else if (iVar3 == 1) {
       if (gc->field_c1b4 == 1) {
-        iVar3 = 5;
         gfx->print(5,gfx->gfield_134,(gc->levelnames[10]),255,255,255,0);
       }
       gfx->bigprint(0,gfx->design_h - gfx->gfield_7c,std::string("CREDITS"),255, 255,255,1,2);
@@ -685,8 +682,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         return;
       }
       if (gc->field_550c == 0) {
-        iVar7 = 0;
-        iVar3 = 0;
       }
       else {
         iVar3 = gfx->_pad0a[50];
@@ -739,7 +734,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     }
     else if (iVar3 == 3) {
       if (gc->flag_9a90 != 0) {
-        iVar3 = 5;
         gfx->print(5,gfx->gfield_134,std::string("FAVOURITE"),255,255,255,0);
       }
       gfx->rprint((gfx->design_w + -10),gfx->gfield_134,(gc->levelnames[8]),255,255,255);
@@ -865,7 +859,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     else {
       if (iVar3 == 4) {
         gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255) ;
-        iVar3 = 0;
         gfx->bigprint(0,0x5a,std::string("OPTIONS"),255,255,255,1,3);
         if (gc->fullscreen == 0) {
           gfx->print(0,0xb4,std::string("CHANGE TO FULLSCREEN"),255,255,255,1);
@@ -989,7 +982,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->print(0,iVar3 + gfx->_pad0a[115],
                      gc->stagename((6 - gc->_pg1[0]) % 6) + " GLOBAL HIGHSCORES",
                      255,255,255,1 );
-          iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
           if (gc->sc.numplayers == 0) {
             tint = help->glow + 128;
@@ -1260,7 +1252,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             keych = keych + '\x01';
             iVar3 = iVar3 + 0x1a;
           } while (keych != '[');
-          iVar3 = 0x2c4;
           gfx->print(0x2c4,0x14a,std::string("_"),215,215,215,0);
           gfx->rprint(gfx->design_w + -0x14,0x168,std::string("DEL  END"),215,215,215);
           // orig: goto 0x43bb2c — joins the same fall-through point below
