@@ -112,22 +112,14 @@ void superhex::exit() {
 
 void superhex::windowResized(int w, int h) {
     ofLog(OF_LOG_NOTICE, "windowResized(%d, %d)", w, h);
-    // PORT divergence from the original: the shipped game only supported the
-    // native 768x480 window unless you used its own fullscreen toggle; in plain
-    // windowed mode it forced the window back to 768x480 (ofSetWindowShape) and
-    // rendered 1:1. Under a compositor that fullscreens/resizes the window
-    // itself (e.g. sway/wlroots), that force is ignored, so the scene ended up
-    // in a 768x480 corner of a larger framebuffer.
-    //
-    // Instead of fighting the compositor, letterbox-scale into whatever size we
-    // are given, reusing the sx/sy/ox/oy transform the game's own fullscreen
-    // already uses: setwindowsize() fits the 768x480 design space into (w,h)
-    // (centred, aspect-preserved), the 3D scene scales through it
-    // unconditionally, and transformflag routes the HUD text through the same
-    // transform for any non-native size. At exactly 768x480 nothing changes
-    // (transform stays whatever fullscreen dictated, sx=1/ox=0).
-    _gfx.setwindowsize(_device, 1, w, h);
-    _gfx.transformflag = (w == 768 && h == 480) ? _gc.fullscreen : 1;
+    // PORT: the game renders in a fixed 768x480 logical space (its 3D scene is
+    // pre-projected to those pixel coordinates; the 2D getcoorx/getcoory are
+    // identity). The shipped game forced the window back to 768x480 in windowed
+    // mode, which a compositor that fullscreens the window itself (sway/wlroots)
+    // ignores, leaving the scene in a 768x480 corner. Instead we keep the native
+    // logical size and let gamerender() letterbox-scale the whole frame to the
+    // actual framebuffer, so any window size fills correctly and uniformly.
+    _gfx.setwindowsize(_device, 1, 768, 480);
 }
 
 void superhex::keyPressed(int key) {
@@ -259,6 +251,23 @@ void superhex::gamerender() {
     ofxShapeBatchRenderer *sbr = _gfx.batch;
     sbr->clear();
 
+    // PORT: everything below draws in the fixed 768x480 logical space. When the
+    // real framebuffer is larger (a compositor-fullscreened window, or the
+    // game's own fullscreen), letterbox-scale the whole frame to fill it,
+    // aspect-preserved and centred, so the scene, shapes and HUD all scale
+    // together (the background clear above already covers the full window, so it
+    // shows through as the letterbox border). At 768x480 the scale is 1.
+    const double LOGW = 768.0, LOGH = 480.0;
+    double winW = ofGetWidth(), winH = ofGetHeight();
+    double fitScale = winW / LOGW; if (winH / LOGH < fitScale) fitScale = winH / LOGH;
+    bool doScale = fitScale > 0.0 && (winW != LOGW || winH != LOGH);
+    if (doScale) {
+        ofPushMatrix();
+        ofTranslate((float)((winW - LOGW * fitScale) * 0.5),
+                    (float)((winH - LOGH * fitScale) * 0.5));
+        ofScale((float)fitScale, (float)fitScale);
+    }
+
     if (_gc.curstage == 4) {
         gfx->draw3dscene_ending(*gc);
         sbr->draw();
@@ -272,6 +281,9 @@ void superhex::gamerender() {
             gc->drawgui_text(*gfx, *hc);
         }
     }
+
+    if (doScale)
+        ofPopMatrix();
 
     ofSetColor(0, 0, 0);
     if (_gc.fullscreen == 0)
