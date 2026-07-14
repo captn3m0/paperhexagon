@@ -1065,7 +1065,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
           return;
         }
-        if (iVar3 == 9) {
+        if (menu == 9) {
           // PORT (SCOPE-CUT username entry — typed-text input is out of scope):
           // reconstructed so it compiles/renders. The A..Z on-screen keyboard is
           // ofToString(char) per key; Ghidra rendered every letter temp as "_".
