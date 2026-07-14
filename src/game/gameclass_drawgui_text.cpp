@@ -97,7 +97,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
 
   if ((gc->start_pulse < 2) || (gc->start_camera < 300)) {
     if (-1 < gc->curstage) {
-      if (gc->field_550d != (char)0x0) {
+      if (gc->field_550d != 0) {
         if (gc->field_5510 == 1) {
           iVar3 = gfx->len((gc->levelnames[4]),1);
           gc->field_114 = iVar3 / 2 + gfx->_pad0a[50];
@@ -117,7 +117,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                         gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
         return;
       }
-      if (gfx->flag14845 != (char)0x0) {
+      if (gfx->flag14845 != 0) {
         ofSetColor(0xff,0xff,0xff);
         if (gc->levelup_flag < 1) {
           if ((int)*(unsigned int *)(&gc->damage_flash_timer) < 1) {
@@ -205,14 +205,14 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         iVar3 = (iVar3 + -1) * gfx->gfield_c0;
         gc->field_114 = iVar3;
-        if (gc->hyperflag == (char)0x0) {
+        if (gc->hyperflag == 0) {
           gfx->updatetopright(0,iVar3);
         }
         else {
           gfx->updatetopright(1,iVar3);
         }
         gfx->updatetimer(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
-        if (gc->fullscreen != (char)0x0) {
+        if (gc->fullscreen != 0) {
           drawy = (double)*(float *)((char *)(&gfx->hud[0]) + 4) * gfx->sy +
                    gfx->oy;
           dVar21 = (double)*(float *)(&gfx->hud[0]) * gfx->sx +
@@ -321,7 +321,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->hudint2 = 0xffffffff;
       }
       gc->field_114 = (iVar3 + -1) * gfx->gfield_c0;
-      if (gc->hyperflag == (char)0x0) {
+      if (gc->hyperflag == 0) {
         iVar3 = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) -
                 gc->field_114;
         gfx->rprint(iVar3,gfx->_pad0a[32],std::string("TIME"),0xff,0xff,0xff) ;
@@ -349,7 +349,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     if (gc->curstage != -2) {
       return;
     }
-    if (gc->arcademode == (char)0x0) {
+    if (gc->arcademode == 0) {
       // PORT: drawimage(int,int,int,bool) is a no-op stub; Ghidra dropped its
       // 3rd int arg (*(param_1+0x12c), recovered from disasm @0x439943).
       gfx->drawimage((gc->graphicsmode == 3),gfx->gfield_128,gfx->gfield_12c, (bool)((char)gfx->gfield_12c - (char)gc->field_5544) );
@@ -375,7 +375,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       gfx->print(iVar3,
                  gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                  std::string("HARD"),0xff,0xff,0xff,0);
-      if (gc->arcademode == (char)0x0) {
+      if (gc->arcademode == 0) {
         iVar3 = gfx->gfield_8c;
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
@@ -416,7 +416,7 @@ joined_r0x0043da3a:
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDER"),0xff,0xff,0xff,0);
-        if (gc->arcademode != (char)0x0) {
+        if (gc->arcademode != 0) {
           iVar3 = gfx->gfield_8c;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
@@ -480,7 +480,7 @@ joined_r0x0043da3a:
         gfx->print(iVar3,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDEST"),0xff,0xff,0xff,0);
-        if (gc->arcademode != (char)0x0) {
+        if (gc->arcademode != 0) {
           iVar3 = gfx->gfield_8c;
           gfx->print(iVar3,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
@@ -516,7 +516,7 @@ joined_r0x0043da3a:
         gfx->print(gfx->gfield_90,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTER"),0xff,0xff,0xff,0);
-        if (gc->arcademode == (char)0x0) {
+        if (gc->arcademode == 0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
                      + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
@@ -554,7 +554,7 @@ joined_r0x0043da3a:
         gfx->print(gfx->gfield_90,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTEST"),0xff,0xff,0xff,0);
-        if (gc->arcademode == (char)0x0) {
+        if (gc->arcademode == 0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
                      + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
@@ -624,7 +624,7 @@ LAB_00439a18:
         gfx->print(gfx->gfield_90,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("HARDESTESTEST"),0xff,0xff,0xff,0);
-        if (gc->arcademode == (char)0x0) {
+        if (gc->arcademode == 0) {
           gfx->print(gfx->gfield_8c,
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
                      + gfx->_pad0a[40],std::string("BEST TIME:"),0xa4,0xa4,0xa4,0);
@@ -662,7 +662,7 @@ LAB_00439a18:
     if ((gc->_pg1[0] == 1) && (gc->compl_a[2] == 1)) {
       gfx->print(0,gfx->gfield_78 + 0x14,(gc->levelnames[1]),0,0,0,1);
       gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),0 ,0,0);
-      if (gc->arcademode != (char)0x0) {
+      if (gc->arcademode != 0) {
         return;
       }
       gfx->print(gfx->gfield_130,
@@ -683,7 +683,7 @@ LAB_00439a18:
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),0xff,0xff,0xff,1,5);
       iVar3 = -10;
       gfx->bigprint(0xfffffff6,gfx->gfield_10c,std::string("   HEXAGON"),0xff,0xff, 0xff,1,3);
-      if (gc->arcademode != (char)0x0) {
+      if (gc->arcademode != 0) {
         iVar3 = 600;
         gfx->rprint(600,gfx->gfield_10c + 0x3c,std::string("ARCADE MODE"),0xff,0xff,0xff);
       }
@@ -943,7 +943,7 @@ LAB_00439a18:
         }
         return;
       }
-      if (gc->field_550c == (char)0x0) {
+      if (gc->field_550c == 0) {
         iVar7 = 0;
         iVar3 = 0;
       }
@@ -1012,7 +1012,7 @@ LAB_00439a18:
       gfx->print(0,gfx->gfield_dc,(gc->levelnames[9]),0xff,0xff,0xff,1);
     }
     else if (iVar3 == 3) {
-      if (gc->flag_9a90 != (char)0x0) {
+      if (gc->flag_9a90 != 0) {
         iVar3 = 5;
         gfx->print(5,gfx->gfield_134,std::string("FAVOURITE"),0xff,0xff,0xff,0);
       }
@@ -1167,7 +1167,7 @@ LAB_00439a18:
         gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff,0xff) ;
         iVar3 = 0;
         gfx->bigprint(0,0x5a,std::string("OPTIONS"),0xff,0xff,0xff,1,3);
-        if (gc->fullscreen == (char)0x0) {
+        if (gc->fullscreen == 0) {
           iVar3 = 0;
           gfx->print(0,0xb4,std::string("CHANGE TO FULLSCREEN"),0xff,0xff,0xff,1);
         }
@@ -1189,7 +1189,7 @@ LAB_00439a18:
           iVar3 = 0;
           gfx->print(0,0x104,std::string("ENABLE VSYNC"),0xff,0xff,0xff,1);
         }
-        if (gc->arcademode == (char)0x0) {
+        if (gc->arcademode == 0) {
           iVar3 = 0;
           gfx->print(0,300,std::string("ENABLE ARCADE MODE"),0xff,0xff,0xff,1);
         }
@@ -1213,7 +1213,7 @@ LAB_00439a18:
         iVar3 = gfx->design_w + -10;
         gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff,0xff) ;
         iVar7 = 0;
-        if (gc->field_550c != (char)0x0) {
+        if (gc->field_550c != 0) {
           iVar7 = gfx->_pad0a[180];
         }
         iVar3 = 0;
@@ -1232,7 +1232,7 @@ LAB_00439a18:
           iVar3 = gfx->design_w + -10;
           gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff, 0xff);
           iVar3 = 0;
-          if (gc->field_550c != (char)0x0) {
+          if (gc->field_550c != 0) {
             iVar3 = gfx->_pad0a[180];
           }
           iVar7 = 0;
@@ -1302,7 +1302,7 @@ LAB_00439a18:
           iVar3 = gfx->design_w + -10;
           gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[0]),0xff,0xff, 0xff);
           iVar3 = 0;
-          if (gc->field_550c != (char)0x0) {
+          if (gc->field_550c != 0) {
             iVar3 = gfx->_pad0a[180];
           }
           iVar7 = 0;
@@ -1361,43 +1361,43 @@ LAB_00439a18:
           // rendered every temp as std::string("JOYPAD SETTINGS"). Restored to the
           // real labels and gc->getcontrolname(code) results (getcontrolname is
           // const — no game-state side effects).
-          if (gc->usejoypad == (char)0x0) {
+          if (gc->usejoypad == 0) {
             gfx->print(0,0x6e,std::string("ENABLE JOYPAD"),0xff,0xff,0xff,1);
           }
           else {
             gfx->print(0,0x6e,std::string("DISABLE JOYPAD"),0xff,0xff,0xff,1);
             if (gc->profile != 0) {
               gfx->print(0,0x96,std::string("SWITCH TO XBOX MODE"),0xff,0xff,0xff,1);
-              if (gc->field_99 != (char)0x0) {
+              if (gc->field_99 != 0) {
                 iVar3 = help->glow + 0x80;
                 gfx->rprint(0x224,gc->field_c1b8 * 0x28 + 0x6e,std::string("???"), iVar3,iVar3,iVar3);
               }
               gfx->print(0xdc,0xbe,std::string("LEFT: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 2)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 2)) {
                 gfx->rprint(0x224,0xbe,gc->getcontrolname(gc->controlnames[2]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0xe6,std::string("RIGHT: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 3)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 3)) {
                 gfx->rprint(0x224,0xe6,gc->getcontrolname(gc->controlnames[3]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0x10e,std::string("ACTION: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 4)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 4)) {
                 gfx->rprint(0x224,0x10e,gc->getcontrolname(gc->controlnames[4]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0x136,std::string("BACK: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 5)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 5)) {
                 gfx->rprint(0x224,0x136,gc->getcontrolname(gc->controlnames[5]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0x15e,std::string("SCORES: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 6)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 6)) {
                 gfx->rprint(0x224,0x15e,gc->getcontrolname(gc->controlnames[6]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0x186,std::string("UP: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 == (char)0x0) || (gc->field_c1b8 != 7)) {
+              if ((gc->field_99 == 0) || (gc->field_c1b8 != 7)) {
                 gfx->rprint(0x224,0x186,gc->getcontrolname(gc->controlnames[0]),0xc4,0xc4,0xc4);
               }
               gfx->print(0xdc,0x1ae,std::string("DOWN: "),0xff,0xff,0xff,0);
-              if ((gc->field_99 != (char)0x0) && (gc->field_c1b8 == 8)) {
+              if ((gc->field_99 != 0) && (gc->field_c1b8 == 8)) {
                 return;
               }
               gfx->rprint(0x224,0x1ae,gc->getcontrolname(gc->controlnames[1]),0xc4,0xc4,0xc4);
@@ -1461,7 +1461,7 @@ LAB_00439a18:
       return;
     }
     if (gc->field_551c < 1) {
-      if (gc->arcademode == (char)0x0) {
+      if (gc->arcademode == 0) {
         // disasm 0x439ed5..0x439f12: drawimage(sel = (mode@0x54fc==3), x = gfx+0x128,
         // y = gfx+0x12c - fade@0x5544 - 15*offset@0x5400, flip=false)
         gfx->drawimage(
@@ -1486,9 +1486,9 @@ LAB_00439a18:
         gfx->print(iVar3, (gfx->gfield_e0 + gfx->gfield_bc) - gfx->_pad0a_138[1], std::string(":") + ofToString<std::string>(help->twodigits(t % 0x3c)),0xd7,0xd7,0xd7,0);
       }
       // ---- "BEST m:ss" / "NEW RECORD" / "NEW HIGH SCORE" (0x43a1e0..0x43a4cd) ----
-      if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
+      if ((gc->arcademode == 0) || (gc->field_5748 < 0)) {
         iVar3 = gc->curstage;
-        iVar7 = (gc->hyperflag == (char)0x0) ? 0 : 3;
+        iVar7 = (gc->hyperflag == 0) ? 0 : 3;
         int tb = gc->besttimes[(iVar3 + iVar7)];
         if (gc->current_time != tb) {
           gc->str_108 = ofToString<int>(tb / 0x3c);
@@ -1511,7 +1511,7 @@ LAB_00439a18:
       }
       // ---- left panel: "LEVEL n" + level name / NEXT LEVEL AT (0x43a4e0..0x43a760,
       //      rank>5 branch 0x43b870, rank<5 branch 0x43ba61) ----
-      if (gc->arcademode == (char)0x0) {
+      if (gc->arcademode == 0) {
         int rank = gc->cur_stage_num;
         if (rank < 6) {
           gc->field_118 = gfx->len(std::string("LEVEL ") + ofToString<int>(rank + 1),2);
@@ -1616,7 +1616,7 @@ LAB_00439a18:
           // orig: goto 0x43bb2c — joins the same fall-through point below
         }
       }
-      if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
+      if ((gc->arcademode == 0) || (gc->field_5748 < 0)) {
         iVar3 = gfx->len((gc->levelnames[6]),1);
         gc->field_114 = iVar3 / 2 + gfx->_pad0a[50];
         iVar3 = 0;
@@ -1637,15 +1637,15 @@ LAB_00439a18:
       }
       // disasm 0x43a856..0x43a903 (+black variant 0x43dd65): bottom-right prompt
       // string @0x5468
-      gfx->field_29fc = (char)0x0;
+      gfx->field_29fc = 0;
       iVar3 = gfx->len((gc->levelnames[2]),1);
       gc->field_114 = iVar3 + gfx->_pad0a[40];
-      if ((gc->curstage == 2) && (gc->hyperflag != (char)0x0)) {
+      if ((gc->curstage == 2) && (gc->hyperflag != 0)) {
         iVar3 = gfx->design_w - gc->field_114;
         gfx->print(iVar3,
                    gfx->gfield_134 - gc->_pg1[1] * gfx->_pad0a[45],
                    (gc->levelnames[2]),0,0,0,0);
-        if (gc->arcademode != (char)0x0) {
+        if (gc->arcademode != 0) {
           return;
         }
         iVar3 = gfx->gfield_130;
@@ -1683,7 +1683,7 @@ LAB_00439a18:
              ((gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
              gfx->gfield_17c) - gfx->_pad0a[34];
         iVar3 = gc->curstage;
-        if (gc->hyperflag == (char)0x0) {
+        if (gc->hyperflag == 0) {
           if (iVar3 == 0) {
             color1 = gc->field_114;
             iVar3 = 0;

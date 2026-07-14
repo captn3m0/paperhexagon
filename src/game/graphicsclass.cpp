@@ -1717,7 +1717,7 @@ LAB_0044d9cb:
     numSides = 0;  // reused here as the wall-array loop counter (and enemies[] index)
     do {
       curAngle = gc->enemies[numSides].distance;  // reused here as this wall's raw distance value
-      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != (char)0x0)) {
+      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != 0)) {
         wallAngle = gc->field_ec;
         parityFlag = gc->start_divisor;  // reused here as side count for the wallSide compare below
         gc->field_124 = wallAngle;
@@ -2103,7 +2103,7 @@ LAB_0044edf0:
     numSides = 0;  // reused here as the wall-array loop counter
     do {
       curAngle = gc->enemies[numSides].distance;  // this wall's raw distance value
-      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != (char)0x0)) {
+      if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != 0)) {
         parityFlag = gc->field_ec;  // reused here as curAngle for this wall
         sideCount = gc->start_divisor;
         gc->field_124 = parityFlag;
@@ -2236,9 +2236,9 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
     double scaledSize;
     double size48;
 
-    ((char*)this)[0x1245c] = (char)0x1;
+    ((char*)this)[0x1245c] = 1;
     clearcache();
-    if (game.fullscreen != (char)0x0) {
+    if (game.fullscreen != 0) {
         if (toggle) {
             ofToggleFullscreen();
         }
@@ -2265,7 +2265,7 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
     initfont();
     fullscreen = game.fullscreen;
     transformflag = fullscreen;
-    if (fullscreen == (char)0x0) {
+    if (fullscreen == 0) {
         ofShowCursor();
         return;
     }
