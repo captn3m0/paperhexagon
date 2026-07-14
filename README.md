@@ -21,7 +21,7 @@ prerequisite (Poco, below) is built from source by [`build_poco.sh`](build_poco.
 ```sh
 cd clean
 ./build_poco.sh          # ONE-TIME: build Poco Foundation+Net from vendor/poco source
-ninja                    # compile 74 TUs + link -> dist/superhexagon
+ninja                    # compile 80 TUs + link -> dist/superhexagon
 cd dist
 DISPLAY=:0 ./superhexagon
 ```
@@ -74,7 +74,7 @@ source or a header does **not** need it: every compile edge carries a proper
 affected by a header edit and nothing more.
 
 ```sh
-./gen_ninja.sh           # -> build.ninja (74 compile edges), only if the file SET changed
+./gen_ninja.sh           # -> build.ninja (80 compile edges), only if the file SET changed
 ninja                    # incremental build
 ninja -t clean           # remove built objects
 ```
@@ -89,7 +89,7 @@ ninja                    # rebuilds only the 3 game TUs that include it, then re
 ### Build graph
 
 ```
-                        74 objects (obj/*.o)
+                        80 objects (obj/*.o)
   src/game/*.cpp  ─┐    (incl. src/port/freeimage_stubs.c = the FreeImage mock)
   src/port/*.cpp  ─┤
   vendor/of_core  ─┼──[ rule cxx / cc ]──▶  obj/*.o ──┐
@@ -136,7 +136,7 @@ clean/
 
 ### What is compiled from source vs. prebuilt
 
-**Compiled by `ninja` (74 translation units):** the 9 decompiled game classes,
+**Compiled by `ninja` (80 translation units, 70 C++ + 10 C):** the 9 decompiled game classes,
 the openFrameworks 0.7.1 core (minus the video/serial/other-backend TUs), the
 `ofxXmlSettings` / `ofxHttpUtils` / `ofxShapeBatchRenderer` addons, `main()`,
 `getUserDir()`, the FreeImage mock, and the C libraries kiss_fft + tess2.

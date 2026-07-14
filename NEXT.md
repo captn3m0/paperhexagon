@@ -10,7 +10,7 @@ decomp differential oracle is the proof after every class.
 ## North-star goal (user, 2026): **no `reinterpret_cast` in `src/`** — ACHIEVED ✅
 
 `grep -rn reinterpret_cast src/` == 0 (was 1960). Full gate green: scratch
-rebuild (74 edges), oracle MATCH-900 on start/steer/death + stage3 divergence at
+rebuild (81 edges), oracle MATCH-900 on start/steer/death + stage3 divergence at
 frame 364 (documented cosmetic). Keeps `-D_GLIBCXX_USE_CXX11_ABI=0` +
 `-fno-strict-aliasing`.
 
@@ -123,7 +123,7 @@ So named members land at the same offsets the raw casts used — as long as
 
 ```sh
 cd /home/nemo/projects/personal/playagon/clean
-ninja -t clean && ./gen_ninja.sh && ninja        # links clean, 74 edges
+ninja -t clean && ./gen_ninja.sh && ninja        # links clean, 81 edges
 cd ../decomp
 export DISPLAY=:0
 cp build/port/superhexagon build/port/superhexagon.bak

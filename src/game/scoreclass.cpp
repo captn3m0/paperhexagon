@@ -9,6 +9,12 @@
 #include <map>
 #include <new>
 
+// Scoreoid leaderboard credentials. The shipped game embeds a live account key
+// here; it is redacted to placeholders for public source release. Supply your
+// own Scoreoid api_key/game_id to enable online leaderboards (see scoreoid.com).
+static const char *const SCOREOID_API_KEY = "YOUR_SCOREOID_API_KEY";
+static const char *const SCOREOID_GAME_ID = "YOUR_SCOREOID_GAME_ID";
+
 // Two 500-row leaderboard arrays (boardA local, boardB downloaded), the response
 // XML, working strings/vectors/map, plus request bookkeeping. The non-trivial
 // members are constructed implicitly (rows via row::row() = "ERROR"/0/0); only
@@ -55,8 +61,8 @@ void scoreclass::reportScore(int score, int difficulty) {
     form_names.clear();
     form_values.clear();
     reqmethod = 1;                                               // POST
-    form_names.push_back("api_key");    form_values.push_back("b6bfe248d3314b28a4dfb9cff9418240cb7566cf");
-    form_names.push_back("game_id");    form_values.push_back("gZ3YaeAwn");
+    form_names.push_back("api_key");    form_values.push_back(SCOREOID_API_KEY);
+    form_names.push_back("game_id");    form_values.push_back(SCOREOID_GAME_ID);
     form_names.push_back("response");   form_values.push_back("XML");
     form_names.push_back("score");      form_values.push_back(ofToString(score));
     form_names.push_back("username");   form_values.push_back(username);
@@ -85,8 +91,8 @@ void scoreclass::getleaderboard(int difficulty) {
     reqmethod = 1;        // POST
     responseready = 0;    // no response yet
     reqstate = 1;         // request pending
-    form_names.push_back("api_key");    form_values.push_back("b6bfe248d3314b28a4dfb9cff9418240cb7566cf");
-    form_names.push_back("game_id");    form_values.push_back("gZ3YaeAwn");
+    form_names.push_back("api_key");    form_values.push_back(SCOREOID_API_KEY);
+    form_names.push_back("game_id");    form_values.push_back(SCOREOID_GAME_ID);
     form_names.push_back("response");   form_values.push_back("XML");
     form_names.push_back("order_by");   form_values.push_back("score");
     form_names.push_back("order");      form_values.push_back("desc");
