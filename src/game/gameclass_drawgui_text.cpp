@@ -38,6 +38,24 @@ static void drawrightbutton(char *s, char *g, int a, int b, bool c) { GC(s)->dra
 static const char *const stage_labels[6] = {
     "", "LINE", "TRIANGLE", "SQUARE", "PENTAGON", "HEXAGON" };
 
+// The "LOCKED" screen for a hyper difficulty the player hasn't unlocked yet
+// (mode-select wheel positions 3/2/1). `sel` picks which prerequisite to name.
+static void draw_locked_difficulty(gameclass *gc, graphicsclass *gfx, int sel) {
+    gfx->bigprint(0, gfx->gfield_74 + gfx->_pad0a[40], std::string("LOCKED"),
+                  gfx->light_r[7], gfx->light_g[7], gfx->light_b[7], 1, 2);
+    if (sel == 3)
+        gfx->print(0, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84,
+                   std::string("COMPLETE HEXAGON TO UNLOCK"), 255, 255, 255, 1);
+    if (sel == 2)
+        gfx->print(0, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84,
+                   std::string("COMPLETE HEXAGONER TO UNLOCK"), 255, 255, 255, 1);
+    if (sel == 1)
+        gfx->print(0, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84,
+                   std::string("COMPLETE HEXAGONEST TO UNLOCK"), 255, 255, 255, 1);
+    gfx->rprint(gfx->design_w - gfx->_pad0a[40], gfx->gfield_134, gc->levelnames[0], 255, 255, 255);
+    gc->field_118 = 1;
+}
+
 static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2)
 
 {
@@ -282,275 +300,110 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       gfx->drawimage((gc->graphicsmode == 3),gfx->gfield_128,gfx->gfield_12c, (bool)((char)gfx->gfield_12c - (char)gc->field_5544) );
       gfx->print(gfx->gfield_130,gfx->gfield_134 - gc->field_5544, (gc->levelnames[11]),255,255,255,0);
     }
-    iVar3 = gc->_pg1[0];
+    int sel = gc->_pg1[0];
     gc->field_118 = 0;
-    // PORT-approx: iVar7 feeds getbestmenu(stage). The original uses a per-branch
-    // constant stage (0..5); Ghidra collapsed them into this garbage read. Best
-    // times are empty until a run is recorded, so the selected-stage index is a
-    // faithful-enough proxy for the on-screen best-time readouts.
-    iVar7 = gc->_pg1[0];
-    if (iVar3 == 0) {
+    // Mode-select wheel: draw the selected difficulty's name (tinted by the
+    // fade glow), then "DIFFICULTY: <label>", then its value line — BEST TIME in
+    // normal play, TOP SCORE in arcade mode. getbestmenu(sel) reads that
+    // difficulty's best. Hyper difficulties (3/2/1) show LOCKED until unlocked.
+    if (sel == 0) {
       glow = help->glow;
-      gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),255 - glow,196 - glow,0x40,0,2);
-      gfx->print(gfx->gfield_8c,
-                 gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                 std::string("DIFFICULTY:"),164,164,164,0);
-      iVar3 = gfx->gfield_90;
-      gfx->print(iVar3,
-                 gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                 std::string("HARD"),255,255,255,0);
+      gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"), 255 - glow, 196 - glow, 0x40, 0, 2);
+      gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+      gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARD"), 255, 255, 255, 0);
       if (gc->arcademode == 0) {
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-        gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        unused_strbuf_b[0] = unused_strbuf_src[0];
-      }
-      else {
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+      } else {
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
         // PORT-simplified (hypermode-only, unreachable until unlocked): the
-        // original appends " (" + per-stage hyper-best (self+0x55c0) + ")" to the
-        // best time. Ghidra tangled the COW temp reuse; the port shows the plain
-        // best time below (the parenthesised hyper-best suffix is dropped).
-        iVar3 = gfx->gfield_90;
-        gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
-LAB_0043aef7:
+        // original appends " (" + per-stage hyper-best + ")"; port shows plain best.
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbest(*help), 255, 255, 255, 0);
       }
-joined_r0x0043da3a:
+    }
+    else if (sel == 5) {
+      glow = help->glow;
+      gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"), 196 - glow, 255 - glow, 0x40, 0, 2);
+      gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+      gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARDER"), 255, 255, 255, 0);
+      if (gc->arcademode != 0) {
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbest(*help), 255, 255, 255, 0);
+      } else {
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+      }
+    }
+    else if (sel == 4) {
+      // HEXAGONEST title colour-cycles through 4 phases of the glow counter.
+      int phase = help->glow_counter - help->glow_counter % 16;
+      if (phase < 0) phase += 15;
+      phase >>= 4;
+      gc->field_114 = phase;
+      if (phase == 0) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 255 - glow, 255 - glow, 0x40, 0, 2); }
+      if (phase == 1) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 0x40, 255 - glow, 255 - glow, 0, 2); }
+      if (phase == 2) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 255 - glow, 0x40, 255 - glow, 0, 2); }
+      if (phase == 3) { gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 0x40, 255 - help->glow, 0x40, 0, 2); }
+      gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+      gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARDEST"), 255, 255, 255, 0);
+      if (gc->arcademode != 0) {
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbest(*help), 255, 255, 255, 0);
+      } else {
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+      }
+    }
+    else if (sel == 3) {
+      if (gc->compl_a[0] != 1) draw_locked_difficulty(gc, gfx, sel);
+      else {
+        glow = help->glow;
+        gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"), 0x40, 128 - glow, 255 - glow / 2, 0, 2);
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARDESTER"), 255, 255, 255, 0);
+        if (gc->arcademode == 0) {
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+        } else {
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbest(*help), 255, 255, 255, 0);
+        }
+        glow = help->glow;
+        gfx->rprint(gfx->design_w - gfx->_pad0a[40], gfx->gfield_74 - gfx->_pad0a[40], std::string("HYPER MODE"), 0x40, 128 - glow, 255 - glow / 2);
+      }
+    }
+    else if (sel == 2) {
+      if (gc->compl_a[1] != 1) draw_locked_difficulty(gc, gfx, sel);
+      else {
+        gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"), gfx->light_r[7], gfx->light_g[7], gfx->light_b[7], 0, 2);
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARDESTEST"), 255, 255, 255, 0);
+        if (gc->arcademode == 0) {
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+        } else {
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbest(*help), 255, 255, 255, 0);
+        }
+        gfx->rprint(gfx->design_w - gfx->_pad0a[40], gfx->gfield_74 - gfx->_pad0a[40], std::string("HYPER MODE"), gfx->light_r[7], gfx->light_g[7], gfx->light_b[7]);
+      }
     }
     else {
-      if (iVar3 == 5) {
-        glow = help->glow;
-        gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"),196 - glow,255 - glow,0x40,0,2);
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("DIFFICULTY:"),164,164,164,0);
-        gfx->print((gfx->gfield_90),
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("HARDER"),255,255,255,0);
-        if (gc->arcademode != 0) {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
-          // PORT-simplified (hypermode-only): plain best time; parenthesised
-          // hyper-best suffix (self+0x55e8) dropped — see the 0x55c0 note above.
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
-          goto LAB_0043aef7;
-        }
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-        iVar3 = gfx->gfield_90;
-        gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        unused_strbuf_b[0] = unused_strbuf_src[0];
-        goto joined_r0x0043da3a;
-      }
-      if (iVar3 == 4) {
-        iVar3 = help->glow_counter - help->glow_counter % 0x10;
-        if (iVar3 < 0) {
-          iVar3 = iVar3 + 0xf;
-        }
-        iVar3 = iVar3 >> 4;
-        gc->field_114 = iVar3;
-        if (iVar3 == 0) {
-          glow = help->glow;
-          gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),255 - glow,255 - glow,0x40,0,2);
-          iVar3 = gc->field_114;
-        }
-        if (iVar3 == 1) {
-          glow = help->glow;
-          gfx->bigprint(gfx->gfield_88,
-                     gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),0x40,
-                     255 - glow,255 - glow,0,2);
-          iVar3 = gc->field_114;
-        }
-        if (iVar3 == 2) {
-          glow = help->glow;
-          gfx->bigprint(gfx->gfield_88,
-                     gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),
-                     255 - glow,0x40,255 - glow,0,2);
-        }
-        if ((gc->field_114) == 3) {
-          gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),0x40,255 - (help->glow),0x40,0,2);
-        }
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("DIFFICULTY:"),164,164,164,0);
-        gfx->print((gfx->gfield_90),
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("HARDEST"),255,255,255,0);
-        if (gc->arcademode != 0) {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
-          // PORT-simplified (hypermode-only): plain best time; parenthesised
-          // hyper-best suffix (self+0x5610) dropped — see the 0x55c0 note above.
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
-          goto LAB_0043aef7;
-        }
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-        iVar3 = gfx->gfield_90;
-        gfx->print(iVar3,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 +
-                   gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        unused_strbuf_b[0] = unused_strbuf_src[0];
-        goto joined_r0x0043da3a;
-      }
-      if (iVar3 == 3) {
-        if (gc->compl_a[0] != 1) goto LAB_00439a18;
-        glow = help->glow;
-        gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGON"),0x40,
-                   128 - glow,255 - glow / 2,0,2);
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("DIFFICULTY:"),164,164,164,0);
-        gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("HARDESTER"),255,255,255,0);
-        if (gc->arcademode == 0) {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        }
-        else {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
-          // PORT-simplified (hypermode-only, unreachable until unlocked): the
-          // original value line is best + converttotimer(self+0x5638 record).
-          // Ghidra tangled the temp reuse; the port shows the plain best time.
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
-        }
-        glow = help->glow;
-        gfx->rprint(gfx->design_w - gfx->_pad0a[40],
-                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),0x40,
-                   128 - glow,255 - glow / 2);
-      }
-      else if (iVar3 == 2) {
-        if (gc->compl_a[1] != 1) goto LAB_00439a18;
-        color1 = gfx->light_b[7];
-        color2 = gfx->light_g[7];
-        color3 = gfx->light_r[7];
-        gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONER"),color3,
-                   color2,color1,0,2);
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("DIFFICULTY:"),164,164,164,0);
-        gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("HARDESTEST"),255,255,255,0);
-        if (gc->arcademode == 0) {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        }
-        else {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
-          // PORT-simplified (hypermode-only): plain best time (see 0x5638 note).
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
-        }
-        color1 = gfx->light_b[7];
-        color2 = gfx->light_g[7];
-        color3 = gfx->light_r[7];
-        gfx->rprint(gfx->design_w - gfx->_pad0a[40],
-                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),color3,
-                   color2,color1);
-      }
+      if (sel != 1 || gc->compl_a[2] != 1) draw_locked_difficulty(gc, gfx, sel);
       else {
-        if ((iVar3 != 1) || (gc->compl_a[2] != 1)) {
-LAB_00439a18:
-          color1 = gfx->light_r[7];
-          color2 = gfx->light_b[7];
-          color3 = gfx->light_g[7];
-          gfx->bigprint(0,gfx->gfield_74 + gfx->_pad0a[40], std::string("LOCKED"),color1,color3,color2,1,2);
-          iVar3 = gc->_pg1[0];
-          if (iVar3 == 3) {
-            gfx->print(0,
-                       gfx->gfield_74 + gfx->gfield_80 +
-                       gfx->gfield_84,std::string("COMPLETE HEXAGON TO UNLOCK"),255,255,255,1);
-            iVar3 = gc->_pg1[0];
-          }
-          if (iVar3 == 2) {
-            gfx->print(0,
-                       gfx->gfield_74 + gfx->gfield_80 +
-                       gfx->gfield_84,std::string("COMPLETE HEXAGONER TO UNLOCK"),255,255,255,1);
-            iVar3 = gc->_pg1[0];
-          }
-          if (iVar3 == 1) {
-            gfx->print(0,
-                       gfx->gfield_74 + gfx->gfield_80 +
-                       gfx->gfield_84,std::string("COMPLETE HEXAGONEST TO UNLOCK"),255,255,255,1);
-          }
-          gfx->rprint(gfx->design_w - gfx->_pad0a[40],gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
-          gc->field_118 = 1;
-          return;
-        }
-        color1 = gfx->light_b[7];
-        color2 = gfx->light_g[7];
-        color3 = gfx->light_r[7];
-        gfx->bigprint(gfx->gfield_88,
-                   gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),color3,
-                   color2,color1,0,2);
-        gfx->print(gfx->gfield_8c,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("DIFFICULTY:"),164,164,164,0);
-        gfx->print(gfx->gfield_90,
-                   gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
-                   std::string("HARDESTESTEST"),255,255,255,0);
+        gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), gfx->light_r[7], gfx->light_g[7], gfx->light_b[7], 0, 2);
+        gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("DIFFICULTY:"), 164, 164, 164, 0);
+        gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40], std::string("HARDESTESTEST"), 255, 255, 255, 0);
         if (gc->arcademode == 0) {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("BEST TIME:"),164,164,164,0);
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],gc->getbestmenu(iVar7, *(helpclass *)(param_2)),255,255,255,0);
-        }
-        else {
-          gfx->print(gfx->gfield_8c,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],std::string("TOP SCORE:"),164,164,164,0);
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("BEST TIME:"), 164, 164, 164, 0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], gc->getbestmenu(sel, *help), 255, 255, 255, 0);
+        } else {
+          gfx->print(gfx->gfield_8c, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40], std::string("TOP SCORE:"), 164, 164, 164, 0);
           // disasm 0x440e35..0x440eb7: holder name + " (" + top-score time + ")"
-          gfx->print(gfx->gfield_90,
-                     gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
-                     + gfx->_pad0a[40],
-                     (gc->arcadenames[25]) + " (" +
-                     gc->converttotimer(gc->arcadetimes[5][0], *(helpclass *)(param_2)) + ")",
-                     255,255,255,0);
+          gfx->print(gfx->gfield_90, gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84 + gfx->_pad0a[40],
+                     gc->arcadenames[25] + " (" + gc->converttotimer(gc->arcadetimes[5][0], *help) + ")", 255, 255, 255, 0);
         }
-        color1 = gfx->light_b[7];
-        color2 = gfx->light_g[7];
-        color3 = gfx->light_r[7];
-        gfx->rprint(gfx->design_w - gfx->_pad0a[40],
-                   gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),color3,
-                   color2,color1);
+        gfx->rprint(gfx->design_w - gfx->_pad0a[40], gfx->gfield_74 - gfx->_pad0a[40], std::string("HYPER MODE"), gfx->light_r[7], gfx->light_g[7], gfx->light_b[7]);
       }
     }
     if (gc->field_118 != 0) {
@@ -1090,9 +943,8 @@ LAB_00439a18:
               tint = help->glow + 128;
               gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
             }
-            iVar7 = gc->sc.reqcount;
           }
-          if (iVar7 == 1) {
+          if ((gc->sc.reqcount) == 1) {
             glow = help->glow;
             glow = glow + 128;
             gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),glow,glow, glow,1);
