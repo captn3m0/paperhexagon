@@ -156,32 +156,13 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
         else {
-          iVar3 = gc->cur_stage_num;
+          // level-up banner: field_114 holds the current stage name's half-width
+          // + 30 (used to centre the "<STAGE> COMPLETE" text). Stages 1..5 only.
+          static const char *const stage_labels[6] = {
+              "", "LINE", "TRIANGLE", "SQUARE", "PENTAGON", "HEXAGON" };
           gc->field_114 = 0;
-          if (iVar3 == 1) {
-            iVar3 = gfx->len(std::string("LINE"),2);
-            gc->field_114 = iVar3 + 0x1e;
-            iVar3 = gc->cur_stage_num;
-          }
-          if (iVar3 == 2) {
-            iVar3 = gfx->len(std::string("TRIANGLE"),2);
-            gc->field_114 = iVar3 + 0x1e;
-            iVar3 = gc->cur_stage_num;
-          }
-          if (iVar3 == 3) {
-            iVar3 = gfx->len(std::string("SQUARE"),2);
-            gc->field_114 = iVar3 + 0x1e;
-            iVar3 = gc->cur_stage_num;
-          }
-          if (iVar3 == 4) {
-            iVar3 = gfx->len(std::string("PENTAGON"),2);
-            gc->field_114 = iVar3 + 0x1e;
-            iVar3 = gc->cur_stage_num;
-          }
-          if (iVar3 == 5) {
-            iVar3 = gfx->len(std::string("HEXAGON"),2);
-            gc->field_114 = iVar3 + 0x1e;
-          }
+          if (gc->cur_stage_num >= 1 && gc->cur_stage_num <= 5)
+            gc->field_114 = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + 30;
           uVar16 = *(unsigned int *)(&gc->levelup_flag);
           if ((int)uVar16 < 0) {
             uVar16 = uVar16 + 7;
