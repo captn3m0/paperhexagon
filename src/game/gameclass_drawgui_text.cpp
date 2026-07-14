@@ -44,13 +44,15 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     gameclass *gc = (gameclass *)self;
     graphicsclass *gfx = (graphicsclass *)param_1;
     helpclass *help = (helpclass *)param_2;
-  // NOTE: this function is one giant reused-scratch-register decompile. A
-  // handful of locals below have one consistent role throughout and were
-  // renamed; iVar3/iVar5/iVar6/iVar7/iVar8/iVar9/uVar15/uVar16/dVar21/
-  // local_98/local_7c are each reused for several *unrelated* things
-  // (x/y positions, string lengths, stage/row indices, fade values...) in
-  // different branches, so they're left under their Ghidra names rather
-  // than given a name that would be wrong in some of their uses.
+  // NOTE: this function is one giant reused-scratch-register decompile. It has
+  // been cleaned in the gate-covered in-game/HUD paths (single-use coordinate
+  // loads inlined, per-lifetime values named: digits/seconds/label_x/glow/
+  // tint/..., dead register writes dropped). The residual iVar3/5/6/7/8/9,
+  // uVar15/16, dVar21, local_98/local_7c below are still Ghidra scratch:
+  // reused for several *unrelated* things (x/y positions, string lengths,
+  // stage/row indices) mostly in the difficulty-select / leaderboard / credits
+  // screens the headless gate can't reach — left named per-use only where the
+  // role is unambiguous, since a wrong global name would be worse.
   int color2;
   int color3;
   int iVar3;
