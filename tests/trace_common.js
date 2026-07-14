@@ -157,7 +157,7 @@ const CALLS = [
 ];
 
 const KEYMAP = { left: 356, up: 357, right: 358, down: 359,
-                 enter: 13, esc: 27, space: 32 };
+                 enter: 13, esc: 27, space: 32, tab: 9 };
 
 // ---------------------------------------------------------------------------
 // config
