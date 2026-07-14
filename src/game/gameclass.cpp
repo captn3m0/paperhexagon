@@ -93,7 +93,7 @@ gameclass::gameclass() {
     gc->_p1d2[0] = 0;
     gc->_p1d2[1] = 0;
     gc->current_time = 0;
-    gc->field_28bc = 0;
+    gc->camera_offset = 0;
     gc->_pa[0] = 0;
     gc->damage_flash_timer = 0;
     gc->levelup_flag = 0;
@@ -960,7 +960,7 @@ void gameclass::resetwaves() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    field_28bc = 0;
+    camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
 }
@@ -1085,7 +1085,7 @@ void gameclass::stageselect() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    field_28bc = 0;
+    camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
@@ -1116,7 +1116,7 @@ void gameclass::secretending(graphicsclass &g, musicclass &m) {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    field_28bc = 0;
+    camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
@@ -1154,7 +1154,7 @@ void gameclass::restart() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    field_28bc = 0;
+    camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
@@ -1177,7 +1177,7 @@ void gameclass::restarthyper() {
     enemy_count = 0;
     waves_generated = 0;
     wave_delay = 0x3c;
-    field_28bc = 0;
+    camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
     field_2894 = 0;
@@ -1200,7 +1200,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         enemy_count = 0;
         waves_generated = 0;
         wave_delay = 0x3c;
-        field_28bc = 0;
+        camera_offset = 0;
         field_28c0 = 0;
         wave_kind_flag = 0;
         rotation = 0;
@@ -1254,7 +1254,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         enemy_count = 0;
         waves_generated = 0;
         wave_delay = 0x3c;
-        field_28bc = 0;
+        camera_offset = 0;
         field_28c0 = 0;
         wave_kind_flag = 0;
         rotation = 0;

@@ -45,7 +45,7 @@ WINDOWS_BY_NAME=[
     'field_138','field_140','field_14c']),
   ('gW','gc',['enemy_count','next_level_time','wave_delay','waves_generated','wave_kind_flag',
     'wall_speed','start_val_a','start_val_b','field_2890','field_2894','check_collisions_flag',
-    'besttimes','current_time','field_28bc','field_28c0','damage_flash_timer','levelup_flag',
+    'besttimes','current_time','camera_offset','field_28c0','damage_flash_timer','levelup_flag',
     'pulse_decay_timer','cur_stage_num','field_28d8','field_28dc','wave_pattern_seed']),
   ('gS','gc',['field_5380','seekangle_cur','visual_override_value','visual_pulse_state',
     'visual_pulse_value','visual_pulse_trigger','visual_sweep_state','visual_sweep_value',
@@ -92,7 +92,7 @@ layout['hook']={'pulse':offn(gc,'start_pulse'),'timer':offn(gc,'current_time'),'
 CTL_MEMBERS=['start_val_b','start_divisor','field_2890','wall_speed','start_pulse',
              'start_camera','curstage','enemy_count','check_collisions_flag','field_550d',
              'wave_delay','side_change_pending','field_140','first_wave_pending','waves_generated',
-             'wave_kind_flag','visual_pulse_state','visual_sweep_state','field_28bc','field_14c',
+             'wave_kind_flag','visual_pulse_state','visual_sweep_state','camera_offset','field_14c',
              'wave_pattern_seed']
 layout['ctl']={n:offn(gc,n) for n in CTL_MEMBERS}
 # noise = fields that can never match run-to-run or across layouts:

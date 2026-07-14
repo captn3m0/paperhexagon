@@ -1427,8 +1427,8 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         gc->field_124 = (vertIdx + numSides) % 0x168;
         gc->setpoint(curAngle,
                             *(double *)(cosTable + (long)numSides * 8) *
-                            (double)(gc->start_camera + gc->field_28bc),
-                            (double)(gc->start_camera + gc->field_28bc) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
                             *(double *)(sinTable + (long)numSides * 8),0.0,1);
         numSides = gc->start_divisor;
         if (numSides <= curAngle + 1) break;
@@ -1473,7 +1473,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
       do {
         numSides = gc->field_124;
         gc->field_120 = numSides;
-        depth = (double)((gc->start_camera + gc->field_28bc) -
+        depth = (double)((gc->start_camera + gc->camera_offset) -
                          gc->_p_100[0]);
         cosTable = *(long *)param_2;
         sinTable = *(long *)(&help->costable);
@@ -1504,8 +1504,8 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
       curAngle = vertIdx + 1;
       gc->setpoint(vertIdx,
                           *(double *)(cosTable + (long)numSides * 8) *
-                          (double)(gc->start_camera + gc->field_28bc),
-                          (double)(gc->start_camera + gc->field_28bc) *
+                          (double)(gc->start_camera + gc->camera_offset),
+                          (double)(gc->start_camera + gc->camera_offset) *
                           *(double *)(sinTable + (long)numSides * 8),0.0,2);
       numSides = gc->start_divisor;
       vertIdx = curAngle;
@@ -1535,8 +1535,8 @@ LAB_0044e894:
         gc->field_124 = (vertIdx + curAngle) % 0x168;
         gc->setpoint(parityFlag,
                             *(double *)(cosTable + (long)curAngle * 8) *
-                            (double)(gc->start_camera + gc->field_28bc),
-                            (double)(gc->start_camera + gc->field_28bc) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
                             *(double *)(sinTable + (long)curAngle * 8),0.0,1);
         numSides = gc->start_divisor;
         if (numSides <= parityFlag + 1) break;
@@ -1567,7 +1567,7 @@ LAB_0044e894:
           vertIdx = 0xc;
           while( true ) {
             gc->field_120 = curAngle;
-            depth = (double)((gc->start_camera + gc->field_28bc) -
+            depth = (double)((gc->start_camera + gc->camera_offset) -
                              gc->_p_100[0]);
             cosTable = *(long *)param_2;
             sinTable = *(long *)(&help->costable);
@@ -1590,8 +1590,8 @@ LAB_0044e894:
               gc->field_124 = (gc->_p_144[0] + vertIdx) % 0x168;
               gc->setpoint(curAngle,
                                   *(double *)(cosTable + (long)vertIdx * 8) *
-                                  (double)(gc->start_camera + gc->field_28bc),
-                                  (double)(gc->start_camera + gc->field_28bc) *
+                                  (double)(gc->start_camera + gc->camera_offset),
+                                  (double)(gc->start_camera + gc->camera_offset) *
                                   *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
               numSides = gc->start_divisor;
               if (numSides + 0x11 < curAngle + 1) break;
@@ -1629,7 +1629,7 @@ LAB_0044d9bc:
 LAB_0044d9cb:
   markerScale = DAT_00788150;
   curAngle = (gc->field_ec + gc->start_val_a) % 0x168;
-  depth = (double)(gc->start_camera + gc->field_28bc + 0xe);
+  depth = (double)(gc->start_camera + gc->camera_offset + 0xe);
   parityFlag = (int)(*(double *)(*(long *)param_2 + (long)curAngle * 8) * depth);
   numSides = (int)(depth * *(double *)(*(long *)(&help->costable) + (long)curAngle * 8));
   curAngle = (curAngle + 0x168 + gc->_p1e[0] * -4) % 0x168;
@@ -1758,21 +1758,21 @@ LAB_0044d9cb:
           if (wallSide == gc->field_114) {
             vertIdx = numSides * 4;
             parityFlag = wallSide % 2 + 6;  // reused here as the color/edge index for setpoint()
-            depth = (double)(curAngle / 5 + gc->start_camera + gc->field_28bc);
+            depth = (double)(curAngle / 5 + gc->start_camera + gc->camera_offset);
             gc->setpoint(gc->field_542c + vertIdx,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_120 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].distance / 5 +
-                             gc->start_camera + gc->field_28bc);
+                             gc->start_camera + gc->camera_offset);
             gc->setpoint(vertIdx + 1 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].width / 5 +
-                             gc->start_camera + gc->field_28bc +
+                             gc->start_camera + gc->camera_offset +
                              gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 2 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
@@ -1780,7 +1780,7 @@ LAB_0044d9cb:
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].width / 5 +
-                             gc->start_camera + gc->field_28bc +
+                             gc->start_camera + gc->camera_offset +
                              gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 3 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
@@ -1791,21 +1791,21 @@ LAB_0044d9cb:
           else {
             vertIdx = numSides * 4;
             parityFlag = wallSide % 2 + 2;  // reused here as the color/edge index for setpoint()
-            depth = (double)(curAngle / 5 + gc->start_camera + gc->field_28bc);
+            depth = (double)(curAngle / 5 + gc->start_camera + gc->camera_offset);
             gc->setpoint(gc->field_542c + vertIdx,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_120 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].distance / 5 +
-                             gc->start_camera + gc->field_28bc);
+                             gc->start_camera + gc->camera_offset);
             gc->setpoint(vertIdx + 1 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
                                 * depth,depth * *(double *)
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].width / 5 +
-                             gc->start_camera + gc->field_28bc +
+                             gc->start_camera + gc->camera_offset +
                              gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 2 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_124 * 8)
@@ -1813,7 +1813,7 @@ LAB_0044d9cb:
                                                    (*(long *)(&help->costable) +
                                                    (long)gc->field_124 * 8),0.0,parityFlag);
             depth = (double)(gc->enemies[numSides].width / 5 +
-                             gc->start_camera + gc->field_28bc +
+                             gc->start_camera + gc->camera_offset +
                              gc->enemies[numSides].distance / 5);
             gc->setpoint(vertIdx + 3 + gc->field_542c,
                                 *(double *)(*(long *)param_2 + (long)gc->field_120 * 8)
@@ -1902,8 +1902,8 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
         gc->field_124 = (vertIdx + numSides) % 0x168;
         gc->setpoint(curAngle,
                             *(double *)(cosTable + (long)numSides * 8) *
-                            (double)(gc->start_camera + gc->field_28bc),
-                            (double)(gc->start_camera + gc->field_28bc) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
                             *(double *)(sinTable + (long)numSides * 8),0.0,1);
         numSides = gc->start_divisor;
         if (numSides <= curAngle + 1) break;
@@ -1948,7 +1948,7 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
       do {
         numSides = gc->field_124;
         gc->field_120 = numSides;
-        depth = (double)((gc->start_camera + gc->field_28bc) -
+        depth = (double)((gc->start_camera + gc->camera_offset) -
                          gc->_p_100[0]);
         cosTable = *(long *)param_2;
         sinTable = *(long *)(&help->costable);
@@ -1979,8 +1979,8 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
       curAngle = vertIdx + 1;
       gc->setpoint(vertIdx,
                           *(double *)(cosTable + (long)numSides * 8) *
-                          (double)(gc->start_camera + gc->field_28bc),
-                          (double)(gc->start_camera + gc->field_28bc) *
+                          (double)(gc->start_camera + gc->camera_offset),
+                          (double)(gc->start_camera + gc->camera_offset) *
                           *(double *)(sinTable + (long)numSides * 8),0.0,2);
       numSides = gc->start_divisor;
       vertIdx = curAngle;
@@ -2010,8 +2010,8 @@ LAB_0044f4b2:
         gc->field_124 = (vertIdx + curAngle) % 0x168;
         gc->setpoint(parityFlag,
                             *(double *)(cosTable + (long)curAngle * 8) *
-                            (double)(gc->start_camera + gc->field_28bc),
-                            (double)(gc->start_camera + gc->field_28bc) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
                             *(double *)(sinTable + (long)curAngle * 8),0.0,1);
         numSides = gc->start_divisor;
         if (numSides <= parityFlag + 1) break;
@@ -2042,7 +2042,7 @@ LAB_0044f4b2:
           vertIdx = 0xc;
           while( true ) {
             gc->field_120 = curAngle;
-            depth = (double)((gc->start_camera + gc->field_28bc) -
+            depth = (double)((gc->start_camera + gc->camera_offset) -
                              gc->_p_100[0]);
             cosTable = *(long *)param_2;
             sinTable = *(long *)(&help->costable);
@@ -2065,8 +2065,8 @@ LAB_0044f4b2:
               gc->field_124 = (gc->_p_144[0] + vertIdx) % 0x168;
               gc->setpoint(curAngle,
                                   *(double *)(cosTable + (long)vertIdx * 8) *
-                                  (double)(gc->start_camera + gc->field_28bc),
-                                  (double)(gc->start_camera + gc->field_28bc) *
+                                  (double)(gc->start_camera + gc->camera_offset),
+                                  (double)(gc->start_camera + gc->camera_offset) *
                                   *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
               numSides = gc->start_divisor;
               if (numSides + 0x11 < curAngle + 1) break;
@@ -2166,28 +2166,28 @@ LAB_0044edf0:
             vertIdx = wallSide % 2 + 2;  // reused here as the color/edge index for setpoint()
           }
           curAngle = numSides * 4;  // reused here as this wall's vertex-slot base index
-          depth = (double)(gc->start_camera + gc->field_28bc +
+          depth = (double)(gc->start_camera + gc->camera_offset +
                            gc->field_118);
           gc->setpoint(gc->field_542c + curAngle,
                               *(double *)(*(long *)param_2 + (long)gc->field_120 * 8) *
                               depth,depth * *(double *)
                                                (*(long *)(&help->costable) +
                                                (long)gc->field_120 * 8),0.0,vertIdx);
-          depth = (double)(gc->start_camera + gc->field_28bc +
+          depth = (double)(gc->start_camera + gc->camera_offset +
                            gc->field_118);
           gc->setpoint(curAngle + 1 + gc->field_542c,
                               *(double *)(*(long *)param_2 + (long)gc->field_124 * 8) *
                               depth,depth * *(double *)
                                                (*(long *)(&help->costable) +
                                                (long)gc->field_124 * 8),0.0,vertIdx);
-          depth = (double)(gc->start_camera + gc->field_28bc +
+          depth = (double)(gc->start_camera + gc->camera_offset +
                             gc->field_118 + gc->_p_11c[0]);
           gc->setpoint(curAngle + 2 + gc->field_542c,
                               *(double *)(*(long *)param_2 + (long)gc->field_124 * 8) *
                               depth,depth * *(double *)
                                                (*(long *)(&help->costable) +
                                                (long)gc->field_124 * 8),0.0,vertIdx);
-          depth = (double)(gc->start_camera + gc->field_28bc +
+          depth = (double)(gc->start_camera + gc->camera_offset +
                             gc->field_118 + gc->_p_11c[0]);
           gc->setpoint(curAngle + 3 + gc->field_542c,
                               *(double *)(*(long *)param_2 + (long)gc->field_120 * 8) *

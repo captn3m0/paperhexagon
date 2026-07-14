@@ -13,3 +13,4 @@ gc.field_5414 = gc.side_change_pending
 gc.field_5404 = gc.wheel_spin
 gc.field_540c = gc.first_wave_pending
 gc.field_5408 = gc.win_state
+gc.field_28bc = gc.camera_offset

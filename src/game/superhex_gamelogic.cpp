@@ -472,16 +472,16 @@ void superhex::gamelogic() {
         iVar7 = 0x14;
     }
     _gc.field_114 = iVar7;
-    if (_gc.field_28bc < iVar7) {
-        _gc.field_28bc = iVar7;
+    if (_gc.camera_offset < iVar7) {
+        _gc.camera_offset = iVar7;
         if (iVar7 > 0)
-            _gc.field_28bc = iVar7 - 1;
+            _gc.camera_offset = iVar7 - 1;
     } else {
-        int v = _gc.field_28bc - 1;
+        int v = _gc.camera_offset - 1;
         if (v > 0)
-            _gc.field_28bc = v - 1;
+            _gc.camera_offset = v - 1;
         else
-            _gc.field_28bc = 0;
+            _gc.camera_offset = 0;
     }
 
     if (_gc.win_state >= 2) {
@@ -540,7 +540,7 @@ void superhex::gamelogic() {
                         int prev = _gc.check_collisions_flag;
                         do { seed = (int)ofRandom(2.0f); } while (seed == prev);
                         _gc.check_collisions_flag = seed;
-                        _gc.field_28bc = 0xc;
+                        _gc.camera_offset = 0xc;
                         tick = _gc.waves_generated;
                     }
                     if ((tick & 3) == 0) {
@@ -554,7 +554,7 @@ void superhex::gamelogic() {
                                 _gc.check_collisions_flag = seed + 4;
                             }
                             tick = _gc.waves_generated;
-                            _gc.field_28bc = 0xc;
+                            _gc.camera_offset = 0xc;
                         }
                         if (tick != 0) goto s0_generic_check;
                       s0_gen100:
@@ -732,7 +732,7 @@ void superhex::gamelogic() {
                         prevSeedRoll = _gc.check_collisions_flag;
                         do { seedRoll = (int)ofRandom(2.0f); } while (seedRoll == prevSeedRoll);
                         _gc.check_collisions_flag = seedRoll;
-                        _gc.field_28bc = 0xc;
+                        _gc.camera_offset = 0xc;
                         tick = _gc.waves_generated;
                     }
                     if ((tick & 3) == 0) {
@@ -746,7 +746,7 @@ void superhex::gamelogic() {
                                 _gc.check_collisions_flag = seedRoll + 4;
                             }
                             tick = _gc.waves_generated;
-                            _gc.field_28bc = 0xc;
+                            _gc.camera_offset = 0xc;
                         }
                         if (tick != 0) goto s1_check_generic;
                       s1_gen100:
@@ -908,7 +908,7 @@ void superhex::gamelogic() {
                         prevSeedRoll = _gc.check_collisions_flag;
                         do { seedRoll = (int)ofRandom(2.0f); } while (prevSeedRoll == seedRoll + 2);
                         _gc.check_collisions_flag = seedRoll + 2;
-                        _gc.field_28bc = 0xc;
+                        _gc.camera_offset = 0xc;
                         tick = _gc.waves_generated;
                     }
                     if ((tick & 3) == 0) {
@@ -927,7 +927,7 @@ void superhex::gamelogic() {
                                 _gc.check_collisions_flag = seedRoll + 8;
                             }
                             tick = _gc.waves_generated;
-                            _gc.field_28bc = 0xc;
+                            _gc.camera_offset = 0xc;
                         }
                         if (tick != 0) goto s2_check_generic;
                       s2_gen100:

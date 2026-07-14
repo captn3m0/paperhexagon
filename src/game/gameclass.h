@@ -107,8 +107,8 @@ public:
     int _p1f[(0x28a0 - 0x289c)/4];
     int  besttimes[6];                    // 0x28a0
     int  current_time;                    // 0x28b8
-    int  field_28bc;                      // 0x28bc
-    int  field_28c0;                      // 0x28c0
+    int  camera_offset;                      // 0x28bc
+    int  field_28c0;                      // 0x28c0  write-only (only ever reset to 0; no reads)
     int _pa[(0x28c8 - 0x28c4)/4];            // 0x28c4
     int  damage_flash_timer;              // 0x28c8
     int  levelup_flag;                    // 0x28cc  (levelup sets 90)
