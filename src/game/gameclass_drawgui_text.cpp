@@ -126,8 +126,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               gc->_p_110[0] = iVar3;
             }
             else if (gc->current_time ==
-                     *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
-                                                gc->curstage) * 4 + 0x28a0)) {
+                     gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
               gc->_p_110[0] = 2;
               gc->bar_start = 0;
               iVar3 = 2;
@@ -249,8 +248,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         else {
           if (gc->current_time !=
-              *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
-                                         gc->curstage) * 4 + 0x28a0)) {
+              gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
             // PORT (from disasm @+0x22.. getbest + operator+): "BEST: " + best time
             gc->str_108 = std::string("BEST: ") +
                 gc->getbest(*(helpclass *)(param_2));
