@@ -563,20 +563,34 @@ if (cfg.dump_waves) {
 // so there is no other way to observe their ground truth.
 if (cfg.force_wave) {
     const fw = cfg.force_wave;
+    // params: iterate a list of wave ids (default: the single `param`); count:
+    // force-calls per id. reseed: pin the RNG before each call so the resolved
+    // seed — and therefore the spawn table — is REPRODUCIBLE across process
+    // launches. NOTE the JS ofRandom Interceptor.replace is BYPASSED when
+    // generatewave is invoked through a NativeFunction (the wave uses the real
+    // native rand()), which is exactly why the default mode is documented as
+    // launch-nondeterministic in tests/README.md. So reseed pins the *native*
+    // RNG via srand() — that is what the real ofRandom draws from. This makes
+    // force_wave golden-able for the wave-table regression (tests/waves.sh).
     const gwFn = new NativeFunction(mustSym('_ZN9gameclass12generatewaveEi'), 'void', ['pointer', 'int']);
+    const srandFn = fw.reseed ? new NativeFunction(gexport('srand'), 'void', ['uint']) : null;
     const E2fw = LAY.enemies;
+    const params = fw.params || [fw.param];
     let fwFrame = fw.at_frame || 30, fwDone = false;
     Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
         onLeave() {
             if (fwDone || frames < fwFrame) return;
             fwDone = true;
             const gcp = appPtr.add(BASES.gc);
+            for (const param of params)
             for (let i = 0; i < fw.count; i++) {
                 gcp.add(E2fw.off).writeByteArray(new Array(E2fw.slots * E2fw.stride).fill(0));
                 gcp.add(LAY.ctl.enemy_count).writeS32(0);
                 const st0 = {}; for (const k in LAY.ctl) if (LAY.ctl[k] != null) st0[k] = gcp.add(LAY.ctl[k]).readS32();
+                if (srandFn)   // deterministic per (param, i): sweeps resolved seeds reproducibly
+                    srandFn(((Math.imul(param + 1, 2654435761) ^ Math.imul(i + 1, 40503) ^ (cfg.rng_seed >>> 0)) >>> 0));
                 const rngBefore = rngCount;
-                gwFn(gcp, fw.param);
+                gwFn(gcp, param);
                 const buf = gcp.add(E2fw.off).readByteArray(E2fw.slots * E2fw.stride);
                 const dv = new DataView(buf), bytes = new Uint8Array(buf), sp = [];
                 for (let j = 0; j < E2fw.slots; j++) {
@@ -589,7 +603,7 @@ if (cfg.force_wave) {
                     const v = gcp.add(LAY.ctl[k]).readS32();
                     if (v !== st0[k]) delta[k] = v;
                 }
-                emit({ t: 'force_wave', i, param: fw.param, spawns: sp, rng: rngCount - rngBefore,
+                emit({ t: 'force_wave', i, param: param, spawns: sp, rng: rngCount - rngBefore,
                        seed: LAY.ctl.wave_pattern_seed != null ? gcp.add(LAY.ctl.wave_pattern_seed).readS32() : null,
                        f2878: st0.field_2878, delta: delta });
             }

@@ -137,10 +137,13 @@ mkdir -p obj dist .ninja
   printf 'rule link\n  command = g++ %s %s -o $out $in %s\n' "$SAN" "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
 
-  # `ninja test` — headless golden-trace regression gate (see tests/README.md).
-  # console pool so its progress streams; depends on the linked binary.
+  # `ninja test` — headless regression gate (see tests/README.md): the per-frame
+  # state goldens (harness) + the wave-table goldens (waves). console pool so
+  # progress streams; both depend on the linked binary.
   printf 'rule harness\n  command = tests/harness.sh $mode\n'
   printf '  description = HARNESS $mode\n  pool = console\n\n'
+  printf 'rule waves\n  command = tests/waves.sh $mode\n'
+  printf '  description = WAVES $mode\n  pool = console\n\n'
 
   objs=''
   for src in $CXX_SRCS; do
@@ -158,8 +161,11 @@ mkdir -p obj dist .ninja
   # Link edge: objects first, then Poco Foundation+Net (static-lib order).
   printf 'build dist/superhexagon: link%s %s\n\n' "$objs" "$POCO"
   printf 'build port: phony dist/superhexagon\n'
-  printf 'build test: harness | dist/superhexagon\n  mode = verify\n'
+  printf 'build frametest: harness | dist/superhexagon\n  mode = verify\n'
+  printf 'build wavetest: waves | dist/superhexagon\n  mode = verify\n'
+  printf 'build test: phony frametest wavetest\n'
   printf 'build golden: harness | dist/superhexagon\n  mode = capture\n'
+  printf 'build wavegolden: waves | dist/superhexagon\n  mode = capture\n'
   printf 'default port\n'
 } > build.ninja
 

@@ -12,7 +12,9 @@ shipped game once (see below), and is the reference from then on.
 ```sh
 cd clean
 ninja                       # build dist/superhexagon
-./tests/harness.sh verify   # headless: run every input, diff vs golden  (or: ninja test)
+ninja test                  # the full gate: frame-state goldens + wave-table goldens
+./tests/harness.sh verify   # just the frame-state goldens (headless: run every input, diff vs golden)
+./tests/waves.sh   verify   # just the wave-table goldens (all 33 generatewave wave_<id>())
 ```
 
 ## Usage
@@ -33,6 +35,32 @@ changes; `FAST=0` restores real-time pacing).
 The full 5-input gate takes ~25 s (was ~110 s at real-time 60 fps with
 per-member trace reads). Goldens are zstd-compressed (~330 KB total for 6
 traces, was 82 MB).
+
+### Wave-table gate (`tests/waves.sh`)
+
+`generatewave` dispatches to 33 `gameclass::wave_<id>()` members, but the
+frame-state goldens only exercise the **stage-0 base wave** (id 200) in real
+play — every other wave id occurs at higher stages a scripted death never
+reaches. `waves.sh` locks them all directly:
+
+```sh
+tests/waves.sh capture   # (re)write golden/waves.jsonl.zst
+tests/waves.sh verify    # re-run, diff vs golden — nonzero exit on any change
+```
+
+It force-invokes each wave id `WAVE_COUNT` times (default 32) with a **pinned
+native RNG** and records the exact spawn table each call emits, then diffs the
+sorted, de-duplicated set (309 unique `(wave, seed)` rows) against the golden.
+A failure means a wave's spawn list / `wave_delay` / `enemy_count` changed. One
+launch, ~3 s.
+
+Determinism note: the JS `ofRandom` override (used for the frame gate) is
+**bypassed** when `generatewave` is called through a Frida `NativeFunction` —
+the wave runs the real native `rand()`. So `force_wave.reseed` seeds the
+*native* RNG via `srand()` before each call (see the `force_wave` block in
+`trace_common.js`); that is what makes the resolved seed, and thus the spawn
+table, reproducible across process launches. Without `reseed` (the raw
+`FORCE_WAVE=<id>` diagnostic below) the seed is launch-nondeterministic.
 
 ### Renaming traced members
 
@@ -84,16 +112,18 @@ clobber a committed golden.
   the level's own wave-sequencing logic within reachable play (no amount of
   survival time reaches them) — this is the only way to get ground truth for
   those. Combine with `DUMP_WAVES`-style records (emitted automatically as
-  `{t:"force_wave",...}`) to decode the pattern. **Caveat:** repeated
-  force-calls within one process do not reliably reproduce the same RNG
-  sequence across *separate* process launches (a Frida limitation with
-  `Interceptor.replace` nested inside a directly-invoked `NativeFunction` —
-  confirmed by instrumenting the LCG state directly). Use it to validate a
-  *shape/formula* (does this call's resolved `seed` correctly predict this
-  call's spawn pattern, checked across many samples from one process) — not
-  for byte-exact cross-binary comparison. For that, fall back to real
-  gameplay swap-and-diff (capture from binary A, swap in binary B, verify), or
-  a **single** force-call per process launch (that reproduces correctly).
+  `{t:"force_wave",...}`) to decode the pattern. **Caveat:** the raw
+  `FORCE_WAVE` diagnostic does **not** reproduce across process launches — not
+  even a single call. When `generatewave` is invoked through a `NativeFunction`,
+  the JS `ofRandom` `Interceptor.replace` is bypassed and the wave draws from
+  the real native `rand()` (the emitted `rng` count is 0), whose state at the
+  force point varies between launches. So use raw `FORCE_WAVE` to validate a
+  *shape/formula* (does this call's resolved `seed` predict its spawns, over
+  many samples from one process) — not for cross-launch or cross-binary
+  comparison. To make it reproducible (and thus golden-able), seed the native
+  RNG first: that is exactly what `force_wave.reseed` + `tests/waves.sh` do (see
+  the *Wave-table gate* section above). For a full cross-binary check, fall back
+  to gameplay swap-and-diff (capture from binary A, swap in B, verify).
 
 ```sh
 FORCE_WAVE=113 FORCE_WAVE_COUNT=50 FRAMES=60 tests/harness.sh capture start_and_die
