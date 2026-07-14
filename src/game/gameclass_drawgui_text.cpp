@@ -849,7 +849,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       gfx->bigprint(0,gfx->_pad0a[80] + gfx->_pad0a[70],std::string("ACHIEVEMENTS"), 255,255,255,1,2);
     }
     else {
-      if (iVar3 == 4) {
+      if (menu == 4) {
         gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255) ;
         gfx->bigprint(0,0x5a,std::string("OPTIONS"),255,255,255,1,3);
         if (gc->fullscreen == 0) {
@@ -887,7 +887,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->print(0,0x1b8,std::string("FOR ARCADES, TOURNAMENTS, PARTIES AND EVENTS!"),glow,glow,glow,1);
         return;
       }
-      if (iVar3 == 5) {
+      if (menu == 5) {
         gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255) ;
         iVar7 = 0;
         if (gc->field_550c != 0) {
@@ -903,7 +903,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->rprint(iVar3,iVar7 + gfx->_pad0a[295],std::string("PLEASE WAIT"),0xc0,0xc0,0xc0 );
       }
       else {
-        if (iVar3 == 6) {
+        if (menu == 6) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
           iVar3 = 0;
           if (gc->field_550c != 0) {
@@ -961,7 +961,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
           return;
         }
-        if (iVar3 == 7) {
+        if (menu == 7) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
           iVar3 = 0;
           if (gc->field_550c != 0) {
@@ -1006,7 +1006,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           } while ((int)uVar16 <= gc->field_c1b8 + 0xb);
           return;
         }
-        if (iVar3 == 8) {
+        if (menu == 8) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
           iVar3 = 0;
           gfx->bigprint(0,0x2d,std::string("JOYPAD SETTINGS"),255,255,255,1,2);
