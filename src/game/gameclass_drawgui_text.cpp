@@ -245,21 +245,17 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gc->field_114 = 0;
         if (iVar3 == 1) {
           gc->field_114 = (gfx->len(std::string("LINE"),2)) + gfx->_pad0a[60];
-          iVar3 = gc->cur_stage_num;
         }
-        if (iVar3 == 2) {
+        if ((gc->cur_stage_num) == 2) {
           gc->field_114 = (gfx->len(std::string("TRIANGLE"),2)) + gfx->_pad0a[60];
-          iVar3 = gc->cur_stage_num;
         }
-        if (iVar3 == 3) {
+        if ((gc->cur_stage_num) == 3) {
           gc->field_114 = (gfx->len(std::string("SQUARE"),2)) + gfx->_pad0a[60];
-          iVar3 = gc->cur_stage_num;
         }
-        if (iVar3 == 4) {
+        if ((gc->cur_stage_num) == 4) {
           gc->field_114 = (gfx->len(std::string("PENTAGON"),2)) + gfx->_pad0a[60];
-          iVar3 = gc->cur_stage_num;
         }
-        if (iVar3 == 5) {
+        if ((gc->cur_stage_num) == 5) {
           gc->field_114 = (gfx->len(std::string("HEXAGON"),2)) + gfx->_pad0a[60];
         }
         uVar16 = *(unsigned int *)(&gc->levelup_flag);
@@ -331,8 +327,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     iVar7 = gc->_pg1[0];
     if (iVar3 == 0) {
       iVar3 = help->glow;
-      iVar9 = gfx->gfield_88;
-      gfx->bigprint(iVar9,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),255 - iVar3,196 - iVar3,0x40,0,2);
+      gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),255 - iVar3,196 - iVar3,0x40,0,2);
       gfx->print(gfx->gfield_8c,
                  gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                  std::string("DIFFICULTY:"),164,164,164,0);
@@ -420,9 +415,8 @@ joined_r0x0043da3a:
           gfx->bigprint(gfx->gfield_88,
                      gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),
                      255 - iVar3,0x40,255 - iVar3,0,2);
-          iVar3 = gc->field_114;
         }
-        if (iVar3 == 3) {
+        if ((gc->field_114) == 3) {
           gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),0x40,255 - (help->glow),0x40,0,2);
         }
         gfx->print(gfx->gfield_8c,
@@ -1307,8 +1301,7 @@ LAB_00439a18:
           else {
             gfx->bigprint(0,gfx->_pad0a[240],(gc->sc.username),255,255,255, 1,2);
             color1 = gfx->_pad0a[268];
-            iVar3 = gfx->_pad0a[1424];
-            gfx->bigprint(iVar3 + (gfx->len((gc->sc.username),2)) / 2,color1,std::string("_"),255,255,255,0,2);
+            gfx->bigprint((gfx->_pad0a[1424]) + (gfx->len((gc->sc.username),2)) / 2,color1,std::string("_"),255,255,255,0,2);
           }
           keyxptr = param_1 + 0x121c;
           keych = 'A';
@@ -1433,8 +1426,7 @@ LAB_00439a18:
               // by len("W") on the skewed column
               iVar8 = gfx->gfield_e0;
               rowy = gc->_pg1[1];
-              dVar21 = gc->field_5530;
-              rowy = (int)((((double)(local_98 * 0x1b) * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
+              rowy = (int)((((double)(local_98 * 0x1b) * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
               gfx->rprint(rowy,local_98 * 0x1b + iVar8,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color3,color2,color1 );
             }
             else {
@@ -1443,8 +1435,7 @@ LAB_00439a18:
               iVar8 = gfx->gfield_e0;
               iVar6 = local_98 * 0x1b;
               rowy = gc->_pg1[1];
-              dVar21 = gc->field_5530;
-              rowy = (int)((((double)iVar6 * dVar21 + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
+              rowy = (int)((((double)iVar6 * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
               gfx->rprint(rowy,iVar8 + iVar6,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color2,color3,color1);
               color1 = gfx->light_g[6];
               color2 = gfx->light_r[6];
