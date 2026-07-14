@@ -707,7 +707,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       gfx->bigprint(gfx->gfield_14c,gfx->_pad0a[280] + iVar3,std::string("ETHAN LEE"),255,255,255,0 ,2);
       iVar7 = gfx->gfield_150;
       gfx->print(iVar7,gfx->_pad0a[280] + iVar3 + gfx->gfield_164, std::string("FLIBITIJIBIBO.COM"),128,128,128,0);
-      iVar3 = 0;
       gfx->print(0, (gfx->design_h - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 1/3"),164,164,164,1);
     }
     else if (menu == 2) {                 // reset-progress confirmation
@@ -877,7 +876,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->print(0,300,std::string("DISABLE ARCADE MODE"),255,255,255,1);
         }
         gfx->print(0,0x154,std::string("DELETE RECORDS"),255,255,255,1);
-        iVar3 = 0;
         gfx->print(0,0x17c,std::string("CHANGE USERNAME"),255,255,255,1);
         if (gc->field_c1b8 != 3) {
           return;
@@ -1002,7 +1000,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         if (menu == 8) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
-          iVar3 = 0;
           gfx->bigprint(0,0x2d,std::string("JOYPAD SETTINGS"),255,255,255,1,2);
           // PORT (SCOPE-CUT joypad config, faithfully reconstructed): the original
           // built each label into a reused stack temp then printed it; Ghidra
