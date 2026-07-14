@@ -675,6 +675,15 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         return;
       }
+      // FAITHFUL ODDITY — do not "clean" the iVar3/iVar7 scratch below. This
+      // page-0 credits animation slides the names down by per-row multiples of
+      // pad0a[50] while field_550c is set; when it is 0 the decompile leaves
+      // iVar3/iVar7 UNSET (the empty if-branch) and reads them anyway, so the
+      // settled offset is whatever the compiler leaves in those registers.
+      // That value depends on the register allocation of the code that runs
+      // before this point, so ANY refactor of the surrounding credits code (even
+      // a behaviour-identical rename) shifts the settled render — verified by a
+      // glReadPixels diff. Kept verbatim to preserve the certified build.
       if (gc->field_550c == 0) {
       }
       else {
