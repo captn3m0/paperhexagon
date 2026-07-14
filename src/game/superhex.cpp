@@ -112,16 +112,22 @@ void superhex::exit() {
 
 void superhex::windowResized(int w, int h) {
     ofLog(OF_LOG_NOTICE, "windowResized(%d, %d)", w, h);
-    // gameclass+0x14: "3D-projection enabled" flag. When off, the game
-    // doesn't support arbitrary window sizes, so force it back.
-    if (_gc.fullscreen == 0) {
-        ofSetWindowShape(768, 480);
-        w = 768; h = 480;
-    }
-    // PORT: recompute the 3D projection for the actual window size (see the
-    // prepareGame note) so the scene stays centred after any resize.
-    (&_gfx)
-        ->setwindowsize(_device, 1, w, h);
+    // PORT divergence from the original: the shipped game only supported the
+    // native 768x480 window unless you used its own fullscreen toggle; in plain
+    // windowed mode it forced the window back to 768x480 (ofSetWindowShape) and
+    // rendered 1:1. Under a compositor that fullscreens/resizes the window
+    // itself (e.g. sway/wlroots), that force is ignored, so the scene ended up
+    // in a 768x480 corner of a larger framebuffer.
+    //
+    // Instead of fighting the compositor, letterbox-scale into whatever size we
+    // are given, reusing the sx/sy/ox/oy transform the game's own fullscreen
+    // already uses: setwindowsize() fits the 768x480 design space into (w,h)
+    // (centred, aspect-preserved), the 3D scene scales through it
+    // unconditionally, and transformflag routes the HUD text through the same
+    // transform for any non-native size. At exactly 768x480 nothing changes
+    // (transform stays whatever fullscreen dictated, sx=1/ox=0).
+    _gfx.setwindowsize(_device, 1, w, h);
+    _gfx.transformflag = (w == 768 && h == 480) ? _gc.fullscreen : 1;
 }
 
 void superhex::keyPressed(int key) {
