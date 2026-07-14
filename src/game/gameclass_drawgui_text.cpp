@@ -34,6 +34,10 @@ static void drawrightbutton(char *s, char *g, int a, int b, bool c) { GC(s)->dra
 
 
 
+// Stage names by stage number (1..5); index 0 unused.
+static const char *const stage_labels[6] = {
+    "", "LINE", "TRIANGLE", "SQUARE", "PENTAGON", "HEXAGON" };
+
 static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2)
 
 {
@@ -104,9 +108,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                               gc->_pg1[1] * -8 + 0x19,
                               gfx->center_x + gc->field_114,
                               gfx->_pad0a_138[0] + gc->_pg1[1] * -8,1);
-          iVar3 = 0;
           gfx->print(0,gfx->_pad0a[60] + gc->_pg1[1] * -8, (gc->levelnames[3]),255,255,255,1);
-          iVar3 = 0;
           gfx->print(0,
                      gfx->_pad0a[60] + gfx->gfield_84 +
                      gc->_pg1[1] * -8,(gc->levelnames[4]),255,255,255,1);
@@ -127,18 +129,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                      gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
               gc->_p_110[0] = 2;
               gc->bar_start = 0;
-              iVar3 = 2;
               gc->bar_end = gc->current_time;
             }
             else {
-              iVar3 = gfx->hudint1;
               gc->_p_110[0] = 3;
-              if (iVar3 == 3) {
-                iVar3 = 3;
-              }
-              else {
-                gfx->setgametext(3,(std::string("BEST: ") + (gc->levelnames[4])));
-              }
+              if (gfx->hudint1 != 3)   // (re)build the "BEST:" cached text once
+                gfx->setgametext(3, std::string("BEST: ") + gc->levelnames[4]);
             }
             // color1 reused as a text width here, not a color.
             color1 = gfx->len((gfx->gametext[(gc->_p_110[0])]),1);
@@ -155,8 +151,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         else {
           // level-up banner: field_114 holds the current stage name's half-width
           // + 30 (used to centre the "<STAGE> COMPLETE" text). Stages 1..5 only.
-          static const char *const stage_labels[6] = {
-              "", "LINE", "TRIANGLE", "SQUARE", "PENTAGON", "HEXAGON" };
           gc->field_114 = 0;
           if (gc->cur_stage_num >= 1 && gc->cur_stage_num <= 5)
             gc->field_114 = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + 30;
@@ -176,19 +170,14 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         unused_cowptr = unused_strbuf_src;
         local_7c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
         (gc->str_108) = ofToString(0);
-        iVar3 = (int)(long)(gc->str_108).length();
+        int digits = (int)(long)(gc->str_108).length();
         if ((long)gfx->timer_val != (long)(gc->str_108).length()) {
-          gfx->timer_val = iVar3;
+          gfx->timer_val = digits;
           gfx->hudint2 = 0xffffffff;
         }
-        iVar3 = (iVar3 + -1) * gfx->gfield_c0;
-        gc->field_114 = iVar3;
-        if (gc->hyperflag == 0) {
-          gfx->updatetopright(0,iVar3);
-        }
-        else {
-          gfx->updatetopright(1,iVar3);
-        }
+        int timer_w = (digits - 1) * gfx->gfield_c0;
+        gc->field_114 = timer_w;
+        gfx->updatetopright(gc->hyperflag == 0 ? 0 : 1, timer_w);
         gfx->updatetimer(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
         if (gc->fullscreen != 0) {
           drawy = (double)*(float *)((char *)(&gfx->hud[0]) + 4) * gfx->sy +
@@ -241,71 +230,42 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->print(gfx->_pad0a[45] + gc->pulse_decay_timer,gfx->_pad0a[32],(gc->str_108),255,255,255, 0);
       }
       else {
-        iVar3 = gc->cur_stage_num;
+        // in-game "LEVEL UP" header: field_114 = stage-name width + label margin
         gc->field_114 = 0;
-        if (iVar3 == 1) {
-          gc->field_114 = (gfx->len(std::string("LINE"),2)) + gfx->_pad0a[60];
-        }
-        if ((gc->cur_stage_num) == 2) {
-          gc->field_114 = (gfx->len(std::string("TRIANGLE"),2)) + gfx->_pad0a[60];
-        }
-        if ((gc->cur_stage_num) == 3) {
-          gc->field_114 = (gfx->len(std::string("SQUARE"),2)) + gfx->_pad0a[60];
-        }
-        if ((gc->cur_stage_num) == 4) {
-          gc->field_114 = (gfx->len(std::string("PENTAGON"),2)) + gfx->_pad0a[60];
-        }
-        if ((gc->cur_stage_num) == 5) {
-          gc->field_114 = (gfx->len(std::string("HEXAGON"),2)) + gfx->_pad0a[60];
-        }
-        uVar16 = *(unsigned int *)(&gc->levelup_flag);
-        if ((int)uVar16 < 0) {
-          uVar16 = uVar16 + 7;
-        }
+        if (gc->cur_stage_num >= 1 && gc->cur_stage_num <= 5)
+          gc->field_114 = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + gfx->_pad0a[60];
+        // blink phase from levelup_flag bit 3 (>>3 & 1, rounding toward zero for
+        // the rare negative flag): dim the header on the off-phase.
+        int flag = (int)gc->levelup_flag;
+        if (flag < 0) flag += 7;
+        int channel = (flag & 8) == 0 ? 255 : 164;
         // PORT (from disasm): "LEVEL UP" small header, then the level NAME
         // (getlevel(self+0x28d4)) big below. Ghidra collapsed both the getlevel
         // arg and its returned string into a bogus std::string("LEVEL UP").
-        if ((uVar16 & 8) == 0) {
-          gfx->print(gfx->_pad0a[45],gfx->_pad0a[32],std::string("LEVEL UP"),255,255, 255,0);
-          gfx->bigprint(gfx->_pad0a[45],gfx->_pad0a[54],gc->getlevel(gc->cur_stage_num),255,255, 255,0,2);
-        }
-        else {
-          iVar7 = gfx->_pad0a[45];
-          gfx->print(iVar7,gfx->_pad0a[32],std::string("LEVEL UP"),164,164, 164,0);
-          gfx->bigprint(gfx->_pad0a[45],gfx->_pad0a[54],gc->getlevel(gc->cur_stage_num),164,164, 164,0,2);
-        }
+        gfx->print(gfx->_pad0a[45],gfx->_pad0a[32],std::string("LEVEL UP"),channel,channel,channel,0);
+        gfx->bigprint(gfx->_pad0a[45],gfx->_pad0a[54],gc->getlevel(gc->cur_stage_num),channel,channel,channel,0,2);
       }
-      local_7c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
+      int seconds = gc->current_time / 60;   // whole seconds (current_time is 1/60s jiffies)
       // PORT: string@0x108 = whole seconds as text (Ghidra lost the ofToString arg).
-      gc->str_108 = ofToString(local_7c);
-      iVar3 = (int)(long)(gc->str_108).length();
+      gc->str_108 = ofToString(seconds);
+      int digits = (int)(long)(gc->str_108).length();
       if ((long)gfx->timer_val != (long)(gc->str_108).length()) {
-        gfx->timer_val = iVar3;
+        gfx->timer_val = digits;
         gfx->hudint2 = 0xffffffff;
       }
-      gc->field_114 = (iVar3 + -1) * gfx->gfield_c0;
-      if (gc->hyperflag == 0) {
-        iVar3 = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) -
-                gc->field_114;
-        gfx->rprint(iVar3,gfx->_pad0a[32],std::string("TIME"),255,255,255) ;
-      }
-      else {
-        iVar3 = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) -
-                gc->field_114;
-        gfx->rprint(iVar3,gfx->_pad0a[32],std::string("HYPER MODE"),255,255,255) ;
-      }
-      iVar3 = (gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[110] +
-              gfx->_pad0a[64];
-      gfx->rbigprint(iVar3,gfx->_pad0a[32],(gc->str_108),215,215,215,0, 2);
+      gc->field_114 = (digits - 1) * gfx->gfield_c0;
+      int label_x = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) - gc->field_114;
+      gfx->rprint(label_x, gfx->_pad0a[32],
+                  std::string(gc->hyperflag == 0 ? "TIME" : "HYPER MODE"), 255,255,255);
+      int time_x = (gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[110] + gfx->_pad0a[64];
+      gfx->rbigprint(time_x, gfx->_pad0a[32], gc->str_108, 215,215,215, 0, 2);
       // PORT: ":CC" sub-second part = ":" + twodigits(frames % 60), drawn small
       // right of the big seconds. (Ghidra tangled the stack-temp reuse here; the
       // disasm shows twodigits + operator+(const char* ":", string), no getbest.)
       {
-        std::string frac = std::string(":") +
-            help->twodigits(gc->current_time % 0x3c);
-        iVar3 = (gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[68] +
-                gfx->_pad0a[110];
-        gfx->print(iVar3,gfx->_pad0a[32] + gfx->_pad0a[48], frac,215,215,215,0);
+        std::string frac = std::string(":") + help->twodigits(gc->current_time % 60);
+        int frac_x = (gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[68] + gfx->_pad0a[110];
+        gfx->print(frac_x, gfx->_pad0a[32] + gfx->_pad0a[48], frac, 215,215,215, 0);
       }
       return;
     }
