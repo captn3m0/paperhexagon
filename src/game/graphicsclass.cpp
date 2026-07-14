@@ -491,6 +491,13 @@ static void autopal(char *self, bool b) { ((graphicsclass *)(self))->autopal(b);
 static void brightendpal(char *self) { ((graphicsclass *)(self))->brightendpal(); }
 static void updatepal(char *self, int l) { ((graphicsclass *)(self))->updatepal(l); }
 
+// Shared setpal epilogue: optionally push the freshly-set palette live, then
+// record which palette id is active. Every palette case ends here.
+static void setpal_apply(char *self, int idx, bool commit) {
+    if (commit) updatepal(self, 0);
+    ((graphicsclass *)self)->_pad3[0] = idx;
+}
+
 static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
 
 {
@@ -539,7 +546,7 @@ static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
       i = i + 1;
       remaining = remaining + -1;
     } while (remaining != 0);
-    goto LAB_004502d0;
+    { setpal_apply(self, param_1, param_2); return; }
   }
   if (param_1 < 0xb) {
     if (param_1 == 4) {
@@ -561,7 +568,6 @@ static void graphicsclass_setpal_impl(char *self, int param_1, bool param_2)
       gfx->end_b[0] = 6;
       gfx->end_r[2] = 0xe2;
       gfx->end_g[2] = 0xe2;
-LAB_00451411:
       gfx->end_b[2] = 0x11;
       gfx->end_r[6] = 0xff;
       gfx->end_g[6] = 0xff;
@@ -570,7 +576,7 @@ LAB_00451411:
       gfx->end_g[7] = 0xe0;
       gfx->end_b[7] = 0x1b;
       autopal(self,false);
-      goto LAB_004502d0;
+      { setpal_apply(self, param_1, param_2); return; }
     }
     if (param_1 < 5) {
       if (param_1 == 1) {
@@ -600,7 +606,7 @@ LAB_00451411:
         gfx->end_g[7] = 0x49;
         gfx->end_b[7] = 0x52;
         autopal(self,false);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 < 2) {
         if (param_1 == 0) {
@@ -622,7 +628,15 @@ LAB_00451411:
           gfx->end_b[0] = 6;
           gfx->end_r[2] = 0xd7;
           gfx->end_g[2] = 0xbd;
-          goto LAB_00451411;
+          gfx->end_b[2] = 0x11;
+          gfx->end_r[6] = 0xff;
+          gfx->end_g[6] = 0xff;
+          gfx->end_b[6] = 0x1f;
+          gfx->end_r[7] = 0xe0;
+          gfx->end_g[7] = 0xe0;
+          gfx->end_b[7] = 0x1b;
+          autopal(self,false);
+          { setpal_apply(self, param_1, param_2); return; }
         }
       }
       else {
@@ -640,7 +654,7 @@ LAB_00451411:
           gfx->end_g[2] = 0x80;
           gfx->end_b[2] = 0x80;
           autopal(self,true);
-          goto LAB_004502d0;
+          { setpal_apply(self, param_1, param_2); return; }
         }
         if (param_1 == 3) {
           gfx->start_r[0] = 0;
@@ -669,7 +683,7 @@ LAB_00451411:
           gfx->end_g[7] = 0x58;
           gfx->end_b[7] = 0xe0;
           autopal(self,false);
-          goto LAB_004502d0;
+          { setpal_apply(self, param_1, param_2); return; }
         }
       }
     }
@@ -721,7 +735,7 @@ LAB_00451411:
           next_start_b = gfx->start_b[i+1];
           i = i + 1;
         }
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 < 6) {
         gfx->start_r[0] = 0;
@@ -760,7 +774,7 @@ LAB_00451411:
           i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 == 7) {
         gfx->start_r[0] = 0xff;
@@ -809,7 +823,7 @@ LAB_00451411:
           next_start_b = gfx->start_b[i+1];
           i = i + 1;
         }
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 == 9) {
         gfx->start_r[0] = 0x4c;
@@ -849,7 +863,7 @@ LAB_00451411:
           remaining = remaining + -1;
         } while (remaining != 0);
         brightendpal(self);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
     }
   }
@@ -891,7 +905,7 @@ LAB_00451411:
         i = i + 1;
         remaining = remaining + -1;
       } while (remaining != 0);
-      goto LAB_004502d0;
+      { setpal_apply(self, param_1, param_2); return; }
     }
     if (param_1 < 0x10) {
       if (param_1 == 0xc) {
@@ -931,7 +945,7 @@ LAB_00451411:
           i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 < 0xc) {
         gfx->start_r[0] = 0x18;
@@ -970,7 +984,7 @@ LAB_00451411:
           i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 == 0xd) {
         gfx->start_r[0] = 0;
@@ -1009,7 +1023,7 @@ LAB_00451411:
           i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 == 0xe) {
         gfx->start_r[0] = 0x52;
@@ -1048,7 +1062,7 @@ LAB_00451411:
           i = i + 1;
           remaining = remaining + -1;
         } while (remaining != 0);
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
     }
     else {
@@ -1095,7 +1109,7 @@ LAB_00451411:
         gfx->end_r[5] = 0x40;
         gfx->end_g[5] = 0x40;
         gfx->end_b[5] = 0x40;
-        goto LAB_004502d0;
+        { setpal_apply(self, param_1, param_2); return; }
       }
       if (param_1 < 0x65) {
         if (param_1 == 0x1e) {
@@ -1162,7 +1176,7 @@ LAB_00451411:
           gfx->end_r[8] = 0xff;
           gfx->end_g[8] = 0xff;
           gfx->end_b[8] = 0xff;
-          goto LAB_004502d0;
+          { setpal_apply(self, param_1, param_2); return; }
         }
       }
       else {
@@ -1209,7 +1223,7 @@ LAB_00451411:
           gfx->end_r[5] = 0x40;
           gfx->end_g[5] = 6;
           gfx->end_b[5] = 6;
-          goto LAB_004502d0;
+          { setpal_apply(self, param_1, param_2); return; }
         }
         if (param_1 == 1000) {
           remaining = 8;
@@ -1221,7 +1235,7 @@ LAB_00451411:
             i = i + 1;
             remaining = remaining + -1;
           } while (remaining != 0);
-          goto LAB_004502d0;
+          { setpal_apply(self, param_1, param_2); return; }
         }
       }
     }
@@ -1280,12 +1294,7 @@ LAB_00451411:
   gfx->end_r[8] = 0x28;
   gfx->end_g[8] = 0;
   gfx->end_b[8] = 0;
-LAB_004502d0:
-  if (param_2) {
-    updatepal(self,0);
-  }
-  gfx->_pad3[0] = param_1;
-  return;
+  setpal_apply(self, param_1, param_2);   // fell through: no palette id matched
 }
 
 void graphicsclass::setpal(int param_1, bool param_2) {
