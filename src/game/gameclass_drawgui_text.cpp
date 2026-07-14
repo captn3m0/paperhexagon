@@ -426,8 +426,8 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255);
   }
   else if (gc->curstage == -1) {
-    iVar3 = gc->field_53f8;
-    if (iVar3 == 0) {
+    int menu = gc->field_53f8;   // title sub-screen: 0=logo 1=credits 2/3=...
+    if (menu == 0) {
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
@@ -461,7 +461,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       }
       gfx->rprint(gfx->design_w - 10,gfx->gfield_134,(gc->levelnames[7]),255,255,255);
     }
-    else if (iVar3 == 1) {
+    else if (menu == 1) {
       if (gc->field_c1b4 == 1) {
         gfx->print(5,gfx->gfield_134,(gc->levelnames[10]),255,255,255,0);
       }
@@ -701,7 +701,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       iVar3 = 0;
       gfx->print(0, (gfx->design_h - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 1/3"),164,164,164,1);
     }
-    else if (iVar3 == 2) {
+    else if (menu == 2) {
       gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[8]),255,255,255);
       uVar16 = *(unsigned int *)(&help->glow);
       if ((int)uVar16 < 0) {
@@ -726,7 +726,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       iVar3 = 0;
       gfx->print(0,gfx->gfield_dc,(gc->levelnames[9]),255,255,255,1);
     }
-    else if (iVar3 == 3) {
+    else if (menu == 3) {
       if (gc->flag_9a90 != 0) {
         gfx->print(5,gfx->gfield_134,std::string("FAVOURITE"),255,255,255,0);
       }
