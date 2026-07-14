@@ -54,6 +54,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   int color2;
   int color3;
   int iVar3;
+  int glow;   // difficulty-name fade channel (help->glow)
   // color1/color2/color3: scratch ints that hold an r/g/b (or greyscale)
   // channel byte just before a print()/bigprint() call; which of the three
   // maps to r/g/b varies per call site. color1 is also reused twice, very
@@ -286,8 +287,8 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     // faithful-enough proxy for the on-screen best-time readouts.
     iVar7 = gc->_pg1[0];
     if (iVar3 == 0) {
-      iVar3 = help->glow;
-      gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),255 - iVar3,196 - iVar3,0x40,0,2);
+      glow = help->glow;
+      gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGON"),255 - glow,196 - glow,0x40,0,2);
       gfx->print(gfx->gfield_8c,
                  gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                  std::string("DIFFICULTY:"),164,164,164,0);
@@ -322,8 +323,8 @@ joined_r0x0043da3a:
     }
     else {
       if (iVar3 == 5) {
-        iVar3 = help->glow;
-        gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"),196 - iVar3,255 - iVar3,0x40,0,2);
+        glow = help->glow;
+        gfx->bigprint((gfx->gfield_88),gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONER"),196 - glow,255 - glow,0x40,0,2);
         gfx->print(gfx->gfield_8c,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),164,164,164,0);
@@ -359,22 +360,22 @@ joined_r0x0043da3a:
         iVar3 = iVar3 >> 4;
         gc->field_114 = iVar3;
         if (iVar3 == 0) {
-          iVar3 = help->glow;
-          gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),255 - iVar3,255 - iVar3,0x40,0,2);
+          glow = help->glow;
+          gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),255 - glow,255 - glow,0x40,0,2);
           iVar3 = gc->field_114;
         }
         if (iVar3 == 1) {
-          iVar3 = help->glow;
+          glow = help->glow;
           gfx->bigprint(gfx->gfield_88,
                      gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),0x40,
-                     255 - iVar3,255 - iVar3,0,2);
+                     255 - glow,255 - glow,0,2);
           iVar3 = gc->field_114;
         }
         if (iVar3 == 2) {
-          iVar3 = help->glow;
+          glow = help->glow;
           gfx->bigprint(gfx->gfield_88,
                      gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGONEST"),
-                     255 - iVar3,0x40,255 - iVar3,0,2);
+                     255 - glow,0x40,255 - glow,0,2);
         }
         if ((gc->field_114) == 3) {
           gfx->bigprint(gfx->gfield_88,gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"),0x40,255 - (help->glow),0x40,0,2);
@@ -408,10 +409,10 @@ joined_r0x0043da3a:
       }
       if (iVar3 == 3) {
         if (gc->compl_a[0] != 1) goto LAB_00439a18;
-        iVar3 = help->glow;
+        glow = help->glow;
         gfx->bigprint(gfx->gfield_88,
                    gfx->gfield_74 + gfx->_pad0a[40],std::string("HEXAGON"),0x40,
-                   128 - iVar3,255 - iVar3 / 2,0,2);
+                   128 - glow,255 - glow / 2,0,2);
         gfx->print(gfx->gfield_8c,
                    gfx->gfield_74 + gfx->gfield_80 + gfx->_pad0a[40],
                    std::string("DIFFICULTY:"),164,164,164,0);
@@ -437,10 +438,10 @@ joined_r0x0043da3a:
                      gfx->gfield_74 + gfx->gfield_80 + gfx->gfield_84
                      + gfx->_pad0a[40],gc->getbest(*(helpclass *)(param_2)),255,255,255,0);
         }
-        iVar3 = help->glow;
+        glow = help->glow;
         gfx->rprint(gfx->design_w - gfx->_pad0a[40],
                    gfx->gfield_74 - gfx->_pad0a[40],std::string("HYPER MODE"),0x40,
-                   128 - iVar3,255 - iVar3 / 2);
+                   128 - glow,255 - glow / 2);
       }
       else if (iVar3 == 2) {
         if (gc->compl_a[1] != 1) goto LAB_00439a18;
@@ -1058,9 +1059,9 @@ LAB_00439a18:
         if (gc->field_c1b8 != 3) {
           return;
         }
-        iVar3 = help->glow;
-        iVar3 = iVar3 + 128;
-        gfx->print(0,0x1b8,std::string("FOR ARCADES, TOURNAMENTS, PARTIES AND EVENTS!"),iVar3,iVar3,iVar3,1);
+        glow = help->glow;
+        glow = glow + 128;
+        gfx->print(0,0x1b8,std::string("FOR ARCADES, TOURNAMENTS, PARTIES AND EVENTS!"),glow,glow,glow,1);
         return;
       }
       if (iVar3 == 5) {
@@ -1111,9 +1112,9 @@ LAB_00439a18:
             iVar7 = gc->sc.reqcount;
           }
           if (iVar7 == 1) {
-            iVar7 = help->glow;
-            iVar7 = iVar7 + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
+            glow = help->glow;
+            glow = glow + 128;
+            gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),glow,glow, glow,1);
             iVar7 = help->glow + 128;
             gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
           }
@@ -1125,12 +1126,12 @@ LAB_00439a18:
               // name string @ +8, score int @ +0x10
               uVar16 = gc->sc.myrank;
               if (uVar16 == uVar15) {
-                iVar9 = help->glow;
+                glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar16].extra), 255 - iVar9,128,128);
-                iVar9 = help->glow;
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar16].extra), 255 - glow,128,128);
+                glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar16].name), 255 - iVar9,128,128,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar16].name), 255 - glow,128,128,0);
                 gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardA[(int)uVar16].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
               }
               else {
@@ -1173,12 +1174,12 @@ LAB_00439a18:
               // name @ +8, score @ +0x10
               uVar15 = gc->sc.field_3e94;
               if (uVar15 == uVar16) {
-                iVar9 = help->glow;
+                glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - iVar9,128,128);
-                iVar9 = help->glow;
+                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - glow,128,128);
+                glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - iVar9,128,128,0);
+                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - glow,128,128,0);
                 gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
               }
               else {
