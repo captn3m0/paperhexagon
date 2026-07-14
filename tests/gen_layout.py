@@ -44,14 +44,14 @@ WINDOWS_BY_NAME=[
     'field_114','field_118','field_120','field_124','field_12c','field_130','field_134',
     'field_138','field_140','field_14c']),
   ('gW','gc',['enemy_count','next_level_time','wave_delay','waves_generated','wave_kind_flag',
-    'field_2878','start_val_a','start_val_b','field_2890','field_2894','check_collisions_flag',
+    'wall_speed','start_val_a','start_val_b','field_2890','field_2894','check_collisions_flag',
     'besttimes','current_time','field_28bc','field_28c0','damage_flash_timer','levelup_flag',
     'pulse_decay_timer','cur_stage_num','field_28d8','field_28dc','wave_pattern_seed']),
   ('gS','gc',['field_5380','seekangle_cur','visual_override_value','visual_pulse_state',
     'visual_pulse_value','visual_pulse_trigger','visual_sweep_state','visual_sweep_value',
     'visual_sweep_timer','rotation_effect_state','rotation_effect_timer','stage_transition_state',
     'pulse_cooldown','curstage','rotation','compl_a','compl_b','field_53f8','field_5404',
-    'field_5408','field_540c','hyperflag','field_5414','field_5418','field_541c','field_5420',
+    'field_5408','field_540c','hyperflag','side_change_pending','field_5418','field_541c','field_5420',
     'field_5424','field_5428','field_542c','levelthresh','bar_start','bar_end','bar_cur',
     'levelnames','graphicsmode','camdepth','field_5508','field_550c','field_550d','field_5510',
     'field_5514','tutorialflag','field_551c','field_5524','field_5530','field_5538','field_553c',
@@ -89,9 +89,9 @@ def offn(rows,name):
 layout['hook']={'pulse':offn(gc,'start_pulse'),'timer':offn(gc,'current_time'),'stage':offn(gc,'curstage')}
 # ctl = gameclass members the autopilot reads/uses to steer a live run (resolved
 # by name so the bot survives relayout). enemies{} above carries the wall array.
-CTL_MEMBERS=['start_val_b','start_divisor','field_2890','field_2878','start_pulse',
+CTL_MEMBERS=['start_val_b','start_divisor','field_2890','wall_speed','start_pulse',
              'start_camera','curstage','enemy_count','check_collisions_flag','field_550d',
-             'wave_delay','field_5414','field_140','field_540c','waves_generated',
+             'wave_delay','side_change_pending','field_140','field_540c','waves_generated',
              'wave_kind_flag','visual_pulse_state','visual_sweep_state','field_28bc','field_14c',
              'wave_pattern_seed']
 layout['ctl']={n:offn(gc,n) for n in CTL_MEMBERS}

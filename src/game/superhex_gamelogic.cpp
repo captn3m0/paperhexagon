@@ -234,7 +234,7 @@ void superhex::gamelogic() {
                 int dist = elem->distance;
                 int mySide = _gc.field_114;
                 if (!active || side != mySide || dist > 0x96) continue;
-                if (dist < 0x91 - _gc.field_2878) {
+                if (dist < 0x91 - _gc.wall_speed) {
                     int width = elem->width;
                     if (width > 199) {
                         // orig 0x45c6e4..0x45c702: the snap WRITES the live
@@ -284,7 +284,7 @@ void superhex::gamelogic() {
         if (_gc.pulse_cooldown < 1) {
             int cnt = _gc.enemy_count;
             if (cnt > 0) {
-                int step = _gc.field_2878;
+                int step = _gc.wall_speed;
                 // elem layout matches enemyclass: field0@0, distance@4,
                 // width@8, fieldc@0xc, active@0x10.
                 for (int i = 0; i < cnt; i++) {
@@ -303,10 +303,10 @@ void superhex::gamelogic() {
                         } else if (elem->active != 0) {
                             if (field0 == 0x14) {
                                 _gc.field_140 = 1;
-                                _gc.field_5414 = 0;
+                                _gc.side_change_pending = 0;
                             } else if (field0 == 0x15) {
                                 _gc.field_140 = 2;
-                                _gc.field_5414 = 0;
+                                _gc.side_change_pending = 0;
                             } else if (field0 == 0x16) {
                                 _gc.visual_pulse_state = 1;
                             }
@@ -487,9 +487,9 @@ void superhex::gamelogic() {
     if (_gc.field_5408 >= 2) {
         // Mid win-flash / on the title wheel: hold a placeholder wave
         // instead of the difficulty-specific generator below.
-        _gc.field_2878 = 0xf;
+        _gc.wall_speed = 0xf;
         int c = _gc.wave_delay;
-        if (_gc.field_5414 == 0) {
+        if (_gc.side_change_pending == 0) {
             c--;
             _gc.wave_delay = c;
         }
@@ -516,24 +516,24 @@ void superhex::gamelogic() {
                 }
 
                 int spawnTimer = _gc.wave_delay;
-                if (_gc.field_5414 == 0) {
+                if (_gc.side_change_pending == 0) {
                     spawnTimer--;
                     _gc.wave_delay = spawnTimer;
                 }
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
                     if (tick < 0xc) {
-                        _gc.field_2878 = 0x16;
+                        _gc.wall_speed = 0x16;
                     } else {
-                        int gap = _gc.field_2878;
+                        int gap = _gc.wall_speed;
                         if (tick < 0x1e) {
-                            if (gap < 0x19) _gc.field_2878 = gap + 1;
+                            if (gap < 0x19) _gc.wall_speed = gap + 1;
                         } else if (gap < 0x1c) {
-                            _gc.field_2878 = gap + 1;
+                            _gc.wall_speed = gap + 1;
                         }
                     }
-                    if (dist > 0xe10 && _gc.field_2878 < 0x21)
-                        (_gc.field_2878)++;
+                    if (dist > 0xe10 && _gc.wall_speed < 0x21)
+                        (_gc.wall_speed)++;
 
                     int seed;
                     if (tick == 5) {
@@ -599,7 +599,7 @@ void superhex::gamelogic() {
                             } else if (r == 1) {
                                 gc->generatewave(0x6b); tick = _gc.waves_generated;
                             } else if (r == 2) {
-                                if (_gc.field_2878 < 0x1a) {
+                                if (_gc.wall_speed < 0x1a) {
                                     gc->generatewave(0x69);
                                 } else {
                                     gc->generatewave(0x6c);
@@ -646,7 +646,7 @@ void superhex::gamelogic() {
                                     if (r == 0) { gc->generatewave(0x67); goto s0_generic_check2; }
                                     if (r == 1) { gc->generatewave(0x6b); goto s0_generic_check2; }
                                     if (r != 2) goto s0_generic_check2;
-                                    if (_gc.field_2878 < 0x1a) {
+                                    if (_gc.wall_speed < 0x1a) {
                                         gc->generatewave(0x69);
                                         goto s0_generic_check2;
                                     }
@@ -721,12 +721,12 @@ void superhex::gamelogic() {
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
                     if ((int)tick < 0xc) {
-                        _gc.field_2878 = 0x18;
-                    } else if ((int)tick < 0x1e && _gc.field_2878 < 0x1c) {
-                        (_gc.field_2878)++;
+                        _gc.wall_speed = 0x18;
+                    } else if ((int)tick < 0x1e && _gc.wall_speed < 0x1c) {
+                        (_gc.wall_speed)++;
                     }
-                    if (dist > 0xe10 && _gc.field_2878 < 0x21)
-                        (_gc.field_2878)++;
+                    if (dist > 0xe10 && _gc.wall_speed < 0x21)
+                        (_gc.wall_speed)++;
 
                                         if (tick == 5) {
                         prevSeedRoll = _gc.check_collisions_flag;
@@ -901,8 +901,8 @@ void superhex::gamelogic() {
                 _gc.wave_delay = spawnTimer;
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
-                    if ((int)tick < 0xc) _gc.field_2878 = 0x23;
-                    if (dist > 0xe10) _gc.field_2878 = 0x28;
+                    if ((int)tick < 0xc) _gc.wall_speed = 0x23;
+                    if (dist > 0xe10) _gc.wall_speed = 0x28;
 
                     if (tick == 5) {
                         prevSeedRoll = _gc.check_collisions_flag;
@@ -1082,11 +1082,11 @@ void superhex::gamelogic() {
                     }
                 }
             } else if (st == 2) {
-                _gc.field_2878 = 0x12;
+                _gc.wall_speed = 0x12;
                 int cnt = (_gc.field_5514) + 1;
                 (_gc.field_5514) = cnt;
                 int spawnTimer = _gc.wave_delay;
-                if (_gc.field_5414 == 0) {
+                if (_gc.side_change_pending == 0) {
                     spawnTimer--;
                     _gc.wave_delay = spawnTimer;
                 }
@@ -1104,7 +1104,7 @@ void superhex::gamelogic() {
                 }
             } else if (st == 3) {
                 int cnt = (_gc.field_5514);
-                _gc.field_2878 = 0x16;
+                _gc.wall_speed = 0x16;
                 (_gc.field_5514) = cnt + 1;
                 if (cnt + 1 > 0x77) {
                     int v = (_gc._pg1[1]) + 2;

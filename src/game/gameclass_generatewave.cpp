@@ -45,7 +45,7 @@ void gameclass::generatewave(int param_1)
               else {
                 if (param_1 < 401) {
                   if (param_1 != 302) {
-                    wave_delay = (wave_delay * 20) / field_2878;
+                    wave_delay = (wave_delay * 20) / wall_speed;
                     return;
                   }
                   wave_302();
@@ -57,7 +57,7 @@ void gameclass::generatewave(int param_1)
                 }
                 else {
                   if (param_1 != 402) {
-                    wave_delay = (wave_delay * 20) / field_2878;
+                    wave_delay = (wave_delay * 20) / wall_speed;
                     return;
                   }
                   wave_402();
@@ -95,7 +95,7 @@ void gameclass::generatewave(int param_1)
                   spawnwall((seed + 4) % 6, 4000, 200, 0);
                   wave_delay = 60;
                 }
-                wave_delay = (wave_delay * 20) / field_2878;
+                wave_delay = (wave_delay * 20) / wall_speed;
                 return;
               }
             }
@@ -124,7 +124,7 @@ void gameclass::generatewave(int param_1)
                   spawnwall((seed + 2) % 6, 4000, 200, 0);
                 }
                 wave_delay = 60;
-                wave_delay = (wave_delay * 20) / field_2878;
+                wave_delay = (wave_delay * 20) / wall_speed;
                 return;
               }
             }
@@ -145,14 +145,14 @@ void gameclass::generatewave(int param_1)
               return;
             }
             if (param_1 != 1001) {
-              wave_delay = (wave_delay * 20) / field_2878;
+              wave_delay = (wave_delay * 20) / wall_speed;
               return;
             }
             wave_1001();
             return;
           }
           if (param_1 != 600) {
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_delay = (wave_delay * 20) / wall_speed;
             return;
           }
           wave_600();
@@ -169,14 +169,14 @@ void gameclass::generatewave(int param_1)
               return;
             }
             if (param_1 != 501) {
-              wave_delay = (wave_delay * 20) / field_2878;
+              wave_delay = (wave_delay * 20) / wall_speed;
               return;
             }
             wave_501();
             return;
           }
           if (param_1 != 406) {
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_delay = (wave_delay * 20) / wall_speed;
             return;
           }
           wave_406();
@@ -208,7 +208,7 @@ void gameclass::generatewave(int param_1)
         else if (param_1 == 102) {
           wave_102();
         }
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_delay = (wave_delay * 20) / wall_speed;
         return;
       }
       if (param_1 == 105) {
@@ -224,7 +224,7 @@ void gameclass::generatewave(int param_1)
         return;
       }
       if (param_1 != 107) {
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_delay = (wave_delay * 20) / wall_speed;
         return;
       }
       wave_107();
@@ -242,7 +242,7 @@ void gameclass::generatewave(int param_1)
             spawnwall((gap + k) % 6, dist, 200, 0);
         }
         wave_delay = 200;
-        wave_delay = (wave_delay * 20) / field_2878;
+        wave_delay = (wave_delay * 20) / wall_speed;
         return;
       }
     }
@@ -271,7 +271,7 @@ void gameclass::generatewave(int param_1)
             spawnwall(seed % 6, 6400, 300, 0);
             spawnwall((seed + 3) % 6, 6400, 300, 0);
             wave_delay = 180;
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_delay = (wave_delay * 20) / wall_speed;
             return;
           }
         }
@@ -279,7 +279,7 @@ void gameclass::generatewave(int param_1)
           if (109 < param_1) {
             if (param_1 != 111) {
               if (param_1 != 112) {
-                wave_delay = (wave_delay * 20) / field_2878;
+                wave_delay = (wave_delay * 20) / wall_speed;
                 return;
               }
               wave_112();
@@ -303,7 +303,7 @@ void gameclass::generatewave(int param_1)
                 }
               }
               wave_delay = 200;
-              wave_delay = (wave_delay * 20) / field_2878;
+              wave_delay = (wave_delay * 20) / wall_speed;
               return;
             }
           }
@@ -325,7 +325,7 @@ void gameclass::generatewave(int param_1)
                 spawnwall(side, dist, 200, 0);
           }
           wave_delay = 200;
-          wave_delay = (wave_delay * 20) / field_2878;
+          wave_delay = (wave_delay * 20) / wall_speed;
           return;
         }
       }
@@ -336,7 +336,7 @@ void gameclass::generatewave(int param_1)
             return;
           }
           if (param_1 != 125) {
-            wave_delay = (wave_delay * 20) / field_2878;
+            wave_delay = (wave_delay * 20) / wall_speed;
             return;
           }
           wave_125();
@@ -344,7 +344,7 @@ void gameclass::generatewave(int param_1)
           return;
         }
         if (param_1 != 120) {
-          wave_delay = (wave_delay * 20) / field_2878;
+          wave_delay = (wave_delay * 20) / wall_speed;
           return;
         }
         wave_120();
@@ -482,7 +482,7 @@ void gameclass::wave_103()
   addenemy((wave_pattern_seed + 5) % 6,2400,300,0);
   addenemy((wave_pattern_seed + 4) % 6,3200,300,0);
   wave_delay = 240;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -506,7 +506,7 @@ void gameclass::wave_104()
   addenemy((seed + 2) % 6, 2800, 200, 0);
   addenemy((seed + 1) % 6, 2800, 200, 0);
   wave_delay = 240;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_105()
@@ -546,7 +546,7 @@ void gameclass::wave_105()
   spawnwall(iVar7, 6800, 500, 0);
   spawnwall(iVar8, 7000, 300, 0);
   wave_delay = 300;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -587,7 +587,7 @@ void gameclass::wave_106()
   spawnwall(iVar7, 6250, 450, 0);
   spawnwall(iVar8, 6400, 300, 0);
   wave_delay = 200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -606,7 +606,7 @@ void gameclass::wave_107()
   spawnwall((seed + 2) % 6, 6000, 800, 0);
   spawnwall((seed + 4) % 6, 6000, 800, 0);
   wave_delay = 200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_108()
@@ -644,7 +644,7 @@ void gameclass::wave_108()
   spawnwall(iVar1, 6800, 400, 0);
   spawnwall(iVar8, 6800, 400, 0);
   wave_delay = 200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -672,7 +672,7 @@ void gameclass::wave_109()
   spawnwall(seed % 6, 6400, 300, 0);
   spawnwall((seed + 3) % 6, 6400, 300, 0);
   wave_delay = 180;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_112()
@@ -689,7 +689,7 @@ void gameclass::wave_112()
       spawnwall((gap + k) % 6, dist, 200, 0);
   }
   wave_delay = 200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_120()
@@ -706,7 +706,7 @@ void gameclass::wave_120()
         spawnwall((seed + k) % 6, dist, 200, 0);
   }
   wave_delay = 200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_123()
@@ -743,7 +743,7 @@ void gameclass::wave_123()
   spawnwall(iVar2, 8800, 400, 0);
   spawnwall(iVar4, 8800, 200, 0);
   wave_delay = 350;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -761,7 +761,7 @@ void gameclass::wave_125()
         spawnwall((seed + k) % 6, dist, 200, 0);
   }
   wave_delay = 220;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_200()
@@ -801,7 +801,7 @@ void gameclass::wave_200()
     spawnwall(5, 4000, 200, 0);
   }
   wave_delay = 60;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_201()
@@ -838,7 +838,7 @@ void gameclass::wave_201()
     spawnwall((seed + 5) % 6, 4000, 200, 0);
   }
   wave_delay = 60;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_300()
@@ -884,7 +884,7 @@ void gameclass::wave_300()
     }
     wave_delay = 160;
   }
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -928,7 +928,7 @@ void gameclass::wave_301()
     }
     wave_delay = 250;
   }
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -960,7 +960,7 @@ void gameclass::wave_302()
     spawnwall((seed + 1) % 3, 4000, 200, 0);
     wave_delay = 60;
   }
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_400()
@@ -1007,8 +1007,8 @@ void gameclass::wave_403()
   spawnwall(2, 4800, 200, 0);
   spawnwall(4, 4800, 200, 0);
   wave_delay = 5;
-  field_5414 = 1;
-  wave_delay = (wave_delay * 20) / field_2878;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1028,8 +1028,8 @@ void gameclass::wave_406()
   spawnwall(2, 5600, 200, 0);
   spawnwall(3, 5600, 200, 0);
   wave_delay = 5;
-  field_5414 = 1;
-  wave_delay = (wave_delay * 20) / field_2878;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_407()
@@ -1039,8 +1039,8 @@ void gameclass::wave_407()
     for (int side = 0; side < 5; side++)
       spawnwall(side, 4800 + ring * 400, 200, 0);
   wave_delay = 5;
-  field_5414 = 1;
-  wave_delay = (wave_delay * 20) / field_2878;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1056,7 +1056,7 @@ void gameclass::wave_500()
   spawnwall((seed + 2) % 5, 5200, 400, 0);
   spawnwall(seed % 5, 5200, 400, 0);
   wave_delay = 120;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1085,7 +1085,7 @@ void gameclass::wave_501()
     spawnwall((seed + 1) % 4, 5800, 200, 0);
   }
   wave_delay = 160;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_502()
@@ -1108,7 +1108,7 @@ void gameclass::wave_502()
   spawnwall(iVar2, 6400, 200, 0);
   spawnwall(iVar1, 7000, 200, 0);
   wave_delay = 300;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1121,7 +1121,7 @@ void gameclass::wave_600()
   spawnwall(2, 5200, 400, 0);
   spawnwall(4, 5200, 400, 0);
   wave_delay = 120;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_601()
@@ -1150,7 +1150,7 @@ void gameclass::wave_601()
   spawnwall(3, 5200, 100, 0);
   spawnwall(3, 5350, 100, 0);
   wave_delay = 120;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1166,7 +1166,7 @@ void gameclass::wave_1000()
   spawnwall(4, 4000, 5000, 0);
   spawnwall(5, 4000, 5000, 0);
   wave_delay = 1200;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
   return;
 }
 
@@ -1180,5 +1180,5 @@ void gameclass::wave_1001()
   spawnwall(4, 4000, 200, 0);
   spawnwall(5, 4000, 200, 0);
   wave_delay = 50;
-  wave_delay = (wave_delay * 20) / field_2878;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }

@@ -8,3 +8,5 @@
 
 gc.field_5598 = gc.splash_fade_active
 gc.field_559c = gc.splash_fade_timer
+gc.field_2878 = gc.wall_speed
+gc.field_5414 = gc.side_change_pending

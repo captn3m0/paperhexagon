@@ -428,7 +428,7 @@ function snapshot(app) {
 //
 // Model (see superhex.cpp gamelogic/gameinput): the player orbits at a fixed
 // radius in one of `start_divisor` sectors; walls (`enemies[]`, field0=sector,
-// distance=inner-edge radius, active) march inward by `field_2878`/frame and
+// distance=inner-edge radius, active) march inward by `wall_speed`/frame and
 // kill when one reaches the player's sector (~dist 150). LEFT(356) raises the
 // angle (sector+1), RIGHT(358) lowers it (sector-1); rot speed = field_2890.
 // ---------------------------------------------------------------------------
@@ -453,7 +453,7 @@ function autopilot(gcp) {
     if (!sides || sides < 1) { apSetKey(0); return; }
     const angle = ((apRead(gcp, 'start_val_b') % 360) + 360) % 360;
     const rot   = Math.max(apRead(gcp, 'field_2890') || 7, 1);
-    const step  = Math.max(apRead(gcp, 'field_2878') || 22, 1);
+    const step  = Math.max(apRead(gcp, 'wall_speed') || 22, 1);
     const degPer = 360 / sides;
     // Gather active collidable walls (sector < sides). Each wall's inner-edge
     // radius shrinks by `step`/frame; the player orbits at radius ~150 and dies
@@ -551,7 +551,7 @@ if (cfg.dump_waves) {
             emit({ t: 'wave', f: frames, param: this.p, spawns: sp, rng: rngCount - this.rng,
                    seed: LAY.ctl.wave_pattern_seed != null ? this.gc.add(LAY.ctl.wave_pattern_seed).readS32() : null,
                    div: this.st0.start_divisor, ccf: this.st0.check_collisions_flag,
-                   f2878: this.st0.field_2878, wd0: this.st0.wave_delay, delta: delta });
+                   wall_speed: this.st0.wall_speed, wd0: this.st0.wave_delay, delta: delta });
         }
     });
 }
@@ -605,7 +605,7 @@ if (cfg.force_wave) {
                 }
                 emit({ t: 'force_wave', i, param: param, spawns: sp, rng: rngCount - rngBefore,
                        seed: LAY.ctl.wave_pattern_seed != null ? gcp.add(LAY.ctl.wave_pattern_seed).readS32() : null,
-                       f2878: st0.field_2878, delta: delta });
+                       wall_speed: st0.wall_speed, delta: delta });
             }
             outFile.flush();
         }

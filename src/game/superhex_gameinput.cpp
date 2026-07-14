@@ -552,7 +552,7 @@ void superhex::gameinput() {
                 gc->restarthyper();
                 _gc.waves_generated = 0x1f;
                 _gc.field_540c = 1;
-                _gc.field_2878 = 0x21;
+                _gc.wall_speed = 0x21;
             }
         } else if (state == 1) {
             gc->restart();
@@ -571,7 +571,7 @@ void superhex::gameinput() {
                 gc->restarthyper();
                 _gc.waves_generated = 0x33;
                 _gc.field_540c = 1;
-                _gc.field_2878 = 0x21;
+                _gc.wall_speed = 0x21;
             }
         } else if (state == 2) {
             gc->restart();
@@ -590,7 +590,7 @@ void superhex::gameinput() {
                 gc->restarthyper();
                 _gc.waves_generated = 0x33;
                 _gc.field_540c = 1;
-                _gc.field_2878 = 0x28;
+                _gc.wall_speed = 0x28;
             }
         }
     }

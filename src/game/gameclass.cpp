@@ -63,7 +63,7 @@ gameclass::gameclass() {
     gc->_p_144[1] = 0;
     gc->field_14c = 0;
     gc->wave_kind_flag = 0;
-    gc->field_2878 = 0x19;
+    gc->wall_speed = 0x19;
     gc->start_val_a = 0;
     gc->start_val_b = 0;
     gc->_p1e[0] = 0;
@@ -137,7 +137,7 @@ gameclass::gameclass() {
     gc->field_5404 = 0;
     gc->field_5408 = 0;
     gc->field_540c = 0;
-    gc->field_5414 = 0;
+    gc->side_change_pending = 0;
     gc->field_5418 = 0;
     gc->field_541c = 0;
     gc->field_5420 = 0;
@@ -1095,7 +1095,7 @@ void gameclass::stageselect() {
     start_divisor = 6;
     field_138 = 0.0;
     field_140 = 0;
-    field_5414 = 0;
+    side_change_pending = 0;
     field_5404 = 0;
     field_28d8 = -1;
     field_34 = 1;
@@ -1126,7 +1126,7 @@ void gameclass::secretending(graphicsclass &g, musicclass &m) {
     start_divisor = 6;
     field_138 = 0.0;
     field_140 = 0;
-    field_5414 = 0;
+    side_change_pending = 0;
 
     m.play(5);
     m.playef(3);
@@ -1164,7 +1164,7 @@ void gameclass::restart() {
     start_divisor = 6;
     field_138 = 0.0;
     field_140 = 0;
-    field_5414 = 0;
+    side_change_pending = 0;
 }
 
 void gameclass::restarthyper() {
@@ -1185,7 +1185,7 @@ void gameclass::restarthyper() {
     field_28dc = 0;
     start_divisor = 6;
     field_28d8 = 0;
-    field_5414 = 0;
+    side_change_pending = 0;
 }
 
 void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
@@ -1207,7 +1207,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         start_divisor = 6;
         field_138 = 0.0;
         field_140 = 0;
-        field_5414 = 0;
+        side_change_pending = 0;
 
         m.play(3);
         m.playef(0xd);
@@ -1228,7 +1228,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         waves_generated = 0x33;
         field_540c = 1;
-        field_2878 = 0x28;
+        wall_speed = 0x28;
 
         if (field_5574 == -1) {
             if (field_557c == -1) {
@@ -1261,7 +1261,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         start_divisor = 6;
         field_138 = 0.0;
         field_140 = 0;
-        field_5414 = 0;
+        side_change_pending = 0;
 
         m.play(2);
         m.playef(0xd);
@@ -1282,7 +1282,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
 
         waves_generated = 0x33;
         field_540c = 1;
-        field_2878 = 0x21;
+        wall_speed = 0x21;
 
         if (field_557c == -1) {
             field_5580 = 1;

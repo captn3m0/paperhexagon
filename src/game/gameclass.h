@@ -96,7 +96,7 @@ public:
     int  waves_generated;                 // 0x286c
     int _p1d1[(0x2874 - 0x2870)/4];
     int  wave_kind_flag;                  // 0x2874
-    int  field_2878;                      // 0x2878
+    int  wall_speed;                      // 0x2878
     int _p1d2[(0x2884 - 0x287c)/4];          // 0x287c
     int  start_val_a;                     // 0x2884
     int  start_val_b;                     // 0x2888
@@ -159,7 +159,7 @@ public:
     int  field_540c;                      // 0x540c
     char hyperflag;                       // 0x5410
     char _ph[0x5414 - 0x5411];            // 0x5411
-    int  field_5414;                      // 0x5414
+    int  side_change_pending;                      // 0x5414
     int  field_5418;                      // 0x5418  wave render bases
     int  field_541c;                      // 0x541c
     int  field_5420;                      // 0x5420
