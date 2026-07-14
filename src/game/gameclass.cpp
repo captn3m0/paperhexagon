@@ -47,7 +47,7 @@ gameclass::gameclass() {
     gc->_p0[1] = 1;       // recovered 2026-07-04: dropped ctor store
     gc->field_30 = 0;
     gc->field_38 = 0;
-    gc->field_9c = 0;
+    gc->input_cooldown = 0;
     gc->field_a0 = 0;
     gc->profile = 0;
     gc->field_ec = 0;
@@ -134,9 +134,9 @@ gameclass::gameclass() {
     gc->field_53f8 = 0;
     gc->_pg1[0] = 0;
     gc->_pg1[1] = 0;
-    gc->field_5404 = 0;
-    gc->field_5408 = 0;
-    gc->field_540c = 0;
+    gc->wheel_spin = 0;
+    gc->win_state = 0;
+    gc->first_wave_pending = 0;
     gc->side_change_pending = 0;
     gc->field_5418 = 0;
     gc->field_541c = 0;
@@ -1096,7 +1096,7 @@ void gameclass::stageselect() {
     field_138 = 0.0;
     field_140 = 0;
     side_change_pending = 0;
-    field_5404 = 0;
+    wheel_spin = 0;
     field_28d8 = -1;
     field_34 = 1;
     field_53f8 = 1;
@@ -1227,7 +1227,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
                  check_collisions_flag);
 
         waves_generated = 0x33;
-        field_540c = 1;
+        first_wave_pending = 1;
         wall_speed = 0x28;
 
         if (field_5574 == -1) {
@@ -1281,7 +1281,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
                  check_collisions_flag);
 
         waves_generated = 0x33;
-        field_540c = 1;
+        first_wave_pending = 1;
         wall_speed = 0x21;
 
         if (field_557c == -1) {
@@ -1845,7 +1845,7 @@ void gameclass::winlevel()
       field_5524 = stage;
       if (stage == 2) {
         field_551c = 2;
-        field_5408 = 1;
+        win_state = 1;
       }
     }
   }

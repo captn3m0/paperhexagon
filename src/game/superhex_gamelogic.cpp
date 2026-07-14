@@ -59,7 +59,7 @@ void superhex::gamelogic() {
         // 0x5448/0x544c/0x5450/0x5454/0x5458/0x545c) advance this+0x28f0
         // 0->6, each calling gc->levelup(n); the fifth calls gc->winlevel().
         if (!(_gc.field_550d) && _gc.curstage >= -1 &&
-            _gc.field_5408 < 2 &&
+            _gc.win_state < 2 &&
             _gc.curstage < 4) {
             int best = gc->getbesttime_stage();
             int &dist = _gc.current_time;
@@ -327,7 +327,7 @@ void superhex::gamelogic() {
             iVar7 = (_gc._p1d1[0]);
             goto tick_check2;
         }
-        if (_gc.field_5408 == 1) {
+        if (_gc.win_state == 1) {
             // winlevel() fired: flash + clear + begin the post-win countdown.
             gfx->changepal(0x1e);
             float r = ofRandom(2.0f);
@@ -338,7 +338,7 @@ void superhex::gamelogic() {
             _gc.check_collisions_flag = (int)r + 8;
             gc->clearenemies();
             (&_music)->play(4);  // orig 0x45d240
-            _gc.field_5408 = 2;
+            _gc.win_state = 2;
             _gc.start_pulse = 0;
             iVar7 = (_gc._p1d1[0]);
             goto tick_dispatch;
@@ -350,7 +350,7 @@ void superhex::gamelogic() {
         _gc.start_pulse = 1;
         (_gc._p1d1[0]) = 0;
         (_gc.field_c8) = 5;
-        _gc.field_5408 = 0;
+        _gc.win_state = 0;
         iVar7 = 0;
       tick_decay:
         int cnt = _gc.enemy_count;
@@ -484,7 +484,7 @@ void superhex::gamelogic() {
             _gc.field_28bc = 0;
     }
 
-    if (_gc.field_5408 >= 2) {
+    if (_gc.win_state >= 2) {
         // Mid win-flash / on the title wheel: hold a placeholder wave
         // instead of the difficulty-specific generator below.
         _gc.wall_speed = 0xf;
@@ -558,12 +558,12 @@ void superhex::gamelogic() {
                         }
                         if (tick != 0) goto s0_generic_check;
                       s0_gen100:
-                        _gc.field_540c = 0;
+                        _gc.first_wave_pending = 0;
                         gc->generatewave(100);
                         tick = _gc.waves_generated;
                     } else {
                       s0_generic_check:
-                        if (_gc.field_540c > 0) goto s0_gen100;
+                        if (_gc.first_wave_pending > 0) goto s0_gen100;
                     }
                     if (tick == 10 || (tick == (tick / 20) * 20 && (int)tick > 21)) {
                         seed = (int)ofRandom(2.0f);
@@ -750,12 +750,12 @@ void superhex::gamelogic() {
                         }
                         if (tick != 0) goto s1_check_generic;
                       s1_gen100:
-                        _gc.field_540c = 0;
+                        _gc.first_wave_pending = 0;
                         gc->generatewave(100);
                         tick = _gc.waves_generated;
                     } else {
                       s1_check_generic:
-                        if (_gc.field_540c > 0) goto s1_gen100;
+                        if (_gc.first_wave_pending > 0) goto s1_gen100;
                     }
                     if (tick == (tick / 20) * 20) {
                         if ((int)tick < 1) {
@@ -931,12 +931,12 @@ void superhex::gamelogic() {
                         }
                         if (tick != 0) goto s2_check_generic;
                       s2_gen100:
-                        _gc.field_540c = 0;
+                        _gc.first_wave_pending = 0;
                         gc->generatewave(100);
                         tick = _gc.waves_generated;
                     } else {
                       s2_check_generic:
-                        if (_gc.field_540c > 0) goto s2_gen100;
+                        if (_gc.first_wave_pending > 0) goto s2_gen100;
                     }
                     if (tick == 0xc || tick == 0x18 || tick == 0x30)
                         _gc.rotation_effect_state = 1;

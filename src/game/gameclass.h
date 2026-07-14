@@ -52,7 +52,7 @@ public:
     char usejoypad;                       // 0x98
     char field_99;
     char _p_9a[2];
-    int field_9c;
+    int input_cooldown;
     int field_a0;
     int field_a4;
     char field_a8;
@@ -154,9 +154,9 @@ public:
     char _pg[0x53f8 - 0x53ec];            // 0x53ec
     int  field_53f8;                      // 0x53f8  (-1-menu sub-state)
     int _pg1[(0x5404 - 0x53fc)/4];           // 0x53fc
-    int  field_5404;                      // 0x5404
-    int  field_5408;                      // 0x5408
-    int  field_540c;                      // 0x540c
+    int  wheel_spin;                      // 0x5404
+    int  win_state;                      // 0x5408
+    int  first_wave_pending;                      // 0x540c
     char hyperflag;                       // 0x5410
     char _ph[0x5414 - 0x5411];            // 0x5411
     int  side_change_pending;                      // 0x5414

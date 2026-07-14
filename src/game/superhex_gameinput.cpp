@@ -67,21 +67,21 @@ void superhex::gameinput() {
                 // 0x28a4 without reading input). Gating the whole machine
                 // on the cooldown made held-key wedge cycling take 18
                 // frames instead of the original's 10.
-                bool cooldown = (_gc.field_9c) > 0;
+                bool cooldown = (_gc.input_cooldown) > 0;
                 if (cooldown)
-                    ((_gc.field_9c))--;
-                int spin = _gc.field_5404;
+                    ((_gc.input_cooldown))--;
+                int spin = _gc.wheel_spin;
                 int angle;
                 if (spin == 0) {
                     if (!cooldown) {
                         if (!_gc.assigned[2] && _gc.assigned[3]) {
-                            _gc.field_5404 = 10;
-                            (_gc.field_9c) = 8;
+                            _gc.wheel_spin = 10;
+                            (_gc.input_cooldown) = 8;
                             (&_music)->playef(12);  // orig 0x45a8a6
                             spin = 10;
                         } else if (_gc.assigned[2]) {
-                            _gc.field_5404 = -10;
-                            (_gc.field_9c) = 8;
+                            _gc.wheel_spin = -10;
+                            (_gc.input_cooldown) = 8;
                             (&_music)->playef(12);  // orig 0x45ae72
                             spin = -10;
                         }
@@ -94,7 +94,7 @@ void superhex::gameinput() {
                 } else {
                   spin_step:
                     if (spin < 0) {
-                        _gc.field_5404 = spin + 1;
+                        _gc.wheel_spin = spin + 1;
                         angle = _gc.start_val_a + 6;
                         if (spin + 1 == 0) {
                             int w = ((_gc._pg1[0]) + 1) % 6;
@@ -104,7 +104,7 @@ void superhex::gameinput() {
                         _gc.start_val_b = angle;
                         (_gc._p1e[0]) -= 1;
                     } else {
-                        _gc.field_5404 = spin - 1;
+                        _gc.wheel_spin = spin - 1;
                         angle = _gc.start_val_a - 6;
                         if (spin - 1 == 0) {
                             int w = ((_gc._pg1[0]) + 5) % 6;
@@ -152,7 +152,7 @@ void superhex::gameinput() {
                        segfaulting. Score reporting is out of scope anyway. */
                 }
                 if (_gc.field_118 == 0) {
-                    (_gc.field_9c) = 0;
+                    (_gc.input_cooldown) = 0;
                     (_gc.field_c8) = 5;
                     (_gc._p_b8[3]) = 10;
                     _gc.start_camera = 0x140;
@@ -335,17 +335,17 @@ void superhex::gameinput() {
         if (menu == 0) {
             // Title: 3 rows on this+0xc1d0 (0=start,1=options,2=mode2),
             // left/right cycle, this+0xb4 is the button-bounce cooldown.
-            if ((_gc.field_9c) > 0) {
-                ((_gc.field_9c))--;
+            if ((_gc.input_cooldown) > 0) {
+                ((_gc.input_cooldown))--;
             } else {
                 if (_gc.assigned[2]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc.field_c1b8) =
                         ((_gc.field_c1b8) + 2) % 3;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc.field_c1b8) =
                         ((_gc.field_c1b8) + 1) % 3;
                     (&_music)->playef(12);
@@ -382,17 +382,17 @@ void superhex::gameinput() {
         } else if (menu == 1) {
             // mode2 screen: 3 items on this+0x5414, left/right cycle; OK has
             // no keyboard action here in the original (touch/C-key only).
-            if ((_gc.field_9c) > 0) {
-                ((_gc.field_9c))--;
+            if ((_gc.input_cooldown) > 0) {
+                ((_gc.input_cooldown))--;
             } else {
                 if (_gc.assigned[2]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc._pg1[0]) =
                         ((_gc._pg1[0]) + 2) % 3;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc._pg1[0]) =
                         ((_gc._pg1[0]) + 1) % 3;
                     (&_music)->playef(12);
@@ -409,17 +409,17 @@ void superhex::gameinput() {
                (menu 2, setpal(101)). */
         } else if (menu == 4) {
             // Options: 6 rows on this+0xc1d0, left|up / right|down cycle.
-            if ((_gc.field_9c) > 0) {
-                ((_gc.field_9c))--;
+            if ((_gc.input_cooldown) > 0) {
+                ((_gc.input_cooldown))--;
             } else {
                 if (_gc.assigned[2] || _gc.assigned[0]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc.field_c1b8) =
                         ((_gc.field_c1b8) + 5) % 6;
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3] || _gc.assigned[1]) {
-                    (_gc.field_9c) = 8;
+                    (_gc.input_cooldown) = 8;
                     (_gc.field_c1b8) =
                         ((_gc.field_c1b8) + 1) % 6;
                     (&_music)->playef(12);
@@ -551,7 +551,7 @@ void superhex::gameinput() {
                 *seedField = seed + 4;
                 gc->restarthyper();
                 _gc.waves_generated = 0x1f;
-                _gc.field_540c = 1;
+                _gc.first_wave_pending = 1;
                 _gc.wall_speed = 0x21;
             }
         } else if (state == 1) {
@@ -570,7 +570,7 @@ void superhex::gameinput() {
                 *seedField = seed + 4;
                 gc->restarthyper();
                 _gc.waves_generated = 0x33;
-                _gc.field_540c = 1;
+                _gc.first_wave_pending = 1;
                 _gc.wall_speed = 0x21;
             }
         } else if (state == 2) {
@@ -589,7 +589,7 @@ void superhex::gameinput() {
                 *seedField = seed + 4;
                 gc->restarthyper();
                 _gc.waves_generated = 0x33;
-                _gc.field_540c = 1;
+                _gc.first_wave_pending = 1;
                 _gc.wall_speed = 0x28;
             }
         }
