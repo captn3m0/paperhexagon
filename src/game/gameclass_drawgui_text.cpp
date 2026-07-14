@@ -431,10 +431,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
-      iVar3 = -10;
-      gfx->bigprint(0xfffffff6,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
+      gfx->bigprint(-10,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
       if (gc->arcademode != 0) {
-        gfx->rprint(600,gfx->gfield_10c + 0x3c,std::string("ARCADE MODE"),255,255,255);
+        gfx->rprint(600,gfx->gfield_10c + 60,std::string("ARCADE MODE"),255,255,255);
       }
       if (gc->field_c1b4 == 1) {
         gc->field_114 = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x14;
@@ -442,30 +441,25 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->print(0,gfx->gfield_110,(gc->levelnames[1]),tint,tint,tint,1 );
       }
       else if (gc->field_c1b4 == 0) {
-        iVar3 = gc->field_c1b8;
-        if (iVar3 == 0) {
+        // title menu cursor: 0=START GAME, 1=OPTIONS, 2=CREDITS (selected glows)
+        int cursor = gc->field_c1b8;
+        if (cursor == 0) {
           tint = 225 - help->glow;
-          iVar3 = 0;
-          gfx->print(0,gfx->gfield_110 + 0x23,std::string("START GAME"),tint,tint,tint ,1);
+          gfx->print(0, gfx->gfield_110 + 35, std::string("START GAME"), tint, tint, tint, 1);
         }
-        else {
-          if (iVar3 == 1) {
-            tint = 225 - help->glow;
-            gfx->print(0,gfx->gfield_110 + 0x23,std::string("OPTIONS"),tint,tint, tint,1);
-          }
-          else {
-            if (iVar3 == 2) {
-              tint = 225 - help->glow;
-              gfx->print(0,gfx->gfield_110 + 0x23,std::string("CREDITS"),tint,tint, tint,1);
-            }
-          }
+        else if (cursor == 1) {
+          tint = 225 - help->glow;
+          gfx->print(0, gfx->gfield_110 + 35, std::string("OPTIONS"), tint, tint, tint, 1);
         }
-        gc->field_114 = (gfx->len(std::string("PRESS SPACE TO SELECT"),1)) / 2 + 0x14;
-        gfx->print(0, (gfx->design_h - gfx->gfield_6c) +
-                   gc->_pg1[1] * 0xf,std::string("PRESS SPACE TO SELECT"),255,255,255,1);
+        else if (cursor == 2) {
+          tint = 225 - help->glow;
+          gfx->print(0, gfx->gfield_110 + 35, std::string("CREDITS"), tint, tint, tint, 1);
+        }
+        gc->field_114 = gfx->len(std::string("PRESS SPACE TO SELECT"), 1) / 2 + 20;
+        gfx->print(0, (gfx->design_h - gfx->gfield_6c) + gc->_pg1[1] * 15,
+                   std::string("PRESS SPACE TO SELECT"), 255, 255, 255, 1);
       }
-      iVar3 = gfx->design_w + -10;
-      gfx->rprint(iVar3,gfx->gfield_134,(gc->levelnames[7]),255,255,255);
+      gfx->rprint(gfx->design_w - 10,gfx->gfield_134,(gc->levelnames[7]),255,255,255);
     }
     else if (iVar3 == 1) {
       if (gc->field_c1b4 == 1) {
