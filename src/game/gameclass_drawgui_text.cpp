@@ -1248,7 +1248,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           } while (keych != '[');
           gfx->print(0x2c4,0x14a,std::string("_"),215,215,215,0);
           gfx->rprint(gfx->design_w + -0x14,0x168,std::string("DEL  END"),215,215,215);
-          // orig: goto 0x43bb2c — joins the same fall-through point below
+          // orig: jumped to 0x43bb2c, the same fall-through point below
         }
       }
       if ((gc->arcademode == 0) || (gc->field_5748 < 0)) {
