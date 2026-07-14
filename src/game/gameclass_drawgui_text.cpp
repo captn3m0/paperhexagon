@@ -905,36 +905,33 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       else {
         if (menu == 6) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
-          iVar3 = 0;
-          if (gc->field_550c != 0) {
-            iVar3 = gfx->_pad0a[180];
-          }
-          gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
+          int yoff = (gc->field_550c != 0) ? gfx->_pad0a[180] : 0;
+          gfx->bigprint(0,yoff + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
           // disasm 0x43f77f..: stagename((6 - menu@0x53fc) % 6) + " TOP 500 - VERSUS FRIENDS"
-          gfx->print(0,iVar3 + gfx->_pad0a[115],
+          gfx->print(0,yoff + gfx->_pad0a[115],
                      gc->stagename((6 - gc->_pg1[0]) % 6) + " TOP 500 - VERSUS FRIENDS",
                      255,255,255,1 );
-          gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
-          gfx->print(0,iVar3 + gfx->_pad0a[485],std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),255,255,255,1 );
+          gfx->print(0,yoff + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
+          gfx->print(0,yoff + gfx->_pad0a[485],std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),255,255,255,1 );
           iVar7 = gc->sc.reqcount;
           if (iVar7 == 0) {
             if (gc->sc.numplayers == 0) {
               tint = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
+              gfx->print(0,yoff + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
             }
             else {
               tint = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),tint,tint, tint,1);
+              gfx->print(0,yoff + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),tint,tint, tint,1);
               tint = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
+              gfx->print(0,yoff + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
             }
           }
           if ((gc->sc.reqcount) == 1) {
             glow = help->glow;
             glow = glow + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),glow,glow, glow,1);
+            gfx->print(0,yoff + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),glow,glow, glow,1);
             tint = help->glow + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
+            gfx->print(0,yoff + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
           }
           // 12 visible rows starting at the scroll position field_c1b8. The
           // per-row y is a lookup into the (unmodelled) _pad0a layout blob:
@@ -946,7 +943,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             if (row >= 500 || row >= gc->sc.reqcount) continue;
             // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
             // name string @ +8, score int @ +0x10
-            int rowoff = iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)((row - first) * 25 + 120) * 4) + 120);
+            int rowoff = yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)((row - first) * 25 + 120) * 4) + 120);
             if (gc->sc.myrank == row) {                 // highlight the player's own row (red)
               glow = help->glow;
               gfx->rprint(gc->_pg1[1] * -50 + gfx->_pad0a[1200], rowoff, ofToString<int>(gc->sc.boardA[row].extra), 255 - glow, 128, 128);
@@ -963,19 +960,16 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         if (menu == 7) {
           gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255, 255);
-          iVar3 = 0;
-          if (gc->field_550c != 0) {
-            iVar3 = gfx->_pad0a[180];
-          }
-          gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
+          int yoff = (gc->field_550c != 0) ? gfx->_pad0a[180] : 0;
+          gfx->bigprint(0,yoff + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
           // disasm 0x4400cc..0x440116: stagename((6 - menu@0x53fc) % 6) + " GLOBAL HIGHSCORES"
-          gfx->print(0,iVar3 + gfx->_pad0a[115],
+          gfx->print(0,yoff + gfx->_pad0a[115],
                      gc->stagename((6 - gc->_pg1[0]) % 6) + " GLOBAL HIGHSCORES",
                      255,255,255,1 );
-          gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
+          gfx->print(0,yoff + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
           if (gc->sc.numplayers == 0) {
             tint = help->glow + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
+            gfx->print(0,yoff + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
           }
           uVar16 = gc->field_c1b8;
           if ((int)uVar16 < 0) {
@@ -990,16 +984,16 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               if (uVar15 == uVar16) {
                 glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - glow,128,128);
+                gfx->rprint(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - glow,128,128);
                 glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - glow,128,128,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
+                gfx->print(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - glow,128,128,0);
+                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
               }
               else {
-                gfx->rprint(gc->_pg1[1] * -0x32 + gfx->_pad0a[1200], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar16].extra),0xc0, 0xc0,0xc0);
-                gfx->print(gc->_pg1[1] * -0x32 + gfx->_pad0a[1215], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar16].name),0xc0, 0xc0,0xc0,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar16].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(gc->_pg1[1] * -0x32 + gfx->_pad0a[1200], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar16].extra),0xc0, 0xc0,0xc0);
+                gfx->print(gc->_pg1[1] * -0x32 + gfx->_pad0a[1215], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar16].name),0xc0, 0xc0,0xc0,0);
+                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar16].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
             }
             uVar16 = uVar16 + 1;
