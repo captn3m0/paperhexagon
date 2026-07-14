@@ -487,25 +487,21 @@ LAB_00439a18:
           color1 = gfx->light_r[7];
           color2 = gfx->light_b[7];
           color3 = gfx->light_g[7];
-          iVar3 = 0;
           gfx->bigprint(0,gfx->gfield_74 + gfx->_pad0a[40], std::string("LOCKED"),color1,color3,color2,1,2);
           iVar3 = gc->_pg1[0];
           if (iVar3 == 3) {
-            iVar3 = 0;
             gfx->print(0,
                        gfx->gfield_74 + gfx->gfield_80 +
                        gfx->gfield_84,std::string("COMPLETE HEXAGON TO UNLOCK"),255,255,255,1);
             iVar3 = gc->_pg1[0];
           }
           if (iVar3 == 2) {
-            iVar3 = 0;
             gfx->print(0,
                        gfx->gfield_74 + gfx->gfield_80 +
                        gfx->gfield_84,std::string("COMPLETE HEXAGONER TO UNLOCK"),255,255,255,1);
             iVar3 = gc->_pg1[0];
           }
           if (iVar3 == 1) {
-            iVar3 = 0;
             gfx->print(0,
                        gfx->gfield_74 + gfx->gfield_80 +
                        gfx->gfield_84,std::string("COMPLETE HEXAGONEST TO UNLOCK"),255,255,255,1);
@@ -579,7 +575,6 @@ LAB_00439a18:
       iVar3 = 5;
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
-      iVar3 = 0;
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
       iVar3 = -10;
       gfx->bigprint(0xfffffff6,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
@@ -590,7 +585,6 @@ LAB_00439a18:
       if (gc->field_c1b4 == 1) {
         gc->field_114 = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x14;
         iVar7 = 0xe1 - help->glow;
-        iVar3 = 0;
         gfx->print(0,gfx->gfield_110,(gc->levelnames[1]),iVar7,iVar7,iVar7,1 );
       }
       else if (gc->field_c1b4 == 0) {
@@ -613,7 +607,6 @@ LAB_00439a18:
           }
         }
         gc->field_114 = (gfx->len(std::string("PRESS SPACE TO SELECT"),1)) / 2 + 0x14;
-        iVar3 = 0;
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) +
                    gc->_pg1[1] * 0xf,std::string("PRESS SPACE TO SELECT"),255,255,255,1);
       }
@@ -625,7 +618,6 @@ LAB_00439a18:
         iVar3 = 5;
         gfx->print(5,gfx->gfield_134,(gc->levelnames[10]),255,255,255,0);
       }
-      iVar3 = 0;
       gfx->bigprint(0,gfx->design_h - gfx->gfield_7c,std::string("CREDITS"),255, 255,255,1,2);
       gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255);
       iVar3 = 0;
@@ -878,13 +870,10 @@ LAB_00439a18:
         gc->field_114 = 200;
         blinklevel = 200;
       }
-      iVar3 = 0;
       gfx->bigprint(0,gfx->gfield_d0 - gfx->gfield_d8,std::string("WARNING"), blinklevel,blinklevel,0,1,3);
       color1 = gc->field_114;
-      iVar3 = 0;
       gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8,std::string("THIS WILL DELETE YOUR PROGRESS"), color1,color1,0,1);
       color1 = gc->field_114;
-      iVar3 = 0;
       gfx->print(0,
                  gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4,
                  std::string("ARE YOU SURE?"),color1,color1,0,1);
@@ -1023,36 +1012,29 @@ LAB_00439a18:
         iVar3 = 0;
         gfx->bigprint(0,0x5a,std::string("OPTIONS"),255,255,255,1,3);
         if (gc->fullscreen == 0) {
-          iVar3 = 0;
           gfx->print(0,0xb4,std::string("CHANGE TO FULLSCREEN"),255,255,255,1);
         }
         else {
-          iVar3 = 0;
           gfx->print(0,0xb4,std::string("CHANGE TO WINDOW"),255,255,255,1);
         }
         if (gc->soundenabled == 1) {
           gfx->print(0,0xdc,std::string("DISABLE SOUND"),255,255,255,1);
         }
         else {
-          iVar3 = 0;
           gfx->print(0,0xdc,std::string("ENABLE SOUND"),255,255,255,1);
         }
         if (gc->field_c1a4 == 1) {
           gfx->print(0,0x104,std::string("DISABLE VSYNC"),255,255,255,1);
         }
         else {
-          iVar3 = 0;
           gfx->print(0,0x104,std::string("ENABLE VSYNC"),255,255,255,1);
         }
         if (gc->arcademode == 0) {
-          iVar3 = 0;
           gfx->print(0,300,std::string("ENABLE ARCADE MODE"),255,255,255,1);
         }
         else {
-          iVar3 = 0;
           gfx->print(0,300,std::string("DISABLE ARCADE MODE"),255,255,255,1);
         }
-        iVar3 = 0;
         gfx->print(0,0x154,std::string("DELETE RECORDS"),255,255,255,1);
         iVar3 = 0;
         gfx->print(0,0x17c,std::string("CHANGE USERNAME"),255,255,255,1);
@@ -1070,7 +1052,6 @@ LAB_00439a18:
         if (gc->field_550c != 0) {
           iVar7 = gfx->_pad0a[180];
         }
-        iVar3 = 0;
         gfx->bigprint(0,gfx->_pad0a[70] + iVar7,std::string("LEADERBOARDS"),255,255,255,1,2 );
         // disasm 0x43f3bb..0x43f43b: stagename((6 - menu@0x53fc) % 6) + " GLOBAL HIGHSCORES"
         gfx->print(0,gfx->_pad0a[115] + iVar7,
@@ -1087,15 +1068,12 @@ LAB_00439a18:
           if (gc->field_550c != 0) {
             iVar3 = gfx->_pad0a[180];
           }
-          iVar7 = 0;
           gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
           // disasm 0x43f77f..: stagename((6 - menu@0x53fc) % 6) + " TOP 500 - VERSUS FRIENDS"
           gfx->print(0,iVar3 + gfx->_pad0a[115],
                      gc->stagename((6 - gc->_pg1[0]) % 6) + " TOP 500 - VERSUS FRIENDS",
                      255,255,255,1 );
-          iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
-          iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[485],std::string("PRESS LEFT AND RIGHT TO CHANGE PAGE"),255,255,255,1 );
           iVar7 = gc->sc.reqcount;
           if (iVar7 == 0) {
@@ -1151,7 +1129,6 @@ LAB_00439a18:
           if (gc->field_550c != 0) {
             iVar3 = gfx->_pad0a[180];
           }
-          iVar7 = 0;
           gfx->bigprint(0,iVar3 + gfx->_pad0a[70],std::string("LEADERBOARDS"),255,255,255,1 ,2);
           // disasm 0x4400cc..0x440116: stagename((6 - menu@0x53fc) % 6) + " GLOBAL HIGHSCORES"
           gfx->print(0,iVar3 + gfx->_pad0a[115],
@@ -1281,11 +1258,8 @@ LAB_00439a18:
           if (iVar3 != 10) {
             return;
           }
-          iVar3 = 0;
           gfx->bigprint(0,gfx->gfield_d0,std::string("OVERSCAN SETTINGS"),255,255,255,1,2 );
-          iVar3 = 0;
           gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8, std::string("USE OUYA D-PAD TO ADJUST TV OVERSCAN"),196,196,196,1);
-          iVar3 = 0;
           gfx->print(0, ((gfx->gfield_d0 + gfx->gfield_d8 +
                       gfx->gfield_b4) - gfx->gfield_17c) -
                      gfx->_pad0a[34],std::string("PRESS O BUTTON TO START GAME"),196,196,196,1);
@@ -1439,20 +1413,15 @@ LAB_00439a18:
       }
       if ((gc->arcademode == 0) || (gc->field_5748 < 0)) {
         gc->field_114 = (gfx->len((gc->levelnames[6]),1)) / 2 + gfx->_pad0a[50];
-        iVar3 = 0;
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) +
                    gc->_pg1[1] * 0xf,(gc->levelnames[6]),255,255,255,1);
       }
       else if (help->glow_counter % 0x20 < 0x11) {
-        iVar3 = 0;
         gfx->print(0,gfx->design_h + -0x5a + gc->_pg1[1] * 0xf, std::string("CONGRATULATIONS"),164,164,164,1);
-        iVar3 = 0;
         gfx->print(0,gfx->design_h + -0x41 + gc->_pg1[1] * 0xf, std::string("ENTER YOUR NAME"),164,164,164,1);
       }
       else {
-        iVar3 = 0;
         gfx->print(0,gfx->design_h + -0x5a + gc->_pg1[1] * 0xf, std::string("CONGRATULATIONS"),255,255,255,1);
-        iVar3 = 0;
         gfx->print(0,gfx->design_h + -0x41 + gc->_pg1[1] * 0xf, std::string("ENTER YOUR NAME"),255,255,255,1);
       }
       // disasm 0x43a856..0x43a903 (+black variant 0x43dd65): bottom-right prompt
@@ -1493,7 +1462,6 @@ LAB_00439a18:
       gfx->bigprint(0,gfx->gfield_d0,std::string("CONGRATULATIONS"),color1,color1,color1,1,2) ;
       if (gc->field_551c == 1) {
         color1 = gc->field_114;
-        iVar3 = 0;
         gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8,std::string("LEVEL COMPLETE"), color1,color1,color1,1);
         gc->field_118 =
              ((gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
@@ -1542,7 +1510,6 @@ LAB_00439a18:
         gc->field_118 =
              (gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
              gfx->gfield_84;
-        iVar3 = 0;
         gfx->bigprint(0,gc->field_118,std::string("GAME COMPLETE"),color1,color1,color1,1,2) ;
       }
       if (gc->_p_5520[0] < 0x3c) {
