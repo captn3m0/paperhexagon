@@ -55,6 +55,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   int color3;
   int iVar3;
   int glow;   // difficulty-name fade channel (help->glow)
+  int tint;   // glow-derived text channel (help->glow +/- offset)
   // color1/color2/color3: scratch ints that hold an r/g/b (or greyscale)
   // channel byte just before a print()/bigprint() call; which of the three
   // maps to r/g/b varies per call site. color1 is also reused twice, very
@@ -584,25 +585,25 @@ LAB_00439a18:
       }
       if (gc->field_c1b4 == 1) {
         gc->field_114 = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x14;
-        iVar7 = 0xe1 - help->glow;
-        gfx->print(0,gfx->gfield_110,(gc->levelnames[1]),iVar7,iVar7,iVar7,1 );
+        tint = 225 - help->glow;
+        gfx->print(0,gfx->gfield_110,(gc->levelnames[1]),tint,tint,tint,1 );
       }
       else if (gc->field_c1b4 == 0) {
         iVar3 = gc->field_c1b8;
         if (iVar3 == 0) {
-          iVar7 = 0xe1 - help->glow;
+          tint = 225 - help->glow;
           iVar3 = 0;
-          gfx->print(0,gfx->gfield_110 + 0x23,std::string("START GAME"),iVar7,iVar7,iVar7 ,1);
+          gfx->print(0,gfx->gfield_110 + 0x23,std::string("START GAME"),tint,tint,tint ,1);
         }
         else {
           if (iVar3 == 1) {
-            iVar3 = 0xe1 - help->glow;
-            gfx->print(0,gfx->gfield_110 + 0x23,std::string("OPTIONS"),iVar3,iVar3, iVar3,1);
+            tint = 225 - help->glow;
+            gfx->print(0,gfx->gfield_110 + 0x23,std::string("OPTIONS"),tint,tint, tint,1);
           }
           else {
             if (iVar3 == 2) {
-              iVar3 = 0xe1 - help->glow;
-              gfx->print(0,gfx->gfield_110 + 0x23,std::string("CREDITS"),iVar3,iVar3, iVar3,1);
+              tint = 225 - help->glow;
+              gfx->print(0,gfx->gfield_110 + 0x23,std::string("CREDITS"),tint,tint, tint,1);
             }
           }
         }
@@ -1078,14 +1079,14 @@ LAB_00439a18:
           iVar7 = gc->sc.reqcount;
           if (iVar7 == 0) {
             if (gc->sc.numplayers == 0) {
-              iVar7 = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
+              tint = help->glow + 128;
+              gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
             }
             else {
-              iVar7 = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),iVar7,iVar7, iVar7,1);
-              iVar7 = help->glow + 128;
-              gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
+              tint = help->glow + 128;
+              gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),tint,tint, tint,1);
+              tint = help->glow + 128;
+              gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
             }
             iVar7 = gc->sc.reqcount;
           }
@@ -1093,8 +1094,8 @@ LAB_00439a18:
             glow = help->glow;
             glow = glow + 128;
             gfx->print(0,iVar3 + gfx->_pad0a[260],std::string("ADD FRIENDS ON STEAM TO"),glow,glow, glow,1);
-            iVar7 = help->glow + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),iVar7,iVar7, iVar7,1);
+            tint = help->glow + 128;
+            gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
           }
           uVar16 = gc->field_c1b8;
           uVar15 = uVar16;
@@ -1137,8 +1138,8 @@ LAB_00439a18:
           iVar7 = 0;
           gfx->print(0,iVar3 + gfx->_pad0a[460],std::string("PRESS UP AND DOWN TO SCROLL"),255,255,255,1 );
           if (gc->sc.numplayers == 0) {
-            iVar7 = help->glow + 128;
-            gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),iVar7,iVar7, iVar7,1);
+            tint = help->glow + 128;
+            gfx->print(0,iVar3 + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
           }
           uVar16 = gc->field_c1b8;
           if ((int)uVar16 < 0) {
@@ -1186,8 +1187,8 @@ LAB_00439a18:
             if (gc->profile != 0) {
               gfx->print(0,0x96,std::string("SWITCH TO XBOX MODE"),255,255,255,1);
               if (gc->field_99 != 0) {
-                iVar3 = help->glow + 128;
-                gfx->rprint(0x224,gc->field_c1b8 * 0x28 + 0x6e,std::string("???"), iVar3,iVar3,iVar3);
+                tint = help->glow + 128;
+                gfx->rprint(0x224,gc->field_c1b8 * 0x28 + 0x6e,std::string("???"), tint,tint,tint);
               }
               gfx->print(0xdc,0xbe,std::string("LEFT: "),255,255,255,0);
               if ((gc->field_99 == 0) || (gc->field_c1b8 != 2)) {
@@ -1221,10 +1222,10 @@ LAB_00439a18:
               return;
             }
             gfx->print(0,0x96,std::string("CUSTOMIZE CONTROLS"),255,255,255,1);
-            iVar3 = help->glow + 128;
-            gfx->print(0,0x104,std::string("JOYPAD IS AUTO CONFIGURED"),iVar3,iVar3,iVar3,1);
-            iVar3 = help->glow + 128;
-            gfx->print(0,0x11d,std::string("FOR XBOX 360 PADS"),iVar3,iVar3,iVar3,1);
+            tint = help->glow + 128;
+            gfx->print(0,0x104,std::string("JOYPAD IS AUTO CONFIGURED"),tint,tint,tint,1);
+            tint = help->glow + 128;
+            gfx->print(0,0x11d,std::string("FOR XBOX 360 PADS"),tint,tint,tint,1);
           }
           return;
         }
