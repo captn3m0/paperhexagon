@@ -710,30 +710,19 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       iVar3 = 0;
       gfx->print(0, (gfx->design_h - gfx->gfield_7c) + gfx->gfield_b4, std::string("PAGE 1/3"),164,164,164,1);
     }
-    else if (menu == 2) {
-      gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[8]),255,255,255);
-      uVar16 = *(unsigned int *)(&help->glow);
-      if ((int)uVar16 < 0) {
-        uVar16 = uVar16 + 0xf;
-      }
-      if ((uVar16 & 0x10) == 0) {
-        gc->field_114 = 255;
-        blinklevel = 255;
-      }
-      else {
-        gc->field_114 = 200;
-        blinklevel = 200;
-      }
-      gfx->bigprint(0,gfx->gfield_d0 - gfx->gfield_d8,std::string("WARNING"), blinklevel,blinklevel,0,1,3);
-      color1 = gc->field_114;
-      gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8,std::string("THIS WILL DELETE YOUR PROGRESS"), color1,color1,0,1);
-      color1 = gc->field_114;
-      gfx->print(0,
-                 gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4,
-                 std::string("ARE YOU SURE?"),color1,color1,0,1);
-      gc->field_114 = (gfx->len((gc->levelnames[9]),1)) / 2 + 0x14;
-      iVar3 = 0;
-      gfx->print(0,gfx->gfield_dc,(gc->levelnames[9]),255,255,255,1);
+    else if (menu == 2) {                 // reset-progress confirmation
+      gfx->rprint(gfx->design_w - 10, gfx->gfield_134, gc->levelnames[8], 255, 255, 255);
+      // the WARNING text blinks between full (255) and dim (200) on bit 4 of the
+      // glow phase (b channel stays 0, so it flashes red/yellow)
+      int phase = help->glow;
+      if (phase < 0) phase += 15;
+      blinklevel = (phase & 0x10) == 0 ? 255 : 200;
+      gc->field_114 = (int)blinklevel;
+      gfx->bigprint(0, gfx->gfield_d0 - gfx->gfield_d8, std::string("WARNING"), blinklevel, blinklevel, 0, 1, 3);
+      gfx->print(0, gfx->gfield_d0 + gfx->gfield_d8, std::string("THIS WILL DELETE YOUR PROGRESS"), blinklevel, blinklevel, 0, 1);
+      gfx->print(0, gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4, std::string("ARE YOU SURE?"), blinklevel, blinklevel, 0, 1);
+      gc->field_114 = gfx->len(gc->levelnames[9], 1) / 2 + 20;
+      gfx->print(0, gfx->gfield_dc, gc->levelnames[9], 255, 255, 255, 1);
     }
     else if (menu == 3) {
       if (gc->flag_9a90 != 0) {
