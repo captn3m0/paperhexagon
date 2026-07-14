@@ -947,31 +947,29 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             tint = help->glow + 128;
             gfx->print(0,iVar3 + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
           }
-          uVar16 = gc->field_c1b8;
-          uVar15 = uVar16;
-          do {
-            if ((uVar15 < 500) && ((int)uVar15 < gc->sc.reqcount)) {
-              // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
-              // name string @ +8, score int @ +0x10
-              uVar16 = gc->sc.myrank;
-              if (uVar16 == uVar15) {
-                glow = help->glow;
-                rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar16].extra), 255 - glow,128,128);
-                glow = help->glow;
-                rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar16].name), 255 - glow,128,128,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardA[(int)uVar16].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
-              }
-              else {
-                gfx->rprint(gc->_pg1[1] * -0x32 + gfx->_pad0a[1200], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardA[(int)uVar15].extra),0xc0, 0xc0,0xc0);
-                gfx->print(gc->_pg1[1] * -0x32 + gfx->_pad0a[1215], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardA[(int)uVar15].name),0xc0, 0xc0,0xc0,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardA[(int)uVar15].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
-              }
-              uVar16 = gc->field_c1b8;
+          // 12 visible rows starting at the scroll position field_c1b8. The
+          // per-row y is a lookup into the (unmodelled) _pad0a layout blob:
+          // _pad0a[(row - first)*25 + 150] as raw offset arithmetic. The while
+          // bound is constant (field_c1b8 is re-read each iteration but never
+          // changes here), so this is a plain 12-row loop.
+          int first = gc->field_c1b8;
+          for (int row = first; row <= first + 11; row++) {
+            if (row >= 500 || row >= gc->sc.reqcount) continue;
+            // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
+            // name string @ +8, score int @ +0x10
+            int rowoff = iVar3 + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)((row - first) * 25 + 120) * 4) + 120);
+            if (gc->sc.myrank == row) {                 // highlight the player's own row (red)
+              glow = help->glow;
+              gfx->rprint(gc->_pg1[1] * -50 + gfx->_pad0a[1200], rowoff, ofToString<int>(gc->sc.boardA[row].extra), 255 - glow, 128, 128);
+              glow = help->glow;
+              gfx->print(gc->_pg1[1] * -50 + gfx->_pad0a[1215], rowoff, gc->sc.boardA[row].name, 255 - glow, 128, 128, 0);
+              gfx->rprint(gc->_pg1[1] * 50 + gfx->_pad0a[1628], rowoff, gc->converttotimer(gc->sc.boardA[row].score, *help), 255 - help->glow, 128, 128);
+            } else {                                    // other rows (grey)
+              gfx->rprint(gc->_pg1[1] * -50 + gfx->_pad0a[1200], rowoff, ofToString<int>(gc->sc.boardA[row].extra), 192, 192, 192);
+              gfx->print(gc->_pg1[1] * -50 + gfx->_pad0a[1215], rowoff, gc->sc.boardA[row].name, 192, 192, 192, 0);
+              gfx->rprint(gc->_pg1[1] * 50 + gfx->_pad0a[1628], rowoff, gc->converttotimer(gc->sc.boardA[row].score, *help), 192, 192, 192);
             }
-            uVar15 = uVar15 + 1;
-          } while ((int)uVar15 <= (int)(uVar16 + 0xb));
+          }
           return;
         }
         if (iVar3 == 7) {
