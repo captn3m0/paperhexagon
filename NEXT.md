@@ -115,7 +115,10 @@ So named members land at the same offsets the raw casts used — as long as
 ## Hard constraints (from SIMPLIFY.md — unchanged)
 
 - Behavior must not change; `sizeof` and every offset stay byte-exact.
-- KEEP `-D_GLIBCXX_USE_CXX11_ABI=0` and `-fno-strict-aliasing`.
+- KEEP `-fno-strict-aliasing`. (The old `-D_GLIBCXX_USE_CXX11_ABI=0`
+  requirement was RETIRED — the whole tree, incl. Poco, is on the modern
+  32-byte `std::string` ABI now. The layout table below reflects the old ABI
+  and is historical.)
 - Don't "improve" game logic; faithful oddities stay.
 - Don't touch `../decomp/` except the temporary binary swap during the gate.
 

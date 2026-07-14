@@ -19,8 +19,10 @@ must return nothing.
 
 - **Behavior must not change.** This is a mechanical de-scaffolding pass, not
   a refactor. The verification gate below must pass.
-- **Keep** `-D_GLIBCXX_USE_CXX11_ABI=0` and `-fno-strict-aliasing` (see
-  README "About the code" — removing either silently corrupts the game).
+- **Keep** `-fno-strict-aliasing` (see README "About the code" — removing it
+  silently corrupts the game). NOTE: this doc predates the ABI switch — the
+  `-D_GLIBCXX_USE_CXX11_ABI=0` flag it originally also required has since been
+  RETIRED; the tree is on the modern `std::string` ABI now.
 - **Keep raw-offset member access** (`*(int*)(self + 0xNNN)`) and the
   offset-documentation comments. Converting offsets to named members is a
   separate future project, not this one.

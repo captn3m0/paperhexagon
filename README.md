@@ -158,8 +158,9 @@ follows (this is a deliberate design — see the notes for why):
 - On OF 0.7.1, Poco is not just the network dep: `ofFileUtils` (every
   `ofFile`/`ofDirectory`), `ofUtils` (timestamps), and `ofThread` are all
   Poco-Foundation-backed, so Poco is on the **runtime file-loading path**.
-- `build_poco.sh` builds only **Foundation + Net** with the old ABI
-  (`_GLIBCXX_USE_CXX11_ABI=0`, `-std=gnu++03`). `Util` and `XML` are omitted:
+- `build_poco.sh` builds only **Foundation + Net** with the modern
+  `std::string` ABI (`-std=gnu++03` for Poco 1.4's dynamic exception specs; the
+  string ABI is independent of the `-std` level). `Util` and `XML` are omitted:
   OF 0.7.1 does XML via tinyxml and the game references no `Poco::Util`/`XML`
   symbols. `Net` is only the scope-cut HTTP path but is referenced by the
   compiled `ofURLFileLoader`/`ofxHttpUtils`, so it is built too.
@@ -189,25 +190,47 @@ follows (this is a deliberate design — see the notes for why):
 
 ## About the code
 
-- **One `.cpp` per game class.** Each class is a single translation unit; the
-  decomp-era `.inl` fragments have been merged back into their parent `.cpp` in
-  place (they were textual includes compiled in a specific order/context inside
-  the one TU, never standalone). This makes `gameclass.cpp` large — it holds the
-  ~557 KB generated `generatewave` wave-pattern table — but it must stay in
-  gameclass's TU (a separate `.cpp` would be a separate TU and fail on
-  out-of-context / duplicate symbols). Only the 9 `.cpp` files are compile edges.
+- **The 9 game classes, mostly one `.cpp` each.** The decomp-era `.inl`
+  fragments have been merged back into their parent `.cpp` (they were textual
+  includes compiled in a specific order inside one TU, never standalone). A few
+  classes are split across several `.cpp` for readability where the split is
+  safe (`gameclass_generatewave.cpp`, `gameclass_drawgui_{shapes,text}.cpp`,
+  `superhex_game{input,logic}.cpp`) — 15 game `.cpp` in all.
 
-- **The game classes access members by raw offset** (`*(int*)(self + 0xNNN)`)
-  because the reconstruction recovered the binary's struct *layout*, not its
-  full member declarations. Two build flags exist to keep that valid on a
-  modern host, and both matter:
-  - `-D_GLIBCXX_USE_CXX11_ABI=0` — forces the old COW `std::string`
-    (`sizeof == 8`), matching the original 2012 GCC 4.7.2 binary; the host
-    default (32-byte SSO string) would shift every offset past the first string
-    member.
-  - `-fno-strict-aliasing` — the code puns types through those raw-offset
-    casts; without this the optimizer can delete stores it wrongly thinks are
-    dead.
+- **`generatewave` is real wave code, not a table.** It was originally a ~16 K-
+  line Ghidra dump — an inlined slot-allocator welded together by ~540
+  `goto`/`LAB_` labels. It is now `gameclass_generatewave.cpp`: a dispatch on
+  the wave id that calls 33 named `gameclass::wave_<id>()` members, each built
+  from `spawnwall()`/`addenemy()` calls. 0 gotos, 0 labels. See the wave-table
+  gate in `tests/README.md`.
+
+- **Members are named, not raw offsets.** The reconstruction originally accessed
+  fields by raw offset (`*(int*)(self + 0xNNN)`); the tree has since been
+  converted to named struct members (`grep reinterpret_cast src/` == 0). A
+  handful of `field_XXXX` members remain where the field's purpose isn't yet
+  identified, and six drawgui/graphics free-functions still use offset C-casts
+  (see *Known limitations*). One build flag is load-bearing:
+  - `-fno-strict-aliasing` — a few self-relative type puns remain (POD tail
+    views, the cos/sin table aliasing); without this the optimizer can delete
+    stores it wrongly thinks are dead. (The tree is otherwise on the **modern**
+    C++11 `std::string` ABI — the old `-D_GLIBCXX_USE_CXX11_ABI=0` requirement
+    was retired once Poco was rebuilt against the modern ABI.)
+
+## Known limitations
+
+Documented, not release blockers — the gate is green with all of these:
+
+- **Six free-functions still use raw-offset C-casts** instead of named members:
+  `gameclass_drawgui_{text,shapes}` and the `graphicsclass` compose/setpal/
+  draw3dscene bodies. They are Ghidra `_impl(char *self, …)` free functions; the
+  typed-member conversion crashes at a specific gameover frame (unresolved), so
+  they were left as explicit offset arithmetic. Faithful, just less readable.
+- **One latent out-of-model read** in the credits screen
+  (`gameclass_drawgui_text.cpp`, `credits[]` indexed past its declared model):
+  benign in normal play, but flagged by UBSAN. Fix or model before enabling a
+  sanitizer build in CI.
+- **Leaderboards are stubbed** and the Scoreoid credential is a placeholder
+  (`SCOREOID_API_KEY`) — supply your own to enable online scores.
 
 ## Scope
 
