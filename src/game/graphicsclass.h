@@ -26,12 +26,12 @@ class graphicsclass {
 public:
     graphicsclass();
     ~graphicsclass();
-    int  gfield_0;                        // 0x0
-    int  gfield_4;                        // 0x4
-    int  gfield_8;                        // 0x8
-    int  gfield_c;                        // 0xc
-    int  gfield_10;                       // 0x10
-    int  gfield_14;                       // 0x14
+    int  design_w;                        // 0x0  HUD design-space width (initgfx: 768/480/960 per orientation)
+    int  design_h;                        // 0x4  HUD design-space height
+    int  center_x;                        // 0x8  = design_w/2 (HUD horizontal centre)
+    int  center_y;                        // 0xc  = design_h/2 (HUD vertical centre)
+    int  gfield_10;                       // 0x10 render/device width (initgfx)
+    int  gfield_14;                       // 0x14 render/device height
     int    winw;                          // 0x18 (setwindowsize)
     int    winh;                          // 0x1c
     double sx;                            // 0x20 scale

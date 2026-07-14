@@ -2298,11 +2298,11 @@ void graphicsclass::updatebigtopleft(int idx, int a) {
 
 void graphicsclass::updatetopright(int idx, int a) {
     if (transformflag != 0) {
-        texts[idx].draw((float)((double)((gfield_0 - gfield_b0) - a) * sx -
+        texts[idx].draw((float)((double)((design_w - gfield_b0) - a) * sx -
                        (double)texts[idx].getWidth() + ox),
                (float)(6.0 * sy + oy));
     } else {
-        texts[idx].draw((float)((gfield_0 - gfield_b0) - a) - texts[idx].getWidth(),
+        texts[idx].draw((float)((design_w - gfield_b0) - a) - texts[idx].getWidth(),
                6.0f);
     }
 }
@@ -2407,7 +2407,7 @@ static void gfx_project(graphicsclass *self, int &x, int &y) {
 void graphicsclass::print(int x, int y, std::string txt, int r, int g, int b, bool centered) {
     ofSetColor(clamp255(r), clamp255(g), clamp255(b));
     if (centered)
-        x += gfield_8 - len(txt, 1) / 2;
+        x += center_x - len(txt, 1) / 2;
     y += 4;
     gfx_project(this, x, y);
     int baseline = hig("X", 1);
@@ -2422,7 +2422,7 @@ void graphicsclass::bigprint(int x, int y, std::string txt, int r, int g, int b,
     if (size < 2 || size > 5)
         return;
     if (centered)
-        x += gfield_8 - len(txt, size) / 2;
+        x += center_x - len(txt, size) / 2;
     if (size == 2 && transformflag != 0) {
         x = (int)((double)(int)((double)x * sx) + ox);
         y = (int)((double)(int)((double)(y + 5) * sy) + oy);
@@ -2452,7 +2452,7 @@ void graphicsclass::updatetimer(int value) {
             digit[2 + k] = (value / powers[2 + k]) % 10;
     }
 
-    int width  = gfield_0;
+    int width  = design_w;
     int margin = gfield_b8;
     float origin = (float)((width - margin - len(timerstr, 2)) - 4);
     this->hud[2].x = origin;        // scratch @hud[2].x

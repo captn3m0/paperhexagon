@@ -89,11 +89,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                    iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                    iVar2 - iVar12,-1);
       }
-      drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c,
+      drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
-      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
-                      gfx->gfield_4 - gfx->gfield_7c,(bool)gc->assigned[3]);
-      iVar2 = gfx->gfield_0;
+      drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
+                      gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
+      iVar2 = gfx->design_w;
       iVar12 = gfx->gfield_6c;
       iVar3 = gfx->len((gc->levelnames[0]),1);
       pgVar8 = param_1;
@@ -103,52 +103,52 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       iVar2 = gc->_pg1[0];
       gc->field_118 = 0;
       if (iVar2 == 0) {
-        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
                             gfx->gfield_78,1);
       }
       else if (iVar2 == 5) {
         gfx->field_29fc = (char)0x1;
-        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+        drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
                             gfx->gfield_78,1);
         gfx->field_29fc = (char)0x0;
       }
       else {
         if (iVar2 != 4) {
           if ((iVar2 == 3) && (gc->compl_a[0] == 1)) {
-            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
             gfx->gfield_78,1);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
-            iVar3 = gfx->gfield_0;
+            iVar3 = gfx->design_w;
             iVar5 = gfx->len(std::string("HYPER MODE"),1);
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
             iVar2 + 0x4b);
           }
           else if ((iVar2 == 2) && (gc->compl_a[1] == 1)) {
             gfx->field_29fc = (char)0x1;
-            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
             gfx->gfield_78,1);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
             gfx->field_29fc = (char)0x0;
-            iVar3 = gfx->gfield_0;
+            iVar3 = gfx->design_w;
             iVar5 = gfx->len(std::string("HYPER MODE"),1);
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,
             iVar2 + 0x4b);
           }
           else if ((iVar2 == 1) && (gc->compl_a[2] == 1)) {
-            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
             gfx->gfield_78,1);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
-            iVar3 = gfx->gfield_0;
+            iVar3 = gfx->design_w;
             iVar5 = gfx->len(std::string("HYPER MODE"),1);
             pgVar8 = param_1;
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,iVar2 + 0x4b)
             ;
           }
           else {
-            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+            drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
             gfx->gfield_78,1);
             gc->field_118 = 1;
             iVar2 = gc->field_5428;
@@ -157,7 +157,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           }
         }
         else {
-          drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->gfield_0,
+          drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
           gfx->gfield_78,1);
           iVar2 = help->glow_counter - help->glow_counter % 0x10;
           if (iVar2 < 0) {
@@ -169,7 +169,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       if (gc->field_118 == 0) {
         iVar2 = gfx->len((gc->levelnames[1]),1);
         gc->field_114 = iVar2 / 2 + 0x28;
-        iVar3 = gfx->gfield_8;
+        iVar3 = gfx->center_x;
         iVar5 = gc->field_114;
         highlight = -1;
         iVar2 = gfx->gfield_78 + 0xf;
@@ -188,15 +188,15 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       if (gc->field_5510 == 1) {
         iVar2 = gfx->len((gc->levelnames[4]),1);
         gc->field_114 = iVar2 / 2 + 0x14;
-        drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
+        drawskewpoly_center(self,param_1,gfx->center_x - gc->field_114,
                             gc->_pg1[1] * -8 + 0x19,
-                            gfx->gfield_8 + gc->field_114,
+                            gfx->center_x + gc->field_114,
                             gc->_pg1[1] * -8 + 0x10 + gfx->_pad0a_138[0],1);
       }
-      drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c,
+      drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
-      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
-                      gfx->gfield_4 - gfx->gfield_7c,(bool)gc->assigned[3]);
+      drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
+                      gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
       iVar2 = gc->field_5428;
       gc->field_5424 = iVar2;
       return;
@@ -311,17 +311,17 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     iVar2 = (iVar2 + -1) * gfx->gfield_c0;
     gc->field_114 = iVar2;
     if (gc->hyperflag == (char)0x0) {
-      iVar3 = gfx->gfield_0;
+      iVar3 = gfx->design_w;
       iVar6 = iVar3 - gfx->gfield_a8;
       iVar5 = iVar3 - gfx->gfield_9c;
     }
     else {
-      iVar3 = gfx->gfield_0;
+      iVar3 = gfx->design_w;
       iVar6 = iVar3 - gfx->gfield_ac;
       iVar5 = iVar3 - gfx->gfield_a0;
     }
     drawguipoly(self,param_1,iVar5 - iVar2,0,iVar6 - iVar2,iVar12 + 2,iVar3,iVar12 + 2,iVar3,0);
-    iVar2 = gfx->gfield_0;
+    iVar2 = gfx->design_w;
     drawguipoly(self,param_1,(iVar2 - gfx->gfield_98) - gc->field_114,0,
                 (iVar2 - gfx->gfield_a4) - gc->field_114,
                 gfx->gfield_b4 + 2,iVar2,gfx->gfield_b4 + 2,iVar2,0);
@@ -354,23 +354,23 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         iVar2 = gfx->len((gc->levelnames[1]),1);
         gc->field_114 = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
-                  (self,param_1,gfx->gfield_8 - gc->field_114,
-                   gfx->gfield_110 + -5,gfx->gfield_8 + gc->field_114,
+                  (self,param_1,gfx->center_x - gc->field_114,
+                   gfx->gfield_110 + -5,gfx->center_x + gc->field_114,
                    gfx->gfield_6c + gfx->gfield_110,-1);
       }
       else if (gc->field_c1b4 == 0) {
         iVar2 = gfx->len(std::string("STAGE SELECT XX"),1);
         gc->field_114 = iVar2 / 2 + 0x14;
         drawskewpoly_center_button
-                  (self,param_1,gfx->gfield_8 - gc->field_114,
-                   gfx->gfield_110 + 0x1e,gfx->gfield_8 + gc->field_114,
+                  (self,param_1,gfx->center_x - gc->field_114,
+                   gfx->gfield_110 + 0x1e,gfx->center_x + gc->field_114,
                    gfx->gfield_6c + gfx->gfield_110 + 0x28,-1);
-        drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c,
+        drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                        (bool)gc->assigned[2]);
-        drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
-                        gfx->gfield_4 - gfx->gfield_7c,(bool)gc->assigned[3]);
+        drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
+                        gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
       }
-      iVar2 = gfx->gfield_0;
+      iVar2 = gfx->design_w;
       iVar12 = gfx->gfield_6c;
       iVar3 = gfx->len((gc->levelnames[7]),1);
       drawskewpoly_center_button
@@ -385,11 +385,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5,iVar12 + 0x19 + gfx->gfield_144,iVar2,-1);
       }
-      drawleftbutton(self,param_1,0x50,gfx->gfield_4 - gfx->gfield_7c,
+      drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
-      drawrightbutton(self,param_1,(gfx->gfield_0 + -0x50) - gfx->gfield_70,
-                      gfx->gfield_4 - gfx->gfield_7c,(bool)gc->assigned[3]);
-      iVar2 = gfx->gfield_0;
+      drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
+                      gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
+      iVar2 = gfx->design_w;
       iVar12 = gfx->gfield_6c;
       iVar3 = gfx->len((gc->levelnames[0]),1);
       drawskewpoly_center_button
@@ -398,7 +398,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     }
     else {
       if (iVar12 == 2) {
-        iVar2 = gfx->gfield_0;
+        iVar2 = gfx->design_w;
         iVar12 = gfx->gfield_6c;
         iVar3 = gfx->len((gc->levelnames[8]),1);
         pgVar8 = param_1;
@@ -407,7 +407,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                    ,iVar12,-1);
         iVar2 = gfx->len((gc->levelnames[9]),1);
         gc->field_114 = iVar2 / 2 + 0x14;
-        iVar3 = gfx->gfield_8;
+        iVar3 = gfx->center_x;
         iVar5 = gc->field_114;
         highlight = -1;
         iVar2 = gfx->gfield_dc + -5;
@@ -425,7 +425,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           drawskewpoly_center_button
                     (self,param_1,-0x1e,-5,iVar12 + 0x19 + gfx->gfield_144,iVar2,-1);
         }
-        iVar2 = gfx->gfield_0;
+        iVar2 = gfx->design_w;
         iVar12 = gfx->gfield_6c;
         iVar3 = gfx->len((gc->levelnames[8]),1);
         drawskewpoly_center_button
@@ -434,7 +434,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       }
       else {
         if (iVar12 == 4) {
-          iVar2 = gfx->gfield_0;
+          iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
           pgVar8 = param_1;
@@ -443,7 +443,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                      iVar2 + 0x1e,iVar12,-1);
           iVar2 = gfx->len(std::string("CHANGE TO FULLSCREEN"),1);
           gc->field_114 = iVar2 / 2 + 0x14;
-          iVar3 = gfx->gfield_8;
+          iVar3 = gfx->center_x;
           iVar5 = gc->field_114;
           highlight = 0;
           iVar2 = gc->field_c1b8 * 0x28 + 0xb1;
@@ -455,7 +455,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           return;
         }
         if (iVar12 == 5) {
-          iVar2 = gfx->gfield_0;
+          iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
           pgVar8 = param_1;
@@ -473,7 +473,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           return;
         }
         if (iVar12 == 6) {
-          iVar2 = gfx->gfield_0;
+          iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
           drawskewpoly_center_button
@@ -487,10 +487,10 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                 gc->field_5424 = iVar2;
                 return;
               }
-              drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->gfield_0 + 0x1e,
+              drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->design_w + 0x1e,
                                 gfx->gfield_6c + 0x14a);
               iVar2 = gfx->gfield_6c;
-              iVar12 = gfx->gfield_0;
+              iVar12 = gfx->design_w;
               iVar3 = gfx->len(std::string("DEL  END"),1);
               pgVar8 = param_1;
               drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
@@ -537,7 +537,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               gc->field_5424 = iVar2;
               return;
             }
-            iVar2 = gfx->gfield_0;
+            iVar2 = gfx->design_w;
             iVar12 = gfx->gfield_6c;
             iVar3 = gfx->len((gc->levelnames[0]),1);
             drawskewpoly_center_button
@@ -545,7 +545,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                        iVar2 + 0x1e,iVar12,-1);
             iVar2 = gfx->len(std::string("CHANGE TO FULLSCREEN"),1);
             gc->field_114 = iVar2 / 2 + 0x14;
-            iVar3 = gfx->gfield_8;
+            iVar3 = gfx->center_x;
             iVar5 = gc->field_114;
             highlight = 0;
             iVar2 = gc->field_c1b8 * 0x28 + 0x6b;
@@ -556,7 +556,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             gc->field_5424 = iVar2;
             return;
           }
-          iVar2 = gfx->gfield_0;
+          iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
           drawskewpoly_center_button
@@ -574,12 +574,12 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     return;
   }
   if (0 < gc->field_551c) {
-    drawskewpoly_left(self,param_1,0,gfx->gfield_d0 + -5,gfx->gfield_0,
+    drawskewpoly_left(self,param_1,0,gfx->gfield_d0 + -5,gfx->design_w,
                       gfx->gfield_d4 + gfx->gfield_6c);
     if (0x3b < gc->_p_5520[0]) {
       iVar2 = gfx->len((gc->levelnames[5]),1);
       gc->field_114 = iVar2 / 2 + 0x14;
-      iVar3 = gfx->gfield_8;
+      iVar3 = gfx->center_x;
       iVar5 = gc->field_114;
       highlight = -1;
       iVar12 = gfx->gfield_6c + gfx->gfield_dc;
@@ -612,21 +612,21 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   }
   drawskewpoly_left(self,param_1,
                     gc->_pg1[1] * gfx->_pad0a[90] +
-                    (((gfx->gfield_0 - gfx->gfield_f8) - gfx->_pad0a[362]) -
+                    (((gfx->design_w - gfx->gfield_f8) - gfx->_pad0a[362]) -
                     gfx->_pad0a[35]),gfx->gfield_e0 - gfx->_pad0a[35],
-                    gfx->gfield_0,gfx->gfield_e0 + gfx->gfield_6c);
+                    gfx->design_w,gfx->gfield_e0 + gfx->gfield_6c);
   local_5c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
   (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
   drawskewpoly_left(self,param_1,
                     gc->_pg1[1] * gfx->_pad0a[90] +
-                    ((((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[119]) -
+                    ((((gfx->design_w - gfx->gfield_104) - gfx->_pad0a[119]) -
                      gfx->_pad0a[35]) -
                     (int)(long)(gc->str_108).length() * gfx->gfield_c0
-                    ),gfx->gfield_e0 - gfx->_pad0a[35],gfx->gfield_0,
+                    ),gfx->gfield_e0 - gfx->_pad0a[35],gfx->design_w,
                     gfx->gfield_e0 + gfx->gfield_d8);
   if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
     iVar2 = gfx->gfield_e8;
-    iVar12 = gfx->gfield_0;
+    iVar12 = gfx->design_w;
     iVar3 = gfx->_pad0a[35];
     if (gc->current_time ==
         *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
@@ -647,19 +647,19 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
       drawskewpoly_left(self,param_1,
                         gc->_pg1[1] * gfx->_pad0a[90] +
-                        ((((gfx->gfield_0 - gfx->gfield_104) - gfx->_pad0a[89]
+                        ((((gfx->design_w - gfx->gfield_104) - gfx->_pad0a[89]
                           ) - gfx->_pad0a[35]) -
                         (int)(long)(gc->str_108).length() *
                         gfx->gfield_c0),
-                        gfx->gfield_e8 - gfx->_pad0a[35],gfx->gfield_0,
+                        gfx->gfield_e8 - gfx->_pad0a[35],gfx->design_w,
                         gfx->gfield_e8 + gfx->gfield_d8);
     }
   }
   else {
     drawskewpoly_left(self,param_1,
-                      (gfx->gfield_0 - gfx->gfield_f8) + -0x131 +
+                      (gfx->design_w - gfx->gfield_f8) + -0x131 +
                       gc->_pg1[1] * 0x3c,
-                      gfx->gfield_e8 - gfx->_pad0a[35],gfx->gfield_0,
+                      gfx->gfield_e8 - gfx->_pad0a[35],gfx->design_w,
                       gfx->gfield_e8 + gfx->gfield_6c);
   }
   drawskewpoly_left(self,param_1,gc->_pg1[1] * -0x3c,
@@ -678,21 +678,21 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               gc->field_ec,gfx->gfield_f4);
     iVar2 = gfx->len((gc->levelnames[6]),1);
     gc->field_114 = iVar2 / 2 + 0x14;
-    drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
-                        ((gfx->gfield_4 - gfx->gfield_6c) -
+    drawskewpoly_center(self,param_1,gfx->center_x - gc->field_114,
+                        ((gfx->design_h - gfx->gfield_6c) -
                         gfx->gfield_100) + gc->_pg1[1] * 0xf,
-                        gfx->gfield_8 + gc->field_114,
-                        gfx->gfield_4 + gc->_pg1[1] * 0xf,1);
+                        gfx->center_x + gc->field_114,
+                        gfx->design_h + gc->_pg1[1] * 0xf,1);
   }
   else {
     drawskewpoly_left(self,param_1,gc->_pg1[1] * -0x3c,gfx->gfield_e0 + -0x4b,
                       gc->_pg1[1] * -0x3c + 0x1b8 + gfx->gfield_f8,
                       gfx->gfield_e0 + -0x14);
     if (-1 < gc->field_5748) {
-      drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->gfield_0 + 0x1e,
+      drawskewpoly_left(self,param_1,-0x1e,0x145,gfx->design_w + 0x1e,
                         gfx->gfield_6c + 0x14a);
       iVar2 = gfx->gfield_6c;
-      iVar12 = gfx->gfield_0;
+      iVar12 = gfx->design_w;
       iVar3 = gfx->len(std::string("DEL  END"),1);
       pgVar8 = param_1;
       drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
@@ -727,17 +727,17 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     if ((gc->arcademode == (char)0x0) || (gc->field_5748 < 0)) {
       iVar2 = gfx->len((gc->levelnames[6]),1);
       gc->field_114 = iVar2 / 2 + 0x14;
-      drawskewpoly_center(self,param_1,gfx->gfield_8 - gc->field_114,
-      ((gfx->gfield_4 - gfx->gfield_6c) -
+      drawskewpoly_center(self,param_1,gfx->center_x - gc->field_114,
+      ((gfx->design_h - gfx->gfield_6c) -
       gfx->gfield_100) + gc->_pg1[1] * 0xf,
-      gfx->gfield_8 + gc->field_114,
-      gfx->gfield_4 + gc->_pg1[1] * 0xf,1);
+      gfx->center_x + gc->field_114,
+      gfx->design_h + gc->_pg1[1] * 0xf,1);
     }
     else {
-      drawskewpoly_center(self,param_1,gfx->gfield_8 + -0x96,
-      gfx->gfield_4 + -0x5f + gc->_pg1[1] * 0xf,
-      gfx->gfield_8 + 0x96,
-      gfx->gfield_4 + -0x23 + gc->_pg1[1] * 0xf,1);
+      drawskewpoly_center(self,param_1,gfx->center_x + -0x96,
+      gfx->design_h + -0x5f + gc->_pg1[1] * 0xf,
+      gfx->center_x + 0x96,
+      gfx->design_h + -0x23 + gc->_pg1[1] * 0xf,1);
     }
   }
   gfx->field_29fc = (char)0x0;
@@ -745,8 +745,8 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
   gc->field_114 = iVar2 + gfx->_pad0a[40];
   drawskewpoly_center_button
             (self,param_1,
-             ((gfx->gfield_0 - gc->field_114) - gfx->gfield_144) -
-             gfx->gfield_178,gc->_pg1[1] * -0xf,gfx->gfield_0 + 0x28,
+             ((gfx->design_w - gc->field_114) - gfx->gfield_144) -
+             gfx->gfield_178,gc->_pg1[1] * -0xf,gfx->design_w + 0x28,
              gfx->gfield_6c + gc->_pg1[1] * -0xf,-1);
   iVar2 = gc->field_5428;
   gc->field_5424 = iVar2;

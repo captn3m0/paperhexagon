@@ -244,10 +244,10 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     i = i + 1;
   } while (i != 1000);
   if (mode == 0) {
-    gfx->gfield_0 = 0x300;
-    gfx->gfield_4 = 0x1e0;
-    gfx->gfield_8 = 0x180;
-    gfx->gfield_c = 0xf0;
+    gfx->design_w = 0x300;
+    gfx->design_h = 0x1e0;
+    gfx->center_x = 0x180;
+    gfx->center_y = 0xf0;
     gfx->gfield_10 = 0x300;
     gfx->gfield_14 = 0x1e0;
     gfx->fontsizes[0] = 0xc;
@@ -327,10 +327,10 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_180 = 0x80;
   }
   else if (mode == 1) {
-    gfx->gfield_0 = 0x1e0;
-    gfx->gfield_4 = 0x140;
-    gfx->gfield_8 = 0xf0;
-    gfx->gfield_c = 0xa0;
+    gfx->design_w = 0x1e0;
+    gfx->design_h = 0x140;
+    gfx->center_x = 0xf0;
+    gfx->center_y = 0xa0;
     gfx->gfield_10 = 0x1e0;
     gfx->gfield_14 = 0x140;
     gfx->fontsizes[0] = 0xb;
@@ -410,10 +410,10 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_180 = 0x40;
   }
   else if (mode == 2) {
-    gfx->gfield_0 = 0x3c0;
-    gfx->gfield_4 = 0x280;
-    gfx->gfield_8 = 0x1e0;
-    gfx->gfield_c = 0x140;
+    gfx->design_w = 0x3c0;
+    gfx->design_h = 0x280;
+    gfx->center_x = 0x1e0;
+    gfx->center_y = 0x140;
     gfx->gfield_10 = 0x3c0;
     gfx->gfield_14 = 0x280;
     gfx->fontsizes[0] = 0x16;
@@ -493,10 +493,10 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_180 = 0x80;
   }
   else if (mode == 5) {
-    gfx->gfield_0 = 0x238;
-    gfx->gfield_4 = 0x140;
-    gfx->gfield_8 = 0x11c;
-    gfx->gfield_c = 0xa0;
+    gfx->design_w = 0x238;
+    gfx->design_h = 0x140;
+    gfx->center_x = 0x11c;
+    gfx->center_y = 0xa0;
     gfx->gfield_10 = 0x238;
     gfx->gfield_14 = 0x140;
     gfx->fontsizes[0] = 0xb;
@@ -576,10 +576,10 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_180 = 0x80;
   }
   else if (mode == 3) {
-    gfx->gfield_0 = 0x400;
-    gfx->gfield_4 = 0x300;
-    gfx->gfield_8 = 0x200;
-    gfx->gfield_c = 0x180;
+    gfx->design_w = 0x400;
+    gfx->design_h = 0x300;
+    gfx->center_x = 0x200;
+    gfx->center_y = 0x180;
     gfx->gfield_10 = 0x400;
     gfx->gfield_14 = 0x300;
     gfx->fontsizes[0] = 0x11;
@@ -664,7 +664,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     int devh = devp->height;
     int devw = devp->width;
     if (devh == devw) {
-      gfx->gfield_0 = devh;
+      gfx->design_w = devh;
       half = DAT_00788130;
       int adj = devh * 0x15;
       gfx->gfield_10 = devh;
@@ -673,24 +673,24 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       if (adj < 0) {
         adj = adj + 0x1f;
       }
-      gfx->gfield_4 = adj >> 5;
+      gfx->design_h = adj >> 5;
       scale = (double)(adj >> 5) / dVar16;
-      gfx->gfield_8 = (int)((double)devh * half);
-      gfx->gfield_c = (int)((double)devh * half);
+      gfx->center_x = (int)((double)devh * half);
+      gfx->center_y = (int)((double)devh * half);
       gfx->field_2a20 = scale;
     }
     else {
-      gfx->gfield_0 = devw;
-      gfx->gfield_4 = devh;
+      gfx->design_w = devw;
+      gfx->design_h = devh;
       half = DAT_00788130;
       gfx->gfield_10 = devw;
       dVar16 = DAT_00788320;
       gfx->gfield_14 = devh;
       square = false;
       scale = (double)devh / dVar16;
-      gfx->gfield_8 = (int)((double)devw * half);
+      gfx->center_x = (int)((double)devw * half);
       gfx->field_2a20 = scale;
-      gfx->gfield_c = (int)((double)devh * half);
+      gfx->center_y = (int)((double)devh * half);
     }
     dVar10 = DAT_007881e8;
     dVar3 = DAT_007881e0;
@@ -843,7 +843,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       i = i + 1;
     } while (i != 1000);
     if (square) {
-      gfx->gfield_4 = devh;
+      gfx->design_h = devh;
       dVar16 = (double)devh / dVar16;
       dVar11 = dVar11 * dVar16;
       gfx->gfield_74 = (int)((double)gfx->gfield_74 + dVar11);
@@ -865,7 +865,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       gfx->gfield_16c = (int)(dVar14 * dVar16);
       gfx->gfield_170 = (int)(dVar12 * dVar16);
       gfx->gfield_174 = (int)(dVar19 * dVar16);
-      gfx->gfield_c = (int)(half * (double)devh);
+      gfx->center_y = (int)(half * (double)devh);
       gfx->gfield_14 = devh;
     }
   }

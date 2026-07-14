@@ -1755,10 +1755,10 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
         zdiv = z;
       }
       gc->screenx[i] =
-           (int)(((double)gfx->gfield_8 - gc->field_5358) +
+           (int)(((double)gfx->center_x - gc->field_5358) +
                 ((wx + 0.0) * gc->projsx) / zdiv);
       gc->screeny[i] =
-           (int)(((double)gfx->gfield_c - camz) +
+           (int)(((double)gfx->center_y - camz) +
                 ((wy + 0.0) * gc->projsy) / zdiv);
       i = i + 1;
     } while (i < gc->field_542c);

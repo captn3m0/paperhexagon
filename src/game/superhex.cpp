@@ -161,7 +161,7 @@ void superhex::prepareGame() {
     dev->init(0, 0);
     gfx->init(*dev);
 
-    (_gc.field_5538) = _gfx.gfield_8;
+    (_gc.field_5538) = _gfx.center_x;
 
     static int gfxResume = 0;
     if (gfxResume == 0) {
@@ -171,8 +171,8 @@ void superhex::prepareGame() {
         gfx->setpal((_gfx._pad3[0]), false);
     }
 
-    int gfxW = _gfx.gfield_0;
-    int gfxH = _gfx.gfield_4;
+    int gfxW = _gfx.design_w;
+    int gfxH = _gfx.design_h;
     _device.width = gfxW;
     (_gc._p_5504[0]) = gfxW;
     _device.height = gfxH;
