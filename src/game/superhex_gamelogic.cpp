@@ -166,8 +166,11 @@ void superhex::gamelogic() {
                 _gc.start_camera = z;
                 if (z > 199) {
                     if (_gc.field_551c == 3) {
-                        /* SCOPE-CUT: secret ending —
-                           gameclass::secretending(gfx, music) */
+                        /* Secret ending (restored — was scope-cut): winning
+                           Hyper Hexagonest for the first time (winlevel sets
+                           field_551c=3) drops into the stage-4 no-obstacle,
+                           no-death ending scene. */
+                        gc->secretending(*gfx, _music);
                         z = _gc.start_camera;
                     } else {
                         // Run-end "wonderful" stinger (orig 0x45ce26), one-shot

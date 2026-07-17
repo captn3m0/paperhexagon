@@ -122,6 +122,19 @@ static void on_credits_menu(void *) {
     }
 }
 
+/* Secret ending: normally reached only by winning Hyper Hexagonest for the
+ * first time (winlevel -> field_551c=3 -> gameclass::secretending, restored from
+ * the scope-cut). Exposed here as a system-menu shortcut so it can be seen
+ * without that run — drops straight into the stage-4 no-obstacle, no-death
+ * ending (curstage=4 forces field_2894=0 every tick). */
+static void on_secret_ending_menu(void *) {
+    if (app) {
+        app->_gc.field_551c = 3;      /* so the stage-4 tick path stays in ending mode */
+        app->_gc.secretending(app->_gfx, app->_music);
+        app->_gc.field_34 = 1;        /* swallow the A that opened the system menu */
+    }
+}
+
 static void set_key(int code, bool down) {
     if (vkey[code] == down)
         return;
@@ -224,6 +237,12 @@ static int update(void *) {
       if (fp_val == -2) { const char *e = getenv("PDOF_FORCE_PAL"); fp_val = e ? atoi(e) : -1; }
       static int fp_cnt = 0;
       if (fp_val >= 0 && ++fp_cnt == 250) app->_gfx.changepal(fp_val); }
+
+    /* harness-only: PDOF_FORCE_SECRET=1 drops into the secret ending at frame 250. */
+    { static int se_on = -2;
+      if (se_on == -2) { const char *e = getenv("PDOF_FORCE_SECRET"); se_on = e ? atoi(e) : 0; }
+      static int se_cnt = 0;
+      if (se_on && ++se_cnt == 250) { app->_gc.field_551c = 3; app->_gc.secretending(app->_gfx, app->_music); } }
 
     /* Hyper colour-reversal on the 1-bit LCD: the palette inversions (changepal
      * 6/7 at 60s+ in hyper) push the background wedges brighter than the walls;
@@ -334,6 +353,7 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
         pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
 
         pd->system->addMenuItem("Credits", on_credits_menu, NULL);
+        pd->system->addMenuItem("Secret Ending", on_secret_ending_menu, NULL);
 
         pd->display->setRefreshRate(50.0f);
         pd->system->setUpdateCallback(update, NULL);
