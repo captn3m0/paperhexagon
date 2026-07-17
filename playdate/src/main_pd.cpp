@@ -250,8 +250,9 @@ static int update(void *) {
      * and reverse the whole scene black<->white. Normal stages keep bg darker
      * than the walls, so this only fires on the reversal. */
     {
+        bool ending = app->_gc.curstage == 4;   // secret ending: raw B/W passthrough
         bool inv = false;
-        if (app->_gc.curstage >= 0) {
+        if (app->_gc.curstage >= 0 && !ending) {
             const int *lr = app->_gfx.light_r, *lg = app->_gfx.light_g, *lb = app->_gfx.light_b;
             int bg   = (lr[0] * 299 + lg[0] * 587 + lb[0] * 114) / 1000;   // background wedge
             int wall = (lr[6] * 299 + lg[6] * 587 + lb[6] * 114) / 1000;   // wall
@@ -264,6 +265,7 @@ static int update(void *) {
             }
         }
         pdof_set_invert(inv);
+        pdof_set_ending(ending);
     }
 
     /* fixed 0-degree border reference: shown only in an actual stage (curstage

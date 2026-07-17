@@ -277,6 +277,9 @@ void pdof_set_border_marker(int on) { s_marker_on = on != 0; }
 static bool s_invert = false;    // hyper colour-reversal: flip the dithered scene
 void pdof_set_invert(int on) { s_invert = on != 0; }
 
+static bool s_ending = false;    // secret ending: raw-luminance passthrough (no paper/ink forcing)
+void pdof_set_ending(int on) { s_ending = on != 0; }
+
 // Dither the 8-bit frame straight onto the 1-bit LCD (2x2 ordered matrix,
 // same thresholds the SDL fork used) and mark it dirty once.
 void pdof_present() {
@@ -549,7 +552,7 @@ void ofxShapeBatchRenderer::draw() {
         // another (death white-flash, fades, mid-swap), map by RAW luminance
         // so flashes flash and fades fade; the fixed readable mapping resumes
         // once the colours separate again.
-        if (tones[ntones - 1].lum - tones[0].lum >= 48) {
+        if (!s_ending && tones[ntones - 1].lum - tones[0].lum >= 48) {
             // paper, brightest first: 255 / 176 / 128 (100%, 75%, 50% white);
             // ink: always solid black — splitting ink across dither levels
             // left walls at 25% grey whenever a darker ink was on screen.

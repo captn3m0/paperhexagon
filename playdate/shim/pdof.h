@@ -50,6 +50,12 @@ void pdof_set_border_marker(int on);
 // background wedges gone brighter than the walls, hyper-only). Playdate-only.
 void pdof_set_invert(int on);
 
+// Secret ending (stage 4): its palette (0x1e) is already luminance-correct —
+// pure black background, white walls/hexagon — so bypass the readability-first
+// paper/ink forcing (which would invert it) and pass RAW luminance to the
+// dither. Set on while curstage==4. Playdate-only.
+void pdof_set_ending(int on);
+
 // Hand the shim the game's live palette tables (graphicsclass light_r/g/b,
 // 10 ints each). The tone mapper classifies triangle colours by palette
 // index: 0/1 = background wedges (paper), everything else = foreground (ink).
