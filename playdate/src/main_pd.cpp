@@ -110,9 +110,10 @@ static unsigned last_ms;
  * scratch/output for the tick, committed into start_val_a by gamelogic
  * after wall-block checks — see superhex_gamelogic.cpp).
  *
- * NOTE: the crank-angle-zero-to-game-angle-zero correspondence below
- * (target = crank angle, no offset) is a first guess, not verified on
- * hardware — feel is the acceptance test for this feature. */
+ * NOTE: the crank drives the target in the NEGATED rotational sense (target =
+ * -crankAngle) — the un-negated mapping steered backwards on hardware, flipped
+ * after on-device testing. Zero still lines up (−0 == 0); only the direction
+ * changed. Feel remains the acceptance test for this feature. */
 static bool crank_absolute;
 static PDMenuItem *crank_menu_item;
 static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_crank */
@@ -227,16 +228,18 @@ static int update(void *) {
         if (crank_absolute && app->_gc.curstage != -2) {
             int step = app->_gc.field_2890;
             if (step < 1) step = 1;
-            float delta = crank_angle - (float)app->_gc.start_val_a;
+            /* Target = the crank angle, NEGATED. On-device testing showed the
+             * un-negated mapping steered the wrong way round, so flip the
+             * crank's rotational sense here. The negation is what reverses the
+             * feel; the seek/convergence math below is unchanged (swapping
+             * LEFT/RIGHT instead would make the player diverge, not flip). */
+            float delta = -crank_angle - (float)app->_gc.start_val_a;
             while (delta >  180.0f) delta -= 360.0f;
             while (delta < -180.0f) delta += 360.0f;
             float half = (float)step * 0.5f;
-            /* counter-intuitive but verified against source: RIGHT
-             * (assigned[3]) DECREASES start_val_a and LEFT (assigned[2])
-             * INCREASES it (superhex_gameinput.cpp) — the background/world
-             * angle this drives rotates opposite to the player's own
-             * on-screen motion. So closing a *positive* delta (target is
-             * ahead) needs LEFT, not RIGHT. */
+            /* RIGHT (assigned[3]) DECREASES start_val_a and LEFT (assigned[2])
+             * INCREASES it (superhex_gameinput.cpp), so closing a *positive*
+             * delta (target ahead) needs LEFT, not RIGHT. */
             if (delta > half) cl = true;
             else if (delta < -half) cr = true;
         } else if (!crank_absolute) {
