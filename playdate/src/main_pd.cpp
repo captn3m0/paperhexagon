@@ -1,0 +1,370 @@
+/* Super Hexagon (playagon) — Playdate driver for the relinked clean/ game.
+ *
+ * This replaces the hand-transcribed seed loop (src/main.c, kept for
+ * reference): the actual game — waves, levels, collision, palette, HUD — is
+ * clean/src/game compiled UNMODIFIED against the mini-oF shim in ../shim.
+ * (playdate/ now lives inside clean/, so that is ../../src/game and ../shim.)
+ * This file owns what openFrameworks' app runner owned on the desktop:
+ *
+ *   - the update callback: button/crank -> synthesized oF key events (crank
+ *     degrees are consumed per LOGIC TICK for fine steering),
+ *     fixed 60Hz logic ticks (the game is one-tick-per-frame at 60fps),
+ *   - frame flow: superhex::draw() fills the shim's batch, which rasterizes
+ *     into an 8-bit framebuffer; pdof_present() dithers it onto the LCD and
+ *     pd->graphics text goes on top. (SDL is no longer in the frame path —
+ *     its software rasterizer was the device bottleneck.)
+ *   - Playdate policy: no settings screen (the system menu owns volume), no
+ *     username entry, no arcade mode; credits are restored (initcredits was
+ *     a desktop scope-cut and the credits page crashes on the empty vector).
+ */
+
+/* pd_api.h declares eventHandler without an extern "C" guard, so in a C++ TU
+ * the declaration (and thus our definition) would get name-mangled and the
+ * simulator's dlsym("eventHandler") would miss it. Rename the header's
+ * declaration out of the way and define the real, unmangled one below. */
+#define eventHandler eventHandler_cpp_decl_unused
+#include "pd_api.h"
+#undef eventHandler
+
+#include "ofMain.h"
+#include "pdof.h"
+#include "superhex.h"
+
+#include <new>
+#include <cstdlib>
+
+#ifndef TARGET_SIMULATOR   /* device build; the SDL fork #undefs TARGET_PLAYDATE */
+/* Bare-metal C++ runtime glue. The SDK's setup.c already routes newlib's
+ * _malloc_r/_realloc_r/_free_r to pd->system->realloc; what's left is running
+ * the global constructors (std::string statics, the ios_base::Init instances
+ * the game TUs' <iostream> includes emit, ...). link_map.ld collects
+ * .init_array and provides the bounds. */
+extern "C" void (*__init_array_start[])(void);
+extern "C" void (*__init_array_end[])(void);
+static void pd_run_ctors(void) {
+    for (void (**p)(void) = __init_array_start; p < __init_array_end; ++p)
+        (*p)();
+}
+
+/* Loose ends libstdc++/newlib expect from a hosted runtime: the atexit DSO
+ * handle for static dtor registration, and the fini shim __libc_fini_array
+ * jumps through (the device app never exits, both are inert). */
+extern "C" {
+void *__dso_handle __attribute__((visibility("hidden"))) = 0;
+void _fini(void) {}
+void _init(void) {}
+
+/* Global-dtor registration is a device crash, not a nicety: the ctors
+ * register far more than newlib's 32 built-in atexit slots, and slot 33
+ * makes __register_exitproc grow its list on the HEAP — which the Playdate
+ * device poisons with 0xAA (the simulator hands out zeroed pages, hiding
+ * it). Crash log: pc in __register_exitproc, bfar 0xaaaaa2ae. The app can
+ * never exit, so no dtor will ever run — refuse the registrations. */
+int __aeabi_atexit(void *, void (*)(void *), void *) { return 0; }
+int __cxa_atexit(void (*)(void *), void *, void *) { return 0; }
+int atexit(void (*)(void)) { return 0; }
+}
+#endif
+
+/* Kept exported: historical fork link target, and a stable symbol. */
+extern "C" PlaydateAPI *pd;
+PlaydateAPI *pd = NULL;
+
+/* oF (GLUT) keycodes as superhex::generickeypoll reads them */
+#define OFK_LEFT   356
+#define OFK_UP     357
+#define OFK_RIGHT  358
+#define OFK_DOWN   359
+#define OFK_RETURN 13
+#define OFK_ESC    27
+
+/* Crank steering, calibrated 1:1 — the player moves 7 degrees per held
+ * logic tick in-run (gameclass field_2890), so consuming 7 crank degrees
+ * per steer-tick makes a 180-degree crank turn a 180-degree player turn.
+ * The accumulator holds a quarter-turn of backlog so fast flicks deliver
+ * their full rotation across the following ticks. */
+#define CRANK_DEG_PER_TICK 7.0f
+#define CRANK_ACC_MAX      90.0f
+
+/* corner FPS counter while device performance is being tuned */
+#define PDOF_SHOW_FPS 1
+
+static superhex *app;
+
+static bool  vkey[512];
+static float logic_acc_ms;
+static unsigned last_ms;
+
+/* Absolute-crank mode: instead of accumulating crank *deltas* into
+ * left/right taps (relative mode, above), treat the crank's actual angle
+ * (pd->system->getCrankAngle(), 0-360, clockwise) as the target player
+ * angle and steer one field_2890-sized step per tick toward it — the same
+ * discrete "move 1 step toward target" shape the game's own seekangle()
+ * uses for the menu camera, just driven from the crank instead of a fixed
+ * constant. This removes the relative scheme's backlog/lag entirely: the
+ * player angle always converges toward whatever the crank is *currently*
+ * pointing at, which is what makes fine corrections on hard levels
+ * possible. Toggled from the system menu; off (relative) by default since
+ * that's the already-validated feel. gc->start_val_a is the authoritative
+ * post-tick, collision-vetted player angle (start_val_b is gameinput's
+ * scratch/output for the tick, committed into start_val_a by gamelogic
+ * after wall-block checks — see superhex_gamelogic.cpp).
+ *
+ * NOTE: the crank-angle-zero-to-game-angle-zero correspondence below
+ * (target = crank angle, no offset) is a first guess, not verified on
+ * hardware — feel is the acceptance test for this feature. */
+static bool crank_absolute;
+static PDMenuItem *crank_menu_item;
+static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_crank */
+
+static void on_crank_mode_toggle(void *) {
+    /* reads the global, not a userdata arg: addCheckmarkMenuItem's return
+     * (crank_menu_item) isn't known until after the registration call
+     * returns, so it can't be threaded through as this callback's userdata
+     * at registration time. */
+    crank_absolute = pd->system->getMenuItemValue(crank_menu_item) != 0;
+}
+
+/* Credits (menu 1 — same screen the desktop title's CREDITS row used to
+ * open) is reachable from the Playdate system menu instead, now that the
+ * title row itself is just START GAME. Only actually jump if we're
+ * currently on some menu/title screen (curstage<0) — a mid-run click would
+ * otherwise yank the player out of a stage into the credits screen, and
+ * the system menu can be opened during gameplay too. Exiting credits
+ * (B) already resets to the title's field_c1b8 row via the existing desktop
+ * logic; apply_menu_policy's unconditional row-0 clamp absorbs the stale
+ * row 2 it writes (see superhex_gameinput.cpp menu==1 exit). */
+static void on_credits_menu(void *) {
+    if (app->_gc.curstage < 0) {
+        app->_gc.field_53f8 = 1;
+        app->_gc.field_34 = 1;   /* swallow the A that opened the system menu */
+    }
+}
+
+static void set_key(int code, bool down) {
+    if (vkey[code] == down)
+        return;
+    vkey[code] = down;
+    if (down)
+        app->keyPressed(code);
+    else
+        app->keyReleased(code);
+}
+
+/* Playdate policy, applied after logic: bounce out of screens that make no
+ * sense here. Menu 4 = settings (the system menu owns volume; the rest is
+ * desktop config), menu 9 = username entry (no leaderboards). Arcade mode
+ * stays off. Credits (menu 1) is still the same screen as the desktop, just
+ * no longer reachable by cycling the title row — see credits_menu_item. */
+static void apply_menu_policy(void) {
+    int menu = app->_gc.field_53f8;
+    if (menu == 4 || menu == 9) {
+        app->_gc.field_53f8 = 0;      /* back to the title menu */
+        app->_gc.field_c1b8 = 0;      /* row reset */
+        app->_gc.field_34 = 1;        /* swallow held keys until release */
+    }
+    /* title row: OPTIONS and CREDITS are both gone (options doesn't apply
+     * here, credits moved to the system menu) — START GAME is the only
+     * item, so there's nothing left to cycle; force row 0 every tick. */
+    if (menu == 0)
+        app->_gc.field_c1b8 = 0;
+    app->_gc.arcademode = 0;
+}
+
+static int update(void *) {
+    PDButtons cur = (PDButtons)0;
+    pd->system->getButtonState(&cur, NULL, NULL);
+
+    /* Absolute mode reads the crank's actual angle once per display frame
+     * (it can't move meaningfully within one frame's few logic ticks); the
+     * relative accumulator is drained-not-applied while absolute is active
+     * so switching back to relative later doesn't resume from a stale
+     * backlog. */
+    float crank_angle = pd->system->getCrankAngle();
+    last_crank_angle_dbg = crank_angle;
+    static float crank_acc;
+    float crank_delta = pd->system->getCrankChange();
+    if (!crank_absolute) {
+        crank_acc += crank_delta;
+        if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
+        if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
+    } else {
+        crank_acc = 0.0f;
+    }
+
+    bool dleft  = (cur & kButtonLeft)  != 0;
+    bool dright = (cur & kButtonRight) != 0;
+    set_key(OFK_UP,     (cur & kButtonUp)   != 0);
+    set_key(OFK_DOWN,   (cur & kButtonDown) != 0);
+    set_key(OFK_RETURN, (cur & kButtonA)    != 0);
+    set_key(OFK_ESC,    (cur & kButtonB)    != 0);
+
+    /* fixed 60Hz logic on a 50Hz display */
+    unsigned now = pd->system->getCurrentTimeMilliseconds();
+    if (last_ms == 0)
+        last_ms = now;
+    logic_acc_ms += (float)(now - last_ms);
+    last_ms = now;
+
+    /* Logic must stay real-time even when rendering can't: catch up with up
+     * to 6 ticks per display frame (a logic tick is cheap next to a render),
+     * and KEEP the remaining debt — a cap-and-drop makes the game clock run
+     * slow whenever the device drops frames. The debt cap only bounds the
+     * burst after a long stall (menus/loads). Crank degrees are consumed
+     * inside the tick loop so steering stays fine-grained at any FPS. */
+    static unsigned last_steer_ms;
+    static int last_steer_dir;
+    int ticks = 0;
+    while (logic_acc_ms >= 1000.0f / 60.0f && ticks < 6) {
+        bool cl = false, cr = false;
+        /* curstage -2 (the LINE/TRIANGLE/.../HEXAGON mode-select wheel) is
+         * excluded: it doesn't feed assigned[2]/[3] into start_val_a/b at
+         * all (a separate debounced handler owns wheel navigation there),
+         * so start_val_a is stale/meaningless as a "current angle" and
+         * seeking toward it would spam taps every tick. Crank is simply
+         * inert on that one screen in absolute mode; every other screen
+         * (title's decorative spin, in-run steering) does update it. */
+        if (crank_absolute && app->_gc.curstage != -2) {
+            int step = app->_gc.field_2890;
+            if (step < 1) step = 1;
+            float delta = crank_angle - (float)app->_gc.start_val_a;
+            while (delta >  180.0f) delta -= 360.0f;
+            while (delta < -180.0f) delta += 360.0f;
+            float half = (float)step * 0.5f;
+            /* counter-intuitive but verified against source: RIGHT
+             * (assigned[3]) DECREASES start_val_a and LEFT (assigned[2])
+             * INCREASES it (superhex_gameinput.cpp) — the background/world
+             * angle this drives rotates opposite to the player's own
+             * on-screen motion. So closing a *positive* delta (target is
+             * ahead) needs LEFT, not RIGHT. */
+            if (delta > half) cl = true;
+            else if (delta < -half) cr = true;
+        } else if (!crank_absolute) {
+            if (crank_acc <= -CRANK_DEG_PER_TICK) { cl = true; crank_acc += CRANK_DEG_PER_TICK; }
+            else if (crank_acc >= CRANK_DEG_PER_TICK) { cr = true; crank_acc -= CRANK_DEG_PER_TICK; }
+        }
+        if (cl || cr) { last_steer_ms = now; last_steer_dir = cl ? -1 : 1; }
+        set_key(OFK_LEFT,  dleft  || cl);
+        set_key(OFK_RIGHT, dright || cr);
+        app->update();
+        apply_menu_policy();
+        logic_acc_ms -= 1000.0f / 60.0f;
+        ticks++;
+    }
+    if (ticks == 0) {               /* no tick this frame: still honour d-pad */
+        set_key(OFK_LEFT,  dleft);
+        set_key(OFK_RIGHT, dright);
+    }
+    if (logic_acc_ms > 250.0f)
+        logic_acc_ms = 250.0f;
+
+    /* The on-screen arrow buttons light from assigned[2]/[3], which crank
+     * steering only pulses for single ticks — flickery. Latch the arrow of
+     * the most recent crank direction for a beat so it reads as held. */
+    if (last_steer_ms && now - last_steer_ms < 150)
+        app->_gc.assigned[last_steer_dir < 0 ? 2 : 3] = 1;
+
+    pdof_begin_frame();
+    app->draw();                  /* gamerender: batch -> shim framebuffer */
+    pdof_present();               /* dither onto the 1-bit LCD */
+    pdof_flush_text();            /* HUD/menu text on top of the dither */
+
+#if PDOF_SHOW_FPS
+    pd->system->drawFPS(0, 228);
+#endif
+    return 1;
+}
+
+/* State oracle for the headless harness (tests/hostpd.c): peek at the live
+ * game state without exposing layout knowledge outside this TU. */
+extern "C" void pdof_debug_state(int *curstage, int *menu, int *current_time,
+                                 int *enemy_count, int *start_pulse, int *dead) {
+    if (!app) return;
+    if (curstage)     *curstage     = app->_gc.curstage;
+    if (menu)         *menu         = app->_gc.field_53f8;
+    if (current_time) *current_time = app->_gc.current_time;
+    if (enemy_count)  *enemy_count  = app->_gc.enemy_count;
+    if (start_pulse)  *start_pulse  = app->_gc.start_pulse;
+    if (dead)         *dead         = app->_gc.field_2894;   /* death signature */
+}
+
+/* raw address of the tick-gate byte, for harness-side watchpoints */
+extern "C" void *pdof_debug_addr(void) {
+    return app ? (void *)&app->_gc.field_550d : 0;
+}
+
+/* second oracle window: the in-run tick gate (superhex_gamelogic.cpp:61) */
+extern "C" void pdof_debug_state2(int *touchui, int *win_state, int *camera,
+                                  int *wave_delay, int *f38, int *collide) {
+    if (!app) return;
+    if (touchui)    *touchui    = app->_gc.field_550d;
+    if (win_state)  *win_state  = app->_gc.win_state;
+    if (camera)     *camera     = app->_gc.start_camera;
+    if (wave_delay) *wave_delay = app->_gc.wave_delay;
+    if (f38)        *f38        = app->_gc.field_38;
+    if (collide)    *collide    = app->_gc.check_collisions_flag;
+}
+
+/* third oracle window: crank-steering state, for the absolute-mode
+ * convergence test (tests/hostpd -c ANGLE) */
+extern "C" void pdof_debug_crank(int *absolute, int *player_angle, int *step,
+                                 int *crank_angle_raw) {
+    if (!app) return;
+    if (absolute)        *absolute        = crank_absolute;
+    if (player_angle)    *player_angle    = app->_gc.start_val_a;
+    if (step)            *step            = app->_gc.field_2890;
+    if (crank_angle_raw) *crank_angle_raw = (int)last_crank_angle_dbg;
+}
+
+#ifdef _WINDLL
+__declspec(dllexport)
+#endif
+extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t arg) {
+    (void)arg;
+    if (event == kEventInit) {
+        pd = playdate;
+
+#ifndef TARGET_SIMULATOR   /* device build; the SDL fork #undefs TARGET_PLAYDATE */
+        pd_run_ctors();   /* after pd is set: ctors may allocate via pd->realloc */
+#endif
+
+        pdof_init(pd);   /* before the game ctors: they read settings */
+
+        /* The game leaves many POD/pad fields to the allocator: the desktop
+         * port gets them zeroed for free (fresh pages / flibit's calloc — see
+         * the "calloc zero-init, not memset" trap). Plain `new` here handed it
+         * heap garbage, which e.g. flipped field_550d (touch-UI mode) on and
+         * froze the run timer. Zero the storage, then placement-new. */
+        void *mem = calloc(1, sizeof(superhex));
+        app = new (mem) superhex();
+        app->setup();
+        /* live palette tables for the shim's paper/ink classification */
+        pdof_set_palette(app->_gfx.light_r, app->_gfx.light_g, app->_gfx.light_b);
+        /* the desktop build scope-cut the ctor's initcredits() call; the
+         * credits page dereferences the empty vector and crashes */
+        if (app->_gc.credits.empty())
+            app->_gc.initcredits();
+        pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
+
+        /* headless-harness-only: seed the mode without a real system menu
+         * interaction (tests/hostpd's fake menu stub can't click anything) */
+        if (getenv("PDOF_FORCE_ABSOLUTE_CRANK"))
+            crank_absolute = atoi(getenv("PDOF_FORCE_ABSOLUTE_CRANK")) != 0;
+
+        crank_menu_item = pd->system->addCheckmarkMenuItem(
+            "Absolute Crank", crank_absolute ? 1 : 0,
+            on_crank_mode_toggle, NULL);
+        pd->system->addMenuItem("Credits", on_credits_menu, NULL);
+
+        pd->display->setRefreshRate(50.0f);
+        pd->system->setUpdateCallback(update, NULL);
+    } else if (event == kEventTerminate) {
+        if (app) {
+            app->exit();
+            app->~superhex();   /* placement-new'd into calloc'd storage */
+            free(app);
+            app = NULL;
+        }
+    }
+    return 0;
+}

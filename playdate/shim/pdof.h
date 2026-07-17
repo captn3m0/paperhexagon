@@ -1,0 +1,46 @@
+// Driver-facing interface of the mini-oF shim (pdof.cpp). The driver
+// (src/main_pd.cpp) owns SDL + the Playdate callbacks; the shim owns the
+// logical->device transform, the text queue, fonts, sound and settings IO.
+#pragma once
+
+struct PlaydateAPI;
+
+// Must be called before any game object is constructed (the gameclass ctor
+// already reads settings through pd->file).
+void pdof_init(PlaydateAPI *pd);
+
+// Reset per-frame state (text queue). The framebuffer clear is deferred into
+// the batch flush, where the background colour joins the tone mapping.
+void pdof_begin_frame();
+
+// Dither the shim's 8-bit framebuffer onto the 1-bit LCD (the SDL software
+// renderer is no longer in the frame path — the shim rasterizes directly).
+void pdof_present();
+
+// Draw all queued text via pd->graphics — call AFTER SDL_UpdateWindowSurface
+// so the glyphs land on top of the dithered frame.
+void pdof_flush_text();
+
+// Queue the title-screen "SUPER HEXAGON" wordmark for this frame: a static
+// 1-bit bitmap traced from the real bumpitup.ttf rendering (Playdate has no
+// on-device TTF rasterizer), positioned to match the desktop layout exactly.
+// Drawn at flush time alongside the text queue, same background-sampled ink
+// polarity. Playdate-only; called from the PLAYAGON_PLAYDATE guard in
+// gameclass_drawgui_text.cpp in place of the two bigprint() calls.
+void pdof_queue_title_logo();
+
+// Queue the Playdate SDK's standard "Use the Crank" indicator (bubble +
+// looping rotation animation, ported from CoreLibs/ui/crankIndicator.lua —
+// there is no C API equivalent) for this frame, bottom-right corner. Used in
+// place of the desktop's left/right arrow-button hint during the tutorial's
+// steering prompt (the only thing those arrows ever indicate is the
+// movement control, which is the crank here). Playdate-only.
+void pdof_queue_crank_indicator();
+
+// Hand the shim the game's live palette tables (graphicsclass light_r/g/b,
+// 10 ints each). The tone mapper classifies triangle colours by palette
+// index: 0/1 = background wedges (paper), everything else = foreground (ink).
+// The shim perturbs the blue LSBs per index (invisible pre-dither) so every
+// index has a unique RGB — several original palettes reuse one RGB for both
+// a wedge and the walls, which no colour-only classifier can split.
+void pdof_set_palette(int *r, int *g, int *b);

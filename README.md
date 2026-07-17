@@ -38,6 +38,24 @@ The game renders a spinning hexagon, tunnel walls, the player triangle,
 palette/visual effects, and the full HUD/menu text; steer with Left/Right,
 Space/Enter to start, Esc to quit.
 
+### Playdate build
+
+The same `ninja` graph also builds the **Playdate** port from the same
+`src/game/*.cpp` (compiled against the mini-oF shim in `playdate/shim` instead
+of openFrameworks — see `playdate/README.md`):
+
+```sh
+ninja pdx        # -> dist/Playagon.pdx  (sim pdex.so + ARM device pdex.bin, via pdc)
+ninja pdcheck    # headless smoke gate for the sim binary (no GUI)
+```
+
+These targets are **opt-in**: a bare `ninja` builds only `dist/superhexagon`, and
+`gen_ninja.sh` emits the Playdate rules only when the Playdate SDK (and, for the
+device build, the `arm-none-eabi-*` cross toolchain) are present — so a
+desktop-only checkout is unaffected. `-DPLAYAGON_PLAYDATE` is confined to the
+Playdate compile edges, keeping `dist/superhexagon` bit-for-bit identical to
+before the Playdate port existed.
+
 ## Requirements
 
 **Build tools**
@@ -112,8 +130,11 @@ clean/
 ├── gen_ninja.sh              regenerates build.ninja (run only if source SET changes)
 ├── build_poco.sh            one-time: builds Poco Foundation+Net from vendor/poco
 ├── src/
-│   ├── game/                 the 9 decompiled game classes (.cpp + .h)
+│   ├── game/                 the 9 decompiled game classes (.cpp + .h) — SHARED with playdate/
 │   └── port/                 main(), getUserDir(), freeimage_stubs.c (the mock)
+├── playdate/                 the Playdate port (ninja pdx): mini-oF shim/ + src/main_pd.cpp
+│                             compile src/game/*.cpp against pd_api.h; Source/ = pdc input tree
+│                             (Makefile here is a thin `ninja -C ..` wrapper; see its README)
 ├── vendor/
 │   ├── of_core/              openFrameworks 0.7.1 core + headers it needs
 │   │   ├── libs/openFrameworks/   OF source (3d/app/events/gl/graphics/…) — COMPILED

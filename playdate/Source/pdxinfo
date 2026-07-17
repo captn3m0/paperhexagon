@@ -1,0 +1,6 @@
+name=Super Hexagon PD
+author=playagon
+description=Super Hexagon tunnel on the SDL2 playdate fork
+bundleID=in.captnemo.playagon.superhexagon
+version=0.1
+buildNumber=1

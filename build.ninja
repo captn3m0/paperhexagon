@@ -126,4 +126,89 @@ build golden: harness | dist/superhexagon
   mode = capture
 build wavegolden: waves | dist/superhexagon
   mode = capture
+
+# ===== Playdate targets (SDK: /opt/playdate-sdk) =====
+pd_simflags = -std=gnu++14 -O3 -g -w -fno-exceptions -fno-rtti  -fno-strict-aliasing -DPLAYAGON_PLAYDATE -Iplaydate/shim -Isrc/game -DPLAYDATE=1 -DTARGET_SIMULATOR=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
+rule cxx_pd_sim
+  command = g++ -MMD -MF $out.d -fPIC $pd_simflags -c $in -o $out
+  description = CXX(pd-sim) $in
+  depfile = $out.d
+  deps = gcc
+rule link_pd_sim
+  command = g++ -shared -fPIC -o $out $in -lm
+  description = LINK(pd-sim) $out
+rule cc_hostpd
+  command = gcc -O1 -g -DTARGET_SIMULATOR=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API $in -ldl -o $out
+  description = CC(hostpd) $in
+rule pd_hostcheck
+  command = playdate/tests/pdcheck.sh
+  description = PDCHECK
+  pool = console
+build obj-pd-sim/main_pd.o: cxx_pd_sim playdate/src/main_pd.cpp
+build obj-pd-sim/pdof.o: cxx_pd_sim playdate/shim/pdof.cpp
+build obj-pd-sim/deviceclass.o: cxx_pd_sim src/game/deviceclass.cpp
+build obj-pd-sim/enemyclass.o: cxx_pd_sim src/game/enemyclass.cpp
+build obj-pd-sim/gameclass.o: cxx_pd_sim src/game/gameclass.cpp
+build obj-pd-sim/gameclass_generatewave.o: cxx_pd_sim src/game/gameclass_generatewave.cpp
+build obj-pd-sim/gameclass_drawgui_shapes.o: cxx_pd_sim src/game/gameclass_drawgui_shapes.cpp
+build obj-pd-sim/gameclass_drawgui_text.o: cxx_pd_sim src/game/gameclass_drawgui_text.cpp
+build obj-pd-sim/graphicsclass.o: cxx_pd_sim src/game/graphicsclass.cpp
+build obj-pd-sim/graphicsclass_initgfx.o: cxx_pd_sim src/game/graphicsclass_initgfx.cpp
+build obj-pd-sim/helpclass.o: cxx_pd_sim src/game/helpclass.cpp
+build obj-pd-sim/superhex_gamelogic.o: cxx_pd_sim src/game/superhex_gamelogic.cpp
+build obj-pd-sim/superhex_gameinput.o: cxx_pd_sim src/game/superhex_gameinput.cpp
+build obj-pd-sim/highscoreclass.o: cxx_pd_sim src/game/highscoreclass.cpp
+build obj-pd-sim/musicclass.o: cxx_pd_sim src/game/musicclass.cpp
+build obj-pd-sim/scoreclass.o: cxx_pd_sim src/game/scoreclass.cpp
+build obj-pd-sim/superhex.o: cxx_pd_sim src/game/superhex.cpp
+build playdate/Source/pdex.so: link_pd_sim obj-pd-sim/main_pd.o obj-pd-sim/pdof.o obj-pd-sim/deviceclass.o obj-pd-sim/enemyclass.o obj-pd-sim/gameclass.o obj-pd-sim/gameclass_generatewave.o obj-pd-sim/gameclass_drawgui_shapes.o obj-pd-sim/gameclass_drawgui_text.o obj-pd-sim/graphicsclass.o obj-pd-sim/graphicsclass_initgfx.o obj-pd-sim/helpclass.o obj-pd-sim/superhex_gamelogic.o obj-pd-sim/superhex_gameinput.o obj-pd-sim/highscoreclass.o obj-pd-sim/musicclass.o obj-pd-sim/scoreclass.o obj-pd-sim/superhex.o
+build playdate/tests/hostpd: cc_hostpd playdate/tests/hostpd.c
+build simulator: phony playdate/Source/pdex.so
+build pdcheck: pd_hostcheck playdate/tests/hostpd | playdate/Source/pdex.so
+pd_devflags = -std=gnu++14 -O3 -g -w -fno-exceptions -fno-rtti  -fno-strict-aliasing -DPLAYAGON_PLAYDATE -Iplaydate/shim -Isrc/game -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
+pd_devcflags = -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
+pd_ldflags = -nostartfiles -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -T/opt/playdate-sdk/C_API/buildsupport/link_map.ld  -Wl,--defsym=__exidx_start=0,--defsym=__exidx_end=0  -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs
+rule cxx_pd_device
+  command = arm-none-eabi-g++ -MMD -MF $out.d $pd_devflags -c $in -o $out
+  description = CXX(pd-dev) $in
+  depfile = $out.d
+  deps = gcc
+rule cc_pd_device
+  command = arm-none-eabi-gcc -MMD -MF $out.d $pd_devcflags -c $in -o $out
+  description = CC(pd-dev) $in
+  depfile = $out.d
+  deps = gcc
+rule link_pd_device
+  command = arm-none-eabi-g++ $pd_ldflags -o $out $in -lm
+  description = LINK(pd-dev) $out
+rule postprocess_pd_device
+  command = arm-none-eabi-strip --strip-unneeded -R .comment -g $in -o $in.s && arm-none-eabi-objcopy --set-section-flags .bss=alloc,load,contents,data $in.s $out
+  description = STRIP+OBJCOPY $out
+rule pdc
+  command = /opt/playdate-sdk/bin/pdc -sdkpath /opt/playdate-sdk $srcdir $out
+  description = PDC $out
+build obj-pd-device/main_pd.o: cxx_pd_device playdate/src/main_pd.cpp
+build obj-pd-device/pdof.o: cxx_pd_device playdate/shim/pdof.cpp
+build obj-pd-device/deviceclass.o: cxx_pd_device src/game/deviceclass.cpp
+build obj-pd-device/enemyclass.o: cxx_pd_device src/game/enemyclass.cpp
+build obj-pd-device/gameclass.o: cxx_pd_device src/game/gameclass.cpp
+build obj-pd-device/gameclass_generatewave.o: cxx_pd_device src/game/gameclass_generatewave.cpp
+build obj-pd-device/gameclass_drawgui_shapes.o: cxx_pd_device src/game/gameclass_drawgui_shapes.cpp
+build obj-pd-device/gameclass_drawgui_text.o: cxx_pd_device src/game/gameclass_drawgui_text.cpp
+build obj-pd-device/graphicsclass.o: cxx_pd_device src/game/graphicsclass.cpp
+build obj-pd-device/graphicsclass_initgfx.o: cxx_pd_device src/game/graphicsclass_initgfx.cpp
+build obj-pd-device/helpclass.o: cxx_pd_device src/game/helpclass.cpp
+build obj-pd-device/superhex_gamelogic.o: cxx_pd_device src/game/superhex_gamelogic.cpp
+build obj-pd-device/superhex_gameinput.o: cxx_pd_device src/game/superhex_gameinput.cpp
+build obj-pd-device/highscoreclass.o: cxx_pd_device src/game/highscoreclass.cpp
+build obj-pd-device/musicclass.o: cxx_pd_device src/game/musicclass.cpp
+build obj-pd-device/scoreclass.o: cxx_pd_device src/game/scoreclass.cpp
+build obj-pd-device/superhex.o: cxx_pd_device src/game/superhex.cpp
+build obj-pd-device/pd_setup.o: cc_pd_device playdate/src/pd_setup.c
+build obj-pd-device/pdex.elf: link_pd_device obj-pd-device/main_pd.o obj-pd-device/pdof.o obj-pd-device/deviceclass.o obj-pd-device/enemyclass.o obj-pd-device/gameclass.o obj-pd-device/gameclass_generatewave.o obj-pd-device/gameclass_drawgui_shapes.o obj-pd-device/gameclass_drawgui_text.o obj-pd-device/graphicsclass.o obj-pd-device/graphicsclass_initgfx.o obj-pd-device/helpclass.o obj-pd-device/superhex_gamelogic.o obj-pd-device/superhex_gameinput.o obj-pd-device/highscoreclass.o obj-pd-device/musicclass.o obj-pd-device/scoreclass.o obj-pd-device/superhex.o obj-pd-device/pd_setup.o
+build playdate/Source/pdex.elf: postprocess_pd_device obj-pd-device/pdex.elf
+build device: phony playdate/Source/pdex.elf
+build dist/Playagon.pdx: pdc playdate/Source/pdex.so playdate/Source/pdex.elf | playdate/Source/data/music/music0.wav playdate/Source/data/music/music1.wav playdate/Source/data/music/music2.wav playdate/Source/data/music/music3.wav playdate/Source/data/music/music4.wav playdate/Source/data/music/music5.wav playdate/Source/data/sounds/awesome.wav playdate/Source/data/sounds/begin.wav playdate/Source/data/sounds/die.wav playdate/Source/data/sounds/excellent.wav playdate/Source/data/sounds/gameover.wav playdate/Source/data/sounds/hexagon.wav playdate/Source/data/sounds/line.wav playdate/Source/data/sounds/menuchoose.wav playdate/Source/data/sounds/menuselect.wav playdate/Source/data/sounds/pentagon.wav playdate/Source/data/sounds/rankup.wav playdate/Source/data/sounds/square.wav playdate/Source/data/sounds/start.wav playdate/Source/data/sounds/superhexagon.wav playdate/Source/data/sounds/triangle.wav playdate/Source/data/sounds/wonderful.wav playdate/Source/images/crank-frames-table-52-38.png playdate/Source/images/crank-notice-bubble.png playdate/Source/images/crank-notice-text.png playdate/Source/images/title_logo.png 
+  srcdir = playdate/Source
+build pdx: phony dist/Playagon.pdx
 default port

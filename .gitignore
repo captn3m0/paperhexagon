@@ -24,3 +24,19 @@
 /tests/scratch/
 /tests/.trace_layout.stamp
 /dist/run.log
+
+# --- Playdate build outputs (ninja pdx / simulator / device / pdcheck) ------
+/obj-pd-sim/
+/obj-pd-device/
+/dist/Playagon.pdx/
+/playdate/Source/pdex.so
+/playdate/Source/pdex.elf
+/playdate/Source/pdex.bin
+# legacy Makefile intermediates + old pdx location (both retired)
+/playdate/build/
+/playdate/Playagon.pdx/
+# compiled headless harness (source: playdate/tests/hostpd.c)
+/playdate/tests/hostpd
+# hostpd's diagnostic frame dumps (pdcheck only greps stdout — these are scratch)
+/playdate/tests/**/*.pbm
+/playdate/tests/**/*.png
