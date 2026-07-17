@@ -40,3 +40,5 @@
 # hostpd's diagnostic frame dumps (pdcheck only greps stdout — these are scratch)
 /playdate/tests/**/*.pbm
 /playdate/tests/**/*.png
+# make_card.sh preview output (the tracked card art lives in Source/launcher/)
+/playdate/tools/out/

@@ -283,9 +283,13 @@ mkdir -p obj dist .ninja
       printf 'build %s/pdex.elf: postprocess_pd_device obj-pd-device/pdex.elf\n' "$PD_SOURCE"
       printf 'build device: phony %s/pdex.elf\n' "$PD_SOURCE"
 
-      # pdc reads the whole Source/ tree; declare data/ + images/ as order-only
-      # prerequisites so an asset change repackages the pdx (ninja can't glob).
-      pd_assets=$(find "$PD_SOURCE/data" "$PD_SOURCE/images" -type f 2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
+      # pdc reads the whole Source/ tree; declare every input it consumes
+      # (data/, images/, launcher/ card art, pdxinfo metadata) as implicit deps
+      # so any asset/metadata change repackages the pdx (ninja can't glob). The
+      # two binaries are explicit deps already; exclude them + any stale pdex.bin.
+      pd_assets=$(find "$PD_SOURCE" -type f \
+                  ! -name 'pdex.so' ! -name 'pdex.elf' ! -name 'pdex.bin' \
+                  2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
       printf 'build dist/Playagon.pdx: pdc %s/pdex.so %s/pdex.elf | %s\n' "$PD_SOURCE" "$PD_SOURCE" "$pd_assets"
       printf '  srcdir = %s\n' "$PD_SOURCE"
       printf 'build pdx: phony dist/Playagon.pdx\n'

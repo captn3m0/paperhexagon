@@ -1,6 +1,8 @@
 name=Super Hexagon PD
 author=playagon
-description=Super Hexagon tunnel on the SDL2 playdate fork
+description=The Super Hexagon tunnel, hand-ported to Playdate. Crank or d-pad to survive.
 bundleID=in.captnemo.playagon.superhexagon
 version=0.1
 buildNumber=1
+imagePath=launcher
+contentWarning=Contains fast flashing, high-contrast patterns and rapid rotation that may affect players with photosensitive epilepsy.
