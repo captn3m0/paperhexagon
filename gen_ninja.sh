@@ -54,7 +54,7 @@ CXX_SRCS="$CXX_SRCS
 # stubs instead of linking the 6.7 MB library — matching the shipped game, whose
 # ldd pulls no image library at all.
 CC_SRCS="$OFROOT/libs/kiss/src/kiss_fft.c $OFROOT/libs/kiss/src/kiss_fftr.c \
- src/port/freeimage_stubs.c"
+ src/port/freeimage_stubs.c vendor/lodepng/lodepng.c"
 for c in "$OFROOT"/libs/tess2/Sources/*.c; do CC_SRCS="$CC_SRCS $c"; done
 
 # --- flags ------------------------------------------------------------------
@@ -92,13 +92,17 @@ C_INC="-I$OFROOT/libs/kiss/include -I$OFROOT/libs/kiss/src \
 HOST_PKGCFG=$(pkg-config --cflags cairo gstreamer-1.0 gstreamer-app-1.0 \
               gstreamer-video-1.0 2>/dev/null || pkg-config --cflags cairo)
 
+# SDL2 headers for the windowing backend (ofAppGlutWindow.cpp is flibit's SDL2
+# reimplementation). -I/usr/include/SDL2 so <SDL.h> resolves.
+SDL_CFLAGS=$(pkg-config --cflags sdl2)
+
 # Poco Foundation + Net static libs, built from source by ./build_poco.sh (run
 # it once before ninja). Only these two are needed: Foundation is the runtime
 # file/thread/time path; Net is the scope-cut HTTP path. Util/XML are unused
 # (OF 0.7.1 does XML via tinyxml). FreeImage is NOT linked — it is mocked
 # (src/port/freeimage_stubs.c, compiled above), so there is no image library.
 POCO="prebuilt/poco/lib/libPocoNet.a prebuilt/poco/lib/libPocoFoundation.a"
-SYSLIBS="-lGL -lGLU -lglut -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
+SYSLIBS="-lGL -lGLU -lSDL2 -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
  -lfreetype -lpthread -ldl -lm"
 
 # Linker: bfd (the default GNU ld). NOT mold/gold — on GCC 16.1.1 (gcc/libstdc++
@@ -123,8 +127,8 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
-  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s\n' \
-         "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
+  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s %s\n' \
+         "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG" "$SDL_CFLAGS"
   printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any

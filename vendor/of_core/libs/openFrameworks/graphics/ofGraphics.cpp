@@ -1117,16 +1117,11 @@ void ofCone(const ofPoint& position, float radius, float height) {
 //----------------------------------------
 void ofCone(float radius, float height) {
 	// TODO: add an implementation using ofMesh
-#ifndef TARGET_OPENGLES
-	// this needs to be swapped out with non-glut code
-	// see ofSphere above
-	
-	if(ofGetStyle().bFill) {
-		glutSolidCone(radius, height, currentStyle.circleResolution, 1);
-	} else {
-		glutWireCone(radius, height, currentStyle.circleResolution, 1);
-	}
-#endif
+	// The upstream body used glutSolidCone/glutWireCone. This is the SDL2
+	// backend build (no GLUT linked, matching flibit's binary), and the game
+	// never draws a cone, so the glut path is stubbed out — see ofSphere above,
+	// which upstream had already commented out for the same reason.
+	(void)radius; (void)height;
 }
 
 

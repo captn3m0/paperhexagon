@@ -21,7 +21,7 @@ prerequisite (Poco, below) is built from source by [`build_poco.sh`](build_poco.
 ```sh
 cd clean
 ./build_poco.sh          # ONE-TIME: build Poco Foundation+Net from vendor/poco source
-ninja                    # compile 80 TUs + link -> dist/superhexagon
+ninja                    # compile 81 TUs + link -> dist/superhexagon
 cd dist
 DISPLAY=:0 ./superhexagon
 ```
@@ -53,12 +53,12 @@ Space/Enter to start, Esc to quit.
 
 | purpose | libraries |
 | --- | --- |
-| OpenGL + windowing | `libGL`, `libGLU`, `freeglut`, `libGLEW` |
+| OpenGL + windowing | `libGL`, `libGLU`, `libSDL2`, `libGLEW` |
 | audio | `libopenal`, `libsndfile`, `libportaudio` |
 | text / vector | `libcairo`, `libfreetype` |
-| headers only (via `pkg-config`) | `cairo`, `gstreamer-1.0` (+ `-app`, `-video`) |
+| headers only (via `pkg-config`) | `cairo`, `sdl2`, `gstreamer-1.0` (+ `-app`, `-video`) |
 
-On Arch: `pacman -S ninja mold freeglut glew openal libsndfile portaudio cairo freetype2 gstreamer gst-plugins-base`.
+On Arch: `pacman -S ninja mold sdl2 glew openal libsndfile portaudio cairo freetype2 gstreamer gst-plugins-base`.
 gstreamer supplies **headers only** — `ofMain.h` transitively includes the
 video-grabber headers, but none of the `video/*.cpp` translation units are
 compiled, so gstreamer is not linked or used at runtime.
@@ -74,7 +74,7 @@ source or a header does **not** need it: every compile edge carries a proper
 affected by a header edit and nothing more.
 
 ```sh
-./gen_ninja.sh           # -> build.ninja (80 compile edges), only if the file SET changed
+./gen_ninja.sh           # -> build.ninja (81 compile edges), only if the file SET changed
 ninja                    # incremental build
 ninja -t clean           # remove built objects
 ```
@@ -89,14 +89,14 @@ ninja                    # rebuilds only the 3 game TUs that include it, then re
 ### Build graph
 
 ```
-                        80 objects (obj/*.o)
+                        81 objects (obj/*.o)
   src/game/*.cpp  ─┐    (incl. src/port/freeimage_stubs.c = the FreeImage mock)
   src/port/*.cpp  ─┤
   vendor/of_core  ─┼──[ rule cxx / cc ]──▶  obj/*.o ──┐
   vendor/addons   ─┘                                  │
                                                       ├──[ rule link ]──▶ dist/superhexagon
   prebuilt/poco/lib/libPoco{Foundation,Net}.a ────────┘
-  + host libs: GL GLU glut GLEW openal sndfile portaudio cairo freetype …
+  + host libs: GL GLU SDL2 GLEW openal sndfile portaudio cairo freetype …
        (no FreeImage — mocked; no Poco Util/XML — unused)
 ```
 
@@ -123,6 +123,7 @@ clean/
 │   │   └── addons/ofxXmlSettings/  XML + tinyxml — COMPILED
 │   ├── poco/                 Poco 1.4.3p1 SOURCE — built by build_poco.sh (Foundation+Net)
 │   ├── freeimage/            FreeImage git clone — header only (impl is mocked)
+│   ├── lodepng/              LodePNG (C) — decodes SuperHexagon.png for the SDL2 window icon
 │   └── addons/
 │       ├── ofxHttpUtils/           COMPILED (HTTP; leaderboard path is scope-cut)
 │       └── ofxShapeBatchRenderer/  COMPILED (the game's batched GL renderer)
@@ -136,7 +137,7 @@ clean/
 
 ### What is compiled from source vs. prebuilt
 
-**Compiled by `ninja` (80 translation units, 70 C++ + 10 C):** the 9 decompiled game classes,
+**Compiled by `ninja` (81 translation units, 70 C++ + 11 C):** the 9 decompiled game classes,
 the openFrameworks 0.7.1 core (minus the video/serial/other-backend TUs), the
 `ofxXmlSettings` / `ofxHttpUtils` / `ofxShapeBatchRenderer` addons, `main()`,
 `getUserDir()`, the FreeImage mock, and the C libraries kiss_fft + tess2.
@@ -215,6 +216,35 @@ follows (this is a deliberate design — see the notes for why):
     stores it wrongly thinks are dead. (The tree is otherwise on the **modern**
     C++11 `std::string` ABI — the old `-D_GLIBCXX_USE_CXX11_ABI=0` requirement
     was retired once Poco was rebuilt against the modern ABI.)
+
+## Windowing backend (SDL2)
+
+The window/input/GL-context layer is **SDL2**, reconstructed from the shipped
+2016 binary. The class is still named `ofAppGlutWindow` (a naming quirk flibit
+kept when he replaced its GLUT internals with SDL2 on 2014-10-27), but its body
+is SDL: `SDL_CreateWindow` + `SDL_GL_CreateContext`, an `SDL_PollEvent` loop that
+maps keyboard **and `SDL_GameController`** to OF key codes,
+`SDL_WINDOW_FULLSCREEN_DESKTOP`, and a PNG window icon via LodePNG. This matches
+the shipped game (which links `libSDL2`, not GLUT). See
+`vendor/of_core/libs/openFrameworks/app/ofAppGlutWindow.cpp`.
+
+Two deliberate deviations from flibit's binary, both required to keep the
+behavioural golden green (and both documented at the code site):
+- **`idle_cb` dispatches one update per loop**, not flibit's fixed-timestep
+  accumulator. The golden was captured with the one-update GLUT cadence, and the
+  accumulator's variable update:draw ratio perturbs a few frame-indexed effects
+  (the stage-3 palette crossfade). Game state is meant to be frame-indexed, so
+  one-update-per-frame is the correct pacing for a state match. A skippable
+  usleep provides the real-play 60 fps cap.
+- **The per-frame `ofOpenALSoundPlayer::mixAllPlayers()` call is omitted** — that
+  is flibit's asm.js-derived sound backend; the port keeps stock OF's sound
+  player, which self-pumps. (Audio is out of scope for this backend change.)
+
+`main.cpp` also zero-initialises the `superhex` object before construction
+(`calloc` + placement-new, mirroring the original's `operator new` + `memset`):
+a few decompiled fields have no constructor initialiser, and the SDL backend's
+`setupOpenGL` churns the heap enough that `new superhex()` would otherwise read
+garbage where GLUT happened to get fresh zeroed pages.
 
 ## Known limitations
 
