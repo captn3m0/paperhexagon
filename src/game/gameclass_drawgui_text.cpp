@@ -8,6 +8,9 @@
 #include <cmath>
 #include <cstring>
 #include <string>
+#ifdef PLAYAGON_PLAYDATE
+#include "pdof.h"   /* title-logo bitmap: no on-device TTF rasterizer */
+#endif
 
 // Static char*-forwarders (self as char*), duplicated for this TU.
 // DAT_ rodata constants (guarded copies; also in gameclass.cpp).
@@ -135,9 +138,17 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                      gfx->_pad0a[60] + gfx->gfield_84 +
                      gc->_pg1[1] * -8,(gc->levelnames[4]),255,255,255,1);
         }
+#ifdef PLAYAGON_PLAYDATE
+        /* the arrows here only ever indicate the steering control (see the
+         * deviceclass::init "PRESS LEFT AND RIGHT KEYS" hint they pair
+         * with) — the crank is that control on Playdate, so show the SDK's
+         * standard crank indicator instead. */
+        pdof_queue_crank_indicator();
+#else
         drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c, (bool)gc->assigned[2]);
         drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
                         gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
+#endif
         return;
       }
       if (gfx->flag14845 != 0) {
@@ -436,8 +447,14 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
 #ifndef PLAYAGON_PLAYDATE   /* no username on Playdate (no leaderboards) */
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
 #endif
+#ifdef PLAYAGON_PLAYDATE
+      /* real bumpitup.ttf wordmark, traced to a static bitmap (no on-device
+       * TTF rasterizer) — see pdof_queue_title_logo(). */
+      pdof_queue_title_logo();
+#else
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
       gfx->bigprint(-10,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
+#endif
       if (gc->arcademode != 0) {
         gfx->rprint(600,gfx->gfield_10c + 60,std::string("ARCADE MODE"),255,255,255);
       }
@@ -460,13 +477,18 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->print(0, gfx->gfield_110 + 35, std::string("OPTIONS"), tint, tint, tint, 1);
 #endif
         }
+#ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: credits moved to
+                               the Playdate system menu, no title row for it */
         else if (cursor == 2) {
           tint = 225 - help->glow;
           gfx->print(0, gfx->gfield_110 + 35, std::string("CREDITS"), tint, tint, tint, 1);
         }
+#endif
+#ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: no select hint */
         gc->field_114 = gfx->len(std::string("PRESS SPACE TO SELECT"), 1) / 2 + 20;
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) + gc->_pg1[1] * 15,
                    std::string("PRESS SPACE TO SELECT"), 255, 255, 255, 1);
+#endif
       }
       gfx->rprint(gfx->design_w - 10,gfx->gfield_134,(gc->levelnames[7]),255,255,255);
     }

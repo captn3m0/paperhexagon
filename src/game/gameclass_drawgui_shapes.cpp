@@ -102,14 +102,17 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
-#ifdef PLAYAGON_PLAYDATE
-      /* stage-select band: solid black (colour -1) so the level name +
-       * difficulty/best lines read as white-on-black on the 1-bit LCD;
-       * palette entry 1 is a background shade there (grey on grey) */
-      const int wheelband = -1;
-#else
+      // NB despite the name, this is NOT a colour: drawskewpoly_center's
+      // fill is hardcoded to -1 (solid black) internally regardless of this
+      // argument — it only scales the quad's skew (field_5530 * wheelband).
+      // A prior Playdate guard here flipped it to -1 believing it picked
+      // the fill colour; it actually just flipped which side the skew
+      // leans, and (see below) that happened to make the band's natural
+      // (unclipped) width narrower than the visible canvas, so it stopped
+      // getting flush-clipped to a rectangle like the desktop viewport does
+      // — rendering as a visibly tapered trapezoid instead. Keep the
+      // original value.
       const int wheelband = 1;
-#endif
       iVar2 = gc->_pg1[0];
       gc->field_118 = 0;
       if (iVar2 == 0) {
@@ -203,10 +206,16 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                             gfx->center_x + gc->field_114,
                             gc->_pg1[1] * -8 + 0x10 + gfx->_pad0a_138[0],1);
       }
+#ifndef PLAYAGON_PLAYDATE
+      /* the crank indicator that replaces these on Playdate is drawn once,
+       * from the matching branch in gameclass_drawgui_text.cpp — this
+       * shapes-side call is otherwise redundant with it (both halves of
+       * the original draw the tutorial hint's arrow buttons every frame). */
       drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
       drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
                       gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
+#endif
       iVar2 = gc->field_5428;
       gc->field_5424 = iVar2;
       return;
@@ -383,10 +392,12 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                   (self,param_1,gfx->center_x - gc->field_114,
                    gfx->gfield_110 + 0x1e,gfx->center_x + gc->field_114,
                    gfx->gfield_6c + gfx->gfield_110 + 0x28,-1);
+#ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: no arrows */
         drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                        (bool)gc->assigned[2]);
         drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
                         gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
+#endif
       }
 #ifndef PLAYAGON_PLAYDATE   /* no quit key on Playdate: drop the hint plate */
       iVar2 = gfx->design_w;
