@@ -181,7 +181,8 @@ const cfg = {
     const user = JSON.parse(text);
     for (const k of ['out', 'frames', 'rng_seed', 'input', 'exit_when_done',
                      'debug_ra', 'fake_timer', 'autopilot', 'shots', 'dump_waves',
-                     'force_wave', 'fast', 'debug_geom'])
+                     'force_wave', 'force_morph', 'force_best', 'fast',
+                     'debug_geom', 'log_spawns', 'log_hud'])
         if (user[k] !== undefined) cfg[k] = user[k];
     if (user.hooks)
         for (const k in user.hooks) cfg.hooks[k] = user.hooks[k];
@@ -345,6 +346,104 @@ for (const c of CALLS) {
             },
         });
     }
+}
+
+// HUD-chrome diagnostics (LOG_HUD=1): log every drawguipoly/drawline call with
+// its 8 int args, to debug missing/mis-sized HUD boxes.
+if (cfg.log_hud) {
+    for (const [sym, name] of [
+        ['_ZN9gameclass11drawguipolyER13graphicsclassiiiiiiii', 'drawguipoly'],
+        ['_ZN9gameclass8drawlineER13graphicsclassiiiii',        'drawline'],
+        ['_ZN9gameclass17drawskewpoly_leftER13graphicsclassiiii',  'skewleft'],
+        ['_ZN9gameclass18drawskewpoly_rightER13graphicsclassiiii', 'skewright'],
+    ]) {
+        const a = symAddr[sym];
+        if (!a) { console.error('[trace] missing (skipped): ' + sym); continue; }
+        Interceptor.attach(a, {
+            onEnter(args) {
+                logCall(name, [2, 3, 4, 5, 6, 7, 8, 9].map(
+                    i => { try { return args[i].toInt32(); } catch (e) { return null; } }),
+                    this.returnAddress);
+            },
+        });
+    }
+    // gametext[2] content probe (modern-ABI std::string: data ptr @0, size @8).
+    // Offset 83176 = &((graphicsclass*)0)->gametext[2] from DWARF.
+    Interceptor.attach(symAddr['_ZN13graphicsclass8precacheER9helpclass'], {
+        onEnter(args) {
+            emit({ t: 'precache', f: frames,
+                   gfx: args[0].sub(appPtr ? appPtr : ptr(0)).toString() });
+        },
+    });
+    // settings-toggle plumbing: prove vsync/volume reach the driver layer.
+    // (frida >= 17 renamed Module.findExportByName(null, ..) to
+    // findGlobalExportByName; support both.)
+    const findGlobalExport = (name) =>
+        Module.findGlobalExportByName ? Module.findGlobalExportByName(name)
+                                      : Module.findExportByName(null, name);
+    const swapItv = findGlobalExport('SDL_GL_SetSwapInterval');
+    if (swapItv) Interceptor.attach(swapItv, {
+        onEnter(args) { emit({ t: 'swapinterval', f: frames, v: args[0].toInt32() }); },
+    });
+    const alListener = findGlobalExport('alListenerf');
+    if (alListener) Interceptor.attach(alListener, {
+        // (the gain value rides in xmm0, which Interceptor args don't expose)
+        onEnter(args) { emit({ t: 'alListenerf', f: frames, param: args[0].toInt32() }); },
+    });
+    let hudMetricsDone = false;
+    let gtLast = null;
+    globalThis.probeGametext2 = function(gfxp) {
+        if (!hudMetricsDone && frames === 60) {
+            hudMetricsDone = true;
+            const m = {};
+            for (const [name, off] of [['design_w', 0x0], ['g104', 0x104],
+                    ['gc0', 0xc0], ['gd8', 0xd8], ['ge0', 0xe0], ['ge8', 0xe8],
+                    ['pad35', 0x210], ['pad89', 0x2e8], ['pad90', 0x2ec],
+                    ['pad115', 0x350], ['pad119', 0x360], ['pad330', 0x6ac],
+                    ['pad362', 0x72c], ['gf8', 0xf8]])
+                m[name] = gfxp.add(off).readS32();
+            emit({ t: 'hud_metrics', f: frames, m: m });
+        }
+        try {
+            const base = 83176 - 2 * 32;          // &gametext[0]
+            const out = [];
+            for (const i of [0, 2, 3, 6, 8, 13]) {
+                const s = gfxp.add(base + i * 32);
+                const n = s.add(8).readU64().valueOf();
+                out.push(i + ':' + (n > 0 && n < 64
+                    ? s.readPointer().readUtf8String(Number(n)) : '<' + n + '>'));
+            }
+            const txt = out.join(' | ');
+            if (txt !== gtLast) { emit({ t: 'gametext2', f: frames, txt: txt }); gtLast = txt; }
+        } catch (e) {}
+    };
+    // batch-renderer add/drop accounting: count addTriangle calls + failures
+    // and flushes per frame (dropped triangles = the "over allocated" path).
+    let triAdds = 0, triFails = 0, flushes = 0;
+    Interceptor.attach(symAddr['_ZN21ofxShapeBatchRenderer11addTriangleE7ofVec3fiiiiS0_iiiiS0_iiiii'], {
+        onEnter(_a) { triAdds++; },
+        onLeave(ret) { if ((ret.toInt32() & 0xff) === 0) triFails++; },
+    });
+    Interceptor.attach(symAddr['_ZN21ofxShapeBatchRenderer4drawEv'], {
+        onEnter(_a) { flushes++; emit({ t: 'sbr', f: frames, adds: triAdds, fails: triFails, flush: flushes }); },
+    });
+    Interceptor.attach(symAddr['_ZN21ofxShapeBatchRenderer5clearEv'], {
+        onEnter(_a) { triAdds = 0; triFails = 0; flushes = 0; },
+    });
+}
+
+// spawnwall(side, dist, width, kind) is the hot spawn path generatewave uses
+// (addenemy is the rarer +4000-base variant, already in CALLS). Logging it on
+// every run would diff the frozen goldens, so it is opt-in via LOG_SPAWNS=1.
+if (cfg.log_spawns) {
+    const swAddr = symAddr['_ZN9gameclass9spawnwallEiiii'];
+    if (swAddr) Interceptor.attach(swAddr, {
+        onEnter(args) {
+            logCall('spawnwall', [1, 2, 3, 4].map(i => args[i].toInt32()),
+                    this.returnAddress);
+        },
+    });
+    else console.error('[trace] missing (skipped): spawnwall');
 }
 
 // ---------------------------------------------------------------------------
@@ -613,6 +712,8 @@ if (cfg.force_wave) {
 }
 
 let fakeTimerDone = false;
+let forceMorphDone = false;
+let forceBestDone = false;
 Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
     onEnter(args) {
         seenUpdate = true;
@@ -634,6 +735,44 @@ Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
                 emit({ t: 'fake_timer', f: frames, from: t, to: cfg.fake_timer });
             }
         }
+        // force_best: seed besttimes[0] with a high value once play starts, so
+        // the top-left HUD takes its "BEST: m:ss" branch (current_time < best)
+        // instead of the record-chasing "NEW RECORD" one. Diagnostics only.
+        if (cfg.force_best > 0 && !forceBestDone) {
+            const gcp = appPtr.add(BASES.gc);
+            const stage = gcp.add(LAY.hook.stage).readS32();
+            const t = gcp.add(LAY.hook.timer).readS32();
+            if (stage >= 0 && stage <= 3 && t > 0) {
+                let btOff = null;   // besttimes[] offset from the layout windows
+                for (const w of LAY.windows)
+                    for (const m of w.members)
+                        if (m[0] === 'besttimes') btOff = m[1];
+                gcp.add(btOff).writeS32(cfg.force_best);
+                forceBestDone = true;
+                emit({ t: 'force_best', f: frames, to: cfg.force_best });
+            }
+        }
+        // force_morph: reproduce the hexagon->pentagon side-change on demand.
+        // The game normally morphs when a marker wall (field0==0x14) reaches the
+        // centre and sets field_140=1; we set it directly once, in live stage
+        // 0..3 play with the shape still a hexagon, so a run reaches the pentagon
+        // boundary at a chosen frame. While field_140==1 the wave selector spawns
+        // with sides-1 (=5), so pentagon waves appear immediately -- exactly the
+        // boundary where they can come out with no opening. Pair with SHOTS.
+        if (cfg.force_morph > 0 && !forceMorphDone && frames >= cfg.force_morph) {
+            const gcp = appPtr.add(BASES.gc);
+            const stage = gcp.add(LAY.ctl.curstage).readS32();
+            const pulse = gcp.add(LAY.ctl.start_pulse).readS32();
+            const sides = gcp.add(LAY.ctl.start_divisor).readS32();
+            if (stage >= 0 && stage <= 3 && pulse < 1 && sides === 6) {
+                gcp.add(LAY.ctl.field_140).writeS32(1);
+                gcp.add(LAY.ctl.side_change_pending).writeS32(0);
+                forceMorphDone = true;
+                emit({ t: 'force_morph', f: frames, sides: sides });
+            }
+        }
+        if (cfg.log_hud && globalThis.probeGametext2)
+            globalThis.probeGametext2(appPtr.add(BASES.gfx));
         while (inputIdx < cfg.input.length && cfg.input[inputIdx].f <= frames) {
             const ev = cfg.input[inputIdx++];
             emit({ t: 'input', f: frames, ev: ev.ev, key: ev.key });

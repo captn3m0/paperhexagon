@@ -28,6 +28,14 @@
 #   FORCE_WAVE=<param> [FORCE_WAVE_COUNT=n] [FORCE_WAVE_FRAME=f]
 #                       directly invoke generatewave(param) via NativeFunction,
 #                       for wave IDs normal play never naturally reaches
+#   FORCE_MORPH=<f>     force the hexagon->pentagon side-change at frame f
+#   FORCE_BEST=<ticks>  seed besttimes[0] once play starts (exercises the
+#                       "BEST: m:ss" HUD branch and the record-beaten flash)
+#   LOG_SPAWNS=1        log every spawnwall(side,dist,width,kind)
+#   LOG_HUD=1           log drawguipoly/drawline args + batch-renderer
+#                       add/drop counts + a gametext[] content probe
+#   FAKE_TIMER=<ticks>  jump the run timer once (rank/win thresholds); also
+#                       routed to scratch since the jump changes the trace
 set -euo pipefail
 cd "$(dirname "$0")"
 TESTS=$PWD
@@ -49,7 +57,9 @@ command -v zstd   >/dev/null || { echo "need zstd";   exit 3; }
 RUN=$(mktemp -d)
 SOCK="wl-harness-$$"
 WPID=""
-cleanup() { [ -n "$WPID" ] && kill "$WPID" 2>/dev/null || true; rm -rf "$RUN"; }
+cleanup() { [ -n "$WPID" ] && kill "$WPID" 2>/dev/null || true;
+            [ "${KEEPRUN:-0}" = 1 ] && { echo "[harness] KEEPRUN: $RUN"; return; }
+            rm -rf "$RUN"; }
 trap cleanup EXIT
 
 start_weston() {
@@ -105,8 +115,12 @@ run_one() {
     local dw=""; [ "${DUMP_WAVES:-0}" = 1 ] && dw=',"dump_waves":true'
     local dg=""; [ "${DEBUG_GEOM:-0}" = 1 ] && dg=',"debug_geom":true'
     local fw=""; [ -n "${FORCE_WAVE:-}" ] && fw=",\"force_wave\":{\"param\":$FORCE_WAVE,\"count\":${FORCE_WAVE_COUNT:-50},\"at_frame\":${FORCE_WAVE_FRAME:-30}}"
+    local fm=""; [ -n "${FORCE_MORPH:-}" ] && fm=",\"force_morph\":$FORCE_MORPH"
+    local lsp=""; [ "${LOG_SPAWNS:-0}" = 1 ] && lsp=',"log_spawns":true'
+    [ "${LOG_HUD:-0}" = 1 ] && lsp="$lsp"',"log_hud":true'
+    [ -n "${FORCE_BEST:-}" ] && lsp="$lsp,\"force_best\":$FORCE_BEST"
     cat > "$job/config.json" <<EOF
-{"out":"$out","frames":$frames,"rng_seed":$SEED,"fake_timer":$FAKE_TIMER,"fast":$([ "$FAST" = 1 ] && echo true || echo false),"autopilot":$ap$shots$dw$dg$fw,"input":$(cat "$TESTS/inputs/$name.json")}
+{"out":"$out","frames":$frames,"rng_seed":$SEED,"fake_timer":$FAKE_TIMER,"fast":$([ "$FAST" = 1 ] && echo true || echo false),"autopilot":$ap$shots$dw$dg$fw$fm$lsp,"input":$(cat "$TESTS/inputs/$name.json")}
 EOF
     cat > "$job/loader.js" <<EOF
 globalThis.TRACE_DEF = { side: 'port', root: '$job' };
@@ -170,7 +184,7 @@ esac
 
 # Diagnostics change the trace shape — never let them overwrite a committed golden.
 GOLDDIR=$TESTS/golden
-if [ -n "${SHOTS:-}${FORCE_WAVE:-}" ] || [ "${DUMP_WAVES:-0}" = 1 ] || [ "${DEBUG_GEOM:-0}" = 1 ]; then
+if [ -n "${SHOTS:-}${FORCE_WAVE:-}${FORCE_MORPH:-}" ] || [ "${DUMP_WAVES:-0}" = 1 ] || [ "${DEBUG_GEOM:-0}" = 1 ] || [ "${LOG_SPAWNS:-0}" = 1 ] || [ "${LOG_HUD:-0}" = 1 ] || [ -n "${FORCE_BEST:-}" ] || [ "${FAKE_TIMER:-0}" != 0 ]; then
     GOLDDIR=$TESTS/scratch
     [ "$mode" = capture ] && echo "[harness] diagnostics active — capture goes to tests/scratch/, goldens untouched"
 fi

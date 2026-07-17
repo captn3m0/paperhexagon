@@ -32,13 +32,55 @@ void superhex::gameinput() {
         }
     }
 
-    /* SCOPE-CUT: score — arcade-mode high-score-slot letter entry and the
-       profile-username text editor (gated on this+0x5758 "arcade mode" and
-       this+0x5410==9). Both cycle A-Z via letter keys into std::string
-       slots and call gameclass::save{arcade,}scores()/savesettings() (disk
-       IO). Unreachable in this port: arcade mode is never entered (its
-       toggle in the options menu is scope-cut below) and state 9 is never
-       transitioned into. */
+    /* SCOPE-CUT: score — arcade-mode high-score-slot letter entry (gated on
+       this+0x5758 "arcade mode" && slot this+0x5760 >= 0 && this+0x108 ==
+       0x140, original 0x4593ec -> 0x459cc0). Only reachable after finishing
+       an arcade run; the options-screen arcade toggle itself works below. */
+
+    // Username-editor typed input (original 0x459411 -> 0x459828/0x459ec0):
+    // letter keys (upper/lower keycodes), Backspace and Enter act directly
+    // while the entry screen (menu 9) is up. gc+0x5758 is the typed-key
+    // repeat cooldown: while it runs all typed keys are ignored, and it
+    // rewinds to 0 early once every relevant key is released.
+    if (_gc.field_53f8 == 9) {
+        if ((_gc._p_5758[0]) > 0) {
+            (_gc._p_5758[0])--;
+            if (!_tail[0xc]) {                    // backspace released and...
+                bool held = false;
+                for (int i = 0; i < 0x1a; i++)
+                    if (_tail[0x45 + i] || _tail[0x65 + i]) { held = true; break; }
+                if (!held) (_gc._p_5758[0]) = 0;  // ...all letters released
+            }
+        } else {
+            for (int i = 0; i < 0x1a; i++) {
+                if (!_tail[0x45 + i] && !_tail[0x65 + i]) continue;
+                if (_gc.sc.username.length() > 0xe) continue;
+                _gc.field_5744 = i;               // typing also moves the cursor
+                _gc.sc.username.push_back((char)('A' + i));
+                (_gc._p_5758[0]) = 10;
+                (&_music)->playef(11);
+            }
+            if (_tail[0xc]) {                     // Backspace
+                (_gc._p_5758[0]) = 10;
+                (&_music)->playef(12);
+                if (!_gc.sc.username.empty()) {
+                    if (_gc.sc.username.compare("PLAYER") == 0)
+                        _gc.sc.username = "";
+                    else
+                        _gc.sc.username.erase(_gc.sc.username.size() - 1);
+                }
+            }
+            if (_tail[0x11]) {                    // Enter = done
+                gc->savesettings();
+                (&_music)->playef(5);
+                _gc.field_53f8 = 0;
+                (_gc.field_c1b8) = 0;
+                _gc.field_34 = 1;
+                _gc.assigned[4] = 0;
+                _gc.field_38 = 2;
+            }
+        }
+    }
 
     // Stage-select left/right debounce (mouse-drag vs single-press lock).
     if ((_gc.field_550d) && (_gc.field_5510) == 1) {
@@ -425,11 +467,72 @@ void superhex::gameinput() {
                     (&_music)->playef(12);
                 }
             }
-            /* SCOPE-CUT: settings — OK on row 0 toggles fullscreen
-               (this+0x2c, graphicsclass::updategraphicsmode +
-               gameclass::savesettings); other rows likewise write settings.
-               All no-ops here: the options screen has no visible text yet
-               and this port runs windowed. */
+            // OK on the selected row (original 0x45ab6f -> 0x45b8ce).
+            if (_gc.assigned[4] && !_gc.field_34) {
+                int row = (_gc.field_c1b8);
+                if (row == 0) {
+                    // Fullscreen toggle (0x45ab89): flip this+0x2c, rebuild
+                    // fonts/window via updategraphicsmode, persist.
+                    _gc.fullscreen = (_gc.fullscreen == 0);
+                    gfx->updategraphicsmode(_gc, true);
+                    _gc.field_34 = 1;
+                    gc->savesettings();
+                } else if (row == 1) {
+                    // Sound toggle (0x45bdb8): disabling is silent, enabling
+                    // plays the confirm blip.
+                    if (_gc.soundenabled != 0) {
+                        _gc.soundenabled = 0;
+                        ofSoundSetVolume(0.0f);
+                    } else {
+                        _gc.soundenabled = 1;
+                        ofSoundSetVolume(1.0f);
+                        (&_music)->playef(11);
+                    }
+                    gc->savesettings();
+                    _gc.field_34 = 1;
+                } else if (row == 2) {
+                    // Vsync toggle (0x45bd74).
+                    if (_gc.field_c1a4 == 1) {
+                        _gc.field_c1a4 = 0;
+                        ofSetVerticalSync(false);
+                    } else {
+                        _gc.field_c1a4 = 1;
+                        ofSetVerticalSync(true);
+                    }
+                    (&_music)->playef(11);
+                    gc->savesettings();
+                    _gc.field_34 = 1;
+                } else if (row == 3) {
+                    // Arcade-mode toggle (0x45c037).
+                    if (_gc.arcademode != 0) {
+                        _gc.arcademode = 0;
+                        gc->savearcadescores();
+                        gc->switchtonormalmode();
+                    } else {
+                        _gc.arcademode = 1;
+                        gc->savescore();
+                        gc->switchtoarcademode();
+                    }
+                    (&_music)->playef(11);
+                    gc->savesettings();
+                    _gc.field_34 = 1;
+                } else if (row == 4) {
+                    // Delete records (0x45bff5): open the confirm screen
+                    // (menu 2) on the warning palette.
+                    (&_music)->playef(11);
+                    _gc.field_53f8 = 2;
+                    gfx->setpal(101, false);
+                    (_gc.field_2d) = 0;
+                    _gc.field_34 = 1;
+                    _gc.field_38 = 2;
+                } else if (row == 5) {
+                    // Change username (0x45b8f2): open the entry screen.
+                    (&_music)->playef(11);
+                    _gc.field_53f8 = 9;
+                    _gc.field_34 = 1;
+                    _gc.field_38 = 2;
+                }
+            }
             if (_gc.assigned[6] && !_gc.field_34) {
                 (&_music)->playef(5);
                 _gc.field_53f8 = 0;
@@ -437,8 +540,85 @@ void superhex::gameinput() {
                 _gc.field_34 = 1;
                 _gc.field_38 = 2;
             }
+        } else if (menu == 2) {
+            // Delete-records confirm (original 0x45a361): OK (0x45b52c)
+            // wipes scores + achievements and persists; Esc backs out.
+            // Both return to the title menu on the normal palette.
+            if (_gc.assigned[4] && !_gc.field_34) {
+                (&_music)->playef(4);
+                gc->clearscore();
+                (_gc.field_c8) = 5;
+                (_gc._p_b8[3]) = 10;
+                gc->savesettings();
+                _gc.sc.resetAchievements();
+                _gc.field_53f8 = 0;
+                (_gc.field_c1b8) = 0;
+                gfx->setpal(100, false);
+                _gc.field_34 = 1;
+            }
+            if (_gc.assigned[6] && !_gc.field_34) {
+                (&_music)->playef(5);
+                _gc.field_53f8 = 0;
+                (_gc.field_c1b8) = 0;
+                gfx->setpal(100, false);
+                _gc.field_34 = 1;
+                _gc.field_38 = 2;
+            }
+        } else if (menu == 9) {
+            // Username entry (original 0x45b782): left/right slide the
+            // on-screen keyboard cursor this+0x575c (0..25 = A-Z, 26 = space,
+            // 27 = DEL, 28 = END) on its own repeat cooldown this+0xb8; while
+            // the cooldown runs, held left/right are swallowed and OK is not
+            // sampled. OK applies the selected key (no field_34 gate in the
+            // original — the 10-frame cooldown is the debounce).
+            if (_gc.field_a0 > 0) {
+                (_gc.field_a0)--;
+                _gc.assigned[2] = 0;
+                _gc.assigned[3] = 0;
+            } else {
+                if (_gc.assigned[2]) {
+                    _gc.assigned[2] = 0;
+                    (&_music)->playef(12);
+                    (_gc.field_5744)--;
+                    _gc.field_a0 = 4;
+                } else if (_gc.assigned[3]) {
+                    _gc.assigned[3] = 0;
+                    (&_music)->playef(12);
+                    (_gc.field_5744)++;
+                    _gc.field_a0 = 4;
+                }
+                if (_gc.field_5744 < 0) _gc.field_5744 += 0x1d;
+                if (_gc.field_5744 > 0x1c) _gc.field_5744 -= 0x1d;
+                if (_gc.assigned[4]) {
+                    (&_music)->playef(11);
+                    _gc.field_a0 = 10;
+                    int key = _gc.field_5744;
+                    if (key <= 0x19) {
+                        if (_gc.sc.username.length() <= 0xe)
+                            _gc.sc.username.push_back((char)('A' + key));
+                    } else if (key == 0x1a) {          // space bar
+                        if (_gc.sc.username.length() <= 0xe)
+                            _gc.sc.username += " ";
+                    } else if (key == 0x1b) {          // DEL
+                        if (!_gc.sc.username.empty()) {
+                            if (_gc.sc.username.compare("PLAYER") == 0)
+                                _gc.sc.username = "";
+                            else
+                                _gc.sc.username.erase(_gc.sc.username.size() - 1);
+                        }
+                    } else if (key == 0x1c) {          // END
+                        gc->savesettings();
+                        (&_music)->playef(5);
+                        _gc.field_53f8 = 0;
+                        (_gc.field_c1b8) = 0;
+                        _gc.assigned[4] = 0;
+                        _gc.field_34 = 1;
+                        _gc.field_38 = 2;
+                    }
+                }
+            }
         }
-        // menus 2,3,5..8,10 (credits/leaderboards/options submenu):
+        // menus 3,5..8,10 (credits/leaderboards/controls submenu):
         // SCOPE-CUT actions; the Esc dispatch below still exits them.
     }
 

@@ -71,6 +71,17 @@ void ofOpenALSoundPlayer::initialize(){
 }
 
 //---------------------------------------
+// master volume across every source: the listener gain scales all playback,
+// matching the shipped build's ofOpenALSoundPlayerSetVolume (a software
+// alStaticVolume multiplier in its asm.js-style mixer).
+void ofOpenALSoundPlayer::setGlobalVolume(float vol){
+	if(!alContext) return;
+	if(vol < 0) vol = 0;
+	if(vol > 1) vol = 1;
+	alListenerf(AL_GAIN, vol);
+}
+
+//---------------------------------------
 void ofOpenALSoundPlayer::createWindow(int size){
 	if(int(window.size())!=size){
 		windowSum = 0;

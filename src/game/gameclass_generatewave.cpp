@@ -963,40 +963,47 @@ void gameclass::wave_302()
   wave_delay = (wave_delay * 20) / wall_speed;
 }
 
+// Waves 400-403 are the lose-a-side markers. In the binary all four share one
+// tail (0x41f864 -> 0x41b1c6): a final sector-4 wall at 4800, wave_delay = 5,
+// side_change_pending = 1, then the *20/wall_speed epilogue. The pending flag
+// freezes the wave_delay countdown until the marker reaches the center
+// (superhex_gamelogic.cpp), so nothing else spawns while the side count is
+// about to change. Ghidra failed to follow the shared-tail jmp and presented
+// 400/401 as truncated and 402's last wall as a half-initialized spawn.
 void gameclass::wave_400()
-{
-  spawnwall(20, 4000, 1, 0);
-  spawnwall(0, 4800, 200, 0);
-  spawnwall(1, 4800, 200, 0);
-  spawnwall(2, 4800, 200, 0);
-  return;
-}
-
-void gameclass::wave_401()
-{
-  spawnwall(20, 4000, 1, 0);
-  spawnwall(0, 4800, 200, 0);
-  spawnwall(2, 4800, 200, 0);
-  spawnwall(3, 4800, 200, 0);
-  return;
-}
-
-void gameclass::wave_402()
 {
   spawnwall(20, 4000, 1, 0);              // lose-a-side marker
   spawnwall(0, 4800, 200, 0);
   spawnwall(1, 4800, 200, 0);
   spawnwall(2, 4800, 200, 0);
-  // faithful oddity: a fifth "spawn" that never sets active, so it neither
-  // renders nor collides -- but its slot search's enemy_count growth is a
-  // real side effect and must still happen. Also: no wave_delay update.
-  int slot = -1;
-  for (int i = 0; i < enemy_count; i++) {
-    if (enemies[i].active == 0) { slot = i; break; }
-  }
-  if (slot < 0) slot = enemy_count++;
-  enemies[slot].field0 = 4;
-  enemies[slot].distance = 4800;
+  spawnwall(4, 4800, 200, 0);
+  wave_delay = 5;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
+}
+
+void gameclass::wave_401()
+{
+  spawnwall(20, 4000, 1, 0);              // lose-a-side marker
+  spawnwall(0, 4800, 200, 0);
+  spawnwall(2, 4800, 200, 0);
+  spawnwall(3, 4800, 200, 0);
+  spawnwall(4, 4800, 200, 0);
+  wave_delay = 5;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
+}
+
+void gameclass::wave_402()                // identical to wave_400 in the binary
+{
+  spawnwall(20, 4000, 1, 0);              // lose-a-side marker
+  spawnwall(0, 4800, 200, 0);
+  spawnwall(1, 4800, 200, 0);
+  spawnwall(2, 4800, 200, 0);
+  spawnwall(4, 4800, 200, 0);
+  wave_delay = 5;
+  side_change_pending = 1;
+  wave_delay = (wave_delay * 20) / wall_speed;
 }
 
 void gameclass::wave_403()

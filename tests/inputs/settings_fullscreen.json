@@ -1,0 +1,10 @@
+[
+  {"f": 50,  "ev": "press",   "key": "right"},
+  {"f": 56,  "ev": "release", "key": "right"},
+  {"f": 90,  "ev": "press",   "key": "space"},
+  {"f": 96,  "ev": "release", "key": "space"},
+  {"f": 130, "ev": "press",   "key": "space"},
+  {"f": 136, "ev": "release", "key": "space"},
+  {"f": 260, "ev": "press",   "key": "space"},
+  {"f": 266, "ev": "release", "key": "space"}
+]

@@ -1,0 +1,16 @@
+[
+  {"f": 50,  "ev": "press",   "key": "right"},
+  {"f": 56,  "ev": "release", "key": "right"},
+  {"f": 90,  "ev": "press",   "key": "space"},
+  {"f": 96,  "ev": "release", "key": "space"},
+  {"f": 130, "ev": "press",   "key": "right"},
+  {"f": 136, "ev": "release", "key": "right"},
+  {"f": 170, "ev": "press",   "key": "space"},
+  {"f": 176, "ev": "release", "key": "space"},
+  {"f": 210, "ev": "press",   "key": "space"},
+  {"f": 216, "ev": "release", "key": "space"},
+  {"f": 250, "ev": "press",   "key": "right"},
+  {"f": 256, "ev": "release", "key": "right"},
+  {"f": 290, "ev": "press",   "key": "space"},
+  {"f": 296, "ev": "release", "key": "space"}
+]

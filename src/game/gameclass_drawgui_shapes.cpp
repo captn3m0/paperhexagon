@@ -79,6 +79,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         gc->field_5424 = iVar2;
         return;
       }
+#ifndef PLAYAGON_PLAYDATE   /* no high-scores key on Playdate: no hint plate */
       if (gc->arcademode == (char)0x0) {
         iVar2 = gfx->gfield_6c;
         iVar12 = gc->field_5544;
@@ -89,6 +90,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                    iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                    iVar2 - iVar12,-1);
       }
+#endif
       drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                      (bool)gc->assigned[2]);
       drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
@@ -100,23 +102,31 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
+#ifdef PLAYAGON_PLAYDATE
+      /* stage-select band: solid black (colour -1) so the level name +
+       * difficulty/best lines read as white-on-black on the 1-bit LCD;
+       * palette entry 1 is a background shade there (grey on grey) */
+      const int wheelband = -1;
+#else
+      const int wheelband = 1;
+#endif
       iVar2 = gc->_pg1[0];
       gc->field_118 = 0;
       if (iVar2 == 0) {
         drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-                            gfx->gfield_78,1);
+                            gfx->gfield_78,wheelband);
       }
       else if (iVar2 == 5) {
         gfx->field_29fc = (char)0x1;
         drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-                            gfx->gfield_78,1);
+                            gfx->gfield_78,wheelband);
         gfx->field_29fc = (char)0x0;
       }
       else {
         if (iVar2 != 4) {
           if ((iVar2 == 3) && (gc->compl_a[0] == 1)) {
             drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-            gfx->gfield_78,1);
+            gfx->gfield_78,wheelband);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
             iVar3 = gfx->design_w;
@@ -127,7 +137,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           else if ((iVar2 == 2) && (gc->compl_a[1] == 1)) {
             gfx->field_29fc = (char)0x1;
             drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-            gfx->gfield_78,1);
+            gfx->gfield_78,wheelband);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
             gfx->field_29fc = (char)0x0;
@@ -138,7 +148,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           }
           else if ((iVar2 == 1) && (gc->compl_a[2] == 1)) {
             drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-            gfx->gfield_78,1);
+            gfx->gfield_78,wheelband);
             iVar2 = gfx->gfield_6c;
             iVar12 = gfx->gfield_74;
             iVar3 = gfx->design_w;
@@ -149,7 +159,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           }
           else {
             drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-            gfx->gfield_78,1);
+            gfx->gfield_78,wheelband);
             gc->field_118 = 1;
             iVar2 = gc->field_5428;
             gc->field_5424 = iVar2;
@@ -158,7 +168,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         }
         else {
           drawskewpoly_center(self,param_1,0,gfx->gfield_74,gfx->design_w,
-          gfx->gfield_78,1);
+          gfx->gfield_78,wheelband);
           iVar2 = help->glow_counter - help->glow_counter % 0x10;
           if (iVar2 < 0) {
           iVar2 = iVar2 + 0xf;
@@ -207,9 +217,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           iVar2 = gc->field_28d8 + 6;
           gc->_p_110[0] = iVar2;
         }
+        // NB besttimes[] via the member, not the original-layout raw offset
+        // 0x28a0 — the modern-ABI port shifted it (besttimes is at gc+0x2990
+        // here); the raw read returned an unrelated field.
         else if (gc->current_time ==
-                 *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) + iVar12
-                                            ) * 4 + 0x28a0)) {
+                 gc->besttimes[gc->curstage + (gc->hyperflag != (char)0x0 ? 3 : 0)]) {
           gc->_p_110[0] = 2;
           gc->bar_start = 0;
           iVar2 = 2;
@@ -242,20 +254,24 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                     gfx->_pad0a[32] + gfx->gfield_6c,0,
                     gfx->_pad0a[32] + gfx->gfield_6c,0,0);
         iVar2 = (gfx->gfield_6c - gfx->_pad0a[33]) + gfx->gfield_118;
+#ifndef PLAYAGON_PLAYDATE   /* rank progress bar: unreadable at 1-bit, dropped */
         drawline(self,param_1,gfx->_pad0a[48],iVar2,
                  (gc->field_118 + gfx->_pad0a[48]) - gfx->_pad0a[32],
                  iVar2,1);
+#endif
         iVar2 = gfx->_pad0a[32];
         iVar12 = gfx->_pad0a[48];
         iVar3 = gfx->gfield_6c;
         iVar5 = gfx->_pad0a[33];
         gc->bar_cur = gc->current_time;
         iVar3 = (iVar3 - iVar5) + gfx->gfield_118;
+#ifndef PLAYAGON_PLAYDATE   /* rank progress bar: unreadable at 1-bit, dropped */
         drawline(self,param_1,iVar12,iVar3,
                  (int)((float)iVar12 +
                       (float)(gc->field_118 - iVar2) *
                       ((float)(gc->current_time - gc->bar_start) /
                       (float)(gc->bar_end - gc->bar_start))),iVar3,7);
+#endif
       }
       else {
         iVar2 = gfx->len((gfx->gametext[2]),2);
@@ -343,6 +359,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                    iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
                    iVar2 - iVar12,-1);
       }
+#ifndef PLAYAGON_PLAYDATE   /* no username on Playdate (no leaderboards) */
       iVar2 = gfx->gfield_6c;
       std::string uname = "USERNAME: " + gc->sc.username;
       iVar12 = gfx->len(uname,1);
@@ -350,6 +367,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       drawskewpoly_center_button
                 (self,param_1,-0x1e,-5 - gc->field_5544,
                  iVar12 + gfx->gfield_130 + 0x14,iVar2,-1);
+#endif
       if (gc->field_c1b4 == 1) {
         iVar2 = gfx->len((gc->levelnames[1]),1);
         gc->field_114 = iVar2 / 2 + 0x14;
@@ -370,12 +388,14 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
                         gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
       }
+#ifndef PLAYAGON_PLAYDATE   /* no quit key on Playdate: drop the hint plate */
       iVar2 = gfx->design_w;
       iVar12 = gfx->gfield_6c;
       iVar3 = gfx->len((gc->levelnames[7]),1);
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
+#endif
     }
     else if (iVar12 == 1) {
       if (gc->field_c1b4 == 1) {
@@ -594,6 +614,7 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     gc->field_5424 = iVar2;
     return;
   }
+#ifndef PLAYAGON_PLAYDATE   /* no high-scores key on Playdate: no hint plate */
   if (gc->arcademode == (char)0x0) {
     iVar2 = gc->_pg1[1];
     iVar12 = gfx->gfield_6c;
@@ -607,6 +628,9 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                iVar2 * -0xf + (iVar12 - iVar3),-1);
     iVar12 = gc->curstage;
   }
+#else
+  iVar12 = gc->curstage;   /* the guarded block reloaded this for the check below */
+#endif
   if (iVar12 == 1) {
     gfx->field_29fc = (char)0x1;
   }
@@ -628,9 +652,9 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     iVar2 = gfx->gfield_e8;
     iVar12 = gfx->design_w;
     iVar3 = gfx->_pad0a[35];
+    // besttimes[] via the member (see the layout note at the top-left HUD box).
     if (gc->current_time ==
-        *(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
-                                   gc->curstage) * 4 + 0x28a0)) {
+        gc->besttimes[gc->curstage + (gc->hyperflag != (char)0x0 ? 3 : 0)]) {
       drawskewpoly_left(self,param_1,
                         gc->_pg1[1] * 0x3c +
                         (((iVar12 - gfx->gfield_f8) - gfx->_pad0a[330]) - iVar3),
@@ -641,10 +665,13 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                         gc->_pg1[1] * 0x3c +
                         (((iVar12 - gfx->gfield_f8) - gfx->_pad0a[330]) - iVar3),
                         iVar2 - iVar3,iVar12,iVar2 + gfx->gfield_6c);
-      local_5c = ((*(int *)(self + (long)(int)((~-(unsigned int)(gc->hyperflag == (char)0x0) & 3) +
-                                              gc->curstage) * 4 + 0x28a0) / 0x3c) * 0x3c)
-                 / 0x3c;
-      (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
+      // Box width tracks the BEST time's digit count (binary 0x437080 reads
+      // besttimes[curstage + hyper*3] into the ofToString) — a Ghidra misread
+      // had current_time here, so the box came out sized for the LAST run's
+      // digits and a longer best overflowed it.
+      local_5c = ((gc->besttimes[gc->curstage + (gc->hyperflag != (char)0x0 ? 3 : 0)]
+                   / 0x3c) * 0x3c) / 0x3c;
+      (gc->str_108) = ofToString(local_5c);
       drawskewpoly_left(self,param_1,
                         gc->_pg1[1] * gfx->_pad0a[90] +
                         ((((gfx->design_w - gfx->gfield_104) - gfx->_pad0a[89]

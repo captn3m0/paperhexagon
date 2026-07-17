@@ -2245,7 +2245,7 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
     double scaledSize;
     double size48;
 
-    ((char*)this)[0x1245c] = 1;
+    _pad8a[0] = 1;      // precache pending (gfx+0x1245c in the original layout)
     clearcache();
     if (game.fullscreen != 0) {
         if (toggle) {
@@ -2724,9 +2724,10 @@ graphicsclass::~graphicsclass() {
 // its ofTexture (@0x12460) so later draws never re-rasterise mid-frame.
 void graphicsclass::precache(helpclass &) {
     // Clear the "precache pending" guard that superhex::gamerender tests
-    // (superhex+0x1e634 == graphicsclass+0x1245c) so precache runs exactly
-    // once; and reset the setgametext render gate (+0x14844).
-    ((char*)this)[0x1245c] = 0;
+    // (superhex+0x1e634 == graphicsclass+0x1245c in the original layout) so
+    // precache runs exactly once; and reset the setgametext render gate
+    // (+0x14844).
+    _pad8a[0] = 0;
     flag14844 = 0;
     static const char *const labels[27] = {
         "TIME", "HYPER MODE", "NEW RECORD", "BEST: 99999:59", "LEVEL UP", "LEVEL UP",
@@ -2745,6 +2746,11 @@ void graphicsclass::precache(helpclass &) {
         int w = len_texture(s, 1);
         int h = hig(s, 1);
         ofTexture *tex = (&texts[i]);
+        // (re)allocate to fit — loadScreenData refuses oversized uploads,
+        // and font sizes change with the graphics mode.
+        if (!tex->bAllocated() || tex->getWidth() < (float)(w + 2) ||
+            tex->getHeight() < (float)(h + 2))
+            tex->allocate(w + 2, h + 2, GL_RGB);
         if (transformflag == 0)
             tex->loadScreenData(0, 0, w + 2, h + 2);
         else

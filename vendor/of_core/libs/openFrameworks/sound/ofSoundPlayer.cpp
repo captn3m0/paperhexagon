@@ -17,6 +17,9 @@ void ofSoundSetVolume(float vol){
 	#ifdef OF_SOUND_PLAYER_FMOD
 		ofFmodSoundSetVolume(vol);
 	#endif
+	#ifdef OF_SOUND_PLAYER_OPENAL
+		ofOpenALSoundPlayer::setGlobalVolume(vol);
+	#endif
 }
 
 //--------------------

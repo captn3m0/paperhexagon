@@ -18,6 +18,11 @@ ofPASoundStream::ofPASoundStream(){
 	soundOutputPtr	= NULL;
 	soundInputPtr	= NULL;
 	tickCount= 0;
+	// The global ofSoundStream pair constructs this eagerly even when the
+	// app never calls ofSoundStreamSetup (this game's audio is OpenAL-only);
+	// without this init `audio` is garbage and the static-destructor close()
+	// at exit() hands it to Pa_AbortStream — segfault on quit.
+	audio			= NULL;
 
 	if(!initialized){
 		PaError err;
@@ -167,6 +172,7 @@ int ofPASoundStream::paAudioCallback(const void *inputBuffer,
 
 //---------------------------------------------------------
 void ofPASoundStream::stop(){
+	if( audio == NULL ) return;		// never set up
 	int err = Pa_StopStream(audio);
     if( err != paNoError )
     	ofLog(OF_LOG_ERROR,"PortAudio error: %s\n",Pa_GetErrorText( err ));
@@ -176,6 +182,7 @@ void ofPASoundStream::stop(){
 
 //---------------------------------------------------------
 void ofPASoundStream::start(){
+	if( audio == NULL ) return;		// never set up
 	int err = Pa_StartStream( audio );
     if( err != paNoError )
     	ofLog(OF_LOG_ERROR,"PortAudio error: %s\n",Pa_GetErrorText( err ));
@@ -184,6 +191,7 @@ void ofPASoundStream::start(){
 
 //---------------------------------------------------------
 void ofPASoundStream::close(){
+	if( audio == NULL ) return;		// never set up (or already closed)
 	int err = Pa_AbortStream(audio);
 	audio = NULL;
 	if( err != paNoError )

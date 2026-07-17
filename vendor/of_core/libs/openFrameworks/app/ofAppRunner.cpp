@@ -369,6 +369,14 @@ void ofSetVerticalSync(bool bSync){
 	//--------------------------------------
 	#ifdef TARGET_LINUX
 	//--------------------------------------
+		// SDL2 window backend (may hold an EGL context under Wayland, which
+		// the GLX lookups below can never reach) — SDL_GL_SetSwapInterval
+		// handles every SDL-created context, so this is the whole story for
+		// this port; the GLX fallbacks below only fire for non-SDL windows.
+		extern void ofSDLSetVerticalSync(bool);
+		ofSDLSetVerticalSync(bSync);
+		return;
+
 		void (*swapIntervalExt)(Display *,GLXDrawable, int)  = (void (*)(Display *,GLXDrawable, int)) glXGetProcAddress((const GLubyte*) "glXSwapIntervalEXT");
 		if(swapIntervalExt){
 			Display *dpy = glXGetCurrentDisplay();

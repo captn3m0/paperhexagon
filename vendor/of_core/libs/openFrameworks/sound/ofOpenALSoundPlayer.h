@@ -76,6 +76,10 @@ class ofOpenALSoundPlayer : public ofBaseSoundPlayer, public ofThread {
 
 		static void initialize();
 		static void close();
+		// master volume for every player (the game's DISABLE SOUND toggle
+		// routes here via ofSoundSetVolume, cf. the shipped build's
+		// ofOpenALSoundPlayerSetVolume/alStaticVolume)
+		static void setGlobalVolume(float vol);
 
 		float * getSpectrum(int bands);
 

@@ -220,6 +220,10 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       ofSetColor(255,255,255);
       if (gc->levelup_flag < 1) {
         if (0 < (int)*(unsigned int *)(&gc->damage_flash_timer)) {
+          // record-beaten flash: ONLY the blinking banner — the original
+          // (0x43b3ae) jumps straight past the small print below, whose
+          // str_108 would be stale here (drawgui_shapes' box is also sized
+          // for the big font in this state).
           if ((*(unsigned int *)(&gc->damage_flash_timer) & 8) == 0) {
             gfx->bigprint(gfx->_pad0a[45],gfx->_pad0a[32],std::string("NEW RECORD"),255,255, 255,0,2);
           }
@@ -227,15 +231,15 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             gfx->bigprint(gfx->_pad0a[45],gfx->_pad0a[32],std::string("NEW RECORD"),164,164, 164,0,2);
           }
         }
-        else if (gc->cur_stage_num < 5) {
-          // PORT (from disasm @+0x747e): string@0x108 = getlevel(self+0x28d8),
-          // the level name. Ghidra dropped the getlevel arg + the sret slot.
-          gc->str_108 =
-              gc->getlevel(gc->field_28d8);
-        }
         else {
-          if (gc->current_time !=
-              gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
+          if (gc->cur_stage_num < 5) {
+            // PORT (from disasm @+0x747e): string@0x108 = getlevel(self+0x28d8),
+            // the level name. Ghidra dropped the getlevel arg + the sret slot.
+            gc->str_108 =
+                gc->getlevel(gc->field_28d8);
+          }
+          else if (gc->current_time !=
+                   gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
             // PORT (from disasm @+0x22.. getbest + operator+): "BEST: " + best time
             gc->str_108 = std::string("BEST: ") +
                 gc->getbest(*(helpclass *)(param_2));
@@ -245,11 +249,11 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             gc->bar_start = 0;
             gc->bar_end = gc->current_time;
           }
+          // color1 reused as a text width here, not a color.
+          color1 = gfx->len(gfx->gametext[gc->_p_110[0]],1);
+          gc->field_118 = color1;
+          gfx->print(gfx->_pad0a[45] + gc->pulse_decay_timer,gfx->_pad0a[32],(gc->str_108),255,255,255, 0);
         }
-        // color1 reused as a text width here, not a color.
-        color1 = gfx->len(gfx->gametext[gc->_p_110[0]],1);
-        gc->field_118 = color1;
-        gfx->print(gfx->_pad0a[45] + gc->pulse_decay_timer,gfx->_pad0a[32],(gc->str_108),255,255,255, 0);
       }
       else {
         // in-game "LEVEL UP" header: field_114 = stage-name width + label margin
@@ -429,7 +433,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     int menu = gc->field_53f8;   // title sub-screen: 0=logo 1=credits 2/3=...
     if (menu == 0) {
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
+#ifndef PLAYAGON_PLAYDATE   /* no username on Playdate (no leaderboards) */
       gfx->print(5,2,(std::string("USERNAME: ") + (gc->sc.username)),255,255,255,0);
+#endif
       gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
       gfx->bigprint(-10,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
       if (gc->arcademode != 0) {
@@ -448,8 +454,11 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->print(0, gfx->gfield_110 + 35, std::string("START GAME"), tint, tint, tint, 1);
         }
         else if (cursor == 1) {
+#ifndef PLAYAGON_PLAYDATE   /* settings screen removed on Playdate; the
+                               driver also skips this cursor row */
           tint = 225 - help->glow;
           gfx->print(0, gfx->gfield_110 + 35, std::string("OPTIONS"), tint, tint, tint, 1);
+#endif
         }
         else if (cursor == 2) {
           tint = 225 - help->glow;
