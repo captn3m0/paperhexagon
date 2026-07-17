@@ -43,6 +43,13 @@ void pdof_queue_crank_indicator();
 // active play, off in menus. Playdate-only.
 void pdof_set_border_marker(int on);
 
+// Hyper-mode colour reversal: flip the dithered SCENE black<->white (HUD/text,
+// drawn after, stay normal). The 1-bit tone mapper otherwise normalises the
+// hyper palette inversions to the same paper/ink look, so they're invisible on
+// the LCD; the driver sets this on when it detects the reversed palette (the
+// background wedges gone brighter than the walls, hyper-only). Playdate-only.
+void pdof_set_invert(int on);
+
 // Hand the shim the game's live palette tables (graphicsclass light_r/g/b,
 // 10 ints each). The tone mapper classifies triangle colours by palette
 // index: 0/1 = background wedges (paper), everything else = foreground (ink).

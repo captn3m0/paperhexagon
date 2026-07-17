@@ -218,12 +218,34 @@ static int update(void *) {
         app->_gc.assigned[last_steer_dir < 0 ? 2 : 3] = 1;
 
     /* harness-only: PDOF_FORCE_PAL=<idx> applies graphicsclass::changepal(idx)
-     * once (at frame 250), to eyeball the hyper-mode invert palettes on the
-     * 1-bit tone-mapped path without reaching an unlocked hyper stage. */
+     * once (at frame 250) AND forces hyperflag, to eyeball the hyper invert
+     * palettes + the 1-bit reversal below without reaching an unlocked hyper stage. */
     { static int fp_val = -2;
       if (fp_val == -2) { const char *e = getenv("PDOF_FORCE_PAL"); fp_val = e ? atoi(e) : -1; }
       static int fp_cnt = 0;
       if (fp_val >= 0 && ++fp_cnt == 250) app->_gfx.changepal(fp_val); }
+
+    /* Hyper colour-reversal on the 1-bit LCD: the palette inversions (changepal
+     * 6/7 at 60s+ in hyper) push the background wedges brighter than the walls;
+     * the tone mapper would normalise that away, so detect that luminance flip
+     * and reverse the whole scene black<->white. Normal stages keep bg darker
+     * than the walls, so this only fires on the reversal. */
+    {
+        bool inv = false;
+        if (app->_gc.curstage >= 0) {
+            const int *lr = app->_gfx.light_r, *lg = app->_gfx.light_g, *lb = app->_gfx.light_b;
+            int bg   = (lr[0] * 299 + lg[0] * 587 + lb[0] * 114) / 1000;   // background wedge
+            int wall = (lr[6] * 299 + lg[6] * 587 + lb[6] * 114) / 1000;   // wall
+            inv = bg > wall + 24;                                          // reversed
+            if (getenv("PDOF_DEBUG_INV")) {
+                static int dc = 0;
+                if ((++dc % 30) == 0)
+                    pd->system->logToConsole("inv: bg=%d wall=%d hyper=%d -> %d",
+                                             bg, wall, app->_gc.hyperflag, inv);
+            }
+        }
+        pdof_set_invert(inv);
+    }
 
     /* fixed 0-degree border reference: shown only in an actual stage (curstage
      * >= 0), not on the title/wheel/menus where there's no spin to read. */

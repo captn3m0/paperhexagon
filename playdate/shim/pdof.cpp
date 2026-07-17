@@ -274,10 +274,15 @@ void pdof_queue_crank_indicator() {
 
 void pdof_set_border_marker(int on) { s_marker_on = on != 0; }
 
+static bool s_invert = false;    // hyper colour-reversal: flip the dithered scene
+void pdof_set_invert(int on) { s_invert = on != 0; }
+
 // Dither the 8-bit frame straight onto the 1-bit LCD (2x2 ordered matrix,
 // same thresholds the SDL fork used) and mark it dirty once.
 void pdof_present() {
     static const unsigned char bayer2[2][2] = {{51, 206}, {153, 102}};
+    // hyper colour-reversal: flip every scene bit (HUD is drawn after, untouched)
+    const uint8_t inv = s_invert ? 0xffu : 0x00u;
     uint8_t *frame = s_pd->graphics->getFrame();
     for (int y = 0; y < FB_H; y++) {
         const unsigned char *row = s_fb + y * FB_W;
@@ -293,7 +298,7 @@ void pdof_present() {
             out[bx] = (uint8_t)(((p[0] >= t0) << 7) | ((p[1] >= t1) << 6) |
                                 ((p[2] >= t0) << 5) | ((p[3] >= t1) << 4) |
                                 ((p[4] >= t0) << 3) | ((p[5] >= t1) << 2) |
-                                ((p[6] >= t0) << 1) | ((p[7] >= t1) << 0));
+                                ((p[6] >= t0) << 1) | ((p[7] >= t1) << 0)) ^ inv;
         }
     }
     s_pd->graphics->markUpdatedRows(0, FB_H - 1);
