@@ -66,9 +66,16 @@ lastf=$((F0 + N*STEP + 20))
 
 # --- 3. composite each frame: fill card width, crop centre band, overlay logo
 comp() {  # $1 src.pbm  $2 out.png
-  # scale to FILL_W (>= card), left-crop (gravity West) so the centred hexagon
-  # lands HEX_OFF px right of card centre; vertical stays centred.
-  magick "$1" -filter point -resize "${FILL_W}x" -gravity West -crop "${CARD_W}x${CARD_H}+0+0" +repage \
+  # The source frame is ALREADY 1-bit device dither; point-scaling it beats the
+  # 2x2 Bayer pattern against the output grid -> moire (checkerboard, uneven
+  # grays). Instead low-pass it back to grays (Gaussian resize reconstructs the
+  # local dot density as a gray level), scale to FILL_W and left-crop (gravity
+  # West) so the centred hexagon lands HEX_OFF px right of card centre, then
+  # apply ONE clean ordered 2x2 dither at card resolution — the Playdate's own
+  # 2x2 Bayer look, with no resampling artifacts. The crisp logo composites on
+  # top AFTER the dither so it stays solid.
+  magick "$1" -colorspace Gray -filter Gaussian -resize "${FILL_W}x" \
+         -gravity West -crop "${CARD_W}x${CARD_H}+0+0" +repage -ordered-dither o2x2 \
          "$logo" -gravity "$GRAVITY" -geometry "+${LOGO_DX}+${LOGO_DY}" -compose over -composite "$2"
 }
 
