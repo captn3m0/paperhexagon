@@ -182,7 +182,7 @@ const cfg = {
     for (const k of ['out', 'frames', 'rng_seed', 'input', 'exit_when_done',
                      'debug_ra', 'fake_timer', 'autopilot', 'shots', 'dump_waves',
                      'force_wave', 'force_morph', 'force_best', 'fast',
-                     'debug_geom', 'log_spawns', 'log_hud'])
+                     'force_pal', 'debug_geom', 'log_spawns', 'log_hud'])
         if (user[k] !== undefined) cfg[k] = user[k];
     if (user.hooks)
         for (const k in user.hooks) cfg.hooks[k] = user.hooks[k];
@@ -707,6 +707,25 @@ if (cfg.force_wave) {
                        wall_speed: st0.wall_speed, delta: delta });
             }
             outFile.flush();
+        }
+    });
+}
+
+// force_pal: directly call graphicsclass::changepal(val) at a frame, to exercise
+// the hyper-mode palette transitions — including the 6/7 "invert blocks" (the
+// 0xff-x channel inversions in graphicsclass_setpal) that a real run only reaches
+// past 60s in an unlocked hyper stage. Pair with `shots` to capture the before/
+// after colours. Diagnostic-only (routed to tests/scratch).
+if (cfg.force_pal) {
+    const cpFn = new NativeFunction(mustSym('_ZN13graphicsclass9changepalEi'), 'void', ['pointer', 'int']);
+    const fp = cfg.force_pal;
+    let fpDone = false;
+    Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
+        onLeave() {
+            if (fpDone || appPtr === null || frames < (fp.at_frame || 100)) return;
+            fpDone = true;
+            cpFn(appPtr.add(BASES.gfx), fp.val | 0);
+            emit({ t: 'force_pal', f: frames, val: fp.val | 0 });
         }
     });
 }

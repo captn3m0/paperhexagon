@@ -217,6 +217,14 @@ static int update(void *) {
     if (last_steer_ms && now - last_steer_ms < 150)
         app->_gc.assigned[last_steer_dir < 0 ? 2 : 3] = 1;
 
+    /* harness-only: PDOF_FORCE_PAL=<idx> applies graphicsclass::changepal(idx)
+     * once (at frame 250), to eyeball the hyper-mode invert palettes on the
+     * 1-bit tone-mapped path without reaching an unlocked hyper stage. */
+    { static int fp_val = -2;
+      if (fp_val == -2) { const char *e = getenv("PDOF_FORCE_PAL"); fp_val = e ? atoi(e) : -1; }
+      static int fp_cnt = 0;
+      if (fp_val >= 0 && ++fp_cnt == 250) app->_gfx.changepal(fp_val); }
+
     /* fixed 0-degree border reference: shown only in an actual stage (curstage
      * >= 0), not on the title/wheel/menus where there's no spin to read. */
     pdof_set_border_marker(app->_gc.curstage >= 0);

@@ -116,11 +116,12 @@ run_one() {
     local dg=""; [ "${DEBUG_GEOM:-0}" = 1 ] && dg=',"debug_geom":true'
     local fw=""; [ -n "${FORCE_WAVE:-}" ] && fw=",\"force_wave\":{\"param\":$FORCE_WAVE,\"count\":${FORCE_WAVE_COUNT:-50},\"at_frame\":${FORCE_WAVE_FRAME:-30}}"
     local fm=""; [ -n "${FORCE_MORPH:-}" ] && fm=",\"force_morph\":$FORCE_MORPH"
+    local fp=""; [ -n "${FORCE_PAL:-}" ] && fp=",\"force_pal\":{\"val\":$FORCE_PAL,\"at_frame\":${FORCE_PAL_FRAME:-100}}"
     local lsp=""; [ "${LOG_SPAWNS:-0}" = 1 ] && lsp=',"log_spawns":true'
     [ "${LOG_HUD:-0}" = 1 ] && lsp="$lsp"',"log_hud":true'
     [ -n "${FORCE_BEST:-}" ] && lsp="$lsp,\"force_best\":$FORCE_BEST"
     cat > "$job/config.json" <<EOF
-{"out":"$out","frames":$frames,"rng_seed":$SEED,"fake_timer":$FAKE_TIMER,"fast":$([ "$FAST" = 1 ] && echo true || echo false),"autopilot":$ap$shots$dw$dg$fw$fm$lsp,"input":$(cat "$TESTS/inputs/$name.json")}
+{"out":"$out","frames":$frames,"rng_seed":$SEED,"fake_timer":$FAKE_TIMER,"fast":$([ "$FAST" = 1 ] && echo true || echo false),"autopilot":$ap$shots$dw$dg$fw$fm$fp$lsp,"input":$(cat "$TESTS/inputs/$name.json")}
 EOF
     cat > "$job/loader.js" <<EOF
 globalThis.TRACE_DEF = { side: 'port', root: '$job' };
@@ -184,7 +185,7 @@ esac
 
 # Diagnostics change the trace shape — never let them overwrite a committed golden.
 GOLDDIR=$TESTS/golden
-if [ -n "${SHOTS:-}${FORCE_WAVE:-}${FORCE_MORPH:-}" ] || [ "${DUMP_WAVES:-0}" = 1 ] || [ "${DEBUG_GEOM:-0}" = 1 ] || [ "${LOG_SPAWNS:-0}" = 1 ] || [ "${LOG_HUD:-0}" = 1 ] || [ -n "${FORCE_BEST:-}" ] || [ "${FAKE_TIMER:-0}" != 0 ]; then
+if [ -n "${SHOTS:-}${FORCE_WAVE:-}${FORCE_MORPH:-}${FORCE_PAL:-}" ] || [ "${DUMP_WAVES:-0}" = 1 ] || [ "${DEBUG_GEOM:-0}" = 1 ] || [ "${LOG_SPAWNS:-0}" = 1 ] || [ "${LOG_HUD:-0}" = 1 ] || [ -n "${FORCE_BEST:-}" ] || [ "${FAKE_TIMER:-0}" != 0 ]; then
     GOLDDIR=$TESTS/scratch
     [ "$mode" = capture ] && echo "[harness] diagnostics active — capture goes to tests/scratch/, goldens untouched"
 fi
