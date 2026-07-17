@@ -170,6 +170,7 @@ static void  *s_crank_frames = 0;   // LCDBitmapTable*
 static bool   s_crank_loaded  = false;
 static bool   s_crank_queued  = false;
 static int    s_crank_frame   = 0;      // 0-based, wraps at CRANK_TOTAL_FRAMES
+static bool   s_marker_on     = false;  // fixed 0-degree border reference (persists across frames)
 static unsigned s_crank_last_ms = 0;
 static const int CRANK_TEXT_FRAMES  = 14;
 static const int CRANK_ROT_FRAMES   = 12;
@@ -248,7 +249,11 @@ void pdof_queue_crank_indicator() {
         if (!s_crank_text)
             s_pd->system->logToConsole("pdof: loadBitmap(crank-notice-text) failed: %s",
                                        err ? err : "?");
-        s_crank_frames = s_pd->graphics->loadBitmapTable("images/crank-frames-table-52-38", &err);
+        /* pdc strips the "-table-52-38" sizing suffix from the runtime name:
+         * the source crank-frames-table-52-38.png compiles to crank-frames.pdt,
+         * loaded as "crank-frames" (with the suffix it returns null and the
+         * rotation frames silently never draw — only the text was showing). */
+        s_crank_frames = s_pd->graphics->loadBitmapTable("images/crank-frames", &err);
         if (!s_crank_frames)
             s_pd->system->logToConsole("pdof: loadBitmapTable(crank-frames) failed: %s",
                                        err ? err : "?");
@@ -266,6 +271,8 @@ void pdof_queue_crank_indicator() {
     }
     s_crank_queued = true;
 }
+
+void pdof_set_border_marker(int on) { s_marker_on = on != 0; }
 
 // Dither the 8-bit frame straight onto the 1-bit LCD (2x2 ordered matrix,
 // same thresholds the SDL fork used) and mark it dirty once.
@@ -383,6 +390,18 @@ void pdof_flush_text() {
                     bx + (CRANK_TEXT_OFFSET - CRANK_FRAME_W) / 2,
                     by + (CRANK_BUBBLE_H - CRANK_FRAME_H) / 2, kBitmapUnflipped);
         }
+    }
+    if (s_marker_on) {
+        // Fixed 0-degree reference at the top border, pointing down toward the
+        // centre. Drawn post-dither (solid) with a white halo so it reads on
+        // either ground; it never rotates with the scene. Adjust MK_* to move it.
+        const int MK_CX = FB_W / 2, MK_TOP = 4, MK_H = 16, MK_HW = 9;
+        int tipy = MK_TOP + MK_H, basey = MK_TOP;   // tip below the base -> points down
+        s_pd->graphics->setDrawMode(kDrawModeCopy);
+        s_pd->graphics->fillTriangle(MK_CX, tipy + 2, MK_CX - MK_HW - 2, basey - 2,
+                                     MK_CX + MK_HW + 2, basey - 2, kColorWhite);
+        s_pd->graphics->fillTriangle(MK_CX, tipy, MK_CX - MK_HW, basey,
+                                     MK_CX + MK_HW, basey, kColorBlack);
     }
     for (size_t i = 0; i < s_textq.size(); i++) {
         PdofText &t = s_textq[i];

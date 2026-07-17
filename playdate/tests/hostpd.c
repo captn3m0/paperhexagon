@@ -101,6 +101,9 @@ static int gfx_drawText(const void *s, size_t len, PDStringEncoding e, int x, in
 static void gfx_fillRect(int x, int y, int w, int h, LCDColor c) {
     (void)x; (void)y; (void)w; (void)h; (void)c;
 }
+static void gfx_fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3, LCDColor c) {
+    (void)x1; (void)y1; (void)x2; (void)y2; (void)x3; (void)y3; (void)c;
+}
 static void gfx_clear(LCDColor c) { (void)c; }
 /* fake bitmap: same non-null-sentinel trick as gfx_loadFont; drawBitmap is a
  * no-op (dumps stay geometry-only, same as text). */
@@ -263,6 +266,7 @@ int main(int argc, char **argv) {
     gfx.getFontHeight = gfx_getFontHeight;
     gfx.drawText = gfx_drawText;
     gfx.fillRect = gfx_fillRect;
+    gfx.fillTriangle = gfx_fillTriangle;
     gfx.clear = gfx_clear;
     gfx.loadBitmap = gfx_loadBitmap;
     gfx.drawBitmap = gfx_drawBitmap;

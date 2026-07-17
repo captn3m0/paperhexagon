@@ -37,6 +37,12 @@ void pdof_queue_title_logo();
 // movement control, which is the crank here). Playdate-only.
 void pdof_queue_crank_indicator();
 
+// Show/hide a small FIXED reference triangle at the top border. Unlike every
+// other on-screen element it does NOT rotate with the scene (field_ec), giving
+// the eye a stable landmark to read the constant spin against. Set on during
+// active play, off in menus. Playdate-only.
+void pdof_set_border_marker(int on);
+
 // Hand the shim the game's live palette tables (graphicsclass light_r/g/b,
 // 10 ints each). The tone mapper classifies triangle colours by palette
 // index: 0/1 = background wedges (paper), everything else = foreground (ink).

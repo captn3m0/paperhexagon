@@ -1629,6 +1629,9 @@ LAB_0044d9bc:
   gc->field_5418 = vertIdx;
 LAB_0044d9cb:
   markerScale = DAT_00788150;
+#ifdef PLAYAGON_PLAYDATE
+  markerScale *= 1.4;   /* bigger player triangle — easier to read on the 400x240 1-bit LCD */
+#endif
   curAngle = (gc->field_ec + gc->start_val_a) % 360;
   depth = (double)(gc->start_camera + gc->camera_offset + 0xe);
   parityFlag = (int)(*(double *)(*(long *)param_2 + (long)curAngle * 8) * depth);

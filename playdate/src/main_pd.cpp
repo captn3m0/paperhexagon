@@ -95,36 +95,16 @@ static bool  vkey[512];
 static float logic_acc_ms;
 static unsigned last_ms;
 
-/* Absolute-crank mode: instead of accumulating crank *deltas* into
- * left/right taps (relative mode, above), treat the crank's actual angle
- * (pd->system->getCrankAngle(), 0-360, clockwise) as the target player
- * angle and steer one field_2890-sized step per tick toward it — the same
- * discrete "move 1 step toward target" shape the game's own seekangle()
- * uses for the menu camera, just driven from the crank instead of a fixed
- * constant. This removes the relative scheme's backlog/lag entirely: the
- * player angle always converges toward whatever the crank is *currently*
- * pointing at, which is what makes fine corrections on hard levels
- * possible. Toggled from the system menu; off (relative) by default since
- * that's the already-validated feel. gc->start_val_a is the authoritative
- * post-tick, collision-vetted player angle (start_val_b is gameinput's
- * scratch/output for the tick, committed into start_val_a by gamelogic
- * after wall-block checks — see superhex_gamelogic.cpp).
- *
- * NOTE: the crank drives the target in the NEGATED rotational sense (target =
- * -crankAngle) — the un-negated mapping steered backwards on hardware, flipped
- * after on-device testing. Zero still lines up (−0 == 0); only the direction
- * changed. Feel remains the acceptance test for this feature. */
-static bool crank_absolute;
-static PDMenuItem *crank_menu_item;
+/* Crank is the sole steering aid (the old system-menu "Absolute Crank" toggle
+ * was removed). The crank's rotational DELTA drives the steering: each
+ * CRANK_DEG_PER_TICK of accumulated crank motion emits one left/right tap, so
+ * turning the crank rotates the player by a matching amount (1:1). A held crank
+ * emits no taps and holds your position among the walls — the scene's own spin
+ * (graphicsclass field_ec) is cosmetic and never moves you relative to the gaps
+ * (collision reads start_val_a, the world angle, not the on-screen angle). All
+ * steering goes through the normal input path (assigned[2]/[3] -> start_val_b ->
+ * the collision-vetted start_val_a — see superhex_gamelogic.cpp). */
 static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_crank */
-
-static void on_crank_mode_toggle(void *) {
-    /* reads the global, not a userdata arg: addCheckmarkMenuItem's return
-     * (crank_menu_item) isn't known until after the registration call
-     * returns, so it can't be threaded through as this callback's userdata
-     * at registration time. */
-    crank_absolute = pd->system->getMenuItemValue(crank_menu_item) != 0;
-}
 
 /* Credits (menu 1 — same screen the desktop title's CREDITS row used to
  * open) is reachable from the Playdate system menu instead, now that the
@@ -176,22 +156,15 @@ static int update(void *) {
     PDButtons cur = (PDButtons)0;
     pd->system->getButtonState(&cur, NULL, NULL);
 
-    /* Absolute mode reads the crank's actual angle once per display frame
-     * (it can't move meaningfully within one frame's few logic ticks); the
-     * relative accumulator is drained-not-applied while absolute is active
-     * so switching back to relative later doesn't resume from a stale
-     * backlog. */
-    float crank_angle = pd->system->getCrankAngle();
-    last_crank_angle_dbg = crank_angle;
+    /* Accumulate the crank's rotational delta into a backlog (clamped to a
+     * quarter-turn); the tick loop drains it into left/right taps at
+     * CRANK_DEG_PER_TICK each, so a fast flick still delivers its full rotation
+     * across the following ticks. */
+    last_crank_angle_dbg = pd->system->getCrankAngle();   /* harness oracle only */
     static float crank_acc;
-    float crank_delta = pd->system->getCrankChange();
-    if (!crank_absolute) {
-        crank_acc += crank_delta;
-        if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
-        if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
-    } else {
-        crank_acc = 0.0f;
-    }
+    crank_acc += pd->system->getCrankChange();
+    if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
+    if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
 
     bool dleft  = (cur & kButtonLeft)  != 0;
     bool dright = (cur & kButtonRight) != 0;
@@ -218,34 +191,11 @@ static int update(void *) {
     int ticks = 0;
     while (logic_acc_ms >= 1000.0f / 60.0f && ticks < 6) {
         bool cl = false, cr = false;
-        /* curstage -2 (the LINE/TRIANGLE/.../HEXAGON mode-select wheel) is
-         * excluded: it doesn't feed assigned[2]/[3] into start_val_a/b at
-         * all (a separate debounced handler owns wheel navigation there),
-         * so start_val_a is stale/meaningless as a "current angle" and
-         * seeking toward it would spam taps every tick. Crank is simply
-         * inert on that one screen in absolute mode; every other screen
-         * (title's decorative spin, in-run steering) does update it. */
-        if (crank_absolute && app->_gc.curstage != -2) {
-            int step = app->_gc.field_2890;
-            if (step < 1) step = 1;
-            /* Target = the crank angle, NEGATED. On-device testing showed the
-             * un-negated mapping steered the wrong way round, so flip the
-             * crank's rotational sense here. The negation is what reverses the
-             * feel; the seek/convergence math below is unchanged (swapping
-             * LEFT/RIGHT instead would make the player diverge, not flip). */
-            float delta = -crank_angle - (float)app->_gc.start_val_a;
-            while (delta >  180.0f) delta -= 360.0f;
-            while (delta < -180.0f) delta += 360.0f;
-            float half = (float)step * 0.5f;
-            /* RIGHT (assigned[3]) DECREASES start_val_a and LEFT (assigned[2])
-             * INCREASES it (superhex_gameinput.cpp), so closing a *positive*
-             * delta (target ahead) needs LEFT, not RIGHT. */
-            if (delta > half) cl = true;
-            else if (delta < -half) cr = true;
-        } else if (!crank_absolute) {
-            if (crank_acc <= -CRANK_DEG_PER_TICK) { cl = true; crank_acc += CRANK_DEG_PER_TICK; }
-            else if (crank_acc >= CRANK_DEG_PER_TICK) { cr = true; crank_acc -= CRANK_DEG_PER_TICK; }
-        }
+        /* Drain one CRANK_DEG_PER_TICK of crank backlog into a single left or
+         * right tap this tick. Direction: a positive crank change taps RIGHT —
+         * swap the two branches below if it steers the wrong way on hardware. */
+        if (crank_acc <= -CRANK_DEG_PER_TICK) { cl = true; crank_acc += CRANK_DEG_PER_TICK; }
+        else if (crank_acc >= CRANK_DEG_PER_TICK) { cr = true; crank_acc -= CRANK_DEG_PER_TICK; }
         if (cl || cr) { last_steer_ms = now; last_steer_dir = cl ? -1 : 1; }
         set_key(OFK_LEFT,  dleft  || cl);
         set_key(OFK_RIGHT, dright || cr);
@@ -266,6 +216,10 @@ static int update(void *) {
      * the most recent crank direction for a beat so it reads as held. */
     if (last_steer_ms && now - last_steer_ms < 150)
         app->_gc.assigned[last_steer_dir < 0 ? 2 : 3] = 1;
+
+    /* fixed 0-degree border reference: shown only in an actual stage (curstage
+     * >= 0), not on the title/wheel/menus where there's no spin to read. */
+    pdof_set_border_marker(app->_gc.curstage >= 0);
 
     pdof_begin_frame();
     app->draw();                  /* gamerender: batch -> shim framebuffer */
@@ -313,7 +267,7 @@ extern "C" void pdof_debug_state2(int *touchui, int *win_state, int *camera,
 extern "C" void pdof_debug_crank(int *absolute, int *player_angle, int *step,
                                  int *crank_angle_raw) {
     if (!app) return;
-    if (absolute)        *absolute        = crank_absolute;
+    if (absolute)        *absolute        = 0;   /* absolute mode removed; delta-only now */
     if (player_angle)    *player_angle    = app->_gc.start_val_a;
     if (step)            *step            = app->_gc.field_2890;
     if (crank_angle_raw) *crank_angle_raw = (int)last_crank_angle_dbg;
@@ -349,14 +303,6 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
             app->_gc.initcredits();
         pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
 
-        /* headless-harness-only: seed the mode without a real system menu
-         * interaction (tests/hostpd's fake menu stub can't click anything) */
-        if (getenv("PDOF_FORCE_ABSOLUTE_CRANK"))
-            crank_absolute = atoi(getenv("PDOF_FORCE_ABSOLUTE_CRANK")) != 0;
-
-        crank_menu_item = pd->system->addCheckmarkMenuItem(
-            "Absolute Crank", crank_absolute ? 1 : 0,
-            on_crank_mode_toggle, NULL);
         pd->system->addMenuItem("Credits", on_credits_menu, NULL);
 
         pd->display->setRefreshRate(50.0f);
