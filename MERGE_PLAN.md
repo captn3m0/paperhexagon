@@ -1,9 +1,19 @@
 # MERGE_PLAN.md — fold `playdate/` into `clean/` as a ninja-buildable port target
 
-Status: **plan only, nothing implemented yet.** Written for a fresh agent to
-execute. Read this whole file before touching anything, then re-read
-`clean/README.md` and `playdate/README.md` in full — this plan summarizes
-them but isn't a substitute.
+Status: **EXECUTED** (tag `merge-playdate-ninja`, from `pre-merge-playdate`).
+`playdate/` now lives at `clean/playdate/` and builds via `ninja pdx` /
+`simulator` / `device` / `pdcheck`; the old Makefile is a thin `ninja -C ..`
+wrapper. Verified: desktop gate 12/12 frame-state + 33 wave MATCH, `pdcheck OK`,
+and the sim/device binaries are functionally identical to the old Makefile's
+(every one of 3052 device symbols byte-identical in size; section sizes match).
+
+Decisions taken on the four open questions below: (1) default `ninja` =
+desktop-only; (2) `playdate/` tracked in `clean/`'s git, build outputs
+gitignored; (3) target names `pdx`/`simulator`/`device`/`pdcheck`; (4) asset
+tree tracked via `find`-based order-only prerequisites (auto-repack on change).
+
+The rest of this file is the original plan, kept as the design record. Read
+`clean/README.md` and `playdate/README.md` for the as-built docs.
 
 ## Goal
 
