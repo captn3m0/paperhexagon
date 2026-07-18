@@ -29,6 +29,49 @@ superhex::~superhex() {
 extern float startTime;
 float startTime;
 
+// ---- secret-ending exact-replay (movie/validation only, env-gated) ----------
+// Ending walls are placed with ofRandom, so the port's (correct) procedural
+// ending never matches the ORIGINAL's exact random arrangement frame-for-frame.
+// For a clean apples-to-apples side-by-side (identical geometry, colour vs
+// 1-bit), ENDING_REPLAY=<file> overrides the wall array + rotation each ending
+// frame with the arrangement captured from the original binary. Off unless the
+// env var is set — no effect on the shipped game. Line format:
+// "<ef> <rot> s,d,w s,d,w ...".
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+extern int g_ending_frame;   // defined in secret_ending_schedule.inc
+namespace {
+struct EndSample { int ef; int rot; std::vector<int> w; };
+std::vector<EndSample> g_replay;
+int g_replay_loaded = 0;
+void load_ending_replay() {
+    g_replay_loaded = 1;
+    const char *path = getenv("ENDING_REPLAY");
+    if (!path) return;
+    FILE *f = fopen(path, "r");
+    if (!f) return;
+    char line[8192];
+    while (fgets(line, sizeof line, f)) {
+        EndSample s; char *p = line;
+        s.ef = (int)strtol(p, &p, 10);
+        s.rot = (int)strtol(p, &p, 10);
+        while (*p) {
+            char *q = p;
+            int side = (int)strtol(p, &p, 10);
+            if (p == q) break;
+            if (*p == ',') p++; else break;
+            int dist = (int)strtol(p, &p, 10);
+            if (*p == ',') p++; else break;
+            int wid = (int)strtol(p, &p, 10);
+            s.w.push_back(side); s.w.push_back(dist); s.w.push_back(wid);
+        }
+        g_replay.push_back(s);
+    }
+    fclose(f);
+}
+}  // namespace
+
 void superhex::setup() {
     gameclass *gc = (&_gc);
 
@@ -237,9 +280,19 @@ void superhex::gamerender() {
     if ((_gc.field_c8) > 0)
         gfx->flashlight();
 
-    if (_gc.curstage == 4)
+    if (_gc.curstage == 4) {
+        if (!g_replay_loaded) load_ending_replay();
+        for (size_t k = 0; k < g_replay.size(); k++) {
+            if (g_replay[k].ef != g_ending_frame) continue;
+            EndSample &s = g_replay[k];
+            gc->clearenemies();
+            for (size_t i = 0; i + 2 < s.w.size(); i += 3)
+                gc->spawnwall(s.w[i], s.w[i + 1], s.w[i + 2], 0);
+            _gc.field_ec = s.rot;
+            break;
+        }
         gfx->compose3dframe_ending(*gc, *hc);
-    else
+    } else
         gfx->compose3dframe(*gc, *hc);
     gc->transformscene(*gfx);
 

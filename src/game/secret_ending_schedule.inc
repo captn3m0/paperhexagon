@@ -1,6 +1,6 @@
 // Secret-ending director schedule + private frame counter.
 // current_time must stay 0 during the ending, so we count frames here.
-static int g_ending_frame = -1;
+int g_ending_frame = -1;   // external linkage: read by the movie exact-replay in superhex.cpp
 // Captured from orig.x86_64's stage-4 ending (frame-driven; audio-independent).
 // 142 wave spawns, 20 palette changes, 7 wall-speed steps.
 // Weight-matched missing-wave subs (walls are ofRandom anyway): 202->200, 111->110.
