@@ -20,7 +20,7 @@ prerequisite (Poco, below) is built from source by [`build_poco.sh`](build_poco.
 
 ```sh
 cd clean
-./build_poco.sh          # ONE-TIME: build Poco Foundation+Net from vendor/poco source
+./build_poco.sh          # ONE-TIME: build Poco Foundation from vendor/poco source
 ninja                    # compile 81 TUs + link -> dist/superhexagon
 cd dist
 DISPLAY=:0 ./superhexagon
@@ -107,15 +107,15 @@ ninja                    # rebuilds only the 3 game TUs that include it, then re
 ### Build graph
 
 ```
-                        81 objects (obj/*.o)
+                        80 objects (obj/*.o)
   src/game/*.cpp  ─┐    (incl. src/port/freeimage_stubs.c = the FreeImage mock)
   src/port/*.cpp  ─┤
   vendor/of_core  ─┼──[ rule cxx / cc ]──▶  obj/*.o ──┐
   vendor/addons   ─┘                                  │
                                                       ├──[ rule link ]──▶ dist/superhexagon
-  prebuilt/poco/lib/libPoco{Foundation,Net}.a ────────┘
+  prebuilt/poco/lib/libPocoFoundation.a ──────────────┘
   + host libs: GL GLU SDL2 GLEW openal sndfile portaudio cairo freetype …
-       (no FreeImage — mocked; no Poco Util/XML — unused)
+       (no FreeImage — mocked; no Poco Net/Util/XML — networking removed / unused)
 ```
 
 `obj/` and `.ninja/` are pure build cache (gitignored); `dist/superhexagon` is
@@ -128,7 +128,7 @@ clean/
 ├── README.md                 this file
 ├── build.ninja               the build graph (generated; checked in)
 ├── gen_ninja.sh              regenerates build.ninja (run only if source SET changes)
-├── build_poco.sh            one-time: builds Poco Foundation+Net from vendor/poco
+├── build_poco.sh            one-time: builds Poco Foundation from vendor/poco
 ├── src/
 │   ├── game/                 the 9 decompiled game classes (.cpp + .h) — SHARED with playdate/
 │   └── port/                 main(), getUserDir(), freeimage_stubs.c (the mock)
@@ -142,14 +142,14 @@ clean/
 │   │   ├── libs/{freetype,glew}/include/   headers only
 │   │   ├── libs/{kiss,tess2}/      kiss_fft + tess2 tessellator — COMPILED (C)
 │   │   └── addons/ofxXmlSettings/  XML + tinyxml — COMPILED
-│   ├── poco/                 Poco 1.4.3p1 SOURCE — built by build_poco.sh (Foundation+Net)
+│   ├── poco/                 Poco 1.4.3p1 SOURCE — built by build_poco.sh (Foundation)
 │   ├── freeimage/            FreeImage git clone — header only (impl is mocked)
 │   ├── lodepng/              LodePNG (C) — decodes SuperHexagon.png for the SDL2 window icon
 │   └── addons/
-│       ├── ofxHttpUtils/           COMPILED (HTTP; leaderboard path is scope-cut)
+│       ├── ofxHttpUtils/           NOT compiled (networking removed; source kept for provenance)
 │       └── ofxShapeBatchRenderer/  COMPILED (the game's batched GL renderer)
 ├── prebuilt/                 (gitignored) build_poco.sh output:
-│   └── poco/lib/libPoco{Foundation,Net}.a
+│   └── poco/lib/libPocoFoundation.a
 └── dist/
     ├── data/                 font + music + sounds (game assets)
     ├── SuperHexagon.png      window icon
@@ -158,15 +158,15 @@ clean/
 
 ### What is compiled from source vs. prebuilt
 
-**Compiled by `ninja` (81 translation units, 70 C++ + 11 C):** the 9 decompiled game classes,
+**Compiled by `ninja` (80 translation units, 69 C++ + 11 C):** the 9 decompiled game classes,
 the openFrameworks 0.7.1 core (minus the video/serial/other-backend TUs), the
-`ofxXmlSettings` / `ofxHttpUtils` / `ofxShapeBatchRenderer` addons, `main()`,
+`ofxXmlSettings` / `ofxShapeBatchRenderer` addons, `main()`,
 `getUserDir()`, the FreeImage mock, and the C libraries kiss_fft + tess2.
 
 **Poco — built from source by `build_poco.sh`, linked as a static lib.** Poco's
 `./configure && make` (it drives its own bundled pcre/zlib) doesn't belong in a
-Ninja graph, so it is a one-time prerequisite. Only **Foundation + Net** are
-built (`prebuilt/poco/lib/libPoco{Foundation,Net}.a`); see *Dependencies:
+Ninja graph, so it is a one-time prerequisite. Only **Foundation** is built
+(`prebuilt/poco/lib/libPocoFoundation.a`); see *Dependencies:
 Poco & FreeImage* below.
 
 **No FreeImage library.** FreeImage is mocked — see below.
@@ -180,12 +180,13 @@ follows (this is a deliberate design — see the notes for why):
 - On OF 0.7.1, Poco is not just the network dep: `ofFileUtils` (every
   `ofFile`/`ofDirectory`), `ofUtils` (timestamps), and `ofThread` are all
   Poco-Foundation-backed, so Poco is on the **runtime file-loading path**.
-- `build_poco.sh` builds only **Foundation + Net** with the modern
+- `build_poco.sh` builds only **Foundation** with the modern
   `std::string` ABI (`-std=gnu++03` for Poco 1.4's dynamic exception specs; the
-  string ABI is independent of the `-std` level). `Util` and `XML` are omitted:
-  OF 0.7.1 does XML via tinyxml and the game references no `Poco::Util`/`XML`
-  symbols. `Net` is only the scope-cut HTTP path but is referenced by the
-  compiled `ofURLFileLoader`/`ofxHttpUtils`, so it is built too.
+  string ABI is independent of the `-std` level). `Net`, `Util`, and `XML` are
+  omitted: OF 0.7.1 does XML via tinyxml, the game references no
+  `Poco::Util`/`XML` symbols, and `Net` was only the HTTP path — the networking
+  has been removed (`ofxHttpUtils` is no longer compiled and `ofURLFileLoader`'s
+  transfer path is stubbed, so nothing references `Poco::Net`).
 - **Why 1.4.3p1 and not an upstream clone?** OF 0.7.1 targets Poco 1.4.3, and
   the compile uses OF's bundled 1.4.3 headers (`of_core/libs/poco/include`).
   Upstream github's oldest release tag is `poco-1.4.5-release`, which is **not
@@ -280,8 +281,10 @@ Documented, not release blockers — the gate is green with all of these:
   (`gameclass_drawgui_text.cpp`, `credits[]` indexed past its declared model):
   benign in normal play, but flagged by UBSAN. Fix or model before enabling a
   sanitizer build in CI.
-- **Leaderboards are stubbed** and the Scoreoid credential is a placeholder
-  (`SCOREOID_API_KEY`) — supply your own to enable online scores.
+- **Online leaderboards are removed.** The Scoreoid HTTP client and all
+  networking have been stripped (the build links no network code); the local
+  best-times/arcade tables persist to XML as before. The `scoreclass` HTTP
+  scaffolding survives only as inert data at its fixed offsets.
 
 ## Scope
 
@@ -293,10 +296,11 @@ new-record chime + flash, and the music-beat-driven camera pulse. The
 ALSA/JACK warnings on stdout at launch come from OpenAL/portaudio enumerating
 devices and are harmless.
 
-**Out of scope (by project decision):** these are stubbed or no-op'd, not
+**Out of scope (by project decision):** these are removed or no-op'd, not
 missing bugs —
-- **Network / leaderboards** — `scoreclass` HTTP and score/settings persistence
-  are stubbed.
+- **Network / online leaderboards** — removed entirely (the Scoreoid HTTP
+  client and Poco::Net are gone). Local score/settings persistence to XML
+  still works.
 
 ## Provenance
 

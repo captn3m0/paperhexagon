@@ -394,3 +394,43 @@ Both certified: frame-state MATCH-900 (13 inputs) + autoplay MATCH-1500
 (stage0/1/2) + wave-table (33 ids, 309 rows). FUTURE (not done, larger/riskier):
 fold `gameclass`'s pure-constant defaults into header default-member-initializers
 so the ctor body shrinks to just the sin/cos build + XML load.
+
+## Session 2026-07-19 — remove all networking code
+
+User goal: **"remove all networking code"** (and, initially, "implement the
+arcade leaderboard" — retracted: *"nvm, i haven't tested arcade mode"*, so the
+local arcade tables were left untouched). Re-baselining goldens was authorized
+but proved unnecessary — the networking was dead code.
+
+Removed end-to-end (commit): the online Scoreoid leaderboard path, which was
+never functional here (placeholder api_key/game_id, an unconstructed HTTP client
+in `_httpslot`).
+- **scoreclass**: deleted `reportScore`/`getleaderboard`/`processleaderboards`/
+  `newResponse`/`init` (the async HTTP methods), the Scoreoid credentials, the
+  `ofxHttpUtils` include, and the `ofxHttpResponse` fwd decl. KEPT: `username`,
+  the empty platform-hook stubs, `getleaderboardname`/`reportAchievement`/
+  `resetleaderboards`, and every data member (`boardA/boardB/form_*/_httpslot/
+  response*`) as inert local data at fixed offsets — so the layout AND the
+  leaderboard-display UI are undisturbed (no cascade, no assert churn).
+- **gameclass**: deleted `doscorereport()` (dead; only called `reportScore`).
+- **ofURLFileLoader** (vendored OF): neutered the Poco::Net transfer path (empty
+  factory ctor, `handleRequest` returns a failed response), keeping every symbol
+  so `ofImage`'s `ofLoadImage(url)` still links.
+- **build**: dropped `ofxHttpUtils.cpp` + its `-I` and `libPocoNet` from
+  gen_ninja.sh/build.ninja; `build_poco.sh` now builds Foundation only. The
+  desktop binary links ZERO network code (no ofxHttpUtils, no Poco::Net) — the
+  link succeeding without libPocoNet is the proof the severance is complete.
+- **playdate**: removed the now-unused `shim/ofxHttpUtils.h` (nothing includes
+  it); clean pd-sim rebuild confirms.
+
+Gate: byte-identical, no re-baseline — frame-state MATCH-900 (13 inputs),
+autoplay MATCH-1500 (stage0/1/2), waves 33/309. Playdate sim rebuilds clean
+from the shared `src/game`.
+
+**Known cosmetic remnant (left by design):** the online-leaderboard screen still
+draws the faithful game string "FETCHING DATA FROM SCOREOID"
+(`gameclass_drawgui_text.cpp`) — it's on the untested arcade/leaderboard UI the
+user asked me not to touch, and no golden reaches it. `scoreclass`'s inert HTTP
+data members could be removed later, but that cascades the gameclass/superhex
+layout + offset asserts (the trace is DWARF-name-based, so it's a re-baseline,
+not a behavior change) and would require reworking that display — deferred.
