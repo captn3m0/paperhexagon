@@ -301,6 +301,11 @@ static int update(void *) {
                        app->_gc.start_pulse == 0;
         int crank_out = !pd->system->isCrankDocked();
         int active = crank_helper_on && in_level && crank_out;
+        /* PDOF_HIDE_HELPERS: capture tools (make_card.sh) suppress the
+         * helpers so they can't sweep into launcher art. getenv is a no-op
+         * NULL on device (newlib stub). */
+        if (getenv("PDOF_HIDE_HELPERS"))
+            active = 0;
         /* The helpers are WORLD landmarks: they mark the crank-0 spot as a
          * fixed scene angle and afterwards rotate with the background
          * (scene_rotation) ONLY. The crank<->world correspondence is

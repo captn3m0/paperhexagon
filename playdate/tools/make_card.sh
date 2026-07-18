@@ -61,7 +61,7 @@ ninja -C "$CLEAN" simulator playdate/tests/hostpd >/dev/null
 rights=""; r=0; while [ "$r" -lt "$STAGE" ]; do rights="$rights -p R@$((120 + 30*r))"; r=$((r+1)); done
 raw="$work/raw"; mkdir -p "$raw"
 lastf=$((F0 + N*STEP + 20))
-( cd "$PD" && ./tests/hostpd -T -n "$lastf" -p A@60 $rights -p A@230 \
+( cd "$PD" && PDOF_HIDE_HELPERS=1 ./tests/hostpd -T -n "$lastf" -p A@60 $rights -p A@230 \
     -p L@$((F0+30)):16 -p R@$((F0+60)):16 -o "$raw" -e 1 >/dev/null 2>&1 )
 
 # --- 3. composite each frame: fill card width, crop centre band, overlay logo
@@ -71,11 +71,16 @@ comp() {  # $1 src.pbm  $2 out.png
   # grays). Instead low-pass it back to grays (Gaussian resize reconstructs the
   # local dot density as a gray level), scale to FILL_W and left-crop (gravity
   # West) so the centred hexagon lands HEX_OFF px right of card centre, then
-  # apply ONE clean ordered 2x2 dither at card resolution — the Playdate's own
-  # 2x2 Bayer look, with no resampling artifacts. The crisp logo composites on
-  # top AFTER the dither so it stays solid.
+  # re-dither with the SHIM'S OWN algorithm (tools/pd_dither.py replicates
+  # pdof_present()'s bayer2 matrix + plain byte compare exactly) so the card's
+  # pattern matches what the device actually draws — ImageMagick's
+  # `-ordered-dither o2x2` runs its map through IM7 colorspace handling and
+  # comes out a visibly different density. The crisp logo composites on top
+  # AFTER the dither so it stays solid.
   magick "$1" -colorspace Gray -filter Gaussian -resize "${FILL_W}x" \
-         -gravity West -crop "${CARD_W}x${CARD_H}+0+0" +repage -ordered-dither o2x2 \
+         -gravity West -crop "${CARD_W}x${CARD_H}+0+0" +repage "$work/gray.png"
+  "$here/pd_dither.py" "$work/gray.png" "$work/dith.png"
+  magick "$work/dith.png" \
          "$logo" -gravity "$GRAVITY" -geometry "+${LOGO_DX}+${LOGO_DY}" -compose over -composite "$2"
 }
 
