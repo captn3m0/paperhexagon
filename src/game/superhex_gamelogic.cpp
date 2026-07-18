@@ -265,6 +265,24 @@ void superhex::gamelogic() {
     if (_gc.curstage == 4 &&
         _gc.field_551c == 3) {
         _gc.field_2894 = 0;
+        /* Secret-ending palette cycle. The original drives the phase timing from
+           the music playback clock (getPositionMS); reconstruct it FRAME-DRIVEN
+           so the ending advances in the headless harnesses (no audio) and is
+           deterministic. ~26s of the stage-4 black/white palette (0x1e), then
+           walk the stage/hyper palettes the real ending cycles through (7..14) —
+           matched against the captured orig reference. Stage-4 only, so the
+           desktop regression goldens (which never reach the ending) are
+           unaffected. */
+        {
+            int et = _gc.current_time;
+            _gc.current_time = et + 1;                 // reused as the ending timer
+            if (et >= 1560 && _gfx.changepal_flag == 0) {
+                static const int endcyc[8] = {9, 10, 11, 12, 13, 14, 7, 8};
+                int want = endcyc[((et - 1560) / 150) % 8];
+                if (_gfx.changepal_val != want)
+                    gfx->changepal(want);
+            }
+        }
         iVar7 = (_gc._p1d1[0]);
       tick_dispatch:
         if (iVar1 == 0) {

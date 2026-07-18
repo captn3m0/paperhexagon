@@ -250,22 +250,29 @@ static int update(void *) {
      * and reverse the whole scene black<->white. Normal stages keep bg darker
      * than the walls, so this only fires on the reversal. */
     {
-        bool ending = app->_gc.curstage == 4;   // secret ending: raw B/W passthrough
-        bool inv = false;
-        if (app->_gc.curstage >= 0 && !ending) {
+        bool inv = false, ending_bw = false;
+        if (app->_gc.curstage >= 0) {
             const int *lr = app->_gfx.light_r, *lg = app->_gfx.light_g, *lb = app->_gfx.light_b;
             int bg   = (lr[0] * 299 + lg[0] * 587 + lb[0] * 114) / 1000;   // background wedge
             int wall = (lr[6] * 299 + lg[6] * 587 + lb[6] * 114) / 1000;   // wall
-            inv = bg > wall + 24;                                          // reversed
+            if (app->_gc.curstage == 4) {
+                /* Secret ending: raw B/W passthrough ONLY for the black/white
+                 * palette (0x1e: near-black bg, bright walls). The color-cycle
+                 * palettes keep the normal tone mapper — that's the palette
+                 * rendering being validated. */
+                ending_bw = bg < 40 && wall > 150;
+            } else {
+                inv = bg > wall + 24;                                      // hyper reversal
+            }
             if (getenv("PDOF_DEBUG_INV")) {
                 static int dc = 0;
                 if ((++dc % 30) == 0)
-                    pd->system->logToConsole("inv: bg=%d wall=%d hyper=%d -> %d",
-                                             bg, wall, app->_gc.hyperflag, inv);
+                    pd->system->logToConsole("bg=%d wall=%d cs=%d -> inv=%d bw=%d",
+                                             bg, wall, app->_gc.curstage, inv, ending_bw);
             }
         }
         pdof_set_invert(inv);
-        pdof_set_ending(ending);
+        pdof_set_ending(ending_bw);
     }
 
     /* fixed 0-degree border reference: shown only in an actual stage (curstage
