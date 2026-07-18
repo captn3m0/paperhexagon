@@ -42,7 +42,7 @@ float startTime;
 #include <vector>
 extern int g_ending_frame;   // defined in secret_ending_schedule.inc
 namespace {
-struct EndSample { int ef; int rot; int scam; int coff; std::vector<int> w; };
+struct EndSample { int ef; int rot; int scam; int coff; int sdiv; int p144; std::vector<int> w; };
 std::vector<EndSample> g_replay;
 int g_replay_loaded = 0;
 void load_ending_replay() {
@@ -58,6 +58,8 @@ void load_ending_replay() {
         s.rot = (int)strtol(p, &p, 10);
         s.scam = (int)strtol(p, &p, 10);
         s.coff = (int)strtol(p, &p, 10);
+        s.sdiv = (int)strtol(p, &p, 10);
+        s.p144 = (int)strtol(p, &p, 10);
         while (*p) {
             char *q = p;
             int side = (int)strtol(p, &p, 10);
@@ -293,6 +295,8 @@ void superhex::gamerender() {
             _gc.field_ec = s.rot;              // rotation
             _gc.start_camera = s.scam;         // zoom base
             _gc.camera_offset = s.coff;        // zoom pulse (the beat "breathing")
+            _gc.start_divisor = s.sdiv;        // polygon side count (hexagon/pentagon/square morph)
+            _gc._p_144[0] = s.p144;            // angle per side (follows the morph)
             break;
         }
         gfx->compose3dframe_ending(*gc, *hc);
