@@ -12,6 +12,7 @@
 #include <new>
 #include <string>
 
+#include <cstdlib>
 #include "secret_ending_schedule.inc"
 
 void superhex::gamelogic() {
@@ -281,6 +282,11 @@ void superhex::gamelogic() {
            goldens (which never reach the ending) are unaffected. */
         {
             int ef = ++g_ending_frame;
+            // Honesty hook (comparison only): ENDING_SEED reseeds the RNG at the
+            // ending start so this build GENERATES the same ofRandom wall layouts
+            // as the original binary seeded identically — no injection. The
+            // shipped ending stays random (env unset).
+            if (ef == 0) { const char *sd = getenv("ENDING_SEED"); if (sd) srand(atoi(sd)); }
             // wall_speed ramps through the ending (gc+0x2878); replaying it keeps
             // the wall field's density tracking the original across all phases.
             for (int i = 0; i < END_SPEED_N; i++)
@@ -289,6 +295,12 @@ void superhex::gamelogic() {
                 if (END_PAL_EF[i] == ef) { gfx->changepal(END_PAL_ID[i]); break; }
             for (int i = 0; i < END_WAVE_N; i++)
                 if (END_WAVE_EF[i] == ef) { gc->generatewave(END_WAVE_ID[i]); break; }
+            // Camera director: drive rotation + morph; updatevisualeffects generates them.
+            for (int i = 0; i < END_ROT_N; i++)
+                if (END_ROT_EF[i] == ef) { _gc.check_collisions_flag = END_ROT_CCF[i];
+                    if (END_ROT_CCF[i] <= 7) _gc.rotation_effect_state = 1; break; }
+            for (int i = 0; i < END_MORPH_N; i++)
+                if (END_MORPH_EF[i] == ef) { _gc.field_140 = END_MORPH_F140[i]; break; }
             if (ef == END_GAMECOMPLETE_EF) {
                 // GAME COMPLETE: enter the post-win results state. drawgui_text's
                 // results screen (CONGRATULATIONS / GAME COMPLETE) only draws when

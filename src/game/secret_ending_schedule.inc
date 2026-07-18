@@ -14,3 +14,14 @@ static const int END_WAVE_N = 142;
 static const int END_PAL_N = 20;
 static const int END_SPEED_N = 7;
 static const int END_GAMECOMPLETE_EF = 10530;
+// Deterministic camera DIRECTOR (the original's stage-4 state machine writes these;
+// updatevisualeffects then GENERATES the actual rotation/morph from them — nothing
+// is injected). Rotation: at each phase boundary set check_collisions_flag (the
+// spin dir/speed) and trigger a rotation kick (rotation_effect_state=1). Morph:
+// field_140=1 steps the polygon down a side (hexagon->pentagon->square), =3 back up.
+static const int END_ROT_EF[10]  = {1536,2232,2916,3612,4296,6024,6732,7380,8760,9468};
+static const int END_ROT_CCF[10] = {1,   2,   3,   4,   3,   5,   6,   5,   2,   8};
+static const int END_ROT_N = 10;
+static const int END_MORPH_EF[4]   = {6732,7128,7380,8292};
+static const int END_MORPH_F140[4] = {1,   1,   2,   2};  // 1=step down a side, 2=step back up (updatevisualeffects then advances to its internal state 3)
+static const int END_MORPH_N = 4;
