@@ -17,6 +17,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <stdarg.h>
 #include <dlfcn.h>
@@ -67,13 +68,24 @@ static float fake_crank_angle = 0.0f;   /* -c ANGLE */
 static float sys_crank_angle(void) { return fake_crank_angle; }
 static void sys_setcb(PDCallbackFunction *cb, void *ud) { update_cb = cb; update_ud = ud; }
 static void sys_drawFPS(int x, int y) { (void)x; (void)y; }
-/* fake menu item: same non-null-sentinel trick as gfx_loadFont/loadBitmap */
+/* fake checkmark menu items: store each item's creation value so a driver
+ * that POLLS getMenuItemValue (the crank-helper toggle does, every frame)
+ * sees the intended default — callbacks never fire in the harness. Sentinels
+ * are 1-based indexes into the value table; plain addMenuItem items reuse
+ * the 0x1 sentinel but nothing ever reads a value from those. */
+static int fake_menu_vals[8];
+static int fake_menu_count;
 static PDMenuItem *sys_addCheckmarkMenuItem(const char *title, int value,
         PDMenuItemCallbackFunction *cb, void *ud) {
-    (void)title; (void)value; (void)cb; (void)ud;
-    return (PDMenuItem *)0x1;
+    (void)title; (void)cb; (void)ud;
+    int idx = fake_menu_count < 8 ? fake_menu_count++ : 7;
+    fake_menu_vals[idx] = value;
+    return (PDMenuItem *)(intptr_t)(idx + 1);
 }
-static int sys_getMenuItemValue(PDMenuItem *item) { (void)item; return 0; }
+static int sys_getMenuItemValue(PDMenuItem *item) {
+    int idx = (int)(intptr_t)item - 1;
+    return (idx >= 0 && idx < 8) ? fake_menu_vals[idx] : 0;
+}
 static PDMenuItem *sys_addMenuItem(const char *title, PDMenuItemCallbackFunction *cb, void *ud) {
     (void)title; (void)cb; (void)ud;
     return (PDMenuItem *)0x1;

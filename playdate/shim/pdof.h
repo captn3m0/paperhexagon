@@ -44,7 +44,8 @@ void pdof_queue_crank_indicator();
 // scene angle psi projects to screen direction (sin psi, cos psi), i.e.
 // psi=0 is the bottom of the screen and psi=180 the top (same identity the
 // stage-select wheel uses: scene_rotation + angle == 180 faces the camera).
-// The driver gates `on` to live level play only. Playdate-only.
+// The driver gates `on` to live level play (including the first-run
+// tutorial) with the crank undocked. Playdate-only.
 void pdof_set_border_marker(int on, int scene_rotation_deg);
 
 // Hyper-mode colour reversal: flip the dithered SCENE black<->white (HUD/text,

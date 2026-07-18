@@ -129,16 +129,14 @@ static void on_credits_menu(void *) {
  * ending (curstage=4 forces wall_contact=0 every tick). */
 /* "Crank Helper" system-menu toggle: shows/hides the two orbiting scene-angle
  * markers (0 solid / 180 outlined) the shim draws during live level play.
- * Value is tracked via the change callback rather than polled — the headless
- * harness (tests/hostpd.c) fakes getMenuItemValue() as a constant 0, so
- * polling would force the markers off there; the callback never fires in the
- * harness and the default (on) holds. */
+ * The value is POLLED from the menu item every frame — callback-only tracking
+ * left a stale "on" state behind whenever the callback's timing was missed
+ * (first-launch toggle didn't take until re-toggled from the pause menu), and
+ * a level-start read alone would miss mid-run toggles. Polling is safe in the
+ * headless harness too: tests/hostpd.c's fake stores each item's creation
+ * value, so the default (on) reads back correctly there. */
 static PDMenuItem *crank_helper_item;
-static int crank_helper_on = 1;
-static void on_crank_helper_menu(void *) {
-    if (crank_helper_item)
-        crank_helper_on = pd->system->getMenuItemValue(crank_helper_item);
-}
+static int crank_helper_on = 1;   /* fallback if the item failed to create */
 
 static void on_secret_ending_menu(void *) {
     if (app) {
@@ -288,16 +286,19 @@ static int update(void *) {
         pdof_set_ending(ending_bw);
     }
 
-    /* Crank-helper markers: only during a LIVE level run — stages 0..2 with
-     * the run active (start_pulse==0) and not the stage-select tutorial.
-     * Excludes the title (curstage -1), wheel (-2), secret ending /
-     * GAME COMPLETE (curstage 4), tutorial, and the death/results panels
-     * (start_pulse > 0). Also hidden while the crank is DOCKED — they are
-     * a crank reference, and d-pad players don't need them. The markers
+    /* Crank-helper markers: during a LIVE level run — stages 0..2 with the
+     * run active (start_pulse==0) — INCLUDING the first-run tutorial (it
+     * idles at the steer prompt with curstage=0/pulse=0; it's exactly where
+     * crank guidance matters). Excludes the title (curstage -1), wheel (-2),
+     * secret ending / GAME COMPLETE (curstage 4), and the death/results
+     * panels (start_pulse > 0). Also hidden while the crank is DOCKED — they
+     * are a crank reference, and d-pad players don't need them. The markers
      * orbit with the scene rotation. */
     {
+        if (crank_helper_item)
+            crank_helper_on = pd->system->getMenuItemValue(crank_helper_item);
         int in_level = app->_gc.curstage >= 0 && app->_gc.curstage <= 2 &&
-                       app->_gc.start_pulse == 0 && !(app->_gc.tutorial_active);
+                       app->_gc.start_pulse == 0;
         int crank_out = !pd->system->isCrankDocked();
         pdof_set_border_marker(crank_helper_on && in_level && crank_out,
                                app->_gc.scene_rotation);
@@ -388,7 +389,7 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
         pd->system->addMenuItem("Credits", on_credits_menu, NULL);
         pd->system->addMenuItem("Secret Ending", on_secret_ending_menu, NULL);
         crank_helper_item = pd->system->addCheckmarkMenuItem(
-            "Crank Helper", crank_helper_on, on_crank_helper_menu, NULL);
+            "Crank Helper", crank_helper_on, NULL, NULL);
 
         pd->display->setRefreshRate(50.0f);
         pd->system->setUpdateCallback(update, NULL);
