@@ -300,8 +300,20 @@ static int update(void *) {
         int in_level = app->_gc.curstage >= 0 && app->_gc.curstage <= 2 &&
                        app->_gc.start_pulse == 0;
         int crank_out = !pd->system->isCrankDocked();
+        /* Anchor the helpers to the CRANK's frame, not scene angle 0: the
+         * solid marker marks where the player sits with the crank at 0. A
+         * positive crank change taps RIGHT, which LOWERS start_val_a (see
+         * the drain in the tick loop), so the player tracks (K - crank) and
+         * crank-0's scene angle is start_val_a + crank. Adding the scene
+         * rotation gives the screen angle; at crank 0 it equals the player
+         * cursor's own draw angle (compose3dframe: scene_rotation +
+         * start_val_a), so the triangle sits ON the solid helper. If the
+         * drain's direction branches are ever swapped for hardware, flip
+         * the crank sign here too. */
+        int crank_deg = (int)(pd->system->getCrankAngle() + 0.5f);
         pdof_set_border_marker(crank_helper_on && in_level && crank_out,
-                               app->_gc.scene_rotation);
+                               app->_gc.scene_rotation +
+                               app->_gc.start_val_a + crank_deg);
     }
 
     pdof_begin_frame();

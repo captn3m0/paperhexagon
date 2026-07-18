@@ -171,7 +171,7 @@ static bool   s_crank_loaded  = false;
 static bool   s_crank_queued  = false;
 static int    s_crank_frame   = 0;      // 0-based, wraps at CRANK_TOTAL_FRAMES
 static bool   s_marker_on     = false;  // crank-helper markers (persist across frames)
-static int    s_marker_rot    = 0;      // scene rotation (deg) the markers orbit with
+static int    s_marker_rot    = 0;      // screen angle (deg) of the solid marker
 static unsigned s_crank_last_ms = 0;
 static const int CRANK_TEXT_FRAMES  = 14;
 static const int CRANK_ROT_FRAMES   = 12;
@@ -273,9 +273,9 @@ void pdof_queue_crank_indicator() {
     s_crank_queued = true;
 }
 
-void pdof_set_border_marker(int on, int scene_rotation_deg) {
+void pdof_set_border_marker(int on, int marker_screen_deg) {
     s_marker_on = on != 0;
-    s_marker_rot = scene_rotation_deg;
+    s_marker_rot = marker_screen_deg;
 }
 
 static bool s_invert = false;    // hyper colour-reversal: flip the dithered scene
@@ -404,11 +404,12 @@ void pdof_flush_text() {
         }
     }
     if (s_marker_on) {
-        // Crank helpers: two triangles orbiting with the scene rotation so the
-        // crank's frame stays readable — solid black at scene angle 0, black
-        // outline w/ white fill at 180. Scene angle psi projects to screen
-        // direction (sin psi, cos psi) (transformscene: screeny uses +cos), so
-        // psi=0 = bottom of screen, psi=180 = top. The base rides an ELLIPSE
+        // Crank helpers: two triangles marking the crank's frame — the solid
+        // black one at the driver-supplied screen angle (= where the player
+        // sits with the crank at 0), black outline w/ white fill 180 degrees
+        // opposite. Screen angle psi maps to direction (sin psi, cos psi)
+        // (transformscene: screeny uses +cos), so psi=0 = bottom of screen,
+        // psi=180 = top. The base rides an ELLIPSE
         // inset a constant margin from the screen rectangle (not a circle —
         // the 400x240 screen is wider than tall, and a circle bounded by the
         // height left the markers ~100px shy of the E/W edges), so they move
