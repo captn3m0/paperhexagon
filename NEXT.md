@@ -434,3 +434,56 @@ user asked me not to touch, and no golden reaches it. `scoreclass`'s inert HTTP
 data members could be removed later, but that cascades the gameclass/superhex
 layout + offset asserts (the trace is DWARF-name-based, so it's a re-baseline,
 not a behavior change) and would require reworking that display — deferred.
+
+## Session 2026-07-19 (b) — dependency upgrade audit
+
+Goal: **"upgrade all dependencies including OF to their latest version."**
+Outcome: the one safely-upgradeable vendored dep was bumped; the rest are
+either already latest or structurally pinned. Web-checked latest versions
+(Jul 2026): openFrameworks 0.12.1, Poco 1.15.3, lodepng 20260119.
+
+**Upgraded (committed, gate-green):**
+- **lodepng 20111210 → 20260119** — standalone single-file PNG decoder, used
+  only for the SDL window icon. Call site moved from the old CamelCase
+  `LodePNG_decode24_file` to the current lowercase `lodepng_decode24_file`.
+
+**Already latest (system-provided — not vendored, updated via the OS):**
+- SDL2 (sdl2-compat 2.32), GLEW 2.3.1, OpenAL 1.25.2, libsndfile 1.2.2,
+  PortAudio 19.7.0, cairo 1.18.4, freetype 2.14.3. The build links the host's
+  copies via pkg-config, so these track the system and need no repo change.
+
+**CANNOT be upgraded without discarding the project (structural pins):**
+- **openFrameworks 0.7.4 → 0.12.1 is a full rewrite, not a bump.** This tree is
+  a *faithful binary reconstruction* of the 2012 GOG build, which was compiled
+  against OF 0.7.x. The reconstructed game classes **embed OF types at fixed
+  byte offsets/strides**, asserted at compile time:
+  `graphicsclass` has `ofTrueTypeFont fonts[5]` @0x2170 stride **0x168**,
+  `ofTexture texts[30]` @0x12460 stride **0x50**, `ofRectangle rect` @0x147f0
+  (**0x30**), `sizeof(graphicsclass)==0x14848`; `musicclass` has
+  `ofSoundPlayer music[6]/effects[16]` stride **0x18**; `gameclass`/`scoreclass`
+  embed `ofxXmlSettings` (**0x88**). OF 0.12's versions of every one of these is
+  a different size (harfbuzz `ofTrueTypeFont`, programmable-pipeline
+  `ofTexture`, a different sound backend), so **every `sizeof`/`offsetof` assert
+  fails and every embedded sub-object + raw-offset access lands on garbage.**
+  Upstream also removed the ground this port stands on: **OF 0.8** replaced the
+  fixed-function pipeline (the game draws immediate-mode) with the programmable
+  renderer; **OF 0.9** removed GLUT (the SDL `ofAppGlutWindow` backend is a
+  0.7-era GLUT drop-in) **and removed Poco** and changed the renderer/event
+  APIs; **ofxXmlSettings** was replaced by `ofXml` (pugixml). Porting to 0.12 =
+  re-deriving the whole reconstruction against a new ABI, which also **voids the
+  behavioural oracle** (the goldens were certified against OF-0.7.1 behaviour).
+  That is a separate, non-faithful modern rewrite — explicitly out of scope for
+  a dependency bump, and it would delete the project's reason to exist.
+- **Poco 1.4.3 → 1.15.3** is pinned by OF: the compile uses OF's bundled 1.4.3
+  headers, even 1.4.5 fails (`ofEvent<void>`→`AbstractEvent<void>` "forming
+  reference to void"; see README), and 1.15 needs C++20 + a different API.
+- **OF-bundled tess2 / kiss_fft / tinyxml** ride with OF 0.7.1; independently
+  bumping them diverges from the pinned distribution and risks silent draw/audio
+  behaviour changes the state oracle can't fully see (tessellation and FFT are
+  render/audio-side). Left pinned. **FreeImage** is a mocked header pinned to
+  what OF 0.7.1's `ofImage.cpp` expects — bumping it risks a compile break for
+  zero runtime gain (image loading is stubbed).
+
+Bottom line: every dependency that *can* move without breaking the faithful
+reconstruction is at its latest; OF and Poco are load-bearing at the 0.7.x ABI
+and cannot be upgraded in-place. A modern-OF port would be a new project.
