@@ -114,27 +114,27 @@ void superhex::gameinput() {
                     ((_gc.input_cooldown))--;
                 int spin = _gc.wheel_spin;
                 int angle;
-                if (spin == 0) {
-                    if (!cooldown) {
-                        if (!_gc.assigned[2] && _gc.assigned[3]) {
-                            _gc.wheel_spin = 10;
-                            (_gc.input_cooldown) = 8;
-                            (&_music)->playef(12);  // orig 0x45a8a6
-                            spin = 10;
-                        } else if (_gc.assigned[2]) {
-                            _gc.wheel_spin = -10;
-                            (_gc.input_cooldown) = 8;
-                            (&_music)->playef(12);  // orig 0x45ae72
-                            spin = -10;
-                        }
+                if (spin == 0 && !cooldown) {
+                    // No spin in flight: a fresh left/right starts one.
+                    if (!_gc.assigned[2] && _gc.assigned[3]) {
+                        _gc.wheel_spin = 10;
+                        (_gc.input_cooldown) = 8;
+                        (&_music)->playef(12);  // orig 0x45a8a6
+                        spin = 10;
+                    } else if (_gc.assigned[2]) {
+                        _gc.wheel_spin = -10;
+                        (_gc.input_cooldown) = 8;
+                        (&_music)->playef(12);  // orig 0x45ae72
+                        spin = -10;
                     }
-                    if (spin != 0) goto spin_step;
+                }
+                if (spin == 0) {
+                    // Idle wheel: bleed the nudge counter, hold the angle.
                     int wedge = (_gc._p1e[0]);
                     if (wedge < 0) (_gc._p1e[0]) = wedge + 1;
                     else if (wedge > 0) (_gc._p1e[0]) = wedge - 1;
                     angle = _gc.start_val_b;
                 } else {
-                  spin_step:
                     if (spin < 0) {
                         _gc.wheel_spin = spin + 1;
                         angle = _gc.start_val_a + 6;
@@ -221,9 +221,15 @@ void superhex::gameinput() {
                 /* SCOPE-CUT: score — scoreclass::resetleaderboards() */
             }
 
-            if (_gc.start_pulse != 0)
-                goto after_menu;
-            state = _gc.curstage;
+            // A wheel confirm arms start_pulse (and set state to the picked
+            // stage above); force state back to -2 so the rotation block is
+            // skipped and flow falls to the splash/run-confirm tail — the
+            // original jumps there directly. The run-start confirm on that
+            // tail is what fires the same-frame wheel->run transition.
+            if (_gc.start_pulse == 0)
+                state = _gc.curstage;
+            else
+                state = -2;
         }
 
         if (state > -2) {
@@ -236,17 +242,12 @@ void superhex::gameinput() {
                 wedge = (_gc._p1e[0]) + 1;
                 (_gc._p1e[0]) = wedge;
                 _gc.start_val_b = angle;
-                goto rot_clamp;
             } else if (_gc.assigned[2]) {
                 angle = _gc.start_val_a + _gc.field_2890;
                 (_gc.field_5540) = 1;
                 wedge = (_gc._p1e[0]) - 1;
                 (_gc._p1e[0]) = wedge;
                 _gc.start_val_b = angle;
-                if (wedge > 10) {
-                    (_gc._p1e[0]) = 10;
-                    goto rot_clamp2;
-                }
             } else {
                 // Idle: gently ease this+0x28a0 back to the resting phase
                 // (a period-6 slot pattern derived from the wall spacing).
@@ -283,13 +284,15 @@ void superhex::gameinput() {
                 }
                 wedge = (_gc._p1e[0]);
                 if (wedge < 0) (_gc._p1e[0]) = wedge + 1;
-                else if (wedge > 0) { (_gc._p1e[0]) = wedge - 1; goto rot_clamp; }
-                angle = _gc.start_val_b;
+                else if (wedge > 0) (_gc._p1e[0]) = wedge - 1;
+                // While bleeding a positive nudge the original leaves angle
+                // at 0 (the clamp/wrap below are no-ops on that path: the
+                // standing clamp keeps wedge <= 10).
+                if (wedge <= 0)
+                    angle = _gc.start_val_b;
             }
-          rot_clamp:
-            if (wedge > 10) { (_gc._p1e[0]) = 10; goto rot_clamp2; }
-            if (wedge < -10) (_gc._p1e[0]) = -10;
-          rot_clamp2:
+            if (wedge > 10) (_gc._p1e[0]) = 10;
+            else if (wedge < -10) (_gc._p1e[0]) = -10;
             if (angle < 0) _gc.start_val_b = angle + 0x168;
             else if (angle > 0x167) _gc.start_val_b = angle - 0x168;
 
@@ -302,7 +305,6 @@ void superhex::gameinput() {
         }
     }
 
-  after_menu:
     // Initial splash: wait ~1s (this+0x108==camera settled), then Enter
     // opens the mode-select wheel (0x5534==1) for the very first time, or
     // (==2) returns to a plain title/arcade state.
