@@ -309,6 +309,43 @@ gate. Remaining gotos in src/ are elsewhere: superhex_gamelogic.cpp's named
 labels (tick_check2 etc., its own track) and drawgui_text's 3 menu labels
 (see the "Remaining 28" section above — now "Remaining 3").
 
+## Session 2026-07-18 — main-loop readability (superhex_gamelogic/gameinput)
+
+**gamelogic() and gameinput() are now 100% goto/label-free** (were ~114
+sites), 8 gated commits 799d937..06ed685:
+- The three per-stage wave pickers (s0_/s1_/s2_ webs, ~78 gotos) are
+  structured decision trees keyed on the wave count; shared spawn tails are
+  direct generatewave calls, 50/50 pairs via `generate_either()`. NEW GATE
+  COVERAGE was added first: `stage2_start` (default set) + `autoplay_stage1`/
+  `autoplay_stage2` goldens (AUTO_FRAMES=3600 bot runs, tick depth ~40) —
+  before that NOTHING exercised the Hexagoner picker.
+- tick_dispatch/tick_check2/tick_decay collapsed: death zeroes the tick
+  scale itself, every check2 bypass has scale>=8, so `tickscale < 2` is the
+  single march-vs-pullback predicate.
+- Decompiler locals renamed (iVar1 was pulse/distNow/flashPhase/palFlag/
+  stage), all value literals decimal (3600/7200/10801 marks etc.).
+- **17 main-loop fields named** (wall_contact, morph_state, wave_cycle_step,
+  level_progress, menu_id, menu_row, pause_pending, cursector,
+  scene_rotation, rotate_speed, rotate_dir, tutorial_active/phase/tick,
+  special_screen, whiteout_timer, await_key_release); 14 traced ones mapped
+  in renames.txt. field_118 deliberately NOT renamed (drawgui_text also
+  writes it as a colour slot). ~65 field_XXXX left in gameclass.h.
+
+**Traps hit (do not repeat):**
+- A plain `tests/harness.sh capture` OVERWRITES committed goldens — only
+  diagnostic-env runs redirect to scratch/. Restore via git checkout.
+- Member renames must ALSO update `tests/trace_common.js`: the autopilot
+  and force_wave read members BY NAME (apRead/LAY.ctl); a stale name
+  silently falls back to a default — caught only because autoplay_stage2's
+  golden diverged at the bot's steering (f480), not by verify.py's
+  coverage-loss check (renames.txt only covers trace keys).
+- gameinput's wheel-confirm assigns the LOCAL `state` (0/1/2); the pulse
+  gate must force state back to -2 to skip the always-returning rotation
+  block, else the same-frame wheel->run transition fires a frame late.
+
+Remaining goto webs in src/: graphicsclass.cpp compose3dframe[_ending]
+(LAB_0044* — draw-side, next candidate) and drawgui_text's 3 menu labels.
+
 **The proven per-wave recipe (kept for reference — the generatewave pass is
 done; reuse it if another Ghidra-web file needs the same treatment):**
 1. Decode the wave's spawn list from source (each inlined slot-search +
