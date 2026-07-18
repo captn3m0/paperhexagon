@@ -1872,7 +1872,6 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
   long cosTable;            // helpclass cos lookup table pointer
   long sinTable;            // helpclass sin lookup table pointer
   int curAngle;             // current rotation angle (gameclass+0xec)
-  char *wallPtr;            // cursor into the wall/obstacle array
   int stepsLeft;            // countdown counter for the angle-chase loop
   int prevAngleSlot;        // angle slot one step behind the chase value
   int vertIdx;              // next output vertex slot index
@@ -2144,7 +2143,7 @@ LAB_0044edf0:
           if (vertIdx < 0x2bd) {
             curAngle = (parityFlag - curAngle) + 700;
             gc->field_118 = curAngle;
-            vertIdx = *(int *)(wallPtr + 4) / 5;
+            vertIdx = gc->enemies[numSides].distance / 5;  // was an uninitialized `wallPtr+4` decompiler artifact; wallPtr tracks the current wall, +4 is its distance
             gc->_p_11c[0] = vertIdx;
             if (curAngle < vertIdx) {
               gc->_p_11c[0] = curAngle;

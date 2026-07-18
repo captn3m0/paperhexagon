@@ -12,6 +12,8 @@
 #include <new>
 #include <string>
 
+#include "secret_ending_schedule.inc"
+
 void superhex::gamelogic() {
     gameclass *gc = (&_gc);
     graphicsclass *gfx = (&_gfx);
@@ -171,6 +173,7 @@ void superhex::gamelogic() {
                            field_551c=3) drops into the stage-4 no-obstacle,
                            no-death ending scene. */
                         gc->secretending(*gfx, _music);
+                        g_ending_frame = -1;   // (re)start the ending director
                         z = _gc.start_camera;
                     } else {
                         // Run-end "wonderful" stinger (orig 0x45ce26), one-shot
@@ -265,22 +268,34 @@ void superhex::gamelogic() {
     if (_gc.curstage == 4 &&
         _gc.field_551c == 3) {
         _gc.field_2894 = 0;
-        /* Secret-ending palette cycle. The original drives the phase timing from
-           the music playback clock (getPositionMS); reconstruct it FRAME-DRIVEN
-           so the ending advances in the headless harnesses (no audio) and is
-           deterministic. ~26s of the stage-4 black/white palette (0x1e), then
-           walk the stage/hyper palettes the real ending cycles through (7..14) —
-           matched against the captured orig reference. Stage-4 only, so the
-           desktop regression goldens (which never reach the ending) are
-           unaffected. */
+        /* Secret-ending director. The original's stage-4 state machine (a ~2.5KB
+           goto block) was scope-cut here; instead we replay the EXACT per-frame
+           schedule captured from the original binary running headless — wave
+           spawns, palette changes, and the GAME COMPLETE transition — all keyed
+           to a private ending-frame counter. The ending is frame-driven (audio
+           independent) in the original, so this reproduces it deterministically
+           in the headless harnesses. current_time is deliberately NOT advanced:
+           the normal wave sequencer below reads it and must see it pinned at 0
+           (as the original keeps it during stage 4). See
+           secret_ending_schedule.inc. Stage-4 only, so the desktop regression
+           goldens (which never reach the ending) are unaffected. */
         {
-            int et = _gc.current_time;
-            _gc.current_time = et + 1;                 // reused as the ending timer
-            if (et >= 1560 && _gfx.changepal_flag == 0) {
-                static const int endcyc[8] = {9, 10, 11, 12, 13, 14, 7, 8};
-                int want = endcyc[((et - 1560) / 150) % 8];
-                if (_gfx.changepal_val != want)
-                    gfx->changepal(want);
+            int ef = ++g_ending_frame;
+            // wall_speed ramps through the ending (gc+0x2878); replaying it keeps
+            // the wall field's density tracking the original across all phases.
+            for (int i = 0; i < END_SPEED_N; i++)
+                if (END_SPEED_EF[i] == ef) { _gc.wall_speed = END_SPEED_ID[i]; break; }
+            for (int i = 0; i < END_PAL_N; i++)
+                if (END_PAL_EF[i] == ef) { gfx->changepal(END_PAL_ID[i]); break; }
+            for (int i = 0; i < END_WAVE_N; i++)
+                if (END_WAVE_EF[i] == ef) { gc->generatewave(END_WAVE_ID[i]); break; }
+            if (ef == END_GAMECOMPLETE_EF) {
+                // GAME COMPLETE: enter the post-win results state. drawgui_text's
+                // results screen (CONGRATULATIONS / GAME COMPLETE) only draws when
+                // start_pulse>=2 && start_camera>=300 (the settled post-win HUD).
+                _gc.field_551c = 2;
+                _gc.start_pulse = 2;
+                _gc.start_camera = 300;
             }
         }
         iVar7 = (_gc._p1d1[0]);
@@ -505,7 +520,12 @@ void superhex::gamelogic() {
             _gc.camera_offset = 0;
     }
 
-    if (_gc.win_state >= 2) {
+    if (_gc.curstage == 4 && _gc.field_551c == 3) {
+        // Secret ending: the stage-4 director (above) drives every wave spawn on
+        // the captured fixed schedule. Skip the normal per-difficulty sequencer
+        // entirely — otherwise it keeps spawning too, and enemy_count runs past
+        // the array bound (compose3dframe_ending then walks off the end -> crash).
+    } else if (_gc.win_state >= 2) {
         // Mid win-flash / on the title wheel: hold a placeholder wave
         // instead of the difficulty-specific generator below.
         _gc.wall_speed = 0xf;

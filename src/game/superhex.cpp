@@ -246,6 +246,10 @@ void superhex::gamerender() {
     int total = _gc.field_5418 +
                 _gc.field_541c +
                 _gc.field_5420;
+    // Defensive: the per-vertex arrays hold 300 entries and the original scene
+    // runs right up against that. Clamp so a heavy frame degrades (drops a few
+    // trailing verts) instead of walking off the array — never a crash.
+    if (total > 300) total = 300;
     _gfx.vcount = 0;
     _gfx.index_count = 0;
     _gc.field_542c = total;
@@ -289,6 +293,14 @@ void superhex::gamerender() {
     if (_gc.curstage == 4) {
         gfx->draw3dscene_ending(*gc);
         sbr->draw();
+        // GAME COMPLETE screen (field_551c==2): draw the CONGRATULATIONS /
+        // GAME COMPLETE results HUD over the ending scene. The main ending
+        // (551c==3) stays HUD-free.
+        if (_gc.field_551c == 2) {
+            gc->drawgui_shapes(*gfx, *hc);
+            sbr->draw();
+            gc->drawgui_text(*gfx, *hc);
+        }
     } else {
         gfx->draw3dscene(*gc);
         if ((_gc.field_c8) < 1) {

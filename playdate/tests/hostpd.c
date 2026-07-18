@@ -349,7 +349,12 @@ int main(int argc, char **argv) {
         for (int i = 0; i < press_n; i++)
             if (f >= presses[i].at && f < presses[i].at + presses[i].hold)
                 cur_buttons |= presses[i].btn;
-        fake_ms += 20;   /* 50Hz display clock */
+        /* Default: 50Hz display clock (real Playdate). FRAME60 advances a true
+         * 60Hz clock so the 60Hz logic runs exactly one tick per rendered frame
+         * — needed when capturing frame-indexed sequences (e.g. the ending) so a
+         * dumped frame N corresponds to gamelogic tick N. */
+        if (getenv("FRAME60")) { static float fk = 1000.0f; fk += 1000.0f / 60.0f; fake_ms = (unsigned)fk; }
+        else fake_ms += 20;   /* 50Hz display clock */
         update_cb(update_ud);
         if (dbg && (f % 50) == 0) {
             int cs = -99, menu = -99, t = -99, ec = -99, pulse = -99, dead = -99;
