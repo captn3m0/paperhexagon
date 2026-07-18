@@ -126,12 +126,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
 
   if ((gc->start_pulse < 2) || (gc->start_camera < 300)) {
     if (-1 < gc->curstage) {
-      if (gc->field_550d != 0) {
-        if (gc->field_5510 == 1) {
-          gc->field_114 = (gfx->len((gc->levelnames[4]),1)) / 2 + gfx->_pad0a[50];
-          drawskewpoly_center(self,param_1,gfx->center_x - gc->field_114,
+      if (gc->tutorial_active != 0) {
+        if (gc->tutorial_phase == 1) {
+          gc->cursector = (gfx->len((gc->levelnames[4]),1)) / 2 + gfx->_pad0a[50];
+          drawskewpoly_center(self,param_1,gfx->center_x - gc->cursector,
                               gc->_pg1[1] * -8 + 0x19,
-                              gfx->center_x + gc->field_114,
+                              gfx->center_x + gc->cursector,
                               gfx->_pad0a_138[0] + gc->_pg1[1] * -8,1);
           gfx->print(0,gfx->_pad0a[60] + gc->_pg1[1] * -8, (gc->levelnames[3]),255,255,255,1);
           gfx->print(0,
@@ -156,7 +156,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         if (gc->levelup_flag < 1) {
           if ((int)*(unsigned int *)(&gc->damage_flash_timer) < 1) {
             if (gc->cur_stage_num < 5) {
-              gc->_p_110[0] = (gc->field_28d8 + 6);
+              gc->_p_110[0] = (gc->level_progress + 6);
             }
             else if (gc->current_time ==
                      gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
@@ -182,11 +182,11 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
         else {
-          // level-up banner: field_114 holds the current stage name's half-width
+          // level-up banner: cursector holds the current stage name's half-width
           // + 30 (used to centre the "<STAGE> COMPLETE" text). Stages 1..5 only.
-          gc->field_114 = 0;
+          gc->cursector = 0;
           if (gc->cur_stage_num >= 1 && gc->cur_stage_num <= 5)
-            gc->field_114 = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + 30;
+            gc->cursector = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + 30;
           uVar16 = *(unsigned int *)(&gc->levelup_flag);
           if ((int)uVar16 < 0) {
             uVar16 = uVar16 + 7;
@@ -209,7 +209,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->hudint2 = 0xffffffff;
         }
         int timer_w = (digits - 1) * gfx->gfield_c0;
-        gc->field_114 = timer_w;
+        gc->cursector = timer_w;
         gfx->updatetopright(gc->hyperflag == 0 ? 0 : 1, timer_w);
         gfx->updatetimer(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
         if (gc->fullscreen != 0) {
@@ -247,7 +247,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             // PORT (from disasm @+0x747e): string@0x108 = getlevel(self+0x28d8),
             // the level name. Ghidra dropped the getlevel arg + the sret slot.
             gc->str_108 =
-                gc->getlevel(gc->field_28d8);
+                gc->getlevel(gc->level_progress);
           }
           else if (gc->current_time !=
                    gc->besttimes[gc->curstage + (gc->hyperflag != 0 ? 3 : 0)]) {
@@ -267,10 +267,10 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
       }
       else {
-        // in-game "LEVEL UP" header: field_114 = stage-name width + label margin
-        gc->field_114 = 0;
+        // in-game "LEVEL UP" header: cursector = stage-name width + label margin
+        gc->cursector = 0;
         if (gc->cur_stage_num >= 1 && gc->cur_stage_num <= 5)
-          gc->field_114 = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + gfx->_pad0a[60];
+          gc->cursector = gfx->len(std::string(stage_labels[gc->cur_stage_num]), 2) + gfx->_pad0a[60];
         // blink phase from levelup_flag bit 3 (>>3 & 1, rounding toward zero for
         // the rare negative flag): dim the header on the off-phase.
         int flag = (int)gc->levelup_flag;
@@ -290,8 +290,8 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->timer_val = digits;
         gfx->hudint2 = 0xffffffff;
       }
-      gc->field_114 = (digits - 1) * gfx->gfield_c0;
-      int label_x = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) - gc->field_114;
+      gc->cursector = (digits - 1) * gfx->gfield_c0;
+      int label_x = ((gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[70]) - gc->cursector;
       gfx->rprint(label_x, gfx->_pad0a[32],
                   std::string(gc->hyperflag == 0 ? "TIME" : "HYPER MODE"), 255,255,255);
       int time_x = (gfx->design_w - gfx->_pad0a[203]) + gfx->_pad0a[110] + gfx->_pad0a[64];
@@ -354,7 +354,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       int phase = help->glow_counter - help->glow_counter % 16;
       if (phase < 0) phase += 15;
       phase >>= 4;
-      gc->field_114 = phase;
+      gc->cursector = phase;
       if (phase == 0) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 255 - glow, 255 - glow, 0x40, 0, 2); }
       if (phase == 1) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 0x40, 255 - glow, 255 - glow, 0, 2); }
       if (phase == 2) { glow = help->glow; gfx->bigprint(gfx->gfield_88, gfx->gfield_74 + gfx->_pad0a[40], std::string("HEXAGONEST"), 255 - glow, 0x40, 255 - glow, 0, 2); }
@@ -426,7 +426,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     }
     // ---- in-game banner: level-name @0x5460 centered + username @0x5458 right
     //      (disasm 0x43af6b..0x43b0xx; paused/black variant 0x440f6d) ----
-    gc->field_114 = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x28;
+    gc->cursector = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x28;
     if ((gc->_pg1[0] == 1) && (gc->compl_a[2] == 1)) {
       gfx->print(0,gfx->gfield_78 + 0x14,(gc->levelnames[1]),0,0,0,1);
       gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),0 ,0,0);
@@ -441,7 +441,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     gfx->rprint(gfx->design_w + -10,gfx->gfield_134,(gc->levelnames[0]),255,255,255);
   }
   else if (gc->curstage == -1) {
-    int menu = gc->field_53f8;   // title sub-screen: 0=logo 1=credits 2/3=...
+    int menu = gc->menu_id;   // title sub-screen: 0=logo 1=credits 2/3=...
     if (menu == 0) {
       // disasm 0x43b438: the username lives @0x98b0 (not the hint string @0x5458)
 #ifndef PLAYAGON_PLAYDATE   /* no username on Playdate (no leaderboards) */
@@ -459,13 +459,13 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         gfx->rprint(600,gfx->gfield_10c + 60,std::string("ARCADE MODE"),255,255,255);
       }
       if (gc->field_c1b4 == 1) {
-        gc->field_114 = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x14;
+        gc->cursector = (gfx->len((gc->levelnames[1]),1)) / 2 + 0x14;
         tint = 225 - help->glow;
         gfx->print(0,gfx->gfield_110,(gc->levelnames[1]),tint,tint,tint,1 );
       }
       else if (gc->field_c1b4 == 0) {
         // title menu cursor: 0=START GAME, 1=OPTIONS, 2=CREDITS (selected glows)
-        int cursor = gc->field_c1b8;
+        int cursor = gc->menu_row;
         if (cursor == 0) {
           tint = 225 - help->glow;
           gfx->print(0, gfx->gfield_110 + 35, std::string("START GAME"), tint, tint, tint, 1);
@@ -485,7 +485,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
 #endif
 #ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: no select hint */
-        gc->field_114 = gfx->len(std::string("PRESS SPACE TO SELECT"), 1) / 2 + 20;
+        gc->cursector = gfx->len(std::string("PRESS SPACE TO SELECT"), 1) / 2 + 20;
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) + gc->_pg1[1] * 15,
                    std::string("PRESS SPACE TO SELECT"), 255, 255, 255, 1);
 #endif
@@ -747,11 +747,11 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       int phase = help->glow;
       if (phase < 0) phase += 15;
       blinklevel = (phase & 0x10) == 0 ? 255 : 200;
-      gc->field_114 = (int)blinklevel;
+      gc->cursector = (int)blinklevel;
       gfx->bigprint(0, gfx->gfield_d0 - gfx->gfield_d8, std::string("WARNING"), blinklevel, blinklevel, 0, 1, 3);
       gfx->print(0, gfx->gfield_d0 + gfx->gfield_d8, std::string("THIS WILL DELETE YOUR PROGRESS"), blinklevel, blinklevel, 0, 1);
       gfx->print(0, gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4, std::string("ARE YOU SURE?"), blinklevel, blinklevel, 0, 1);
-      gc->field_114 = gfx->len(gc->levelnames[9], 1) / 2 + 20;
+      gc->cursector = gfx->len(gc->levelnames[9], 1) / 2 + 20;
       gfx->print(0, gfx->gfield_dc, gc->levelnames[9], 255, 255, 255, 1);
     }
     else if (menu == 3) {
@@ -908,7 +908,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
         gfx->print(0,0x154,std::string("DELETE RECORDS"),255,255,255,1);
         gfx->print(0,0x17c,std::string("CHANGE USERNAME"),255,255,255,1);
-        if (gc->field_c1b8 != 3) {
+        if (gc->menu_row != 3) {
           return;
         }
         glow = help->glow;
@@ -962,12 +962,12 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             tint = help->glow + 128;
             gfx->print(0,yoff + gfx->_pad0a[285],std::string("FILL THIS LEADERBOARD"),tint,tint, tint,1);
           }
-          // 12 visible rows starting at the scroll position field_c1b8. The
+          // 12 visible rows starting at the scroll position menu_row. The
           // per-row y is a lookup into the (unmodelled) _pad0a layout blob:
           // _pad0a[(row - first)*25 + 150] as raw offset arithmetic. The while
-          // bound is constant (field_c1b8 is re-read each iteration but never
+          // bound is constant (menu_row is re-read each iteration but never
           // changes here), so this is a plain 12-row loop.
-          int first = gc->field_c1b8;
+          int first = gc->menu_row;
           for (int row = first; row <= first + 11; row++) {
             if (row >= 500 || row >= gc->sc.reqcount) continue;
             // row entry (disasm 0x43f978..0x43faa0): rank int @ (row+0x576)*0x10+0x14,
@@ -1000,9 +1000,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             tint = help->glow + 128;
             gfx->print(0,yoff + gfx->_pad0a[270],std::string("ERROR: SCORES UNAVAILABLE"),tint,tint, tint,1);
           }
-          uVar16 = gc->field_c1b8;
+          uVar16 = gc->menu_row;
           if ((int)uVar16 < 0) {
-            gc->field_c1b8 = 0;
+            gc->menu_row = 0;
             uVar16 = 0;
           }
           do {
@@ -1013,20 +1013,20 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               if (uVar15 == uVar16) {
                 glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1200];
-                gfx->rprint(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - glow,128,128);
+                gfx->rprint(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar15].extra), 255 - glow,128,128);
                 glow = help->glow;
                 rowy = gc->_pg1[1] * -0x32 + gfx->_pad0a[1215];
-                gfx->print(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - glow,128,128,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
+                gfx->print(rowy, yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar15].name), 255 - glow,128,128,0);
+                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar15 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar15].score, *(helpclass *)(param_2)), 255 - (help->glow),128,128);
               }
               else {
-                gfx->rprint(gc->_pg1[1] * -0x32 + gfx->_pad0a[1200], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar16].extra),0xc0, 0xc0,0xc0);
-                gfx->print(gc->_pg1[1] * -0x32 + gfx->_pad0a[1215], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar16].name),0xc0, 0xc0,0xc0,0);
-                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->field_c1b8) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar16].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
+                gfx->rprint(gc->_pg1[1] * -0x32 + gfx->_pad0a[1200], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),ofToString<int>(gc->sc.boardB[(int)uVar16].extra),0xc0, 0xc0,0xc0);
+                gfx->print(gc->_pg1[1] * -0x32 + gfx->_pad0a[1215], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),(gc->sc.boardB[(int)uVar16].name),0xc0, 0xc0,0xc0,0);
+                gfx->rprint(gc->_pg1[1] * 0x32 + gfx->_pad0a[1628], yoff + *(int *)((char *)(&gfx->_pad0a[0]) + ((long)(int)((uVar16 - gc->menu_row) * 0x19 + 0x78) * 4) + 0x78),gc->converttotimer(gc->sc.boardB[(int)uVar16].score, *(helpclass *)(param_2)),0xc0, 0xc0,0xc0);
               }
             }
             uVar16 = uVar16 + 1;
-          } while ((int)uVar16 <= gc->field_c1b8 + 0xb);
+          } while ((int)uVar16 <= gc->menu_row + 0xb);
           return;
         }
         if (menu == 8) {
@@ -1046,34 +1046,34 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               gfx->print(0,0x96,std::string("SWITCH TO XBOX MODE"),255,255,255,1);
               if (gc->field_99 != 0) {
                 tint = help->glow + 128;
-                gfx->rprint(0x224,gc->field_c1b8 * 0x28 + 0x6e,std::string("???"), tint,tint,tint);
+                gfx->rprint(0x224,gc->menu_row * 0x28 + 0x6e,std::string("???"), tint,tint,tint);
               }
               gfx->print(0xdc,0xbe,std::string("LEFT: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 2)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 2)) {
                 gfx->rprint(0x224,0xbe,gc->getcontrolname(gc->controlnames[2]),196,196,196);
               }
               gfx->print(0xdc,0xe6,std::string("RIGHT: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 3)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 3)) {
                 gfx->rprint(0x224,0xe6,gc->getcontrolname(gc->controlnames[3]),196,196,196);
               }
               gfx->print(0xdc,0x10e,std::string("ACTION: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 4)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 4)) {
                 gfx->rprint(0x224,0x10e,gc->getcontrolname(gc->controlnames[4]),196,196,196);
               }
               gfx->print(0xdc,0x136,std::string("BACK: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 5)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 5)) {
                 gfx->rprint(0x224,0x136,gc->getcontrolname(gc->controlnames[5]),196,196,196);
               }
               gfx->print(0xdc,0x15e,std::string("SCORES: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 6)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 6)) {
                 gfx->rprint(0x224,0x15e,gc->getcontrolname(gc->controlnames[6]),196,196,196);
               }
               gfx->print(0xdc,0x186,std::string("UP: "),255,255,255,0);
-              if ((gc->field_99 == 0) || (gc->field_c1b8 != 7)) {
+              if ((gc->field_99 == 0) || (gc->menu_row != 7)) {
                 gfx->rprint(0x224,0x186,gc->getcontrolname(gc->controlnames[0]),196,196,196);
               }
               gfx->print(0xdc,0x1ae,std::string("DOWN: "),255,255,255,0);
-              if ((gc->field_99 != 0) && (gc->field_c1b8 == 8)) {
+              if ((gc->field_99 != 0) && (gc->menu_row == 8)) {
                 return;
               }
               gfx->rprint(0x224,0x1ae,gc->getcontrolname(gc->controlnames[1]),196,196,196);
@@ -1130,7 +1130,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
     if (gc->curstage < 0) {
       return;
     }
-    if (gc->field_551c < 1) {
+    if (gc->special_screen < 1) {
       if (gc->arcademode == 0) {
         // disasm 0x439ed5..0x439f12: drawimage(sel = (mode@0x54fc==3), x = gfx+0x128,
         // y = gfx+0x12c - fade@0x5544 - 15*offset@0x5400, flip=false)
@@ -1177,19 +1177,19 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         int rank = gc->cur_stage_num;
         if (rank < 6) {
           gc->field_118 = gfx->len(std::string("LEVEL ") + ofToString<int>(rank + 1),2);
-          gc->field_114 = gfx->_pad0a[160] - gc->field_118 / 2;
-          iVar7 = gc->_pg1[1] * -0x3c + gc->field_114 +
+          gc->cursector = gfx->_pad0a[160] - gc->field_118 / 2;
+          iVar7 = gc->_pg1[1] * -0x3c + gc->cursector +
                   gfx->gfield_fc + gfx->gfield_11c;
           gfx->bigprint(iVar7,gfx->gfield_e0,std::string("LEVEL ") + ofToString<int>(rank + 1),255,255,255 ,0,2);
-          gfx->rprint(gc->_pg1[1] * -0x3c + gc->field_114 + gc->field_118 + gfx->gfield_fc + gfx->gfield_11c,gfx->gfield_e0 + gfx->gfield_d8, gc->getlevel(rank),255,255,255);
+          gfx->rprint(gc->_pg1[1] * -0x3c + gc->cursector + gc->field_118 + gfx->gfield_fc + gfx->gfield_11c,gfx->gfield_e0 + gfx->gfield_d8, gc->getlevel(rank),255,255,255);
         }
         else {
           gc->field_118 = gfx->len(std::string("LEVEL ") + ofToString<int>(6),2);
-          gc->field_114 = gfx->_pad0a[160] - gc->field_118 / 2;
-          iVar7 = gc->_pg1[1] * -0x3c + gc->field_114 +
+          gc->cursector = gfx->_pad0a[160] - gc->field_118 / 2;
+          iVar7 = gc->_pg1[1] * -0x3c + gc->cursector +
                   gfx->gfield_fc + gfx->gfield_11c;
           gfx->bigprint(iVar7,gfx->gfield_e0,std::string("LEVEL ") + ofToString<int>(6),255,255,255 ,0,2);
-          gfx->rprint(gc->_pg1[1] * -0x3c + gc->field_114 + gc->field_118 + gfx->gfield_fc + gfx->gfield_11c,gfx->gfield_e0 + gfx->gfield_d8, std::string("HEXAGON"),255,255,255);
+          gfx->rprint(gc->_pg1[1] * -0x3c + gc->cursector + gc->field_118 + gfx->gfield_fc + gfx->gfield_11c,gfx->gfield_e0 + gfx->gfield_d8, std::string("HEXAGON"),255,255,255);
         }
         if (gc->cur_stage_num < 5) {
           iVar7 = gc->_pg1[1] * -0x3c + gfx->_pad0a[170] +
@@ -1270,7 +1270,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         }
       }
       if ((gc->arcademode == 0) || (gc->field_5748 < 0)) {
-        gc->field_114 = (gfx->len((gc->levelnames[6]),1)) / 2 + gfx->_pad0a[50];
+        gc->cursector = (gfx->len((gc->levelnames[6]),1)) / 2 + gfx->_pad0a[50];
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) +
                    gc->_pg1[1] * 0xf,(gc->levelnames[6]),255,255,255,1);
       }
@@ -1285,9 +1285,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
       // disasm 0x43a856..0x43a903 (+black variant 0x43dd65): bottom-right prompt
       // string @0x5468
       gfx->field_29fc = 0;
-      gc->field_114 = (gfx->len((gc->levelnames[2]),1)) + gfx->_pad0a[40];
+      gc->cursector = (gfx->len((gc->levelnames[2]),1)) + gfx->_pad0a[40];
       if ((gc->curstage == 2) && (gc->hyperflag != 0)) {
-        gfx->print(gfx->design_w - gc->field_114,
+        gfx->print(gfx->design_w - gc->cursector,
                    gfx->gfield_134 - gc->_pg1[1] * gfx->_pad0a[45],
                    (gc->levelnames[2]),0,0,0,0);
         if (gc->arcademode != 0) {
@@ -1298,7 +1298,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
                    (gfx->gfield_134 - gc->field_5544),(gc->levelnames[11]),0,0,0,0) ;
       }
       else {
-        gfx->print(gfx->design_w - gc->field_114,
+        gfx->print(gfx->design_w - gc->cursector,
                    gfx->gfield_134 - gc->_pg1[1] * gfx->_pad0a[45],
                    (gc->levelnames[2]),255,255,255,0);
       }
@@ -1309,17 +1309,17 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         uVar16 = uVar16 + 0xf;
       }
       if ((uVar16 & 0x10) == 0) {
-        gc->field_114 = 255;
+        gc->cursector = 255;
         color1 = 255;
       }
       else {
-        gc->field_114 = 200;
+        gc->cursector = 200;
         color1 = 200;
       }
       iVar3 = 0;
       gfx->bigprint(0,gfx->gfield_d0,std::string("CONGRATULATIONS"),color1,color1,color1,1,2) ;
-      if (gc->field_551c == 1) {
-        color1 = gc->field_114;
+      if (gc->special_screen == 1) {
+        color1 = gc->cursector;
         gfx->print(0,gfx->gfield_d0 + gfx->gfield_d8,std::string("LEVEL COMPLETE"), color1,color1,color1,1);
         gc->field_118 =
              ((gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
@@ -1327,35 +1327,35 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         iVar3 = gc->curstage;
         if (gc->hyperflag == 0) {
           if (iVar3 == 0) {
-            color1 = gc->field_114;
+            color1 = gc->cursector;
             iVar3 = 0;
             gfx->print(0,gc->field_118,std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
           }
           if (iVar3 == 1) {
-            color1 = gc->field_114;
+            color1 = gc->cursector;
             gfx->print(0,gc->field_118,std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
           }
           else {
             if (iVar3 == 2) {
-              color1 = gc->field_114;
+              color1 = gc->cursector;
               gfx->print(0,gc->field_118,std::string("A NEW HYPER MODE IS AVAILABLE"),color1,color1,color1, 1);
             }
           }
         }
         else if (iVar3 == 0) {
-          color1 = gc->field_114;
+          color1 = gc->cursector;
           local_7c = gc->compl_a[0] + gc->compl_a[1] + gc->compl_a[2] +
                      gc->compl_b[0] + gc->compl_b[1] + gc->compl_b[2];
           gfx->print(0,gc->field_118,ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1,1) ;
           if (iVar3 == 1) {
-            color1 = gc->field_114;
+            color1 = gc->cursector;
             local_7c = gc->compl_a[0] + gc->compl_a[1] + gc->compl_a[2] +
                        gc->compl_b[0] + gc->compl_b[1] + gc->compl_b[2];
             gfx->print(0,gc->field_118,ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1, 1);
           }
           else {
             if (iVar3 == 2) {
-              color1 = gc->field_114;
+              color1 = gc->cursector;
               local_7c = gc->compl_a[0] + gc->compl_a[1] + gc->compl_a[2] +
                          gc->compl_b[0] + gc->compl_b[1] + gc->compl_b[2];
               gfx->print(0,gc->field_118,ofToString<int>(local_7c) + "/6 SIDES COMPLETE",color1,color1,color1, 1);
@@ -1363,8 +1363,8 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           }
         }
       }
-      else if (gc->field_551c == 2) {
-        color1 = gc->field_114;
+      else if (gc->special_screen == 2) {
+        color1 = gc->cursector;
         gc->field_118 =
              (gfx->gfield_d0 + gfx->gfield_d8 + gfx->gfield_b4) -
              gfx->gfield_84;
@@ -1374,7 +1374,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
         return;
       }
       // bottom prompt string @0x5480 (black on stage 2, else white)
-      gc->field_114 = (gfx->len((gc->levelnames[5]),1)) / 2 + gfx->_pad0a[50];
+      gc->cursector = (gfx->len((gc->levelnames[5]),1)) / 2 + gfx->_pad0a[50];
       if (gc->curstage == 2) {
         gfx->print(0,gfx->gfield_dc,(gc->levelnames[5]),0,0,0,1);
       }

@@ -38,7 +38,7 @@ void pdof_queue_title_logo();
 void pdof_queue_crank_indicator();
 
 // Show/hide a small FIXED reference triangle at the top border. Unlike every
-// other on-screen element it does NOT rotate with the scene (field_ec), giving
+// other on-screen element it does NOT rotate with the scene (scene_rotation), giving
 // the eye a stable landmark to read the constant spin against. Set on during
 // active play, off in menus. Playdate-only.
 void pdof_set_border_marker(int on);

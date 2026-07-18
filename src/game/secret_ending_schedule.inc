@@ -19,7 +19,7 @@ static const int END_GAMECOMPLETE_EF = 10530;
 // updatevisualeffects then GENERATES the actual rotation/morph from them — nothing
 // is injected). Rotation: at each phase boundary set check_collisions_flag (the
 // spin dir/speed) and trigger a rotation kick (rotation_effect_state=1). Morph:
-// field_140=1 steps the polygon down a side (hexagon->pentagon->square), =3 back up.
+// morph_state=1 steps the polygon down a side (hexagon->pentagon->square), =3 back up.
 static const int END_ROT_EF[10]  = {1536,2232,2916,3612,4296,6024,6732,7380,8760,9468};
 static const int END_ROT_CCF[10] = {1,   2,   3,   4,   3,   5,   6,   5,   2,   8};
 static const int END_ROT_N = 10;

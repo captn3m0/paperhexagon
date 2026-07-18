@@ -287,7 +287,7 @@ void superhex::gamerender() {
         (_gc._p1c[0]) = v;
         gfx->updatepal(v);
     }
-    if ((_gc.field_c8) > 0)
+    if ((_gc.whiteout_timer) > 0)
         gfx->flashlight();
 
     if (_gc.curstage == 4) {
@@ -301,7 +301,7 @@ void superhex::gamerender() {
             gc->clearenemies();
             for (size_t i = 0; i + 2 < s.w.size(); i += 3)
                 gc->spawnwall(s.w[i], s.w[i + 1], s.w[i + 2], 0);
-            _gc.field_ec = s.rot;              // rotation
+            _gc.scene_rotation = s.rot;              // rotation
             _gc.start_camera = s.scam;         // zoom base
             _gc.camera_offset = s.coff;        // zoom pulse (the beat "breathing")
             _gc.start_divisor = s.sdiv;        // polygon side count (hexagon/pentagon/square morph)
@@ -366,17 +366,17 @@ void superhex::gamerender() {
     if (_gc.curstage == 4) {
         gfx->draw3dscene_ending(*gc);
         sbr->draw();
-        // GAME COMPLETE screen (field_551c==2): draw the CONGRATULATIONS /
+        // GAME COMPLETE screen (special_screen==2): draw the CONGRATULATIONS /
         // GAME COMPLETE results HUD over the ending scene. The main ending
         // (551c==3) stays HUD-free.
-        if (_gc.field_551c == 2) {
+        if (_gc.special_screen == 2) {
             gc->drawgui_shapes(*gfx, *hc);
             sbr->draw();
             gc->drawgui_text(*gfx, *hc);
         }
     } else {
         gfx->draw3dscene(*gc);
-        if ((_gc.field_c8) < 1) {
+        if ((_gc.whiteout_timer) < 1) {
             gc->drawgui_shapes(*gfx, *hc);
             sbr->draw();
             // HUD/menu text: the real C++ hand-port (orig call @0x4634e4,
@@ -458,10 +458,10 @@ void superhex::generickeypoll() {
     // devicemode 0 (desktop/keyboard, see prepareGame()), so that whole
     // branch is unreachable and omitted (SCOPE-CUT: touch UI / menu-text).
 
-    if (_gc.field_34) {
+    if (_gc.await_key_release) {
         if (!(_gc.assigned[4] || _gc.assigned[3] || _gc.assigned[2] || _gc.assigned[5] ||
               _gc.assigned[1] || _gc.assigned[0] || _gc.assigned[6])) {
-            _gc.field_34 = 0;
+            _gc.await_key_release = 0;
         } else {
             _gc.assigned[4] = 0;
             _gc.assigned[5] = 0;

@@ -529,7 +529,7 @@ function snapshot(app) {
 // radius in one of `start_divisor` sectors; walls (`enemies[]`, field0=sector,
 // distance=inner-edge radius, active) march inward by `wall_speed`/frame and
 // kill when one reaches the player's sector (~dist 150). LEFT(356) raises the
-// angle (sector+1), RIGHT(358) lowers it (sector-1); rot speed = field_2890.
+// angle (sector+1), RIGHT(358) lowers it (sector-1); rot speed = rotate_speed.
 // ---------------------------------------------------------------------------
 const KEY_LEFT = 356, KEY_RIGHT = 358;
 let apHeld = 0;                       // 0 | KEY_LEFT | KEY_RIGHT currently held
@@ -543,7 +543,7 @@ function apSetKey(want) {              // reconcile held direction with `want`
 function autopilot(gcp) {
     const stage = apRead(gcp, 'curstage');
     const pulse = apRead(gcp, 'start_pulse');
-    const dead  = apRead(gcp, 'field_550d');
+    const dead  = apRead(gcp, 'tutorial_active');
     // only steer during live, collidable play; otherwise let go of the keys.
     if (stage == null || stage < 0 || stage > 3 || pulse == null || pulse >= 1 || dead) {
         apSetKey(0); return;
@@ -551,7 +551,7 @@ function autopilot(gcp) {
     const sides = apRead(gcp, 'start_divisor');
     if (!sides || sides < 1) { apSetKey(0); return; }
     const angle = ((apRead(gcp, 'start_val_b') % 360) + 360) % 360;
-    const rot   = Math.max(apRead(gcp, 'field_2890') || 7, 1);
+    const rot   = Math.max(apRead(gcp, 'rotate_speed') || 7, 1);
     const step  = Math.max(apRead(gcp, 'wall_speed') || 22, 1);
     const degPer = 360 / sides;
     // Gather active collidable walls (sector < sides). Each wall's inner-edge
@@ -773,9 +773,9 @@ Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
         }
         // force_morph: reproduce the hexagon->pentagon side-change on demand.
         // The game normally morphs when a marker wall (field0==0x14) reaches the
-        // centre and sets field_140=1; we set it directly once, in live stage
+        // centre and sets morph_state=1; we set it directly once, in live stage
         // 0..3 play with the shape still a hexagon, so a run reaches the pentagon
-        // boundary at a chosen frame. While field_140==1 the wave selector spawns
+        // boundary at a chosen frame. While morph_state==1 the wave selector spawns
         // with sides-1 (=5), so pentagon waves appear immediately -- exactly the
         // boundary where they can come out with no opening. Pair with SHOTS.
         if (cfg.force_morph > 0 && !forceMorphDone && frames >= cfg.force_morph) {
@@ -784,7 +784,7 @@ Interceptor.attach(mustSym('_ZN8superhex6updateEv'), {
             const pulse = gcp.add(LAY.ctl.start_pulse).readS32();
             const sides = gcp.add(LAY.ctl.start_divisor).readS32();
             if (stage >= 0 && stage <= 3 && pulse < 1 && sides === 6) {
-                gcp.add(LAY.ctl.field_140).writeS32(1);
+                gcp.add(LAY.ctl.morph_state).writeS32(1);
                 gcp.add(LAY.ctl.side_change_pending).writeS32(0);
                 forceMorphDone = true;
                 emit({ t: 'force_morph', f: frames, sides: sides });

@@ -79,7 +79,7 @@ PlaydateAPI *pd = NULL;
 #define OFK_ESC    27
 
 /* Crank steering, calibrated 1:1 — the player moves 7 degrees per held
- * logic tick in-run (gameclass field_2890), so consuming 7 crank degrees
+ * logic tick in-run (gameclass rotate_speed), so consuming 7 crank degrees
  * per steer-tick makes a 180-degree crank turn a 180-degree player turn.
  * The accumulator holds a quarter-turn of backlog so fast flicks deliver
  * their full rotation across the following ticks. */
@@ -100,7 +100,7 @@ static unsigned last_ms;
  * CRANK_DEG_PER_TICK of accumulated crank motion emits one left/right tap, so
  * turning the crank rotates the player by a matching amount (1:1). A held crank
  * emits no taps and holds your position among the walls — the scene's own spin
- * (graphicsclass field_ec) is cosmetic and never moves you relative to the gaps
+ * (graphicsclass scene_rotation) is cosmetic and never moves you relative to the gaps
  * (collision reads start_val_a, the world angle, not the on-screen angle). All
  * steering goes through the normal input path (assigned[2]/[3] -> start_val_b ->
  * the collision-vetted start_val_a — see superhex_gamelogic.cpp). */
@@ -112,26 +112,26 @@ static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_cran
  * currently on some menu/title screen (curstage<0) — a mid-run click would
  * otherwise yank the player out of a stage into the credits screen, and
  * the system menu can be opened during gameplay too. Exiting credits
- * (B) already resets to the title's field_c1b8 row via the existing desktop
+ * (B) already resets to the title's menu_row row via the existing desktop
  * logic; apply_menu_policy's unconditional row-0 clamp absorbs the stale
  * row 2 it writes (see superhex_gameinput.cpp menu==1 exit). */
 static void on_credits_menu(void *) {
     if (app->_gc.curstage < 0) {
-        app->_gc.field_53f8 = 1;
-        app->_gc.field_34 = 1;   /* swallow the A that opened the system menu */
+        app->_gc.menu_id = 1;
+        app->_gc.await_key_release = 1;   /* swallow the A that opened the system menu */
     }
 }
 
 /* Secret ending: normally reached only by winning Hyper Hexagonest for the
- * first time (winlevel -> field_551c=3 -> gameclass::secretending, restored from
+ * first time (winlevel -> special_screen=3 -> gameclass::secretending, restored from
  * the scope-cut). Exposed here as a system-menu shortcut so it can be seen
  * without that run — drops straight into the stage-4 no-obstacle, no-death
- * ending (curstage=4 forces field_2894=0 every tick). */
+ * ending (curstage=4 forces wall_contact=0 every tick). */
 static void on_secret_ending_menu(void *) {
     if (app) {
-        app->_gc.field_551c = 3;      /* so the stage-4 tick path stays in ending mode */
+        app->_gc.special_screen = 3;      /* so the stage-4 tick path stays in ending mode */
         app->_gc.secretending(app->_gfx, app->_music);
-        app->_gc.field_34 = 1;        /* swallow the A that opened the system menu */
+        app->_gc.await_key_release = 1;        /* swallow the A that opened the system menu */
     }
 }
 
@@ -151,17 +151,17 @@ static void set_key(int code, bool down) {
  * stays off. Credits (menu 1) is still the same screen as the desktop, just
  * no longer reachable by cycling the title row — see credits_menu_item. */
 static void apply_menu_policy(void) {
-    int menu = app->_gc.field_53f8;
+    int menu = app->_gc.menu_id;
     if (menu == 4 || menu == 9) {
-        app->_gc.field_53f8 = 0;      /* back to the title menu */
-        app->_gc.field_c1b8 = 0;      /* row reset */
-        app->_gc.field_34 = 1;        /* swallow held keys until release */
+        app->_gc.menu_id = 0;      /* back to the title menu */
+        app->_gc.menu_row = 0;      /* row reset */
+        app->_gc.await_key_release = 1;        /* swallow held keys until release */
     }
     /* title row: OPTIONS and CREDITS are both gone (options doesn't apply
      * here, credits moved to the system menu) — START GAME is the only
      * item, so there's nothing left to cycle; force row 0 every tick. */
     if (menu == 0)
-        app->_gc.field_c1b8 = 0;
+        app->_gc.menu_row = 0;
     app->_gc.arcademode = 0;
 }
 
@@ -242,7 +242,7 @@ static int update(void *) {
     { static int se_on = -2;
       if (se_on == -2) { const char *e = getenv("PDOF_FORCE_SECRET"); se_on = e ? atoi(e) : 0; }
       static int se_cnt = 0;
-      if (se_on && ++se_cnt == 250) { app->_gc.field_551c = 3; app->_gc.secretending(app->_gfx, app->_music); } }
+      if (se_on && ++se_cnt == 250) { app->_gc.special_screen = 3; app->_gc.secretending(app->_gfx, app->_music); } }
 
     /* Hyper colour-reversal on the 1-bit LCD: the palette inversions (changepal
      * 6/7 at 60s+ in hyper) push the background wedges brighter than the walls;
@@ -296,23 +296,23 @@ extern "C" void pdof_debug_state(int *curstage, int *menu, int *current_time,
                                  int *enemy_count, int *start_pulse, int *dead) {
     if (!app) return;
     if (curstage)     *curstage     = app->_gc.curstage;
-    if (menu)         *menu         = app->_gc.field_53f8;
+    if (menu)         *menu         = app->_gc.menu_id;
     if (current_time) *current_time = app->_gc.current_time;
     if (enemy_count)  *enemy_count  = app->_gc.enemy_count;
     if (start_pulse)  *start_pulse  = app->_gc.start_pulse;
-    if (dead)         *dead         = app->_gc.field_2894;   /* death signature */
+    if (dead)         *dead         = app->_gc.wall_contact;   /* death signature */
 }
 
 /* raw address of the tick-gate byte, for harness-side watchpoints */
 extern "C" void *pdof_debug_addr(void) {
-    return app ? (void *)&app->_gc.field_550d : 0;
+    return app ? (void *)&app->_gc.tutorial_active : 0;
 }
 
 /* second oracle window: the in-run tick gate (superhex_gamelogic.cpp:61) */
 extern "C" void pdof_debug_state2(int *touchui, int *win_state, int *camera,
                                   int *wave_delay, int *f38, int *collide) {
     if (!app) return;
-    if (touchui)    *touchui    = app->_gc.field_550d;
+    if (touchui)    *touchui    = app->_gc.tutorial_active;
     if (win_state)  *win_state  = app->_gc.win_state;
     if (camera)     *camera     = app->_gc.start_camera;
     if (wave_delay) *wave_delay = app->_gc.wave_delay;
@@ -327,7 +327,7 @@ extern "C" void pdof_debug_crank(int *absolute, int *player_angle, int *step,
     if (!app) return;
     if (absolute)        *absolute        = 0;   /* absolute mode removed; delta-only now */
     if (player_angle)    *player_angle    = app->_gc.start_val_a;
-    if (step)            *step            = app->_gc.field_2890;
+    if (step)            *step            = app->_gc.rotate_speed;
     if (crank_angle_raw) *crank_angle_raw = (int)last_crank_angle_dbg;
 }
 
@@ -348,7 +348,7 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
         /* The game leaves many POD/pad fields to the allocator: the desktop
          * port gets them zeroed for free (fresh pages / flibit's calloc — see
          * the "calloc zero-init, not memset" trap). Plain `new` here handed it
-         * heap garbage, which e.g. flipped field_550d (touch-UI mode) on and
+         * heap garbage, which e.g. flipped tutorial_active (touch-UI mode) on and
          * froze the run timer. Zero the storage, then placement-new. */
         void *mem = calloc(1, sizeof(superhex));
         app = new (mem) superhex();

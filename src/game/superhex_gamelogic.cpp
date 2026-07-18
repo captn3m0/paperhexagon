@@ -65,7 +65,7 @@ void superhex::gamelogic() {
         // Level-up ramp: five thresholds (bar_start..bar_cur-ish fields at
         // 0x5448/0x544c/0x5450/0x5454/0x5458/0x545c) advance this+0x28f0
         // 0->6, each calling gc->levelup(n); the fifth calls gc->winlevel().
-        if (!(_gc.field_550d) && _gc.curstage >= -1 &&
+        if (!(_gc.tutorial_active) && _gc.curstage >= -1 &&
             _gc.win_state < 2 &&
             _gc.curstage < 4) {
             int best = gc->getbesttime_stage();
@@ -86,7 +86,7 @@ void superhex::gamelogic() {
                 gc->setbesttime(dist);
             }
             int distNow = dist;
-            int &prog = _gc.field_28d8;
+            int &prog = _gc.level_progress;
             if (_gc.levelthresh[0] < distNow && prog == 0) {
                 prog = 1;
                 _gc.pulse_decay_timer = 30;
@@ -145,11 +145,11 @@ void superhex::gamelogic() {
             if (pulse == 10) {
                 // orig 0x45c33c: run-end sting + arcade highscore check fire
                 // at pulse tick 10 (the network reporting above stays cut).
-                if (!(_gc.field_550d) &&
-                    _gc.field_551c == 0) {
+                if (!(_gc.tutorial_active) &&
+                    _gc.special_screen == 0) {
                     if (!_gc.arcademode) {
-                        if ((_gc.field_c1b0)) {
-                            (_gc.field_c1b0) = 0;
+                        if ((_gc.pause_pending)) {
+                            (_gc.pause_pending) = 0;
                         } else {
                             (&_music)->playef(2);
                         }
@@ -167,15 +167,15 @@ void superhex::gamelogic() {
         // at the source — gameclass::updatevisualeffects — so the phase now
         // spins faithfully with no per-frame overwrite.)
         if (pulse > 59) {
-            if (!(_gc.field_550d)) {
+            if (!(_gc.tutorial_active)) {
                 int z = _gc.start_camera + 20;
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
                 if (z > 199) {
-                    if (_gc.field_551c == 3) {
+                    if (_gc.special_screen == 3) {
                         /* Secret ending (restored — was scope-cut): winning
                            Hyper Hexagonest for the first time (winlevel sets
-                           field_551c=3) drops into the stage-4 no-obstacle,
+                           special_screen=3) drops into the stage-4 no-obstacle,
                            no-death ending scene. */
                         gc->secretending(*gfx, _music);
                         g_ending_frame = -1;   // (re)start the ending director
@@ -184,7 +184,7 @@ void superhex::gamelogic() {
                         // Run-end "wonderful" stinger (orig 0x45ce26), one-shot
                         // gated on gfx+0x2884 (this+0xea5c, set by attach()).
                         if (!_gfx.attached) {
-                            int sp = _gc.field_551c;
+                            int sp = _gc.special_screen;
                             if (sp > 0 ||
                                 (_gc.arcademode &&
                                  _gc.field_5748 >= 0))
@@ -206,7 +206,7 @@ void superhex::gamelogic() {
                 }
                 if (z < 300) {
                     _gc.field_38 = 2;
-                    _gc.field_53f8 = 0;
+                    _gc.menu_id = 0;
                     (_gc._pg1[1]) = 10;
                 }
                 pulse = _gc.start_pulse;
@@ -215,8 +215,8 @@ void superhex::gamelogic() {
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
                 if (z > 160) {
-                    (_gc.field_5510) = 2;
-                    (_gc.field_5514) = 0;
+                    (_gc.tutorial_phase) = 2;
+                    (_gc.tutorial_tick) = 0;
                     gc->restart();
                     pulse = _gc.start_pulse;
                 }
@@ -227,14 +227,14 @@ void superhex::gamelogic() {
     // display angle, and for the nearest wall on that side either snap the
     // display angle back in sync (very wide "solid" segments) or mark that
     // a wall was just safely passed (this+0x28ac).
-    if (_gc.field_2894 > 0)
-        (_gc.field_2894)--;
+    if (_gc.wall_contact > 0)
+        (_gc.wall_contact)--;
 
     {
         int angle = _gc.start_val_b;
         int sides = _gc.start_divisor;
         int degPerSide = 360 / sides;
-        _gc.field_114 = angle / degPerSide;
+        _gc.cursector = angle / degPerSide;
 
         int enemyCount = _gc.enemy_count;
         if (enemyCount > 0) {
@@ -243,7 +243,7 @@ void superhex::gamelogic() {
                 bool active = elem->active != 0;
                 int side = elem->field0;
                 int dist = elem->distance;
-                int mySide = _gc.field_114;
+                int mySide = _gc.cursector;
                 if (!active || side != mySide || dist > 150) continue;
                 if (dist < 145 - _gc.wall_speed) {
                     int width = elem->width;
@@ -254,14 +254,14 @@ void superhex::gamelogic() {
                         // rejected for the frame). Dropping the 0x28a0 store
                         // let the port rotate through walls (7°/frame drift
                         // from frame 349 of steer_and_die).
-                        (_gc.field_5540) = 0;
+                        (_gc.rotate_dir) = 0;
                         angle = _gc.start_val_a;
                         _gc.start_val_b = angle;
-                        _gc.field_114 = angle / degPerSide;
+                        _gc.cursector = angle / degPerSide;
                     }
                     continue;
                 }
-                _gc.field_2894 = 1;
+                _gc.wall_contact = 1;
             }
             angle = _gc.start_val_b;
         }
@@ -270,9 +270,9 @@ void superhex::gamelogic() {
 
     // Per-frame wall tick + the winlevel()-triggered flash/clear sequence.
     // pulse still carries gc->start_pulse as of the countdown above.
-    bool ending_active = _gc.curstage == 4 && _gc.field_551c == 3;
+    bool ending_active = _gc.curstage == 4 && _gc.special_screen == 3;
     if (ending_active) {
-        _gc.field_2894 = 0;
+        _gc.wall_contact = 0;
         /* Secret-ending director. The original's stage-4 state machine (a ~2.5KB
            goto block) was scope-cut here; instead we replay the EXACT per-frame
            schedule captured from the original binary running headless — wave
@@ -304,12 +304,12 @@ void superhex::gamelogic() {
                 if (END_ROT_EF[i] == ef) { _gc.check_collisions_flag = END_ROT_CCF[i];
                     if (END_ROT_CCF[i] <= 7) _gc.rotation_effect_state = 1; break; }
             for (int i = 0; i < END_MORPH_N; i++)
-                if (END_MORPH_EF[i] == ef) { _gc.field_140 = END_MORPH_F140[i]; break; }
+                if (END_MORPH_EF[i] == ef) { _gc.morph_state = END_MORPH_F140[i]; break; }
             if (ef == END_GAMECOMPLETE_EF) {
                 // GAME COMPLETE: enter the post-win results state. drawgui_text's
                 // results screen (CONGRATULATIONS / GAME COMPLETE) only draws when
                 // start_pulse>=2 && start_camera>=300 (the settled post-win HUD).
-                _gc.field_551c = 2;
+                _gc.special_screen = 2;
                 _gc.start_pulse = 2;
                 _gc.start_camera = 300;
             }
@@ -319,14 +319,14 @@ void superhex::gamelogic() {
     // Wall contact while the run is live (start_pulse still 0): winlevel()'s
     // flash absorbs it; otherwise it is the death.
     bool died = false;
-    if (!ending_active && _gc.field_2894 >= 1 && pulse == 0) {
+    if (!ending_active && _gc.wall_contact >= 1 && pulse == 0) {
         if (_gc.win_state == 1) {
             // winlevel() fired: flash + clear + begin the post-win countdown.
             gfx->changepal(30);
             float r = ofRandom(2.0f);
             _gc.visual_pulse_state = 1;
             _gc.pulse_cooldown = 180;
-            (_gc.field_c8) = 10;
+            (_gc.whiteout_timer) = 10;
             (_gc._p_b8[3]) = 20;
             _gc.check_collisions_flag = (int)r + 8;
             gc->clearenemies();
@@ -335,13 +335,13 @@ void superhex::gamelogic() {
             _gc.start_pulse = 0;
         } else {
             // Death: hand the frame count to the post-run machine.
-            if (!(_gc.field_550d))
+            if (!(_gc.tutorial_active))
                 (&_music)->fadeout();  // orig 0x45d075
             (&_music)->playef(4);
             (_gc._pb[2]) = 0;
             _gc.start_pulse = 1;
             (_gc._p1d1[0]) = 0;
-            (_gc.field_c8) = 5;
+            (_gc.whiteout_timer) = 5;
             _gc.win_state = 0;
             died = true;
         }
@@ -388,7 +388,7 @@ void superhex::gamelogic() {
     } else if (_gc.pulse_cooldown < 1) {
         // March: every wall closes in by wall_speed. Walls reaching the
         // center shrink away; marker "walls" fire their effect instead
-        // (field0 20/21 = polygon morph via field_140, 22 = screen pulse).
+        // (field0 20/21 = polygon morph via morph_state, 22 = screen pulse).
         int cnt = _gc.enemy_count;
         if (cnt > 0) {
             int step = _gc.wall_speed;
@@ -407,10 +407,10 @@ void superhex::gamelogic() {
                         if (width > 0) continue;
                     } else if (elem->active != 0) {
                         if (field0 == 20) {
-                            _gc.field_140 = 1;
+                            _gc.morph_state = 1;
                             _gc.side_change_pending = 0;
                         } else if (field0 == 21) {
-                            _gc.field_140 = 2;
+                            _gc.morph_state = 2;
                             _gc.side_change_pending = 0;
                         } else if (field0 == 22) {
                             _gc.visual_pulse_state = 1;
@@ -523,7 +523,7 @@ void superhex::gamelogic() {
         (_gc._pa[0]) = 60;
         zoomTarget = 20;
     }
-    _gc.field_114 = zoomTarget;
+    _gc.cursector = zoomTarget;
     if (_gc.camera_offset < zoomTarget) {
         _gc.camera_offset = zoomTarget;
         if (zoomTarget > 0)
@@ -536,7 +536,7 @@ void superhex::gamelogic() {
             _gc.camera_offset = 0;
     }
 
-    if (_gc.curstage == 4 && _gc.field_551c == 3) {
+    if (_gc.curstage == 4 && _gc.special_screen == 3) {
         // Secret ending: the stage-4 director (above) drives every wave spawn on
         // the captured fixed schedule. Skip the normal per-difficulty sequencer
         // entirely — otherwise it keeps spawning too, and enemy_count runs past
@@ -551,7 +551,7 @@ void superhex::gamelogic() {
             _gc.wave_delay = c;
         }
         if (c < 1) gc->generatewave(1000);
-    } else if (!(_gc.field_550d)) {
+    } else if (!(_gc.tutorial_active)) {
         // Per-difficulty wave-generation cadence + pattern selection.
         if (stage == 0) {
             if (_gc.start_pulse == 0) {
@@ -639,7 +639,7 @@ void superhex::gamelogic() {
                     } else if (tick % 4 == 0 && _gc.start_divisor == 6) {
                         // On-beat wave on a settled hexagon field: the plain
                         // set, held back entirely while a morph is pending.
-                        if (_gc.field_140 == 0 && (_gc._p_144[1]) == 0) {
+                        if (_gc.morph_state == 0 && (_gc._p_144[1]) == 0) {
                             gc->generatewave(101);
                             tick = _gc.waves_generated;
                         }
@@ -647,7 +647,7 @@ void superhex::gamelogic() {
                         gc->generatewave(200);
                         tick = _gc.waves_generated;
                     } else if ((int)tick < 12) {
-                        _gc.field_14c = 5;
+                        _gc.wave_cycle_step = 5;
                         if (ofRandom(100.0f) > 10.0f) {
                             gc->generatewave(200);
                         } else {
@@ -663,15 +663,15 @@ void superhex::gamelogic() {
                     } else {
                         // Wave 12 on: a 4-wave pattern cycle per polygon count
                         // — three "shape" waves, then one "big set" wave.
-                        int prog = _gc.field_14c;
-                        _gc.field_114 = 4;
-                        _gc.field_14c = prog + 1;
+                        int prog = _gc.wave_cycle_step;
+                        _gc.cursector = 4;
+                        _gc.wave_cycle_step = prog + 1;
                         int sides = _gc.start_divisor;
                         if (prog + 1 < 4) {
-                            _gc.field_114 = sides;
-                            if (_gc.field_140 == 1) {
+                            _gc.cursector = sides;
+                            if (_gc.morph_state == 1) {
                                 sides--;   // mid-morph: pick for the target shape
-                                _gc.field_114 = sides;
+                                _gc.cursector = sides;
                             }
                             if (sides == 4) {
                                 if (ofRandom(100.0f) < 81.0f) gc->generatewave(301);
@@ -716,7 +716,7 @@ void superhex::gamelogic() {
                                 else gc->generatewave(400);
                             }
                             tick = _gc.waves_generated;
-                            _gc.field_14c = 0;
+                            _gc.wave_cycle_step = 0;
                         }
                     }
                     _gc.waves_generated = tick + 1;
@@ -726,8 +726,8 @@ void superhex::gamelogic() {
             }
             if (_gc.start_camera > 319 &&
                 _gc.start_divisor < 6 &&
-                _gc.field_140 == 0) {
-                _gc.field_140 = 4;
+                _gc.morph_state == 0) {
+                _gc.morph_state = 4;
             }
         } else if (stage == 1) {
             gc->seekangle(20);
@@ -894,7 +894,7 @@ void superhex::gamelogic() {
                     int r8 = (int)ofRandom(2.0f);
                     _gc.visual_pulse_state = 1;
                     _gc.pulse_cooldown = 180;
-                    (_gc.field_c8) = 10;
+                    (_gc.whiteout_timer) = 10;
                     (_gc._p_b8[3]) = 20;
                     _gc.check_collisions_flag = r8 + 8;
                     gc->clearenemies();
@@ -1026,9 +1026,9 @@ void superhex::gamelogic() {
         } else if (stage == -2) {
             // Stage-select-carousel re-entry camera pan: face the wheel and
             // ease the display angle around to the opposite side.
-            _gc.field_2890 = 4;
+            _gc.rotate_speed = 4;
             _gc.check_collisions_flag = -1;
-            _gc.field_ec =
+            _gc.scene_rotation =
                 (540 - _gc.start_val_a) % 360;
             // orig really does step the seek TWICE per -2 frame (trace-proven:
             // two seekangle(45) events at wheel entry; a lone 0x45d2fd grep is
@@ -1042,28 +1042,28 @@ void superhex::gamelogic() {
         _gc.current_time = 0;
         if (_gc.start_pulse == 0) {
             gc->seekangle(30);
-            int st = (_gc.field_5510);
+            int st = (_gc.tutorial_phase);
             if (st == 0) {
                 (_gc._pg1[1]) = 10;
-                (_gc.field_5510) = 1;
-                (_gc.field_5514) = 0;
+                (_gc.tutorial_phase) = 1;
+                (_gc.tutorial_tick) = 0;
             } else if (st == 1) {
-                int &cnt = (_gc.field_5514);
+                int &cnt = (_gc.tutorial_tick);
                 if (cnt > 2) {
                     cnt++;
                     if (cnt > 59) {
                         int v = (_gc._pg1[1]) + 2;
                         (_gc._pg1[1]) = v;
                         if (v > 10) {
-                            (_gc.field_5510) = 2;
-                            (_gc.field_5514) = 0;
+                            (_gc.tutorial_phase) = 2;
+                            (_gc.tutorial_tick) = 0;
                         }
                     }
                 }
             } else if (st == 2) {
                 _gc.wall_speed = 18;
-                int cnt = (_gc.field_5514) + 1;
-                (_gc.field_5514) = cnt;
+                int cnt = (_gc.tutorial_tick) + 1;
+                (_gc.tutorial_tick) = cnt;
                 int spawnTimer = _gc.wave_delay;
                 if (_gc.side_change_pending == 0) {
                     spawnTimer--;
@@ -1071,32 +1071,32 @@ void superhex::gamelogic() {
                 }
                 if (spawnTimer < 1) {
                     gc->generatewave(205);
-                    cnt = (_gc.field_5514);
+                    cnt = (_gc.tutorial_tick);
                 }
                 if (cnt > 299) {
                     int v = (_gc._pg1[1]) + 2;
                     (_gc._pg1[1]) = v;
                     if (v > 10) {
-                        (_gc.field_5510) = 3;
-                        (_gc.field_5514) = 0;
+                        (_gc.tutorial_phase) = 3;
+                        (_gc.tutorial_tick) = 0;
                     }
                 }
             } else if (st == 3) {
-                int cnt = (_gc.field_5514);
+                int cnt = (_gc.tutorial_tick);
                 _gc.wall_speed = 22;
-                (_gc.field_5514) = cnt + 1;
+                (_gc.tutorial_tick) = cnt + 1;
                 if (cnt + 1 > 119) {
                     int v = (_gc._pg1[1]) + 2;
                     (_gc._pg1[1]) = v;
                     if (v > 10) {
-                        (_gc.field_5510) = 4;
-                        (_gc.field_5514) = 0;
+                        (_gc.tutorial_phase) = 4;
+                        (_gc.tutorial_tick) = 0;
                     }
                 }
             } else if (st == 4) {
-                (_gc.field_550d) = 0;
-                (_gc.field_5514) = 0;
-                (_gc.field_5510) = 0;
+                (_gc.tutorial_active) = 0;
+                (_gc.tutorial_tick) = 0;
+                (_gc.tutorial_phase) = 0;
                 _gc.tutorialflag = 1;
                 /* SCOPE-CUT: score — gameclass::savescore() */
                 gfx->detach();

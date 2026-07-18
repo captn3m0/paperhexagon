@@ -50,7 +50,7 @@ gameclass::gameclass() {
     gc->input_cooldown = 0;
     gc->field_a0 = 0;
     gc->profile = 0;
-    gc->field_ec = 0;
+    gc->scene_rotation = 0;
     gc->start_camera = 0x28;
     gc->_p1c[0] = 0;
     gc->_p1c[1] = 0;
@@ -58,28 +58,28 @@ gameclass::gameclass() {
     gc->_p_100[0] = 6;
     gc->_p_110[0] = 0;
     *(unsigned long *)(&gc->field_138) = 0;
-    gc->field_140 = 0;
+    gc->morph_state = 0;
     gc->_p_144[0] = 0;
     gc->_p_144[1] = 0;
-    gc->field_14c = 0;
+    gc->wave_cycle_step = 0;
     gc->wave_kind_flag = 0;
     gc->wall_speed = 0x19;
     gc->start_val_a = 0;
     gc->start_val_b = 0;
     gc->_p1e[0] = 0;
-    gc->field_2890 = 7;
-    gc->field_2894 = 0;
+    gc->rotate_speed = 7;
+    gc->wall_contact = 0;
     gc->check_collisions_flag = 0;
     gc->_p1f[0] = 0;
     gc->field_28c0 = 0;
     gc->pulse_decay_timer = 0;
     gc->cur_stage_num = 0;
-    gc->field_28d8 = 0;
+    gc->level_progress = 0;
     gc->field_28dc = 0;
     gc->_p_b8[1] = 0;
     gc->_p_b8[2] = 0;
     gc->_p_b8[3] = 0;
-    gc->field_114 = 0;
+    gc->cursector = 0;
     gc->field_118 = 0;
     gc->field_120 = 0;
     gc->field_124 = 0;
@@ -131,7 +131,7 @@ gameclass::gameclass() {
     gc->curstage = -1;   // curstage: boot to title (-1); recovered 2026-07-04
     gc->rotation = 0;
     gc->_pe[0] = 0;
-    gc->field_53f8 = 0;
+    gc->menu_id = 0;
     gc->_pg1[0] = 0;
     gc->_pg1[1] = 0;
     gc->wheel_spin = 0;
@@ -144,17 +144,17 @@ gameclass::gameclass() {
     gc->field_5424 = 0;
     gc->field_5428 = 0;
     gc->field_542c = 0;
-    gc->field_5510 = 0;
-    gc->field_5514 = 0;
+    gc->tutorial_phase = 0;
+    gc->tutorial_tick = 0;
     gc->tutorialflag = 0;
     gc->_p_5528[0] = 0;
-    gc->field_551c = 0;
+    gc->special_screen = 0;
     gc->_p_5520[0] = 0;
     gc->field_5524 = 0;
     gc->field_5530 = 0.479425538604203;  // sin(0.5) skew scale
                                                      // (ctor store dropped in decomp)
     gc->field_5538 = 0;
-    gc->field_5540 = 0;
+    gc->rotate_dir = 0;
     gc->field_5544 = 0;
     gc->field_5568 = 0;
     gc->field_5570 = 0;
@@ -173,7 +173,7 @@ gameclass::gameclass() {
     gc->_p_5758[0] = 0;
     gc->start_pulse = 0;
     gc->field_c1b4 = 0;
-    gc->field_c1b8 = 0;
+    gc->menu_row = 0;
     gc->field_e0 = 1;
     gc->field_a4 = 0;
     gc->field_a8 = 1;     // recovered 2026-07-04: dropped ctor store
@@ -236,7 +236,7 @@ gameclass::gameclass() {
     // saved name and the username text editor is SCOPE-CUT, so 9 leaves the
     // player stuck on an unresponsive name screen. Boot straight to the title
     // (0) instead. Restore to 9 if/when name entry + settings load are ported.
-    gc->field_53f8 = 0;
+    gc->menu_id = 0;
 
     // --- construct member objects (mirrors ~gameclass) --------------------
     // 500 enemy slots @0x150: the original ctor loops enemyclass() over them
@@ -617,7 +617,7 @@ void gameclass::drawrealline(graphicsclass &g, int p1, int p2, int p3, int p4,
 void gameclass::drawlevel(graphicsclass &g, int x, int y, int kind, int angle, int scale) {
     double *x_table = sintable.data();    // 0x98c0
     double *y_table = costable.data();    // 0x98d8
-    int &saved_x = field_114;
+    int &saved_x = cursector;
     int &saved_y = field_118;
     int &saved_a0 = field_120;
     int &saved_a1 = field_124;
@@ -751,7 +751,7 @@ void gameclass::drawskewpoly_center(graphicsclass &g, int p1, int p2, int p3, in
 }
 
 void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
-    int &tmp_x = field_114;
+    int &tmp_x = cursector;
     int &tmp_y = field_118;
     int &tmp_skew = field_134;
     double skew_scale = field_5530;
@@ -817,7 +817,7 @@ void gameclass::drawleftbutton(graphicsclass &g, int x, int y, bool pressed) {
 }
 
 void gameclass::drawrightbutton(graphicsclass &g, int x, int y, bool pressed) {
-    int &tmp_x = field_114;
+    int &tmp_x = cursector;
     int &tmp_y = field_118;
     int &tmp_skew = field_134;
     double skew_scale = field_5530;
@@ -1089,23 +1089,23 @@ void gameclass::stageselect() {
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    field_2894 = 0;
+    wall_contact = 0;
     start_pulse = 0;
     field_28dc = 0;
     start_divisor = 6;
     field_138 = 0.0;
-    field_140 = 0;
+    morph_state = 0;
     side_change_pending = 0;
     wheel_spin = 0;
-    field_28d8 = -1;
-    field_34 = 1;
-    field_53f8 = 1;
+    level_progress = -1;
+    await_key_release = 1;
+    menu_id = 1;
     field_38 = 1;
 }
 
 void gameclass::secretending(graphicsclass &g, musicclass &m) {
 
-    field_c8 = 10;
+    whiteout_timer = 10;
     curstage = 4;
     for (int i = 0; i < 500; i++) {
         enemies[i].distance = 0;
@@ -1120,19 +1120,19 @@ void gameclass::secretending(graphicsclass &g, musicclass &m) {
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    field_2894 = 0;
+    wall_contact = 0;
     start_pulse = 0;
     field_28dc = 0;
     start_divisor = 6;
     field_138 = 0.0;
-    field_140 = 0;
+    morph_state = 0;
     side_change_pending = 0;
 
     m.play(5);
     m.playef(3);
     stage_transition_state = 1;
-    field_2890 = 7;
-    field_14c = 0;
+    rotate_speed = 7;
+    wave_cycle_step = 0;
     seekangle_cur = 0;
     g.setpal(0x1e, false);
     check_collisions_flag = 8;
@@ -1158,12 +1158,12 @@ void gameclass::restart() {
     field_28c0 = 0;
     wave_kind_flag = 0;
     current_time = 0;
-    field_2894 = 0;
+    wall_contact = 0;
     start_pulse = 0;
     field_28dc = 0;
     start_divisor = 6;
     field_138 = 0.0;
-    field_140 = 0;
+    morph_state = 0;
     side_change_pending = 0;
 }
 
@@ -1180,11 +1180,11 @@ void gameclass::restarthyper() {
     camera_offset = 0;
     field_28c0 = 0;
     wave_kind_flag = 0;
-    field_2894 = 0;
+    wall_contact = 0;
     start_pulse = 0;
     field_28dc = 0;
     start_divisor = 6;
-    field_28d8 = 0;
+    level_progress = 0;
     side_change_pending = 0;
 }
 
@@ -1206,7 +1206,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         rotation = 0;
         start_divisor = 6;
         field_138 = 0.0;
-        field_140 = 0;
+        morph_state = 0;
         side_change_pending = 0;
 
         m.play(3);
@@ -1214,7 +1214,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         m.playef(3);
 
         stage_transition_state = 1;
-        field_2890 = 9;
+        rotate_speed = 9;
         if ((g._pad3[0]) != 9) {
             g.setpal(9, false);
         }
@@ -1240,7 +1240,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         }
 
         field_5574 = 2;
-        field_c8 = 5;
+        whiteout_timer = 5;
         return;
     }
 
@@ -1260,7 +1260,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         rotation = 0;
         start_divisor = 6;
         field_138 = 0.0;
-        field_140 = 0;
+        morph_state = 0;
         side_change_pending = 0;
 
         m.play(2);
@@ -1268,7 +1268,7 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         m.playef(3);
 
         stage_transition_state = 1;
-        field_2890 = 7;
+        rotate_speed = 7;
         if ((g._pad3[0]) != 6) {
             g.setpal(6, false);
         }
@@ -1292,15 +1292,15 @@ void gameclass::changetostage(int stage_kind, graphicsclass &g, musicclass &m) {
         }
 
         field_557c = 1;
-        field_c8 = 5;
+        whiteout_timer = 5;
     }
 }
 
 void gameclass::updatevisualeffects(helpclass &h) {
     unsigned char *help = (unsigned char *)&h;
 
-    if (field_c8 > 0) {
-        (field_c8)--;
+    if (whiteout_timer > 0) {
+        (whiteout_timer)--;
     }
     if (damage_flash_timer > 0) {
         damage_flash_timer--;
@@ -1436,7 +1436,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
     // NOT derived from start_camera@0xf0 (an earlier decompile mislabeled the
     // loads, freezing the rotation at (start_camera±k)%360 — the port-side
     // titleRot workaround in superhex::gamelogic papered over exactly that).
-    int &ec = field_ec;
+    int &ec = scene_rotation;
     int rotate_state = rotation_effect_state;
     if (rotate_state == 0) {
         int dir = check_collisions_flag;
@@ -1526,7 +1526,7 @@ void gameclass::updatevisualeffects(helpclass &h) {
     }
 
     double &pulse = field_138;
-    int &pulse_state = field_140;
+    int &pulse_state = morph_state;
 
     if (pulse_state == 1) {
         pulse_cooldown = 0x14;
@@ -1836,15 +1836,15 @@ void gameclass::rotatepointz(int i, int angle) {
 void gameclass::winlevel()
 {
   int stage = curstage;                        // 0x53bc
-  field_114 = 0;
+  cursector = 0;
   if (hyperflag == 0) {                        // 0x5410
     // self + (stage + 0x14f0)*4 + 8  ==  compl_a[stage]  (0x53c8)
     if (compl_a[stage] == 0) {
       compl_a[stage] = 1;
-      field_551c = 1;
+      special_screen = 1;
       field_5524 = stage;
       if (stage == 2) {
-        field_551c = 2;
+        special_screen = 2;
         win_state = 1;
       }
     }
@@ -1853,10 +1853,10 @@ void gameclass::winlevel()
     // self + (stage + 0x14f8)*4  ==  compl_b[stage]  (0x53e0)
     if (compl_b[stage] == 0) {
       compl_b[stage] = 1;
-      field_551c = 1;
+      special_screen = 1;
       field_5524 = stage;
       if (stage == 2) {
-        field_551c = 3;
+        special_screen = 3;
         savescore();
         return;
       }

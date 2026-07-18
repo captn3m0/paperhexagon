@@ -355,7 +355,7 @@ void graphicsclass::draw3dscene(gameclass &gc) {
 
     int wave_base = gc.field_5418;
     gc.field_542c = gc.field_541c + wave_base;
-    gc.field_114 = gc.start_val_a / (360 / state);
+    gc.cursector = gc.start_val_a / (360 / state);
 
     int enemy_count = gc.enemy_count;
     if (enemy_count > 0) {
@@ -365,7 +365,7 @@ void graphicsclass::draw3dscene(gameclass &gc) {
                 e.field0 < gc.start_divisor &&
                 e.active != 0) {
                 int base = gc.field_542c + i * 4;
-                int colour = (e.field0 == gc.field_114)
+                int colour = (e.field0 == gc.cursector)
                                  ? (i & 1) + 6
                                  : (i & 1) + 2;
                 draw3dquad(gc, base, base + 1, base + 2, base + 3, colour);
@@ -1409,9 +1409,9 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
   vertIdx = (int)(depth / ((double)numSides - gc->field_138));
   gc->_p_144[0] = vertIdx;
   if (gc->stage_transition_state == 1) {
-    curAngle = gc->field_ec;
+    curAngle = gc->scene_rotation;
     parityFlag = (((gc->current_time / 45) * 45) / 45) % 2;
-    gc->field_114 = parityFlag;
+    gc->cursector = parityFlag;
     if (parityFlag == 1) {
       gc->field_124 = (vertIdx + curAngle) % 360;
     }
@@ -1436,8 +1436,8 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         vertIdx = gc->_p_144[0];
         curAngle = curAngle + 1;
       }
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
@@ -1460,8 +1460,8 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         numSides = gc->start_divisor;
         vertIdx = curAngle;
       } while (curAngle <= numSides + 5);
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
@@ -1485,8 +1485,8 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
         numSides = gc->start_divisor;
         vertIdx = curAngle;
       } while (curAngle <= numSides + 0xb);
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (curAngle + gc->_p_144[0]) % 360;
@@ -1525,7 +1525,7 @@ LAB_0044e894:
     ySample = gc->geom_y[10];
   }
   else {
-    curAngle = gc->field_ec;
+    curAngle = gc->scene_rotation;
     gc->field_124 = curAngle;
     if (0 < numSides) {
       parityFlag = 0;
@@ -1545,7 +1545,7 @@ LAB_0044e894:
         vertIdx = gc->_p_144[0];
         parityFlag = parityFlag + 1;
       }
-      curAngle = gc->field_ec;
+      curAngle = gc->scene_rotation;
       gc->field_124 = curAngle;
       depth = DAT_00788148;
       if (0 < numSides) {
@@ -1562,7 +1562,7 @@ LAB_0044e894:
           curAngle = gc->field_124;
           vertIdx = vertIdx + 1;
         }
-        curAngle = gc->field_ec;
+        curAngle = gc->scene_rotation;
         gc->field_124 = curAngle;
         if (0 < numSides) {
           vertIdx = 0xc;
@@ -1580,7 +1580,7 @@ LAB_0044e894:
             curAngle = gc->field_124;
             vertIdx = vertIdx + 1;
           }
-          vertIdx = gc->field_ec;
+          vertIdx = gc->scene_rotation;
           gc->field_124 = vertIdx;
           if (0 < numSides) {
             curAngle = 0x12;
@@ -1632,7 +1632,7 @@ LAB_0044d9cb:
 #ifdef PLAYAGON_PLAYDATE
   markerScale *= 1.4;   /* bigger player triangle — easier to read on the 400x240 1-bit LCD */
 #endif
-  curAngle = (gc->field_ec + gc->start_val_a) % 360;
+  curAngle = (gc->scene_rotation + gc->start_val_a) % 360;
   depth = (double)(gc->start_camera + gc->camera_offset + 0xe);
   parityFlag = (int)(*(double *)(*(long *)param_2 + (long)curAngle * 8) * depth);
   numSides = (int)(depth * *(double *)(*(long *)(&help->costable) + (long)curAngle * 8));
@@ -1722,7 +1722,7 @@ LAB_0044d9cb:
     vertIdx = 0xc;
   }
   gc->field_542c = vertIdx + gc->field_5418;
-  gc->field_114 =
+  gc->cursector =
        gc->start_val_a / (360 / gc->start_divisor);
   vertIdx = gc->enemy_count;
   if (0 < vertIdx) {
@@ -1730,7 +1730,7 @@ LAB_0044d9cb:
     do {
       curAngle = gc->enemies[numSides].distance;  // reused here as this wall's raw distance value
       if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != 0)) {
-        wallAngle = gc->field_ec;
+        wallAngle = gc->scene_rotation;
         parityFlag = gc->start_divisor;  // reused here as side count for the wallSide compare below
         gc->field_124 = wallAngle;
         wallSide = gc->enemies[numSides].field0;
@@ -1759,7 +1759,7 @@ LAB_0044d9cb:
             vertIdx = wallAngle + 1;
           }
           gc->field_124 = vertIdx;
-          if (wallSide == gc->field_114) {
+          if (wallSide == gc->cursector) {
             vertIdx = numSides * 4;
             parityFlag = wallSide % 2 + 6;  // reused here as the color/edge index for setpoint()
             depth = (double)(curAngle / 5 + gc->start_camera + gc->camera_offset);
@@ -1886,9 +1886,9 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
   vertIdx = (int)(depth / ((double)numSides - gc->field_138));
   gc->_p_144[0] = vertIdx;
   if (gc->stage_transition_state == 1) {
-    curAngle = gc->field_ec;
+    curAngle = gc->scene_rotation;
     parityFlag = (((gc->_p_55b8[0] / 750) * 750) / 750) % 2;
-    gc->field_114 = parityFlag;
+    gc->cursector = parityFlag;
     if (parityFlag == 1) {
       gc->field_124 = (vertIdx + curAngle) % 360;
     }
@@ -1913,8 +1913,8 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
         vertIdx = gc->_p_144[0];
         curAngle = curAngle + 1;
       }
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
@@ -1937,8 +1937,8 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
         numSides = gc->start_divisor;
         vertIdx = curAngle;
       } while (curAngle <= numSides + 5);
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
@@ -1962,8 +1962,8 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
         numSides = gc->start_divisor;
         vertIdx = curAngle;
       } while (curAngle <= numSides + 0xb);
-      parityFlag = gc->field_114;
-      curAngle = gc->field_ec;
+      parityFlag = gc->cursector;
+      curAngle = gc->scene_rotation;
     }
     if (parityFlag == 1) {
       gc->field_124 = (curAngle + gc->_p_144[0]) % 360;
@@ -2002,7 +2002,7 @@ LAB_0044f4b2:
     ySample = gc->geom_y[10];
   }
   else {
-    curAngle = gc->field_ec;
+    curAngle = gc->scene_rotation;
     gc->field_124 = curAngle;
     if (0 < numSides) {
       parityFlag = 0;
@@ -2022,7 +2022,7 @@ LAB_0044f4b2:
         vertIdx = gc->_p_144[0];
         parityFlag = parityFlag + 1;
       }
-      curAngle = gc->field_ec;
+      curAngle = gc->scene_rotation;
       gc->field_124 = curAngle;
       depth = DAT_00788148;
       if (0 < numSides) {
@@ -2039,7 +2039,7 @@ LAB_0044f4b2:
           curAngle = gc->field_124;
           vertIdx = vertIdx + 1;
         }
-        curAngle = gc->field_ec;
+        curAngle = gc->scene_rotation;
         gc->field_124 = curAngle;
         if (0 < numSides) {
           vertIdx = 0xc;
@@ -2057,7 +2057,7 @@ LAB_0044f4b2:
             curAngle = gc->field_124;
             vertIdx = vertIdx + 1;
           }
-          vertIdx = gc->field_ec;
+          vertIdx = gc->scene_rotation;
           gc->field_124 = vertIdx;
           if (0 < numSides) {
             curAngle = 0x12;
@@ -2108,14 +2108,14 @@ LAB_0044ede2:
 LAB_0044edf0:
   gc->field_542c = vertIdx;
   gc->field_541c = 0;
-  gc->field_114 = gc->start_val_a / (360 / numSides);
+  gc->cursector = gc->start_val_a / (360 / numSides);
   vertIdx = gc->enemy_count;
   if (0 < vertIdx) {
     numSides = 0;  // reused here as the wall-array loop counter
     do {
       curAngle = gc->enemies[numSides].distance;  // this wall's raw distance value
       if ((curAngle < gc->visual_override_value) && (gc->enemies[numSides].active != 0)) {
-        parityFlag = gc->field_ec;  // reused here as curAngle for this wall
+        parityFlag = gc->scene_rotation;  // reused here as curAngle for this wall
         sideCount = gc->start_divisor;
         gc->field_124 = parityFlag;
         wallSide = gc->enemies[numSides].field0;
@@ -2162,7 +2162,7 @@ LAB_0044edf0:
             vertIdx = gc->field_124 + 1;
           }
           gc->field_124 = vertIdx;
-          if (wallSide == gc->field_114) {
+          if (wallSide == gc->cursector) {
             vertIdx = wallSide % 2 + 6;  // reused here as the color/edge index for setpoint()
           }
           else {

@@ -42,7 +42,7 @@ public:
     char field_2d;
     char _p_2e[2];
     int field_30;
-    unsigned char field_34;               // 0x34
+    unsigned char await_key_release;               // 0x34
     char _p_35[0x38 - 0x35];              // 0x35
     int  field_38;                        // 0x38
     char _p_3c[0x40 - 0x3c];              // 0x3c
@@ -61,7 +61,7 @@ public:
     int field_ac;
     std::string str_b0;                   // 0xb0
     int _p_b8[(0xc8 - 0xb8)/4];              // 0xb8
-    int  field_c8;                        // 0xc8  (secretending/visualeffects timer)
+    int  whiteout_timer;                        // 0xc8  (secretending/visualeffects timer)
     char _p_cc[0xd0 - 0xcc];              // 0xcc
     std::string str_d0;                   // 0xd0
     char field_d8;
@@ -69,14 +69,14 @@ public:
     int field_e0;
     int  start_pulse;                     // 0xe4  (start() sets 50)
     char _p1b[0xec - 0xe8];               // 0xe8
-    int  field_ec;                        // 0xec
+    int  scene_rotation;                        // 0xec
     int  start_camera;                    // 0xf0  (start() sets 320)
     int _p1c[(0xfc - 0xf4)/4];
     int  start_divisor;                   // 0xfc  (180 / this)
     int _p_100[(0x108 - 0x100)/4];           // 0x100
     std::string str_108;                  // 0x108
     int _p_110[(0x114 - 0x110)/4];           // 0x110
-    int  field_114;                       // 0x114
+    int  cursector;                       // 0x114
     int  field_118;                       // 0x118
     int _p_11c[(0x120 - 0x11c)/4];           // 0x11c
     int  field_120;                       // 0x120
@@ -86,9 +86,9 @@ public:
     int  field_130;                       // 0x130
     int  field_134;                       // 0x134
     double field_138;                     // 0x138
-    int  field_140;                       // 0x140
+    int  morph_state;                       // 0x140
     int _p_144[(0x14c - 0x144)/4];           // 0x144
-    int  field_14c;                       // 0x14c
+    int  wave_cycle_step;                       // 0x14c
     enemyclass enemies[500];              // 0x150  (stride 0x14 -> 0x2860)
     int  enemy_count;                     // 0x2860
     int  next_level_time;                 // 0x2864
@@ -101,8 +101,8 @@ public:
     int  start_val_a;                     // 0x2884
     int  start_val_b;                     // 0x2888
     int _p1e[(0x2890 - 0x288c)/4];           // 0x288c
-    int  field_2890;                      // 0x2890
-    int  field_2894;                      // 0x2894
+    int  rotate_speed;                      // 0x2890
+    int  wall_contact;                      // 0x2894
     int  check_collisions_flag;           // 0x2898  (start() sets 1)
     int _p1f[(0x28a0 - 0x289c)/4];
     int  besttimes[6];                    // 0x28a0
@@ -114,7 +114,7 @@ public:
     int  levelup_flag;                    // 0x28cc  (levelup sets 90)
     int  pulse_decay_timer;               // 0x28d0
     int  cur_stage_num;                   // 0x28d4  (levelup sets the stage)
-    int  field_28d8;                      // 0x28d8
+    int  level_progress;                      // 0x28d8
     int  field_28dc;                      // 0x28dc
     char _pb[0x28e4 - 0x28e0];            // 0x28e0
     int  wave_pattern_seed;               // 0x28e4
@@ -152,7 +152,7 @@ public:
     char _pf[0x53e0 - 0x53d4];
     int  compl_b[3];                      // 0x53e0, 0x53e4, 0x53e8
     char _pg[0x53f8 - 0x53ec];            // 0x53ec
-    int  field_53f8;                      // 0x53f8  (-1-menu sub-state)
+    int  menu_id;                      // 0x53f8  (-1-menu sub-state)
     int _pg1[(0x5404 - 0x53fc)/4];           // 0x53fc
     int  wheel_spin;                      // 0x5404
     int  win_state;                      // 0x5408
@@ -182,12 +182,12 @@ public:
     int _p_5504[(0x5508 - 0x5504)/4];
     int  field_5508;                      // 0x5508  (initfov mode-6 factor)
     char field_550c;                      // 0x550c  (initfov mode-6 flag)
-    char field_550d;
+    char tutorial_active;
     char _p_550e[2];
-    int field_5510;
-    int field_5514;
+    int tutorial_phase;
+    int tutorial_tick;
     int  tutorialflag;                    // 0x5518  (VARIABLES:tutorialflag)
-    int  field_551c;                      // 0x551c
+    int  special_screen;                      // 0x551c
     int _p_5520[(0x5524 - 0x5520)/4];        // 0x5520
     int  field_5524;                      // 0x5524
     int _p_5528[(0x5530 - 0x5528)/4];
@@ -195,7 +195,7 @@ public:
     int field_5538;
     char field_553c;
     char _p_553d[3];
-    int field_5540;
+    int rotate_dir;
     int field_5544;
     char _p_5548[8];
     std::vector<std::string> credits;     // 0x5550  credits list
@@ -243,10 +243,10 @@ public:
     int  field_c1a4;                      // 0xc1a4
     int  field_c1a8;                      // 0xc1a8
     int field_c1ac;
-    char field_c1b0;
+    char pause_pending;
     char _p_c1b1[3];
     int field_c1b4;
-    int field_c1b8;
+    int menu_row;
     char _p_c1bc[4];
 
     int   converttohundreth(int n);
