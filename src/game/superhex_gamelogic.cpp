@@ -593,159 +593,133 @@ void superhex::gamelogic() {
                     if (dist > 0xe10 && _gc.wall_speed < 0x21)
                         (_gc.wall_speed)++;
 
-                    int seed;
                     if (tick == 5) {
+                        // Wave 5: roll a fresh camera axis (0/1, != previous).
                         int prev = _gc.check_collisions_flag;
-                        do { seed = (int)ofRandom(2.0f); } while (seed == prev);
-                        _gc.check_collisions_flag = seed;
-                        _gc.camera_offset = 0xc;
+                        int roll;
+                        do { roll = (int)ofRandom(2.0f); } while (roll == prev);
+                        _gc.check_collisions_flag = roll;
+                        _gc.camera_offset = 12;
                         tick = _gc.waves_generated;
                     }
-                    if ((tick & 3) == 0) {
-                        if ((int)tick > 5) {
-                            int prev = _gc.check_collisions_flag;
-                            if (dist < 0xe11) {
-                                do { seed = (int)ofRandom(2.0f); } while (prev == seed + 2);
-                                _gc.check_collisions_flag = seed + 2;
-                            } else {
-                                do { seed = (int)ofRandom(2.0f); } while (prev == seed + 4);
-                                _gc.check_collisions_flag = seed + 4;
-                            }
-                            tick = _gc.waves_generated;
-                            _gc.camera_offset = 0xc;
+                    if (tick % 4 == 0 && (int)tick > 5) {
+                        // Every 4th wave: re-roll the axis in the band for the
+                        // current minute (2/3 before the 60s mark, 4/5 after).
+                        int prev = _gc.check_collisions_flag;
+                        int roll;
+                        if (dist < 3601) {
+                            do { roll = (int)ofRandom(2.0f); } while (prev == roll + 2);
+                            _gc.check_collisions_flag = roll + 2;
+                        } else {
+                            do { roll = (int)ofRandom(2.0f); } while (prev == roll + 4);
+                            _gc.check_collisions_flag = roll + 4;
                         }
-                        if (tick != 0) goto s0_generic_check;
-                      s0_gen100:
+                        tick = _gc.waves_generated;
+                        _gc.camera_offset = 12;
+                    }
+                    if (tick == 0 || _gc.first_wave_pending > 0) {
+                        // Run opener: wave 100 primes the field.
                         _gc.first_wave_pending = 0;
                         gc->generatewave(100);
                         tick = _gc.waves_generated;
-                    } else {
-                      s0_generic_check:
-                        if (_gc.first_wave_pending > 0) goto s0_gen100;
                     }
-                    if (tick == 10 || (tick == (tick / 20) * 20 && (int)tick > 21)) {
-                        seed = (int)ofRandom(2.0f);
+
+                    // Pattern pick, keyed on the wave count. Branches that
+                    // spawn re-read the wave count afterwards (generatewave is
+                    // the counter's only other writer).
+                    if (tick == 10 || (tick % 20 == 0 && (int)tick > 21)) {
+                        // Breather wave: no spawn — start a screen sweep and
+                        // shorten the delay to the next wave instead.
+                        int roll = (int)ofRandom(2.0f);
                         _gc.wave_delay = 5;
                         tick = _gc.waves_generated;
-                        _gc.visual_sweep_state = seed + 1;
-                        goto s0_tail;
-                    }
-                    if ((tick & 3) == 0) {
-                        if ((int)tick > 0) {
-                            if (_gc.start_divisor == 6) {
-                                if (_gc.field_140 == 0 &&
-                                    (_gc._p_144[1]) == 0) {
-                                    gc->generatewave(0x65);
-                                    tick = _gc.waves_generated;
-                                }
-                                goto s0_tail;
-                            }
-                            goto s0_sub_d73c;
-                        }
-                      s0_gen200:
+                        _gc.visual_sweep_state = roll + 1;
+                    } else if (tick % 4 == 0 && (int)tick <= 0) {
                         gc->generatewave(200);
                         tick = _gc.waves_generated;
-                    } else {
-                      s0_sub_d73c:
-                        if ((int)tick < 6) goto s0_gen200;
-                        if ((int)tick < 0xc) {
-                            _gc.field_14c = 5;
-                            if (ofRandom(100.0f) > 10.0f) goto s0_gen200;
-                            int r = (int)ofRandom(3.0f);
-                            if (r == 0) {
-                                gc->generatewave(0x67); tick = _gc.waves_generated;
-                            } else if (r == 1) {
-                                gc->generatewave(0x6b); tick = _gc.waves_generated;
-                            } else if (r == 2) {
-                                if (_gc.wall_speed < 0x1a) {
-                                    gc->generatewave(0x69);
-                                } else {
-                                    gc->generatewave(0x6c);
-                                }
-                                tick = _gc.waves_generated;
-                            } else {
-                                tick = _gc.waves_generated;
-                            }
+                    } else if (tick % 4 == 0 && _gc.start_divisor == 6) {
+                        // On-beat wave on a settled hexagon field: the plain
+                        // set, held back entirely while a morph is pending.
+                        if (_gc.field_140 == 0 && (_gc._p_144[1]) == 0) {
+                            gc->generatewave(101);
+                            tick = _gc.waves_generated;
+                        }
+                    } else if ((int)tick < 6) {
+                        gc->generatewave(200);
+                        tick = _gc.waves_generated;
+                    } else if ((int)tick < 12) {
+                        _gc.field_14c = 5;
+                        if (ofRandom(100.0f) > 10.0f) {
+                            gc->generatewave(200);
                         } else {
-                            int prog = _gc.field_14c;
-                            _gc.field_114 = 4;
-                            _gc.field_14c = prog + 1;
-                            int sides = _gc.start_divisor;
-                            if (prog + 1 < 4) {
-                                _gc.field_114 = sides;
-                                if (_gc.field_140 == 1) {
-                                    sides--;
-                                    _gc.field_114 = sides;
-                                }
-                                if (sides == 4) {
-                                    if (ofRandom(100.0f) < 81.0f) gc->generatewave(0x12d);
-                                    else gc->generatewave(0x1f5);
-                                    tick = _gc.waves_generated;
-                                } else if (sides < 5) {
-                                    if (sides == 3) {
-                                        if (ofRandom(100.0f) < 81.0f) {
-                                            gc->generatewave(0x12e);
-                                            goto s0_generic_check2;
-                                        }
-                                        gc->generatewave(0x1f6);
-                                        tick = _gc.waves_generated;
-                                    }
-                                } else if (sides == 5) {
-                                    if (ofRandom(100.0f) < 81.0f) gc->generatewave(300);
-                                    else gc->generatewave(500);
-                                    tick = _gc.waves_generated;
-                                } else if (sides == 6) {
-                                    if (ofRandom(100.0f) > 30.0f) {
-                                        ofRandom(100.0f);
-                                        gc->generatewave(0xca);
-                                        goto s0_generic_check2;
-                                    }
-                                    int r = (int)ofRandom(3.0f);
-                                    if (r == 0) { gc->generatewave(0x67); goto s0_generic_check2; }
-                                    if (r == 1) { gc->generatewave(0x6b); goto s0_generic_check2; }
-                                    if (r != 2) goto s0_generic_check2;
-                                    if (_gc.wall_speed < 0x1a) {
-                                        gc->generatewave(0x69);
-                                        goto s0_generic_check2;
-                                    }
-                                    if (dist < 0xe11 || ofRandom(100.0f) > 50.0f) {
-                                        gc->generatewave(0x6c);
-                                        goto s0_generic_check2;
-                                    }
-                                    if (ofRandom(100.0f) < 51.0f) gc->generatewave(0x78);
-                                    else gc->generatewave(0x79);
-                                    tick = _gc.waves_generated;
-                                }
-                            } else {
-                                if (sides == 4) {
-                                    gc->generatewave(0x196);
-                                    tick = _gc.waves_generated;
-                                } else if (sides < 5) {
-                                    if (sides == 3) {
-                                        gc->generatewave(0x195);
-                                        tick = _gc.waves_generated;
-                                    }
-                                } else if (sides == 5) {
-                                    if (ofRandom(100.0f) < 51.0f) {
-                                        gc->generatewave(0x197);
-                                    } else if (ofRandom(100.0f) < 51.0f) {
-                                        gc->generatewave(0x193);
-                                    } else {
-                                        gc->generatewave(0x192);
-                                    }
-                                    tick = _gc.waves_generated;
-                                } else if (sides == 6) {
-                                    if (ofRandom(100.0f) < 51.0f) gc->generatewave(0x191);
-                                    else gc->generatewave(400);
-                                    tick = _gc.waves_generated;
-                                }
-                                _gc.field_14c = 0;
+                            int r = (int)ofRandom(3.0f);
+                            if      (r == 0) gc->generatewave(103);
+                            else if (r == 1) gc->generatewave(107);
+                            else if (r == 2) {
+                                if (_gc.wall_speed < 26) gc->generatewave(105);
+                                else gc->generatewave(108);
                             }
                         }
+                        tick = _gc.waves_generated;
+                    } else {
+                        // Wave 12 on: a 4-wave pattern cycle per polygon count
+                        // — three "shape" waves, then one "big set" wave.
+                        int prog = _gc.field_14c;
+                        _gc.field_114 = 4;
+                        _gc.field_14c = prog + 1;
+                        int sides = _gc.start_divisor;
+                        if (prog + 1 < 4) {
+                            _gc.field_114 = sides;
+                            if (_gc.field_140 == 1) {
+                                sides--;   // mid-morph: pick for the target shape
+                                _gc.field_114 = sides;
+                            }
+                            if (sides == 4) {
+                                if (ofRandom(100.0f) < 81.0f) gc->generatewave(301);
+                                else gc->generatewave(501);
+                            } else if (sides == 3) {
+                                if (ofRandom(100.0f) < 81.0f) gc->generatewave(302);
+                                else gc->generatewave(502);
+                            } else if (sides == 5) {
+                                if (ofRandom(100.0f) < 81.0f) gc->generatewave(300);
+                                else gc->generatewave(500);
+                            } else if (sides == 6) {
+                                if (ofRandom(100.0f) > 30.0f) {
+                                    ofRandom(100.0f);  // faithful: rolled, discarded
+                                    gc->generatewave(202);
+                                } else {
+                                    int r = (int)ofRandom(3.0f);
+                                    if      (r == 0) gc->generatewave(103);
+                                    else if (r == 1) gc->generatewave(107);
+                                    else if (r == 2) {
+                                        if (_gc.wall_speed < 26)
+                                            gc->generatewave(105);
+                                        else if (dist < 3601 || ofRandom(100.0f) > 50.0f)
+                                            gc->generatewave(108);
+                                        else
+                                            generate_either(gc, 120, 121);
+                                    }
+                                }
+                            }
+                            tick = _gc.waves_generated;
+                        } else {
+                            // 4th wave of the cycle: the big set for the shape.
+                            if (sides == 4) {
+                                gc->generatewave(406);
+                            } else if (sides == 3) {
+                                gc->generatewave(405);
+                            } else if (sides == 5) {
+                                if (ofRandom(100.0f) < 51.0f) gc->generatewave(407);
+                                else if (ofRandom(100.0f) < 51.0f) gc->generatewave(403);
+                                else gc->generatewave(402);
+                            } else if (sides == 6) {
+                                if (ofRandom(100.0f) < 51.0f) gc->generatewave(401);
+                                else gc->generatewave(400);
+                            }
+                            tick = _gc.waves_generated;
+                            _gc.field_14c = 0;
+                        }
                     }
-                  s0_generic_check2:
-                    tick = _gc.waves_generated;
-                  s0_tail:
                     _gc.waves_generated = tick + 1;
                 }
             } else if (_gc.start_pulse > 0x27) {
