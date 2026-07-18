@@ -286,6 +286,14 @@ void pdof_set_ending(int on) { s_ending = on != 0; }
 
 // Dither the 8-bit frame straight onto the 1-bit LCD (2x2 ordered matrix,
 // same thresholds the SDL fork used) and mark it dirty once.
+/* Debug/capture export: the pre-dither 8-bit gray scene framebuffer.
+ * tools/make_card.sh captures these REAL grays (hostpd -G) so its re-dither
+ * at card scale starts from the same flat tone values the device dithers —
+ * reconstructing grays from the 1-bit dump can't do that (upscaling a
+ * dithered pattern leaves it oscillating, and re-thresholding beats it
+ * against the new grid). */
+extern "C" const unsigned char *pdof_debug_grayfb(void) { return s_fb; }
+
 void pdof_present() {
     static const unsigned char bayer2[2][2] = {{51, 206}, {153, 102}};
     // hyper colour-reversal: flip every scene bit (HUD is drawn after, untouched)

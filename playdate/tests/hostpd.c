@@ -239,12 +239,24 @@ static void dump_pbm(const char *path) {
     fprintf(stderr, "[hostpd] wrote %s\n", path);
 }
 
+/* -G: also dump the shim's pre-dither gray scene (pdof_debug_grayfb) as PGM —
+ * real tone values for the card pipeline instead of 1-bit reconstruction. */
+static void dump_pgm(const char *path, const unsigned char *gray) {
+    FILE *f = fopen(path, "wb");
+    if (!f) { perror(path); return; }
+    fprintf(f, "P5\n%d %d\n255\n", COLS, ROWS);
+    fwrite(gray, 1, (size_t)COLS * ROWS, f);
+    fclose(f);
+    fprintf(stderr, "[hostpd] wrote %s\n", path);
+}
+
 int main(int argc, char **argv) {
     int frames = 360;
     struct press { PDButtons btn; int at, hold; } presses[32];
     int press_n = 0;
     const char *outdir = "tests/out";
     int dump_every = 60;
+    int dump_gray = 0;
 
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-n") && i + 1 < argc) frames = atoi(argv[++i]);
@@ -268,6 +280,7 @@ int main(int argc, char **argv) {
         }
         else if (!strcmp(argv[i], "-o") && i + 1 < argc) outdir = argv[++i];
         else if (!strcmp(argv[i], "-e") && i + 1 < argc) dump_every = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-G")) dump_gray = 1;
         else if (!strcmp(argv[i], "-w") && i + 1 < argc) watch_frame = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) fake_crank_angle = (float)atof(argv[++i]);
     }
@@ -377,6 +390,11 @@ int main(int argc, char **argv) {
 
     void *(*dbg_addr)(void) = (void *(*)(void))dlsym(so, "pdof_debug_addr");
 
+    const unsigned char *(*grayfb)(void) =
+        (const unsigned char *(*)(void))dlsym(so, "pdof_debug_grayfb");
+    if (dump_gray && !grayfb)
+        fprintf(stderr, "[hostpd] -G: no pdof_debug_grayfb in pdex.so\n");
+
     for (int f = 1; f <= frames; f++) {
         if (watch_frame && f == watch_frame && dbg_addr) {
             watch_addr = dbg_addr();
@@ -421,6 +439,10 @@ int main(int argc, char **argv) {
             char path[512];
             snprintf(path, sizeof path, "%s/f%04d.pbm", outdir, f);
             dump_pbm(path);
+            if (dump_gray && grayfb) {
+                snprintf(path, sizeof path, "%s/g%04d.pgm", outdir, f);
+                dump_pgm(path, grayfb());
+            }
         }
     }
     fprintf(stderr, "[hostpd] done (%d frames)\n", frames);

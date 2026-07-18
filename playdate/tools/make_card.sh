@@ -62,22 +62,24 @@ rights=""; r=0; while [ "$r" -lt "$STAGE" ]; do rights="$rights -p R@$((120 + 30
 raw="$work/raw"; mkdir -p "$raw"
 lastf=$((F0 + N*STEP + 20))
 ( cd "$PD" && PDOF_HIDE_HELPERS=1 ./tests/hostpd -T -n "$lastf" -p A@60 $rights -p A@230 \
-    -p L@$((F0+30)):16 -p R@$((F0+60)):16 -o "$raw" -e 1 >/dev/null 2>&1 )
+    -p L@$((F0+30)):16 -p R@$((F0+60)):16 -o "$raw" -e 1 -G >/dev/null 2>&1 )
 
 # --- 3. composite each frame: fill card width, crop centre band, overlay logo
-comp() {  # $1 src.pbm  $2 out.png
-  # The source frame is ALREADY 1-bit device dither; point-scaling it beats the
-  # 2x2 Bayer pattern against the output grid -> moire (checkerboard, uneven
-  # grays). Instead low-pass it back to grays (Gaussian resize reconstructs the
-  # local dot density as a gray level), scale to FILL_W and left-crop (gravity
-  # West) so the centred hexagon lands HEX_OFF px right of card centre, then
-  # re-dither with the SHIM'S OWN algorithm (tools/pd_dither.py replicates
-  # pdof_present()'s bayer2 matrix + plain byte compare exactly) so the card's
-  # pattern matches what the device actually draws — ImageMagick's
-  # `-ordered-dither o2x2` runs its map through IM7 colorspace handling and
-  # comes out a visibly different density. The crisp logo composites on top
-  # AFTER the dither so it stays solid.
-  magick "$1" -colorspace Gray -filter Gaussian -resize "${FILL_W}x" \
+comp() {  # $1 src.pgm (pre-dither grays, hostpd -G)  $2 out.png
+  # Work from the shim's REAL pre-dither grays, never from the 1-bit frame:
+  # a wedge is one flat tone in s_fb, so after scaling it is STILL flat, and
+  # tools/pd_dither.py (an exact replica of pdof_present(): bayer2 matrix,
+  # plain byte compare, no gamma) emits the same perfectly regular pattern
+  # the device shows. Reconstructing grays from the dithered 1-bit dump can
+  # never do that — upscaling a 2px checkerboard leaves it oscillating at
+  # 2.35px, and re-thresholding beats the two periods into moire clumps
+  # (likewise ImageMagick's own o2x2, which also runs through IM7 colorspace
+  # handling). Scale to FILL_W and left-crop (gravity West) so the centred
+  # hexagon lands HEX_OFF px right of card centre; the crisp logo composites
+  # on top AFTER the dither so it stays solid.
+  # Triangle (bilinear): monotone, no ringing — Mitchell overshoot at wall
+  # edges would dither into stray halo dots.
+  magick "$1" -filter Triangle -resize "${FILL_W}x" \
          -gravity West -crop "${CARD_W}x${CARD_H}+0+0" +repage "$work/gray.png"
   "$here/pd_dither.py" "$work/gray.png" "$work/dith.png"
   magick "$work/dith.png" \
@@ -88,21 +90,21 @@ case "$ACTION" in
   preview)
     out="$here/out"; mkdir -p "$out"; frames=()
     i=0; f=$F0; while [ $i -lt "$N" ]; do
-      src=$(printf '%s/f%04d.pbm' "$raw" "$f"); c=$(printf '%s/c%03d.png' "$work" "$i")
+      src=$(printf '%s/g%04d.pgm' "$raw" "$f"); c=$(printf '%s/c%03d.png' "$work" "$i")
       comp "$src" "$c"; frames+=("$c"); i=$((i+1)); f=$((f+STEP))
     done
     magick -delay "$DELAY" -loop 0 "${frames[@]}" "$out/card.gif"
-    comp "$(printf '%s/f%04d.pbm' "$raw" "$F0")" "$out/card.png"
+    comp "$(printf '%s/g%04d.pgm' "$raw" "$F0")" "$out/card.png"
     echo "wrote $out/card.gif + $out/card.png  (STAGE=$STAGE GRAVITY=$GRAVITY LOGO_W=$LOGO_W)"
     ;;
   install)
     dst="$PD/Source/launcher"; hi="$dst/card-highlighted"; mkdir -p "$hi"; rm -f "$hi"/*.png
     i=0; f=$F0; while [ $i -lt "$N" ]; do
-      src=$(printf '%s/f%04d.pbm' "$raw" "$f")
+      src=$(printf '%s/g%04d.pgm' "$raw" "$f")
       comp "$src" "$(printf '%s/%d.png' "$hi" $((i+1)))"       # 1.png, 2.png, ... (Playdate loop naming)
       i=$((i+1)); f=$((f+STEP))
     done
-    comp "$(printf '%s/f%04d.pbm' "$raw" "$F0")" "$dst/card.png"   # static card = first frame
+    comp "$(printf '%s/g%04d.pgm' "$raw" "$F0")" "$dst/card.png"   # static card = first frame
     echo "installed $dst/card.png + $hi/{1..$N}.png  — rebuild with: ninja -C '$CLEAN' pdx"
     ;;
   *) echo "usage: make_card.sh [preview|install]" >&2; exit 2 ;;
