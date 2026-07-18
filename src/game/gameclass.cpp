@@ -237,9 +237,9 @@ gameclass::gameclass() {
     // before this body runs, so there is no placement-new here. `sc`'s own ctor
     // builds its 1000-row score arrays and strings (formerly hand-constructed at
     // 0x5768/0x76a8/0x98b0/0x96b0/0x96c8, plus the duplicate xml @0x9608 that
-    // overlapped sc — that duplicate is gone). The ofxHttpUtils client @0x9720
-    // stays unconstructed (SCOPE-CUT: the real 520-byte client overflows its
-    // 0x190-byte slot; every call site into it is scope-cut).
+    // overlapped sc — that duplicate is gone). The former HTTP client slot
+    // (sc._httpslot @0x9720) stays unconstructed reserved data — the networking
+    // that used it has been removed.
 
     // --- per-degree sin/cos lookup tables (sin @0x98c0, cos @0x98d8) ------
     // Probed in the original (frida, entry [30]=0.5 / [90]=1.0 at 0x98c0):
@@ -386,14 +386,6 @@ void gameclass::initfov() {
         break;
     }
     }
-}
-
-void gameclass::doscorereport() {
-    int score_stage = curstage;
-    if (hyperflag != 0) {
-        score_stage += 3;
-    }
-    sc.reportScore(score_stage, besttimes[score_stage]);
 }
 
 int gameclass::converttohundreth(int n) {

@@ -2,31 +2,13 @@
 #include "ofAppRunner.h"
 #include "ofUtils.h"
 
-#include "Poco/Net/HTTPClientSession.h"
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
-#include "Poco/StreamCopier.h"
-#include "Poco/Path.h"
-#include "Poco/URI.h"
-#include "Poco/Exception.h"
-#include "Poco/URIStreamOpener.h"
-#include "Poco/Net/HTTPStreamFactory.h"
-
-using Poco::Net::HTTPClientSession;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
-using Poco::Net::HTTPMessage;
-using Poco::Net::HTTPStreamFactory;
-
-using Poco::StreamCopier;
-using Poco::Path;
-using Poco::URI;
-using Poco::URIStreamOpener;
-using Poco::Exception;
-
+// Networking removed: this loader no longer links Poco::Net. The URL transfer
+// path is stubbed (handleRequest returns an error response) so ofImage's
+// ofLoadImage(url) still resolves — the game never loads images over the
+// network. The threaded queue machinery below is retained (Poco Foundation
+// only) but never performs a real transfer.
 #include "ofConstants.h"
 
-static bool factoryLoaded = false;
 int	ofHttpRequest::nextID = 0;
 ofEvent<ofHttpResponse> & ofURLResponseEvent(){
 	static ofEvent<ofHttpResponse> * event = new ofEvent<ofHttpResponse>;
@@ -34,15 +16,6 @@ ofEvent<ofHttpResponse> & ofURLResponseEvent(){
 }
 
 ofURLFileLoader::ofURLFileLoader() {
-	if(!factoryLoaded){
-		try {
-			HTTPStreamFactory::registerFactory();
-			factoryLoaded = true;
-		}
-		catch (Poco::SystemException & PS) {
-			ofLog(OF_LOG_ERROR, "Got exception in url ofURLFileloader");
-		}
-	}
 }
 
 ofHttpResponse ofURLFileLoader::get(string url) {
@@ -143,48 +116,9 @@ void ofURLFileLoader::threadedFunction() {
 }
 
 ofHttpResponse ofURLFileLoader::handleRequest(ofHttpRequest request) {
-	try {
-		URI uri(request.url);
-		std::string path(uri.getPathAndQuery());
-		if (path.empty()) path = "/";
-
-		HTTPClientSession session(uri.getHost(), uri.getPort());
-		HTTPRequest req(HTTPRequest::HTTP_GET, path, HTTPMessage::HTTP_1_1);
-		session.setTimeout(Poco::Timespan(20,0));
-		session.sendRequest(req);
-		HTTPResponse res;
-		istream& rs = session.receiveResponse(res);
-		if(!request.saveTo){
-			return ofHttpResponse(request,rs,res.getStatus(),res.getReason());
-		}else{
-			ofFile saveTo(request.name,ofFile::WriteOnly,true);
-			char aux_buffer[1024];
-			rs.read(aux_buffer, 1024);
-			std::streamsize n = rs.gcount();
-			while (n > 0){
-				// we resize to size+1 initialized to 0 to have a 0 at the end for strings
-				saveTo.write(aux_buffer,n);
-				if (rs){
-					rs.read(aux_buffer, 1024);
-					n = rs.gcount();
-				}
-				else n = 0;
-			}
-			return ofHttpResponse(request,res.getStatus(),res.getReason());
-		}
-
-	} catch (const Exception& exc) {
-        ofLog(OF_LOG_ERROR, "ofURLFileLoader " + exc.displayText());
-
-        return ofHttpResponse(request,-1,exc.displayText());
-
-    } catch (...) {
-    	return ofHttpResponse(request,-1,"ofURLFileLoader fatal error, couldn't catch Exception");
-    }
-
-	return ofHttpResponse(request,-1,"ofURLFileLoader fatal error, couldn't catch Exception");
-	
-}	
+	// Networking removed — no transfer is performed. Returns a failed response.
+	return ofHttpResponse(request, -1, "networking disabled");
+}
 
 void ofURLFileLoader::update(ofEventArgs & args){
 	lock();

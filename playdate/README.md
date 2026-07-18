@@ -29,7 +29,6 @@ so none of openFrameworks' GL backend is actually needed. What replaces oF is
 | `ofTexture` | GL screen-grab text cache | records the last *string* drawn instead of pixels (the live HUD path never draws textures — `flag14845` is never set) |
 | `ofSoundPlayer` | FMOD/oF sound | `pd->sound` FilePlayer (music) / SamplePlayer (SFX) |
 | `ofxXmlSettings` | tinyxml settings | flat `key=value` store through `pd->file` → best times/settings persist in the app's Data dir |
-| `ofxHttpUtils` | Scoreoid client | stubs (the desktop build had already scope-cut HTTP) |
 
 **Playdate policy (driver-enforced, game code untouched):** the settings
 screen (menu 4) and username entry (menu 9) bounce back to the title — the

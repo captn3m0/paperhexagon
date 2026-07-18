@@ -137,11 +137,10 @@ void superhex::gamelogic() {
         if (pulse < 100) {
             pulse++;
             _gc.start_pulse = pulse;
-            /* SCOPE-CUT: score — at pulse==10 the original reports the run's
-               score/achievement via scoreclass::reportScore()/
-               reportAchievement() and gameclass::savescore() (disk IO and
-               network); no state needed by the rest of this function
-               depends on their result. */
+            /* At pulse==10 the original reported the run's score/achievement
+               online (Scoreoid) and called gameclass::savescore(); the online
+               reporting was removed with the networking, and no state the rest
+               of this function needs depends on it. */
             if (pulse == 10) {
                 // orig 0x45c33c: run-end sting + arcade highscore check fire
                 // at pulse tick 10 (the network reporting above stays cut).

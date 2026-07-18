@@ -185,13 +185,8 @@ void superhex::gameinput() {
                     _gc.curstage = state;
                     int pal = (state == 0) ? 0 : (state == 1) ? 5 : 10;
                     gfx->setpal(pal, false);
-                    /* SCOPE-CUT: score — gameclass::doscorereport() calls
-                       scoreclass::reportScore() on the gameclass+0x5760
-                       scoreclass member, which is never placement-new'd
-                       anywhere in this corpus (neither gameclass's ctor nor
-                       superhex's touch it) — it's raw zeroed memory, and
-                       reportScore() dereferences its std::string members,
-                       segfaulting. Score reporting is out of scope anyway. */
+                    /* Online score reporting removed with the networking: the
+                       original reported the run here via the Scoreoid client. */
                 }
                 if (_gc.field_118 == 0) {
                     (_gc.input_cooldown) = 0;
@@ -707,7 +702,7 @@ void superhex::gameinput() {
             (_gc.tutorial_active) = 1;
             (_gc.tutorial_phase) = 0;
         }
-        /* SCOPE-CUT: score — scoreclass::getleaderboard() */
+        /* Online leaderboard fetch removed with the networking. */
 
         state = _gc.curstage;
         bool hyper = _gc.hyperflag != 0;

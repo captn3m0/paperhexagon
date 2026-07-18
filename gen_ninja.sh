@@ -44,7 +44,6 @@ CXX_SRCS="$CXX_SRCS
  $OFROOT/addons/ofxXmlSettings/libs/tinyxmlparser.cpp
  src/port/main.cpp
  vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp
- vendor/addons/ofxHttpUtils/src/ofxHttpUtils.cpp
  src/port/getUserDir.cpp"
 
 # C translation units (the `cc` rule): kiss_fft + the tess2 tessellator, plus
@@ -80,7 +79,6 @@ OF_INC="-Isrc/game -I$OF -I$OF/3d -I$OF/app -I$OF/communication -I$OF/events \
  -Ivendor/freeimage/Source -I$OFROOT/libs/kiss/include \
  -I$OFROOT/libs/kiss/src -I$OFROOT/libs/tess2/include \
  -I$OFROOT/addons/ofxXmlSettings/src -I$OFROOT/addons/ofxXmlSettings/libs \
- -Ivendor/addons/ofxHttpUtils/src \
  -Ivendor/addons/ofxShapeBatchRenderer"
 
 C_INC="-I$OFROOT/libs/kiss/include -I$OFROOT/libs/kiss/src \
@@ -96,12 +94,13 @@ HOST_PKGCFG=$(pkg-config --cflags cairo gstreamer-1.0 gstreamer-app-1.0 \
 # reimplementation). -I/usr/include/SDL2 so <SDL.h> resolves.
 SDL_CFLAGS=$(pkg-config --cflags sdl2)
 
-# Poco Foundation + Net static libs, built from source by ./build_poco.sh (run
-# it once before ninja). Only these two are needed: Foundation is the runtime
-# file/thread/time path; Net is the scope-cut HTTP path. Util/XML are unused
-# (OF 0.7.1 does XML via tinyxml). FreeImage is NOT linked — it is mocked
-# (src/port/freeimage_stubs.c, compiled above), so there is no image library.
-POCO="prebuilt/poco/lib/libPocoNet.a prebuilt/poco/lib/libPocoFoundation.a"
+# Poco Foundation static lib, built from source by ./build_poco.sh (run it once
+# before ninja). Only Foundation is needed: it is the runtime file/thread/time
+# path. Net was the HTTP/leaderboard path — the networking has been removed, so
+# Net is no longer built or linked. Util/XML are unused (OF 0.7.1 does XML via
+# tinyxml). FreeImage is NOT linked — it is mocked (src/port/freeimage_stubs.c,
+# compiled above), so there is no image library.
+POCO="prebuilt/poco/lib/libPocoFoundation.a"
 SYSLIBS="-lGL -lGLU -lSDL2 -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
  -lfreetype -lpthread -ldl -lm"
 

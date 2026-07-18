@@ -253,7 +253,6 @@ public:
     void  updatestate(musicclass&);
     void  start(musicclass&);
     void  initfov();
-    void  doscorereport();
     void  nullotisrotate();
     int   completedstages();
     int   lastunlocked();

@@ -1,9 +1,10 @@
 // Reconstructed declaration of Super Hexagon's `scoreclass`. Field offsets come
 // from the disassembly; the OF/STL member sizes match the original layout (see
-// NEXT.md), so these are named members — the static_asserts below prove every
-// offset. scoreclass wraps the online scoreboard / achievement client; on the
-// Linux (GOG) build the platform hooks are empty stubs and the whole HTTP path
-// is SCOPE-CUT (the ofxHttpUtils slot is left a raw, unconstructed blob).
+// NEXT.md), so these are named members. scoreclass wrapped the online scoreboard
+// / achievement client, but the networking has been removed: the platform hooks
+// are empty stubs and the former HTTP scaffolding (`_httpslot`, the request form
+// vectors, the response body/state) survives only as inert local data the
+// leaderboard UI still reads.
 #ifndef PLAYAGON_SCORECLASS_H
 #define PLAYAGON_SCORECLASS_H
 
@@ -12,8 +13,6 @@
 #include <vector>
 #include <map>
 #include "ofxXmlSettings.h"
-
-class ofxHttpResponse;
 
 class scoreclass {
 public:
@@ -37,10 +36,11 @@ public:
     char flag_3ea0;                       // 0x3ea0
     char _pad3ea1[0x3ea8 - 0x3ea1];       // 0x3ea1  (align xml)
     ofxXmlSettings xml;                   // 0x3ea8  response parser
-    std::string responsebody;             // 0x3f30
-    int  reqmethod;                       // 0x3f38  (1 = POST)
-    // ofxHttpForm laid out in place @0x3f40 (action/name strings + name/value
-    // vectors + values map); the addForm() call sites cast &form_action to it.
+    std::string responsebody;             // 0x3f30  (inert; former HTTP reply body)
+    int  reqmethod;                       // 0x3f38  (inert; former 1 = POST)
+    // Former request-form region @0x3f40 (action/name strings + name/value
+    // vectors + values map). The HTTP request path is gone; these survive only
+    // as data at their fixed offsets.
     std::string form_action;              // 0x3f40  form action / request URL
     std::string form_name;                // 0x3f48
     std::vector<std::string> form_names;  // 0x3f50
@@ -50,18 +50,14 @@ public:
     char _pad3fb1[0x3fb8 - 0x3fb1];       // 0x3fb1
     int  responseready;                   // 0x3fb8  (1 once a reply arrived)
     char _pad3fbc[0x3fc0 - 0x3fbc];       // 0x3fbc  (align the http slot)
-    // SCOPE-CUT: the ofxHttpUtils client. The real class is 0x208 bytes but the
-    // original layout only reserves 0x190 here (overflowing into `username`
-    // below), so it stays a raw, unconstructed blob — every call site into it
-    // is scope-cut. See scoreclass.cpp / the gameclass ctor.
+    // Former ofxHttpUtils client slot. The networking is removed, so this is now
+    // just reserved layout — an unconstructed 0x190-byte blob (the real client
+    // was 0x208 and would have overflowed into `username` below).
     char _httpslot[0x190];                // 0x3fc0
     std::string username;                 // 0x4150
     int  reqstate;                        // 0x4158
 
     scoreclass();
-    void init();
-    void getleaderboard(int difficulty);
-    void processleaderboards();
     ~scoreclass();
     // --- platform leaderboard/achievement hooks, no-ops on this build -----
     void uploadscore(int);
@@ -72,12 +68,10 @@ public:
     void showAchievements();
     void callonwake();
     void callonsleep();
-    void reportScore(int, int);
 
     const char *getleaderboardname(int i);
     void reportAchievement(int id);
     void resetleaderboards();
-    void newResponse(ofxHttpResponse &response);
 };
 
 // Layout is now compiler-natural (all access is by named member).
