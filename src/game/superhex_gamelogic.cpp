@@ -25,9 +25,7 @@ static void generate_either(gameclass *gc, int a, int b) {
 void superhex::gamelogic() {
     gameclass *gc = (&_gc);
     graphicsclass *gfx = (&_gfx);
-    int iVar1, iVar6, iVar7;
-    int rRoll, seedRoll, prevSeedRoll;  // scratch vars for goto-crossed dice rolls
-    unsigned int uVar4;
+    int iVar1, iVar7;
 
     /* SCOPE-CUT: score — scoreclass::updatescoreapi() */
 
@@ -938,142 +936,117 @@ void superhex::gamelogic() {
                     if (dist > 0xe10) _gc.wall_speed = 0x28;
 
                     if (tick == 5) {
-                        prevSeedRoll = _gc.check_collisions_flag;
-                        do { seedRoll = (int)ofRandom(2.0f); } while (prevSeedRoll == seedRoll + 2);
-                        _gc.check_collisions_flag = seedRoll + 2;
-                        _gc.camera_offset = 0xc;
+                        // Wave 5: pivot the camera axis within band 2/3.
+                        int prev = _gc.check_collisions_flag;
+                        int roll;
+                        do { roll = (int)ofRandom(2.0f); } while (prev == roll + 2);
+                        _gc.check_collisions_flag = roll + 2;
+                        _gc.camera_offset = 12;
                         tick = _gc.waves_generated;
                     }
-                    if ((tick & 3) == 0) {
-                        if ((int)tick > 5) {
-                            prevSeedRoll = _gc.check_collisions_flag;
-                            if (dist < 0x1c21) {
-                                if (dist < 0xe11) {
-                                    do { seedRoll = (int)ofRandom(2.0f); } while (prevSeedRoll == seedRoll + 4);
-                                    _gc.check_collisions_flag = seedRoll + 4;
-                                } else {
-                                    do { seedRoll = (int)ofRandom(2.0f); } while (prevSeedRoll == seedRoll + 6);
-                                    _gc.check_collisions_flag = seedRoll + 6;
-                                }
-                            } else {
-                                do { seedRoll = (int)ofRandom(2.0f); } while (prevSeedRoll == seedRoll + 8);
-                                _gc.check_collisions_flag = seedRoll + 8;
-                            }
-                            tick = _gc.waves_generated;
-                            _gc.camera_offset = 0xc;
+                    if (tick % 4 == 0 && (int)tick > 5) {
+                        // Every 4th wave: re-roll the axis in the band for the
+                        // current minute (4/5, then 6/7, then 8/9 past 120s).
+                        int prev = _gc.check_collisions_flag;
+                        int roll;
+                        if (dist < 3601) {
+                            do { roll = (int)ofRandom(2.0f); } while (prev == roll + 4);
+                            _gc.check_collisions_flag = roll + 4;
+                        } else if (dist < 7201) {
+                            do { roll = (int)ofRandom(2.0f); } while (prev == roll + 6);
+                            _gc.check_collisions_flag = roll + 6;
+                        } else {
+                            do { roll = (int)ofRandom(2.0f); } while (prev == roll + 8);
+                            _gc.check_collisions_flag = roll + 8;
                         }
-                        if (tick != 0) goto s2_check_generic;
-                      s2_gen100:
+                        tick = _gc.waves_generated;
+                        _gc.camera_offset = 12;
+                    }
+                    if (tick == 0 || _gc.first_wave_pending > 0) {
+                        // Run opener: wave 100 primes the field.
                         _gc.first_wave_pending = 0;
                         gc->generatewave(100);
                         tick = _gc.waves_generated;
-                    } else {
-                      s2_check_generic:
-                        if (_gc.first_wave_pending > 0) goto s2_gen100;
                     }
-                    if (tick == 0xc || tick == 0x18 || tick == 0x30)
+
+                    if (tick == 12 || tick == 24 || tick == 48)
                         _gc.rotation_effect_state = 1;
-                    if (dist > 8000 && tick == ((int)tick / 5) * 5U)
+                    if (dist > 8000 && (int)tick % 5 == 0)
                         _gc.rotation_effect_state = 1;
 
-                    if (tick == (tick / 20) * 20) {
-                        if ((int)tick < 1) goto s2_ec6c;
-                        _gc.visual_pulse_state = 1;
-                      s2_eeb2:
-                        rRoll = (int)ofRandom(4.0f);
-                        if (rRoll == 0) goto s2_ec51;
-                        if (rRoll == 1) goto s2_ef68;
-                        if (rRoll == 2) goto s2_f0c8;
-                        if (rRoll == 3) goto s2_eb83;
-                    } else {
-                        if ((tick & 3) == 0) goto s2_ec4d;
-                        if ((int)tick < 6) goto s2_ec6c;
-                        if ((int)tick < 0xc) {
-                            if (ofRandom(100.0f) < 21.0f) goto s2_eeb2;
-                            goto s2_ec6c;
+                    // Pattern pick, keyed on the wave count. A roll that lands
+                    // outside its handled range spawns nothing this wave
+                    // (faithful to the original dispatch).
+                    if (tick % 20 == 0) {
+                        if ((int)tick < 1) {
+                            gc->generatewave(200);
+                        } else {
+                            // Every 20th wave: screen pulse + a marquee set.
+                            _gc.visual_pulse_state = 1;
+                            int r = (int)ofRandom(4.0f);
+                            if      (r == 0) gc->generatewave(101);
+                            else if (r == 1) gc->generatewave(102);
+                            else if (r == 2) gc->generatewave(104);
+                            else if (r == 3) gc->generatewave(108);
                         }
-                        if ((int)tick > 0x18) {
-                            if ((int)tick < 0x32) {
-                                if (ofRandom(100.0f) > 40.0f) goto s2_ecb3;
-                                rRoll = (int)ofRandom(4.0f);
-                                if (rRoll == 0) goto s2_ec51;
-                                if (rRoll == 1) goto s2_ef68;
-                                if (rRoll == 2) goto s2_eb83;
-                                if (rRoll != 3) goto s2_e9b2;
-                              s2_eff2:
-                                if (ofRandom(100.0f) < 51.0f) gc->generatewave(0x6e);
-                                else gc->generatewave(0x6d);
-                            } else {
-                                if (ofRandom(100.0f) > 60.0f) goto s2_f054;
-                                if (dist < 0x1c21) {
-                                    rRoll = (dist < 0xe11) ? (int)ofRandom(3.0f) : (int)ofRandom(4.0f);
-                                } else {
-                                    rRoll = (int)ofRandom(7.0f);
-                                }
-                                if (rRoll == 0) goto s2_ec51;
-                                if (rRoll == 1) goto s2_ef68;
-                                if (rRoll == 2) goto s2_eff2;
-                                if (rRoll == 3) { gc->generatewave(0x7d); goto s2_e9b2; }
-                                if (rRoll == 4) goto s2_eb19;
-                                if (rRoll == 5) {
-                                    if (ofRandom(100.0f) < 51.0f) gc->generatewave(600);
-                                    else gc->generatewave(0x78);
-                                } else if (rRoll == 6) {
-                                    if (ofRandom(100.0f) > 50.0f) goto s2_ef56;
-                                    goto s2_ec3b;
-                                } else {
-                                    goto s2_e9b2;
-                                }
+                    } else if (tick % 4 == 0) {
+                        if ((int)tick < 1) gc->generatewave(200);
+                        else gc->generatewave(101);
+                    } else if ((int)tick < 6) {
+                        gc->generatewave(200);
+                    } else if ((int)tick < 12) {
+                        if (ofRandom(100.0f) < 21.0f) {
+                            int r = (int)ofRandom(4.0f);
+                            if      (r == 0) gc->generatewave(101);
+                            else if (r == 1) gc->generatewave(102);
+                            else if (r == 2) gc->generatewave(104);
+                            else if (r == 3) gc->generatewave(108);
+                        } else {
+                            gc->generatewave(200);
+                        }
+                    } else if ((int)tick <= 24) {
+                        if (ofRandom(100.0f) > 30.0f) {
+                            if (ofRandom(100.0f) < 51.0f) gc->generatewave(200);
+                        } else {
+                            int r = (int)ofRandom(5.0f);
+                            if      (r == 0) gc->generatewave(101);
+                            else if (r == 1) gc->generatewave(102);
+                            else if (r == 2) gc->generatewave(104);
+                            else if (r == 3) gc->generatewave(108);
+                            else if (r == 4) generate_either(gc, 110, 109);
+                        }
+                    } else if ((int)tick < 50) {
+                        if (ofRandom(100.0f) > 40.0f) {
+                            gc->generatewave(201);
+                        } else {
+                            int r = (int)ofRandom(4.0f);
+                            if      (r == 0) gc->generatewave(101);
+                            else if (r == 1) gc->generatewave(102);
+                            else if (r == 2) gc->generatewave(108);
+                            else if (r == 3) generate_either(gc, 110, 109);
+                        }
+                    } else {  // wave 50 on
+                        if (ofRandom(100.0f) > 60.0f) {
+                            if (ofRandom(100.0f) < 51.0f) gc->generatewave(201);
+                            else gc->generatewave(202);
+                        } else {
+                            // The pick pool widens with the minute band.
+                            int r;
+                            if (dist < 3601)      r = (int)ofRandom(3.0f);
+                            else if (dist < 7201) r = (int)ofRandom(4.0f);
+                            else                  r = (int)ofRandom(7.0f);
+                            if      (r == 0) gc->generatewave(101);
+                            else if (r == 1) gc->generatewave(102);
+                            else if (r == 2) generate_either(gc, 110, 109);
+                            else if (r == 3) gc->generatewave(125);
+                            else if (r == 4) generate_either(gc, 113, 112);
+                            else if (r == 5) generate_either(gc, 600, 120);
+                            else if (r == 6) {
+                                if (ofRandom(100.0f) > 50.0f) gc->generatewave(123);
+                                else gc->generatewave(103);
                             }
-                            goto s2_e9b2;
                         }
-                        if (ofRandom(100.0f) > 30.0f) goto s2_f097;
-                        rRoll = (int)ofRandom(5.0f);
-                        if (rRoll == 0) goto s2_ec51;
-                        if (rRoll == 1) goto s2_ef68;
-                        if (rRoll == 2) goto s2_f0c8;
-                        if (rRoll != 3) {
-                            if (rRoll != 4) goto s2_e9b2;
-                            goto s2_eff2;
-                        }
-                      s2_eb83:
-                        gc->generatewave(0x6c);
                     }
-                    goto s2_e9b2;
-                  s2_ec6c:
-                    gc->generatewave(200);
-                    goto s2_e9b2;
-                  s2_ec4d:
-                    if ((int)tick < 1) goto s2_ec6c;
-                  s2_ec51:
-                    gc->generatewave(0x65);
-                    goto s2_e9b2;
-                  s2_f097:
-                    if (ofRandom(100.0f) < 51.0f) goto s2_ec6c;
-                    goto s2_e9b2;
-                  s2_ecb3:
-                    gc->generatewave(0xc9);
-                    goto s2_e9b2;
-                  s2_f054:
-                    if (ofRandom(100.0f) < 51.0f) goto s2_ecb3;
-                    gc->generatewave(0xca);
-                    goto s2_e9b2;
-                  s2_ef68:
-                    gc->generatewave(0x66);
-                    goto s2_e9b2;
-                  s2_f0c8:
-                    gc->generatewave(0x68);
-                    goto s2_e9b2;
-                  s2_eb19:
-                    if (ofRandom(100.0f) < 51.0f) gc->generatewave(0x71);
-                    else gc->generatewave(0x70);
-                    goto s2_e9b2;
-                  s2_ec3b:
-                    gc->generatewave(0x67);
-                    goto s2_e9b2;
-                  s2_ef56:
-                    gc->generatewave(0x7b);
-                  s2_e9b2:
                     (_gc.waves_generated)++;
                 }
             }
