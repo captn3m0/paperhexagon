@@ -29,14 +29,19 @@ superhex::~superhex() {
 extern float startTime;
 float startTime;
 
-// ---- secret-ending exact-replay (movie/validation only, env-gated) ----------
-// Ending walls are placed with ofRandom, so the port's (correct) procedural
-// ending never matches the ORIGINAL's exact random arrangement frame-for-frame.
-// For a clean apples-to-apples side-by-side (identical geometry, colour vs
-// 1-bit), ENDING_REPLAY=<file> overrides the wall array + rotation each ending
-// frame with the arrangement captured from the original binary. Off unless the
-// env var is set — no effect on the shipped game. Line format:
-// "<ef> <rot> s,d,w s,d,w ...".
+// ---- secret-ending exact-replay (movie/validation TOOL — off by default) -----
+// The shipped ending GENERATES itself: seeded identically, the port reproduces
+// the original's ofRandom wall layouts + rotation + polygon morph on its own
+// (secret_ending_schedule.inc + the ENDING_SEED hook in superhex_gamelogic.cpp),
+// so nothing is injected. This block is a separate diagnostic that OVERRIDES the
+// generated walls/rotation each ending frame with an exact arrangement captured
+// from the original binary — only useful for a frame-identical colour-vs-1-bit
+// side-by-side. Compile it in with -DPLAYAGON_ENDING_REPLAY; then set
+// ENDING_REPLAY=<file> at runtime to activate. Never built for the Playdate
+// device (arm-none-eabi/newlib has no filesystem — fopen would break the link on
+// _open). Line format: "<ef> <rot> <scam> <coff> <sdiv> <p144> s,d,w s,d,w ...".
+#if defined(PLAYAGON_ENDING_REPLAY) && !defined(TARGET_PLAYDATE)
+#define ENDING_REPLAY_TOOL 1
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -47,11 +52,6 @@ std::vector<EndSample> g_replay;
 int g_replay_loaded = 0;
 void load_ending_replay() {
     g_replay_loaded = 1;
-#ifndef TARGET_PLAYDATE
-    // Desktop / simulator only. The Playdate DEVICE build (arm-none-eabi, newlib
-    // with no OS) has no filesystem syscalls, so pulling in fopen breaks the link
-    // (_open). This is a movie/validation tool that only ever runs on the host —
-    // on device g_replay stays empty and the injection below is a no-op.
     const char *path = getenv("ENDING_REPLAY");
     if (!path) return;
     FILE *f = fopen(path, "r");
@@ -78,9 +78,9 @@ void load_ending_replay() {
         g_replay.push_back(s);
     }
     fclose(f);
-#endif
 }
 }  // namespace
+#endif
 
 void superhex::setup() {
     gameclass *gc = (&_gc);
@@ -291,6 +291,9 @@ void superhex::gamerender() {
         gfx->flashlight();
 
     if (_gc.curstage == 4) {
+#ifdef ENDING_REPLAY_TOOL
+        // Diagnostic override (see -DPLAYAGON_ENDING_REPLAY above): stamp the
+        // captured original arrangement over the port's generated ending.
         if (!g_replay_loaded) load_ending_replay();
         for (size_t k = 0; k < g_replay.size(); k++) {
             if (g_replay[k].ef != g_ending_frame) continue;
@@ -305,6 +308,7 @@ void superhex::gamerender() {
             _gc._p_144[0] = s.p144;            // angle per side (follows the morph)
             break;
         }
+#endif
         gfx->compose3dframe_ending(*gc, *hc);
     } else
         gfx->compose3dframe(*gc, *hc);

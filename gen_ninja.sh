@@ -119,6 +119,13 @@ LDFLAGS="-no-pie -fuse-ld=bfd"
 # signal than the golden anchor once the layout/ABI hacks are gone.
 SAN="${SAN:-}"
 
+# Secret-ending exact-replay diagnostic (off by default). The shipped ending
+# generates itself; this compiles in the ENDING_REPLAY=<file> injector used for a
+# frame-identical colour-vs-1-bit side-by-side (see superhex.cpp). Build it with:
+#   ENDING_REPLAY_TOOL=1 ./gen_ninja.sh && ninja
+ENDING_REPLAY_DEF=""
+[ -n "${ENDING_REPLAY_TOOL:-}" ] && ENDING_REPLAY_DEF="-DPLAYAGON_ENDING_REPLAY"
+
 # --- Playdate target (optional) ---------------------------------------------
 #
 # Compiles the SAME 15 game TUs (GAME_TUS) a second and third way — against the
@@ -175,8 +182,8 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
-  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s %s\n' \
-         "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG" "$SDL_CFLAGS"
+  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s %s %s\n' \
+         "$SAN" "$ENDING_REPLAY_DEF" "$DEFS" "$OF_INC" "$HOST_PKGCFG" "$SDL_CFLAGS"
   printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any
