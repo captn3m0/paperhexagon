@@ -37,16 +37,15 @@ void pdof_queue_title_logo();
 // movement control, which is the crank here). Playdate-only.
 void pdof_queue_crank_indicator();
 
-// Show/hide the crank-helper markers: two small triangles that orbit with the
-// scene, marking the CRANK's frame of reference — the solid black one sits
-// where the player would be with the crank at 0 (the driver computes its
-// screen angle as scene_rotation + start_val_a + crank_angle), and a
+// Show/hide the crank-helper markers: two small triangles fixed in the WORLD
+// that rotate with the background — the solid black one marks the crank-0
+// spot (a scene angle the driver latches when the helpers activate), the
 // black-outline/white-fill one rides 180 degrees opposite.
-// `marker_screen_deg` is the solid marker's screen angle in degrees; screen
-// angle psi maps to direction (sin psi, cos psi), i.e. psi=0 is the bottom
-// of the screen and psi=180 the top. The driver gates `on` to live level
-// play (including the first-run tutorial) with the crank undocked.
-// Playdate-only.
+// `marker_screen_deg` is the solid marker's screen angle in degrees (the
+// driver passes scene_rotation + latched anchor); screen angle psi maps to
+// direction (sin psi, cos psi), i.e. psi=0 is the bottom of the screen and
+// psi=180 the top. The driver gates `on` to live level play (including the
+// first-run tutorial) with the crank undocked. Playdate-only.
 void pdof_set_border_marker(int on, int marker_screen_deg);
 
 // Hyper-mode colour reversal: flip the dithered SCENE black<->white (HUD/text,

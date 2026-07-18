@@ -300,20 +300,30 @@ static int update(void *) {
         int in_level = app->_gc.curstage >= 0 && app->_gc.curstage <= 2 &&
                        app->_gc.start_pulse == 0;
         int crank_out = !pd->system->isCrankDocked();
-        /* Anchor the helpers to the CRANK's frame, not scene angle 0: the
-         * solid marker marks where the player sits with the crank at 0. A
-         * positive crank change taps RIGHT, which LOWERS start_val_a (see
-         * the drain in the tick loop), so the player tracks (K - crank) and
-         * crank-0's scene angle is start_val_a + crank. Adding the scene
-         * rotation gives the screen angle; at crank 0 it equals the player
-         * cursor's own draw angle (compose3dframe: scene_rotation +
-         * start_val_a), so the triangle sits ON the solid helper. If the
-         * drain's direction branches are ever swapped for hardware, flip
-         * the crank sign here too. */
-        int crank_deg = (int)(pd->system->getCrankAngle() + 0.5f);
-        pdof_set_border_marker(crank_helper_on && in_level && crank_out,
-                               app->_gc.scene_rotation +
-                               app->_gc.start_val_a + crank_deg);
+        int active = crank_helper_on && in_level && crank_out;
+        /* The helpers are WORLD landmarks: they mark the crank-0 spot as a
+         * fixed scene angle and afterwards rotate with the background
+         * (scene_rotation) ONLY. The crank<->world correspondence is
+         * LATCHED once, on the rising edge of the helpers becoming active
+         * (level start, undock, or toggle-on — so any crank orientation at
+         * start works): anchor = start_val_a + crank_angle, the scene angle
+         * the player reaches by cranking back to 0 (positive crank taps
+         * RIGHT = lowers start_val_a; if the drain's branches are ever
+         * swapped for hardware, flip the crank sign here too). At latch
+         * with the crank at 0 the anchor IS the player's angle, so the
+         * cursor sits on the solid helper. Do NOT track the crank live:
+         * taps are 7-degree quantized, wall-blocks reject motion, and the
+         * backlog clamp (CRANK_ACC_MAX) drops degrees on fast turns — a
+         * live sum trembles with every tap and lurches by whatever the
+         * clamp discarded (up to a 3/4-turn jump on a fast full crank). */
+        static int helper_anchor;
+        static int helper_was_active;
+        if (active && !helper_was_active)
+            helper_anchor = (int)((float)app->_gc.start_val_a +
+                                  pd->system->getCrankAngle() + 0.5f) % 360;
+        helper_was_active = active;
+        pdof_set_border_marker(active,
+                               app->_gc.scene_rotation + helper_anchor);
     }
 
     pdof_begin_frame();
