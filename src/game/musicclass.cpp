@@ -11,13 +11,14 @@
 // music[6], effects[16]) implicitly as members, then reset the playback
 // bookkeeping. (Defined first so this TU's ios_base::Init static ctor is named
 // after it.)
-musicclass::musicclass() {
-    curtrack    = -1;    // current track
-    loadedsong  = -1;    // loaded song data
-    replaycount = 0;     // replay counter
-    effectsmuted = 0;    // effects muted
-    fade_1d6f4  = 0;     // fade-out counter
-}
+// Start with nothing loaded or playing. (fadein is left to zero-init, matching
+// the original ctor, which never stores it.)
+musicclass::musicclass()
+    : loadedsong(-1),     // no song data loaded
+      curtrack(-1),       // no track playing
+      fade_1d6f4(0),      // fade-out frames remaining
+      replaycount(0),     // replay counter
+      effectsmuted(0) {}  // effects not muted
 
 void musicclass::stop() {
     int cur = curtrack;

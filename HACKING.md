@@ -1,0 +1,429 @@
+# HACKING — the game-function surface
+
+This file is the map of the proprietary Super Hexagon code: every function the
+original `superhexagon.x86_64` binary ships (the **220-function game surface**,
+from `../decomp/manifest/functions.csv`), plus the functions **this tree adds**
+on top of that surface, and the **Playdate shim layer**. Everything else in the
+original binary is statically-linked open-source middleware (openFrameworks,
+Poco, freetype, …) and is re-sourced from upstream, not decompiled.
+
+Regenerate the tables below from the manifest if statuses move; the manifest is
+the source of truth (`decomp/tools/match.py stats`).
+
+## The original 220 functions
+
+Column legend:
+
+- **Size** — bytes in the original binary (symbol-table ground truth).
+- **Byte status** — the byte-matching corpus (`decomp/tools/match.py`):
+  - `match` — our C++ recompiles **byte-identical** under GCC 4.7.2 (88 fns).
+  - `nonmatch` — real, compiling C that is behaviorally correct but differs in
+    register allocation / scheduling (105 fns). Byte-matching these is frozen
+    by decision (2026-07-10): the residual is TU-context codegen, unreachable
+    without whole-TU source-order reconstruction.
+  - `stub` — exact original bytes as an asm stub in the byte-matching build
+    (1 fn: `drawgui_text`; this tree carries its real-C hand-port instead).
+  - `todo` — never entered the byte-matching corpus (the 26 `superhex` app
+    functions are port-only approx C, proven by the port lockstep).
+- **Behavior** — how behavioral equivalence was proven, when byte-identity
+  wasn't the proof:
+  - `TU-flip` — the recompiled translation unit was relinked **into the
+    original binary** (`decomp/tools/hybrid2.py`) and traced bit-identical to
+    the untouched original over the 4-input corpus (2026-07-12).
+  - `lockstep` — proven by the port itself tracing in lockstep with the
+    original (`diffbehavior.py`, MATCH through frame 899 ×3 inputs + events).
+
+Totals: 88 match + 1 byte-exact stub + 122 behavior-verified ⇒
+**proven (byte ∪ behavior): 211/220 functions, 95.4% of instructions**.
+The 9 unproven are the leaderboard-HTTP cluster, deliberately never exercised:
+`scoreclass` ctor/dtor/`init`/`newResponse`/`getleaderboardname`/
+`processleaderboards`/`getleaderboard`/`reportScore` and
+`highscoreclass::~highscoreclass()` (network is permanently out of scope; the
+port stubs these paths).
+
+Notes on odd rows: `superhex::~superhex()` appears twice (complete/base object
+dtors, both emitted) plus two non-virtual thunks — GCC artifacts of the
+`ofBaseApp`+`ofBaseSoundInput` multiple inheritance, counted as the binary
+counts them. `generatewave` (100,549 bytes) is a single function in the
+original; see the next section for how this tree restructures it.
+
+### gameclass — 85 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x415b20` | 203 | match |  | `gameclass::switchtoarcademode()` |
+| `0x415bf0` | 1533 | nonmatch | TU-flip | `gameclass::process_customjoypad(int)` |
+| `0x4161f0` | 237 | nonmatch | TU-flip | `gameclass::assigncontrol(int, std::string)` |
+| `0x4162e0` | 209 | nonmatch | TU-flip | `gameclass::writegamescores()` |
+| `0x4163c0` | 215 | nonmatch | TU-flip | `gameclass::readgamescores()` |
+| `0x4164a0` | 1410 | match |  | `gameclass::loadgamescores()` |
+| `0x416a30` | 209 | nonmatch | TU-flip | `gameclass::writearcadescores()` |
+| `0x416b10` | 215 | nonmatch | TU-flip | `gameclass::readarcadescores()` |
+| `0x416bf0` | 283 | nonmatch | TU-flip | `gameclass::initfov()` |
+| `0x416d10` | 98 | match |  | `gameclass::gotourl(std::string)` |
+| `0x416d80` | 64 | nonmatch | TU-flip | `gameclass::converttohundreth(int)` |
+| `0x416dc0` | 40 | nonmatch | TU-flip | `gameclass::doscorereport()` |
+| `0x416df0` | 37 | match |  | `gameclass::completedstages()` |
+| `0x416e20` | 70 | nonmatch | TU-flip | `gameclass::lastunlocked()` |
+| `0x416e70` | 45 | nonmatch | TU-flip | `gameclass::sec(int)` |
+| `0x416ea0` | 38 | match |  | `gameclass::setpoint(int, double, double, double, int)` |
+| `0x416ed0` | 813 | nonmatch | TU-flip | `gameclass::drawgui3dquad(graphicsclass&, double, double, double, double, double, double, double, double, int)` |
+| `0x417200` | 51 | match |  | `gameclass::drawrealline(graphicsclass&, int, int, int, int, int, int, int, int, int)` |
+| `0x417240` | 1258 | nonmatch | TU-flip | `gameclass::drawlevel(graphicsclass&, int, int, int, int, int)` |
+| `0x417730` | 61 | nonmatch | TU-flip | `gameclass::translatepoint(int, double, double, double)` |
+| `0x417770` | 176 | nonmatch | TU-flip | `gameclass::rotatepointx(int, int)` |
+| `0x417820` | 176 | nonmatch | TU-flip | `gameclass::rotatepointy(int, int)` |
+| `0x4178d0` | 178 | nonmatch | TU-flip | `gameclass::rotatepointz(int, int)` |
+| `0x417990` | 36 | nonmatch | TU-flip | `gameclass::seekangle(int)` |
+| `0x4179c0` | 141 | nonmatch | TU-flip | `gameclass::otisrotate()` |
+| `0x417a50` | 36 | nonmatch | TU-flip | `gameclass::nullotisrotate()` |
+| `0x417a80` | 793 | nonmatch | TU-flip | `gameclass::transformscene(graphicsclass&)` |
+| `0x417da0` | 221 | nonmatch | TU-flip | `gameclass::readsettings()` |
+| `0x417e80` | 215 | nonmatch | TU-flip | `gameclass::writesettings()` |
+| `0x417f60` | 1666 | nonmatch | TU-flip | `gameclass::savesettings()` |
+| `0x4185f0` | 159 | nonmatch | TU-flip | `gameclass::addenemy(int, int, int, int)` |
+| `0x418690` | 66 | nonmatch | TU-flip | `gameclass::cleanup()` |
+| `0x4186e0` | 30 | match |  | `gameclass::setbesttime(int)` |
+| `0x418700` | 30 | match |  | `gameclass::getbesttime_stage()` |
+| `0x418720` | 17 | nonmatch | TU-flip | `gameclass::updatestate(musicclass&)` |
+| `0x418740` | 59 | match |  | `gameclass::start(musicclass&)` |
+| `0x418780` | 100549 | nonmatch | TU-flip | `gameclass::generatewave(int)` |
+| `0x431050` | 357 | nonmatch | TU-flip | `gameclass::secretending(graphicsclass&, musicclass&)` |
+| `0x4311c0` | 53 | nonmatch | TU-flip | `gameclass::clearenemies()` |
+| `0x431200` | 103 | nonmatch | TU-flip | `gameclass::resetwaves()` |
+| `0x431270` | 184 | nonmatch | TU-flip | `gameclass::restart()` |
+| `0x431330` | 163 | nonmatch | TU-flip | `gameclass::restarthyper()` |
+| `0x4313e0` | 826 | nonmatch | TU-flip | `gameclass::changetostage(int, graphicsclass&, musicclass&)` |
+| `0x431720` | 212 | nonmatch | TU-flip | `gameclass::getlevel(int)` |
+| `0x431800` | 212 | nonmatch | TU-flip | `gameclass::rankuptime(int)` |
+| `0x4318e0` | 121 | nonmatch | TU-flip | `gameclass::getnextlevelatrank(int)` |
+| `0x431960` | 116 | nonmatch | TU-flip | `gameclass::getnextlevelnum()` |
+| `0x4319e0` | 41 | nonmatch | TU-flip | `gameclass::getnextlevel_split()` |
+| `0x431a10` | 76 | nonmatch | TU-flip | `gameclass::getnextlevel_seconds()` |
+| `0x431a60` | 196 | match |  | `gameclass::setrank(int)` |
+| `0x431b30` | 51 | match |  | `gameclass::levelup(int)` |
+| `0x431b70` | 41 | match |  | `gameclass::barprogress()` |
+| `0x431ba0` | 241 | nonmatch | TU-flip | `gameclass::stageselect()` |
+| `0x431ca0` | 2277 | nonmatch | TU-flip | `gameclass::updatevisualeffects(helpclass&)` |
+| `0x432590` | 66 | match |  | `gameclass::drawline(graphicsclass&, int, int, int, int, int)` |
+| `0x4325e0` | 891 | nonmatch | TU-flip | `gameclass::drawleftbutton(graphicsclass&, int, int, bool)` |
+| `0x432960` | 875 | nonmatch | TU-flip | `gameclass::drawrightbutton(graphicsclass&, int, int, bool)` |
+| `0x432cd0` | 301 | nonmatch | TU-flip | `gameclass::drawskewpoly_center_button(graphicsclass&, int, int, int, int, int)` |
+| `0x432e00` | 270 | nonmatch | TU-flip | `gameclass::drawskewpoly_left_border(graphicsclass&, int, int, int, int)` |
+| `0x432f10` | 434 | match |  | `gameclass::drawbox(graphicsclass&, int, int, int, int, int, int)` |
+| `0x4330d0` | 101 | match |  | `gameclass::drawskewpoly_left(graphicsclass&, int, int, int, int)` |
+| `0x433140` | 272 | nonmatch | TU-flip | `gameclass::drawskewpoly_right_border(graphicsclass&, int, int, int, int)` |
+| `0x433250` | 101 | match |  | `gameclass::drawskewpoly_right(graphicsclass&, int, int, int, int)` |
+| `0x4332c0` | 301 | nonmatch | TU-flip | `gameclass::drawskewpoly_center_border(graphicsclass&, int, int, int, int, int)` |
+| `0x4333f0` | 117 | match |  | `gameclass::drawskewpoly_center(graphicsclass&, int, int, int, int, int)` |
+| `0x433470` | 52 | match |  | `gameclass::drawguipoly(graphicsclass&, int, int, int, int, int, int, int, int)` |
+| `0x4334b0` | 654 | nonmatch | TU-flip | `gameclass::checkhighscore()` |
+| `0x433740` | 212 | nonmatch | TU-flip | `gameclass::stagename(int)` |
+| `0x433820` | 733 | nonmatch | TU-flip | `gameclass::getcontrolname(std::string)` |
+| `0x433b00` | 2773 | nonmatch | TU-flip | `gameclass::savearcadescores()` |
+| `0x4345e0` | 1462 | match |  | `gameclass::savescore()` |
+| `0x434ba0` | 166 | nonmatch | TU-flip | `gameclass::winlevel()` |
+| `0x434c50` | 158 | match |  | `gameclass::switchtonormalmode()` |
+| `0x434cf0` | 654 | nonmatch | TU-flip | `gameclass::clearscore()` |
+| `0x434f80` | 3813 | nonmatch | TU-flip | `gameclass::loadarcadescores()` |
+| `0x435e70` | 706 | nonmatch | TU-flip | `gameclass::getnextlevel(helpclass&)` |
+| `0x436140` | 540 | nonmatch | TU-flip | `gameclass::converttotimer(int, helpclass&)` |
+| `0x436360` | 572 | nonmatch | TU-flip | `gameclass::getcurrent(helpclass&)` |
+| `0x4365a0` | 610 | nonmatch | TU-flip | `gameclass::getbest(helpclass&)` |
+| `0x436810` | 10388 | nonmatch | TU-flip | `gameclass::drawgui_shapes(graphicsclass&, helpclass&)` |
+| `0x4390b0` | 590 | nonmatch | TU-flip | `gameclass::getbestmenu(int, helpclass&)` |
+| `0x439300` | 53497 | stub |  | `gameclass::drawgui_text(graphicsclass&, helpclass&)` |
+| `0x446400` | 4149 | nonmatch | TU-flip | `gameclass::initcredits()` |
+| `0x447440` | 16157 | nonmatch | TU-flip | `gameclass::gameclass()` |
+| `0x45f9a0` | 2444 | nonmatch | TU-flip | `gameclass::~gameclass()` |
+
+### graphicsclass — 57 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x44cb90` | 285 | match |  | `graphicsclass::setwindowsize(deviceclass&, int, int, int)` |
+| `0x44ccb0` | 1113 | nonmatch | TU-flip | `graphicsclass::graphicsclass()` |
+| `0x44d110` | 135 | match |  | `graphicsclass::clearcache()` |
+| `0x44d1a0` | 129 | match |  | `graphicsclass::updatebigtopleft(int, int)` |
+| `0x44d230` | 129 | match |  | `graphicsclass::updatetopleft(int, int)` |
+| `0x44d2c0` | 255 | match |  | `graphicsclass::updatetopright(int, int)` |
+| `0x44d3c0` | 48 | match |  | `graphicsclass::nthdigit(int, int)` |
+| `0x44d3f0` | 65 | match |  | `graphicsclass::setindex(int, int, int, int)` |
+| `0x44d440` | 95 | match |  | `graphicsclass::setvertex(int, int, int, int, int, int, int)` |
+| `0x44d4a0` | 257 | match |  | `graphicsclass::clearbuffers()` |
+| `0x44d5b0` | 5 | match |  | `graphicsclass::getcoorx(int)` |
+| `0x44d5c0` | 5 | match |  | `graphicsclass::getcoory(int)` |
+| `0x44d5d0` | 111 | match |  | `graphicsclass::addvertex(int, int, int, int, int, int)` |
+| `0x44d640` | 83 | match |  | `graphicsclass::addindex(int, int, int)` |
+| `0x44d6a0` | 5168 | nonmatch | TU-flip | `graphicsclass::compose3dframe(gameclass&, helpclass&)` |
+| `0x44ead0` | 3117 | nonmatch | TU-flip | `graphicsclass::compose3dframe_ending(gameclass&, helpclass&)` |
+| `0x44f700` | 2 | match |  | `graphicsclass::compose3dframe_descend(gameclass&)` |
+| `0x44f710` | 26 | match |  | `graphicsclass::setstartpal(int, int, int, int)` |
+| `0x44f730` | 26 | match |  | `graphicsclass::setendpal(int, int, int, int)` |
+| `0x44f750` | 78 | match |  | `graphicsclass::setendpal_checklimit(int, int, int, int)` |
+| `0x44f7a0` | 155 | match |  | `graphicsclass::setcurrentpal(int, int)` |
+| `0x44f840` | 138 | match |  | `graphicsclass::updatepal(int)` |
+| `0x44f8d0` | 1487 | nonmatch | TU-flip | `graphicsclass::autopal(bool)` |
+| `0x44fea0` | 147 | match |  | `graphicsclass::setcompletepal_start(int, int, int, int, int, int, int, int, int)` |
+| `0x44ff40` | 147 | match |  | `graphicsclass::setcompletepal_end(int, int, int, int, int, int, int, int, int)` |
+| `0x44ffe0` | 263 | match |  | `graphicsclass::setgbpal(int, int, int, int, int, int, int, int, int, int, int, int)` |
+| `0x4500f0` | 207 | match |  | `graphicsclass::setgbendpal(int, int, int, int, int, int, int, int, int, int, int, int)` |
+| `0x4501c0` | 125 | match |  | `graphicsclass::brightendpal()` |
+| `0x450240` | 6974 | nonmatch | TU-flip | `graphicsclass::setpal(int, bool)` |
+| `0x451d80` | 17 | match |  | `graphicsclass::changepal(int)` |
+| `0x451da0` | 585 | nonmatch | TU-flip | `graphicsclass::draw3dtriangle(gameclass&, int, int, int, int)` |
+| `0x451ff0` | 122 | match |  | `graphicsclass::draw3dquad(gameclass&, int, int, int, int, int, int)` |
+| `0x452070` | 1330 | nonmatch | TU-flip | `graphicsclass::draw3dscene_ending(gameclass&)` |
+| `0x4525b0` | 1653 | nonmatch | TU-flip | `graphicsclass::draw3dscene(gameclass&)` |
+| `0x452c30` | 6317 | nonmatch | TU-flip | `graphicsclass::initgfx(deviceclass&)` |
+| `0x4544e0` | 1350 | nonmatch | TU-flip | `graphicsclass::initfont()` |
+| `0x454a30` | 58 | match |  | `graphicsclass::init(deviceclass&)` |
+| `0x454a70` | 314 | match |  | `graphicsclass::updategraphicsmode(gameclass&, bool)` |
+| `0x454bb0` | 24 | match |  | `graphicsclass::toN(int)` |
+| `0x454bd0` | 340 | nonmatch | TU-flip | `graphicsclass::len_texture(std::string, int)` |
+| `0x454d30` | 642 | nonmatch | TU-flip | `graphicsclass::len(std::string, int)` |
+| `0x454fc0` | 340 | nonmatch | TU-flip | `graphicsclass::hig(std::string, int)` |
+| `0x455120` | 624 | nonmatch | TU-flip | `graphicsclass::print(int, int, std::string, int, int, int, bool)` |
+| `0x455390` | 309 | match |  | `graphicsclass::rprint(int, int, std::string, int, int, int)` |
+| `0x4554d0` | 742 | nonmatch | TU-flip | `graphicsclass::setgametext(int, std::string)` |
+| `0x4557c0` | 1618 | nonmatch | TU-flip | `graphicsclass::bigprint(int, int, std::string, int, int, int, bool, int)` |
+| `0x455e20` | 339 | match |  | `graphicsclass::rbigprint(int, int, std::string, int, int, int, bool, int)` |
+| `0x455f80` | 39 | match |  | `graphicsclass::attach()` |
+| `0x455fb0` | 8 | match |  | `graphicsclass::detach()` |
+| `0x455fc0` | 8 | match |  | `graphicsclass::fulldetach()` |
+| `0x455fd0` | 8 | match |  | `graphicsclass::fullattach()` |
+| `0x455fe0` | 2 | match |  | `graphicsclass::addimage()` |
+| `0x455ff0` | 2 | match |  | `graphicsclass::drawimage(int, int, int, bool)` |
+| `0x456000` | 49 | match |  | `graphicsclass::flashlight()` |
+| `0x456040` | 891 | nonmatch | TU-flip | `graphicsclass::updatetimer(int)` |
+| `0x4563c0` | 5756 | nonmatch | TU-flip | `graphicsclass::precache(helpclass&)` |
+| `0x45f730` | 618 | match |  | `graphicsclass::~graphicsclass()` |
+
+### superhex — 20 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x458710` | 3218 | todo | lockstep | `superhex::generickeypoll()` |
+| `0x4593b0` | 11861 | todo | lockstep | `superhex::gameinput()` |
+| `0x45c210` | 12 | todo | lockstep | `superhex::keyPressed(int)` |
+| `0x45c220` | 12 | todo | lockstep | `superhex::keyReleased(int)` |
+| `0x45c230` | 2 | todo | lockstep | `superhex::mouseMoved(int, int)` |
+| `0x45c240` | 2 | todo | lockstep | `superhex::mouseDragged(int, int, int)` |
+| `0x45c250` | 24 | todo | lockstep | `superhex::mousePressed(int, int, int)` |
+| `0x45c270` | 36 | todo | lockstep | `superhex::mouseReleased(int, int, int)` |
+| `0x45c2a0` | 12944 | todo | lockstep | `superhex::gamelogic()` |
+| `0x463210` | 734 | todo | lockstep | `superhex::gamerender()` |
+| `0x4677d0` | 2 | todo | lockstep | `superhex::gotMessage(ofMessage)` |
+| `0x4677e0` | 2 | todo | lockstep | `superhex::dragEvent(ofDragInfo)` |
+| `0x4677f0` | 9 | todo | lockstep | `superhex::exit()` |
+| `0x467800` | 24 | todo | lockstep | `superhex::draw()` |
+| `0x467820` | 59 | todo | lockstep | `superhex::update()` |
+| `0x467860` | 74 | todo | lockstep | `superhex::windowResized(int, int)` |
+| `0x4678d0` | 373 | todo | lockstep | `superhex::prepareGame()` |
+| `0x467a50` | 513 | todo | lockstep | `superhex::setup()` |
+| `0x467c60` | 1052 | todo | lockstep | `superhex::~superhex()` |
+| `0x468090` | 1061 | todo | lockstep | `superhex::~superhex()` |
+
+### scoreclass — 18 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x44c1d0` | 1075 | nonmatch |  | `scoreclass::~scoreclass()` |
+| `0x463530` | 416 | nonmatch |  | `scoreclass::newResponse(ofxHttpResponse&)` |
+| `0x4636d0` | 23 | nonmatch |  | `scoreclass::getleaderboardname(int)` |
+| `0x4636f0` | 2 | match |  | `scoreclass::uploadscore(int)` |
+| `0x463700` | 2 | match |  | `scoreclass::downloadscore()` |
+| `0x463710` | 2 | match |  | `scoreclass::updatescoreapi()` |
+| `0x463720` | 227 | match |  | `scoreclass::reportAchievement(int)` |
+| `0x463810` | 236 | match |  | `scoreclass::resetleaderboards()` |
+| `0x463900` | 2006 | nonmatch |  | `scoreclass::processleaderboards()` |
+| `0x4640e0` | 2 | match |  | `scoreclass::resetAchievements()` |
+| `0x4640f0` | 2 | match |  | `scoreclass::opengamecenter(int)` |
+| `0x464100` | 2 | match |  | `scoreclass::showAchievements()` |
+| `0x464110` | 2 | match |  | `scoreclass::callonwake()` |
+| `0x464120` | 2 | match |  | `scoreclass::callonsleep()` |
+| `0x464130` | 758 | nonmatch |  | `scoreclass::scoreclass()` |
+| `0x464430` | 1502 | nonmatch |  | `scoreclass::init()` |
+| `0x464a10` | 4613 | nonmatch |  | `scoreclass::getleaderboard(int)` |
+| `0x465c20` | 4277 | nonmatch |  | `scoreclass::reportScore(int, int)` |
+
+### musicclass — 13 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x460350` | 2 | match |  | `musicclass::createmusicblob()` |
+| `0x460360` | 3159 | nonmatch | TU-flip | `musicclass::loadmusic()` |
+| `0x460fc0` | 39 | match |  | `musicclass::musicinit()` |
+| `0x460ff0` | 139 | nonmatch | TU-flip | `musicclass::playef(int, int)` |
+| `0x461080` | 52 | nonmatch | TU-flip | `musicclass::playef(int)` |
+| `0x4610c0` | 111 | nonmatch | TU-flip | `musicclass::processmusicfade()` |
+| `0x461130` | 146 | nonmatch | TU-flip | `musicclass::processmusicfadein()` |
+| `0x4611d0` | 50 | match |  | `musicclass::processmusic()` |
+| `0x461210` | 54 | nonmatch | TU-flip | `musicclass::stop()` |
+| `0x461250` | 22 | match |  | `musicclass::fadeout()` |
+| `0x461270` | 301 | nonmatch | TU-flip | `musicclass::musicclass()` |
+| `0x4613a0` | 862 | nonmatch | TU-flip | `musicclass::loadsongdata(int)` |
+| `0x461700` | 596 | nonmatch | TU-flip | `musicclass::play(int)` |
+
+### static-init — 11 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x4103e0` | 38 | match |  | `_GLOBAL__sub_I__ZN11deviceclass4initEii` |
+| `0x410410` | 38 | match |  | `_GLOBAL__sub_I__ZN10enemyclassC2Ev` |
+| `0x410440` | 38 | match |  | `_GLOBAL__sub_I__ZN9gameclassC2Ev` |
+| `0x410470` | 38 | match |  | `_GLOBAL__sub_I__ZN13graphicsclass13setwindowsizeER11deviceclassiii` |
+| `0x4104a0` | 38 | match |  | `_GLOBAL__sub_I__ZN9helpclass4initEv` |
+| `0x4104d0` | 38 | todo | lockstep | `_GLOBAL__sub_I__ZN8superhex14generickeypollEv` |
+| `0x410500` | 38 | todo | lockstep | `_GLOBAL__sub_I__ZN8superhex10keyPressedEi` |
+| `0x410560` | 38 | todo | lockstep | `_GLOBAL__sub_I__ZN8superhex9gamelogicEv` |
+| `0x410830` | 38 | match |  | `_GLOBAL__sub_I__ZN10musicclassC2Ev` |
+| `0x410890` | 38 | todo | lockstep | `_GLOBAL__sub_I__ZN8superhex10gamerenderEv` |
+| `0x4108c0` | 38 | match |  | `_GLOBAL__sub_I__ZN10scoreclassC2Ev` |
+
+### helpclass — 10 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x457b30` | 19 | match |  | `helpclass::opa(int)` |
+| `0x457b50` | 42 | match |  | `helpclass::opdir(int)` |
+| `0x457b80` | 588 | match |  | `helpclass::number(int)` |
+| `0x457dd0` | 68 | nonmatch | TU-flip | `helpclass::updateglow()` |
+| `0x457e20` | 35 | nonmatch | TU-flip | `helpclass::inbox(int, int, int, int, int, int)` |
+| `0x457e50` | 34 | nonmatch | TU-flip | `helpclass::inboxw(int, int, int, int, int, int)` |
+| `0x457e80` | 278 | nonmatch | TU-flip | `helpclass::init()` |
+| `0x457fa0` | 152 | match |  | `helpclass::twodigits(int)` |
+| `0x458040` | 193 | match |  | `helpclass::threedigits(int)` |
+| `0x458110` | 1285 | nonmatch | TU-flip | `helpclass::thousand(int)` |
+
+### enemyclass — 2 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x415880` | 32 | match |  | `enemyclass::enemyclass()` |
+| `0x4158a0` | 32 | match |  | `enemyclass::clear()` |
+
+### (thunks) — 2 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x468080` | 9 | todo | lockstep | `non-virtual thunk to superhex::~superhex()` |
+| `0x4684c0` | 9 | todo | lockstep | `non-virtual thunk to superhex::~superhex()` |
+
+### deviceclass — 1 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x415620` | 593 | match |  | `deviceclass::init(int, int)` |
+
+### highscoreclass — 1 functions
+
+| Address | Size | Byte status | Behavior | Function |
+|---|---:|---|---|---|
+| `0x44b360` | 55 | nonmatch |  | `highscoreclass::~highscoreclass()` |
+
+## Functions added by this tree (not in the original binary)
+
+The port stays behavior-faithful, but a few functions exist here that have no
+counterpart symbol in the original. Every addition below is oracle-gated (the
+5-input `diffbehavior` gate in `NEXT.md` stayed green when it landed).
+
+### generatewave restructuring — `gameclass::wave_<id>()` (33) + `spawnwall`
+
+The original `generatewave(int)` is one 100 KB function: 543 goto labels of
+inlined enemy-slot allocation. This tree decomposed it (2026-07-13/14) into:
+
+- **33 new members** `wave_0, wave_100..109, wave_112, wave_120, wave_123,
+  wave_125, wave_200, wave_201, wave_300..302, wave_400..403, wave_406,
+  wave_407, wave_500..502, wave_600, wave_601, wave_1000, wave_1001` — each a
+  wave's spawn list as straight-line code, certified against the original via
+  the `FORCE_WAVE` harness (closed-form spawn formula fitted on the old binary
+  first, refitted on the new one, then the full golden gate).
+- **`gameclass::spawnwall(int side, int distance, int width, int kind)`** — a
+  new helper naming the inlined slot-search + field-write idiom; the original
+  `addenemy` exists (0x4185f0) but generatewave never called it, everything
+  was inlined.
+- The remaining wave IDs (110/111/202 and friends) stay as inline — but now
+  goto-free — branches inside `gameclass_generatewave.cpp` (1,191 lines, down
+  from 7,933; 0 labels).
+- The extraction surfaced **wave 109**, a hidden wave with no dispatch check
+  of its own (the fall-through of the 110-family else, invisible in the goto
+  web).
+
+### drawgui_text real C
+
+`gameclass::drawgui_text` is an asm stub in the byte-matching corpus but a
+real hand-port here (`gameclass_drawgui_text.cpp`, rebuilt block-by-block from
+the disassembly) — functionally it renders all HUD/menu/game-over text.
+
+### Port scaffolding (`src/port/`)
+
+- `main.cpp` — reconstructed `main()` (the original's `main` @0x410590 is
+  outside the 220 game functions).
+- `getUserDir.cpp` — real implementation recovered from the original's
+  disassembly (`_ZL10getUserDirPc` @0x4158c0, XDG data-dir resolution).
+- `freeimage_stubs.c` — link stubs for the image loader the game never uses at
+  runtime.
+
+### Env-gated diagnostics (no effect unless set)
+
+- `ENDING_SEED` — reseed the stage-4 secret ending's RNG for side-by-side
+  comparison against the original (the shipped ending stays random).
+- `ENDING_REPLAY` — exact-replay capture tool, compile-gated behind
+  `-DPLAYAGON_ENDING_REPLAY` (off in normal builds).
+- `PDOF_FORCE_PAL` / `PDOF_FORCE_SECRET` / `PDOF_DEBUG_INV` — Playdate shim
+  debug switches (force a palette / the secret ending / show tone-mapper
+  inversion state).
+- The test harness's `FORCE_WAVE` / `AUTOPILOT` / `FAKE_TIMER` hooks live on
+  the Frida side (`tests/`), not in the game source.
+
+## Playdate shims
+
+The Playdate port (`playdate/`) relinks the game sources **unmodified**
+against a mini-openFrameworks shim instead of real OF. Layout:
+
+- `playdate/shim/` — the shim itself (`pdof.cpp`, ~930 lines, plus headers).
+- `playdate/src/` — the driver: `main_pd.cpp` owns SDL + the Playdate
+  callbacks and the update/draw loop; `main.c` / `pd_setup.c` are the Playdate
+  event-handler entry and newlib glue for the device build.
+- `playdate/tests/hostpd` — headless host harness that certifies the shim'd
+  game logic against `clean/` behavior (`ninja pdcheck`).
+- Build via `gen_ninja.sh`: `ninja pdx | simulator | device | pdcheck`
+  (SDK/arm toolchain auto-detected; bare `ninja` stays desktop-only).
+
+### Driver-facing shim API (`playdate/shim/pdof.h`)
+
+| Function | Purpose |
+|---|---|
+| `pdof_init(PlaydateAPI*)` | Wire the shim to the Playdate API; must run before any game object (the `gameclass` ctor already reads settings through `pd->file`). |
+| `pdof_begin_frame()` | Reset per-frame state (text queue); the framebuffer clear is deferred into the batch flush. |
+| `pdof_present()` | Dither the shim's 8-bit framebuffer onto the 1-bit LCD (the shim rasterizes directly; SDL is out of the frame path). |
+| `pdof_flush_text()` | Draw the queued text via `pd->graphics`, after the dithered frame so glyphs land on top. |
+| `pdof_queue_title_logo()` | Title wordmark as a 1-bit bitmap traced from the real bumpitup.ttf rendering (no on-device TTF rasterizer). |
+| `pdof_queue_crank_indicator()` | The SDK's "Use the Crank" indicator, hand-ported from CoreLibs `crankIndicator.lua` (no C API exists); replaces the desktop arrow-button steering hint. |
+| `pdof_set_border_marker(int)` | Fixed non-rotating reference triangle at the top border — a stable landmark to read the spin against during play. |
+| `pdof_set_invert(int)` | Hyper-mode scene inversion: the tone mapper otherwise normalises hyper's reversed palettes into the same paper/ink look. |
+| `pdof_set_ending(int)` | Bypass paper/ink forcing for the secret ending's already-luminance-correct palette. |
+| `pdof_set_palette(int*,int*,int*)` | Hand the shim the live palette tables; it classifies triangles by palette index and perturbs blue LSBs so colliding RGBs stay separable (several original palettes reuse one RGB for wedge *and* wall). |
+
+### Mini-oF surface (`playdate/shim/ofMain.h` + addon headers)
+
+Just enough openFrameworks for the game TUs to compile and behave:
+
+- **Classes**: `ofBaseApp`, `ofBaseSoundInput/Output`, `ofSoundPlayer` (routes
+  to the synthesized-audio backend), `ofTrueTypeFont`, `ofTexture`,
+  `ofRectangle`, `ofVec3f`, `ofLogNotice`, `ofMessage`, `ofDragInfo`.
+- **Free functions**: logging (`ofLog`), RNG (`ofRandom`), string utils
+  (`ofToString`/`ofToInt`/`ofSplitString`/`ofToDataPath`), time
+  (`ofGetElapsedTimeMillis`/`ofGetElapsedTimef`), window/geometry getters,
+  immediate-mode draw state (`ofBackground`/`ofSetColor`/`ofRect`/matrix
+  push/pop/translate/scale), and app control (`ofSetFrameRate`, `ofExit`, …).
+- **Addon shims**: `ofxShapeBatchRenderer` (the real render path — batches
+  triangles into the shim rasterizer), `ofxXmlSettings` (settings/score IO via
+  `pd->file`), `ofxHttpUtils`/`ofxHttpForm`/`ofxHttpResponse` (inert no-ops;
+  leaderboards are scope-cut everywhere).
+
+Device-build traps worth knowing (details in `playdate/README.md`): calloc +
+placement-new for the big objects (the device heap doesn't zero), explicit
+`.bss` zeroing, `atexit` no-ops, and `-DPLAYAGON_PLAYDATE` confined to the
+Playdate edges of the tree.

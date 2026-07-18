@@ -23,19 +23,17 @@ static const char *const SCOREOID_GAME_ID = "YOUR_SCOREOID_GAME_ID";
 // SCOPE-CUT (score): the ofxHttpUtils client @0x3fc0 (self._httpslot) is a raw
 // 0x190-byte blob left unconstructed — the real class is 0x208 and would
 // overflow into `username`. Every call site into it is scope-cut.
-scoreclass::scoreclass() {
-    flags[0] = 0;
-    flags[1] = 0;
-    flags[2] = 1;
-    flags[3] = 1;
-    flag_3ea0 = 0;
-    reqmethod = 0;
-    flag_3fb0 = 0;
-    reqstate = 0;
-    responseready = 0;
-    myrank = 1;
-    field_3e94 = 1;
-}
+// Idle at construction: no request in flight, rank defaults to 1. flags[2..3]
+// start set, flags[0..1] clear.
+scoreclass::scoreclass()
+    : flags{0, 0, 1, 1},
+      myrank(1),
+      field_3e94(1),
+      flag_3ea0(0),
+      reqmethod(0),
+      flag_3fb0(0),
+      responseready(0),
+      reqstate(0) {}
 
 // Online score / achievement hooks. On the Linux (GOG) build these are empty,
 // each compiling to a bare `rep ret`.

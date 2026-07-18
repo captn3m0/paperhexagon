@@ -4,19 +4,16 @@
 #include "enemyclass.h"
 #include <iostream>
 
-// The constructor and clear() share the same field resets.
-enemyclass::enemyclass() {
-    field0 = 0;
-    distance = 0xa0;
-    width = 0xf;
-    fieldc = 0;
-    active = 0;
-}
+// A fresh obstacle starts inactive, one screen out (distance 160), at the
+// default wall thickness (width 15). clear() resets an existing slot to the
+// same state, so both share these defaults.
+enemyclass::enemyclass()
+    : field0(0), distance(160), width(15), fieldc(0), active(0) {}
 
 void enemyclass::clear() {
     field0 = 0;
-    distance = 0xa0;
-    width = 0xf;
+    distance = 160;
+    width = 15;
     fieldc = 0;
     active = 0;
 }

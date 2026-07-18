@@ -2529,25 +2529,25 @@ void graphicsclass::rbigprint(int x, int y, std::string txt, int r, int g, int b
 // zero stores at 0x12438/0x14820. The batch renderer is heap allocated in
 // the body and never freed — the original leaks it.
 
-graphicsclass::graphicsclass() {
-    vcount = 0;                                                    // 0x87e8
-    index_count = 0;                                               // 0x87ec
-    for (int i = 0; i < 10; i++) {                                 // digit layout arrays
+graphicsclass::graphicsclass()
+    : vcount(0),
+      index_count(0),
+      timer_val(-1),
+      changepal_flag(0),
+      changepal_val(0),
+      field_29fc(0),
+      field_2a10(0x3fdeaee8744b05f0LL),   // default aspect (~0.4823, double bits)
+      fully_detached(0),
+      batch(new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1)),
+      hudint0(-1),
+      hudint1(-1),
+      hudint2(-1),
+      flag14845(0) {
+    for (int i = 0; i < 10; i++) {   // digit layout tables
         digit_a[i] = 0;
         digit_b[i] = -1;
     }
-    timer_val = -1;                                                // 0x2148
-    this->changepal_flag = 0;
-    (this->_pad3[0]) = 0;
-    this->changepal_val = 0;
-    ((char*)this)[0x29fc] = 0;
-    this->fully_detached = 0;
-    (this->field_2a10) = 0x3fdeaee8744b05f0LL; // default aspect (~0.4823)
-    batch = new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1);
-    hudint0 = -1;
-    hudint1 = -1;
-    hudint2 = -1;
-    flag14845 = 0;
+    _pad3[0] = 0;   // faithful: the original ctor zeroes this padding int too
 }
 
 graphicsclass::~graphicsclass() {
