@@ -194,14 +194,15 @@ void superhex::gamelogic() {
                         gfx->attach();
                         z = _gc.start_camera;
                     }
-                    if (z > 0x140) {
+                    if (z > 320) {
+                        // Camera settled at the post-win frame: stop the music
+                        // and clear the unlock latches. (z > 320 also rules
+                        // out the z < 300 re-arm below.)
                         _gc.field_5574 = -1;
                         _gc.field_557c = -1;
-                        _gc.start_camera = 0x140;
+                        _gc.start_camera = 320;
                         _gc.check_collisions_flag = 1;
                         (&_music)->stop();  // orig 0x45cea7
-                        iVar1 = _gc.start_pulse;
-                        goto post_snap_loop;
                     }
                 }
                 if (z < 300) {
@@ -223,7 +224,6 @@ void superhex::gamelogic() {
             }
         }
     }
-  post_snap_loop:
     // Per-lane wall proximity: recompute the player's current side from the
     // display angle, and for the nearest wall on that side either snap the
     // display angle back in sync (very wide "solid" segments) or mark that
@@ -269,10 +269,10 @@ void superhex::gamelogic() {
         _gc.start_val_a = angle;
     }
 
-    // Per-frame obstacle-timer tick + the winlevel()-triggered flash/clear
-    // sequence. iVar1 here still carries gc->start_pulse from above.
-    if (_gc.curstage == 4 &&
-        _gc.field_551c == 3) {
+    // Per-frame wall tick + the winlevel()-triggered flash/clear sequence.
+    // iVar1 here still carries gc->start_pulse from above.
+    bool ending_active = _gc.curstage == 4 && _gc.field_551c == 3;
+    if (ending_active) {
         _gc.field_2894 = 0;
         /* Secret-ending director. The original's stage-4 state machine (a ~2.5KB
            goto block) was scope-cut here; instead we replay the EXACT per-frame
@@ -315,71 +315,12 @@ void superhex::gamelogic() {
                 _gc.start_camera = 300;
             }
         }
-        iVar7 = (_gc._p1d1[0]);
-      tick_dispatch:
-        if (iVar1 == 0) {
-            if (_gc.wave_kind_flag < 1) {
-                if (iVar7 < 10) {
-                    iVar7++;
-                    (_gc._p1d1[0]) = iVar7;
-                    goto tick_check2;
-                }
-            } else {
-                int v = _gc.wave_kind_flag - 1;
-                _gc.wave_kind_flag = v;
-                if (iVar7 < 8) goto tick_check2;
-                if (v < 400) (_gc._p1d1[0]) = iVar7 - 1;
-            }
-        } else {
-          tick_check2:
-            if (iVar7 < 2) goto tick_decay;
-        }
-        if (_gc.pulse_cooldown < 1) {
-            int cnt = _gc.enemy_count;
-            if (cnt > 0) {
-                int step = _gc.wall_speed;
-                // elem layout matches enemyclass: field0@0, distance@4,
-                // width@8, fieldc@0xc, active@0x10.
-                for (int i = 0; i < cnt; i++) {
-                    enemyclass *elem = &_gc.enemies[i];
-                    int t0 = elem->distance - step;
-                    elem->distance = t0;
-                    if (t0 < 1) {
-                        int field0 = elem->field0;
-                        elem->distance = 0;
-                        if (field0 < 10) {
-                            int width = elem->width;
-                            if (width < 1) continue;
-                            width -= step;
-                            elem->width = width;
-                            if (width > 0) continue;
-                        } else if (elem->active != 0) {
-                            if (field0 == 0x14) {
-                                _gc.field_140 = 1;
-                                _gc.side_change_pending = 0;
-                            } else if (field0 == 0x15) {
-                                _gc.field_140 = 2;
-                                _gc.side_change_pending = 0;
-                            } else if (field0 == 0x16) {
-                                _gc.visual_pulse_state = 1;
-                            }
-                        }
-                        elem->active = 0;
-                    }
-                }
-            }
-        } else {
-            (_gc.wave_delay)++;
-        }
-    } else {
-        if (_gc.field_2894 < 1) {
-            iVar7 = (_gc._p1d1[0]);
-            goto tick_dispatch;
-        }
-        if (iVar1 != 0) {
-            iVar7 = (_gc._p1d1[0]);
-            goto tick_check2;
-        }
+    }
+
+    // Wall contact while the run is live (start_pulse still 0): winlevel()'s
+    // flash absorbs it; otherwise it is the death.
+    bool died = false;
+    if (!ending_active && _gc.field_2894 >= 1 && iVar1 == 0) {
         if (_gc.win_state == 1) {
             // winlevel() fired: flash + clear + begin the post-win countdown.
             gfx->changepal(0x1e);
@@ -393,35 +334,95 @@ void superhex::gamelogic() {
             (&_music)->play(4);  // orig 0x45d240
             _gc.win_state = 2;
             _gc.start_pulse = 0;
-            iVar7 = (_gc._p1d1[0]);
-            goto tick_dispatch;
+        } else {
+            // Death: hand the frame count to the post-run machine.
+            if (!(_gc.field_550d))
+                (&_music)->fadeout();  // orig 0x45d075
+            (&_music)->playef(4);
+            (_gc._pb[2]) = 0;
+            _gc.start_pulse = 1;
+            (_gc._p1d1[0]) = 0;
+            (_gc.field_c8) = 5;
+            _gc.win_state = 0;
+            died = true;
         }
-        if (!(_gc.field_550d))
-            (&_music)->fadeout();  // orig 0x45d075
-        (&_music)->playef(4);
-        (_gc._pb[2]) = 0;
-        _gc.start_pulse = 1;
-        (_gc._p1d1[0]) = 0;
-        (_gc.field_c8) = 5;
-        _gc.win_state = 0;
-        iVar7 = 0;
-      tick_decay:
+    }
+
+    // The tick scale (_p1d1[0]) ramps 0..10 over a run's first frames and is
+    // driven negative by the post-win/death camera. Walls only march once it
+    // clears 2; below that they fly back outward.
+    int tickscale = (_gc._p1d1[0]);   // the death above just zeroed it
+    if (!died && iVar1 == 0) {
+        if (_gc.wave_kind_flag < 1) {
+            if (tickscale < 10) {
+                tickscale++;
+                (_gc._p1d1[0]) = tickscale;
+            }
+        } else {
+            int v = _gc.wave_kind_flag - 1;
+            _gc.wave_kind_flag = v;
+            if (tickscale >= 8 && v < 400)
+                (_gc._p1d1[0]) = tickscale - 1;   // takes effect next frame
+        }
+    }
+
+    if (tickscale < 2) {
+        // Pull-back: walls fly OUTWARD 5 units per point of negative scale.
+        // (The death frame runs this at scale 0 — a freeze that just retires
+        // walls already at the center.)
         int cnt = _gc.enemy_count;
         if (cnt > 0) {
             for (int i = 0; i < cnt; i++) {
                 enemyclass *elem = &_gc.enemies[i];
-                int t0 = elem->distance + iVar7 * -5;
+                int t0 = elem->distance + tickscale * -5;
                 elem->distance = t0;
                 if (t0 < 1) {
                     elem->distance = 0;
                     if (elem->width > 0) {
-                        int t1 = elem->width + iVar7 * -5;
+                        int t1 = elem->width + tickscale * -5;
                         elem->width = t1;
                         if (t1 < 1) elem->active = 0;
                     }
                 }
             }
         }
+    } else if (_gc.pulse_cooldown < 1) {
+        // March: every wall closes in by wall_speed. Walls reaching the
+        // center shrink away; marker "walls" fire their effect instead
+        // (field0 20/21 = polygon morph via field_140, 22 = screen pulse).
+        int cnt = _gc.enemy_count;
+        if (cnt > 0) {
+            int step = _gc.wall_speed;
+            for (int i = 0; i < cnt; i++) {
+                enemyclass *elem = &_gc.enemies[i];
+                int t0 = elem->distance - step;
+                elem->distance = t0;
+                if (t0 < 1) {
+                    int field0 = elem->field0;
+                    elem->distance = 0;
+                    if (field0 < 10) {
+                        int width = elem->width;
+                        if (width < 1) continue;
+                        width -= step;
+                        elem->width = width;
+                        if (width > 0) continue;
+                    } else if (elem->active != 0) {
+                        if (field0 == 20) {
+                            _gc.field_140 = 1;
+                            _gc.side_change_pending = 0;
+                        } else if (field0 == 21) {
+                            _gc.field_140 = 2;
+                            _gc.side_change_pending = 0;
+                        } else if (field0 == 22) {
+                            _gc.visual_pulse_state = 1;
+                        }
+                    }
+                    elem->active = 0;
+                }
+            }
+        }
+    } else {
+        (_gc.wave_delay)++;
     }
 
     gc->cleanup();
@@ -1112,15 +1113,12 @@ void superhex::gamelogic() {
     if (_gc.field_557c == 1) {
         _gc.curstage = _gc.field_5570;
         _gc.hyperflag = _gc.field_556c;
-        if (_gc.field_5580 != 1) {
+        if (_gc.field_5580 != 1)
             _gc.current_time += 0x1c20;
-            iVar1 = _gc.field_5574;
-            goto finalize_558c;
-        }
-        _gc.field_5580 = 0;
+        else
+            _gc.field_5580 = 0;
     }
     iVar1 = _gc.field_5574;
-  finalize_558c:
     if (iVar1 == 2) {
         _gc.curstage = _gc.field_5570;
         hyper = _gc.field_556c != 0;
