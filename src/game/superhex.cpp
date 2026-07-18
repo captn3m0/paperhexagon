@@ -47,6 +47,11 @@ std::vector<EndSample> g_replay;
 int g_replay_loaded = 0;
 void load_ending_replay() {
     g_replay_loaded = 1;
+#ifndef TARGET_PLAYDATE
+    // Desktop / simulator only. The Playdate DEVICE build (arm-none-eabi, newlib
+    // with no OS) has no filesystem syscalls, so pulling in fopen breaks the link
+    // (_open). This is a movie/validation tool that only ever runs on the host —
+    // on device g_replay stays empty and the injection below is a no-op.
     const char *path = getenv("ENDING_REPLAY");
     if (!path) return;
     FILE *f = fopen(path, "r");
@@ -73,6 +78,7 @@ void load_ending_replay() {
         g_replay.push_back(s);
     }
     fclose(f);
+#endif
 }
 }  // namespace
 
