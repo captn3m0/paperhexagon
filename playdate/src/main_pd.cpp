@@ -292,11 +292,14 @@ static int update(void *) {
      * the run active (start_pulse==0) and not the stage-select tutorial.
      * Excludes the title (curstage -1), wheel (-2), secret ending /
      * GAME COMPLETE (curstage 4), tutorial, and the death/results panels
-     * (start_pulse > 0). The markers orbit with the scene rotation. */
+     * (start_pulse > 0). Also hidden while the crank is DOCKED — they are
+     * a crank reference, and d-pad players don't need them. The markers
+     * orbit with the scene rotation. */
     {
         int in_level = app->_gc.curstage >= 0 && app->_gc.curstage <= 2 &&
                        app->_gc.start_pulse == 0 && !(app->_gc.tutorial_active);
-        pdof_set_border_marker(crank_helper_on && in_level,
+        int crank_out = !pd->system->isCrankDocked();
+        pdof_set_border_marker(crank_helper_on && in_level && crank_out,
                                app->_gc.scene_rotation);
     }
 

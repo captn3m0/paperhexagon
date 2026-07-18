@@ -408,31 +408,42 @@ void pdof_flush_text() {
         // crank's frame stays readable — solid black at scene angle 0, black
         // outline w/ white fill at 180. Scene angle psi projects to screen
         // direction (sin psi, cos psi) (transformscene: screeny uses +cos), so
-        // psi=0 = bottom of screen, psi=180 = top. Base sits on a circle of
-        // MK_R device pixels, tip points MK_H inward at the centre. Drawn
-        // post-dither (solid) so they read on either ground.
-        const float MK_R = 104.0f, MK_H = 16.0f, MK_HW = 9.0f;
+        // psi=0 = bottom of screen, psi=180 = top. The base rides an ELLIPSE
+        // inset a constant margin from the screen rectangle (not a circle —
+        // the 400x240 screen is wider than tall, and a circle bounded by the
+        // height left the markers ~100px shy of the E/W edges), so they move
+        // radially in and out with the angle, hugging the border all the way
+        // round. Tip points MK_H inward at the centre. Drawn post-dither
+        // (solid) so they read on either ground.
+        const float MK_A = 184.0f;   // horizontal semi-axis (200 - 16 margin)
+        const float MK_B = 104.0f;   // vertical   semi-axis (120 - 16 margin)
+        const float MK_H = 16.0f, MK_HW = 9.0f;
         const float cx = FB_W / 2.0f, cy = FB_H / 2.0f;
         s_pd->graphics->setDrawMode(kDrawModeCopy);
         for (int m = 0; m < 2; m++) {
             float psi = (float)(((s_marker_rot + m * 180) % 360 + 360) % 360) *
                         (float)M_PI / 180.0f;
-            float ux = sinf(psi), uy = cosf(psi);    // radial unit, outward
-            float tx = cosf(psi), ty = -sinf(psi);   // tangent unit
+            // base-centre point on the inset ellipse
+            float bx = cx + MK_A * sinf(psi), by = cy + MK_B * cosf(psi);
+            // orient along the true radial so the tip aims at the centre
+            float ux = bx - cx, uy = by - cy;
+            float ul = sqrtf(ux * ux + uy * uy);
+            ux /= ul; uy /= ul;                      // radial unit, outward
+            float tx = -uy, ty = ux;                 // tangent unit
             // outer triangle (halo/outline): ~2px beyond the inner on all sides
-            int ox1 = (int)(cx + ux * (MK_R + 2) + tx * (MK_HW + 2));
-            int oy1 = (int)(cy + uy * (MK_R + 2) + ty * (MK_HW + 2));
-            int ox2 = (int)(cx + ux * (MK_R + 2) - tx * (MK_HW + 2));
-            int oy2 = (int)(cy + uy * (MK_R + 2) - ty * (MK_HW + 2));
-            int otx = (int)(cx + ux * (MK_R - MK_H - 2));
-            int oty = (int)(cy + uy * (MK_R - MK_H - 2));
-            // inner triangle: base chord on the MK_R circle, tip inward
-            int ix1 = (int)(cx + ux * MK_R + tx * MK_HW);
-            int iy1 = (int)(cy + uy * MK_R + ty * MK_HW);
-            int ix2 = (int)(cx + ux * MK_R - tx * MK_HW);
-            int iy2 = (int)(cy + uy * MK_R - ty * MK_HW);
-            int itx = (int)(cx + ux * (MK_R - MK_H));
-            int ity = (int)(cy + uy * (MK_R - MK_H));
+            int ox1 = (int)(bx + ux * 2 + tx * (MK_HW + 2));
+            int oy1 = (int)(by + uy * 2 + ty * (MK_HW + 2));
+            int ox2 = (int)(bx + ux * 2 - tx * (MK_HW + 2));
+            int oy2 = (int)(by + uy * 2 - ty * (MK_HW + 2));
+            int otx = (int)(bx - ux * (MK_H + 2));
+            int oty = (int)(by - uy * (MK_H + 2));
+            // inner triangle: base chord through the ellipse point, tip inward
+            int ix1 = (int)(bx + tx * MK_HW);
+            int iy1 = (int)(by + ty * MK_HW);
+            int ix2 = (int)(bx - tx * MK_HW);
+            int iy2 = (int)(by - ty * MK_HW);
+            int itx = (int)(bx - ux * MK_H);
+            int ity = (int)(by - uy * MK_H);
             if (m == 0) {   // scene angle 0: white halo + solid black
                 s_pd->graphics->fillTriangle(otx, oty, ox1, oy1, ox2, oy2, kColorWhite);
                 s_pd->graphics->fillTriangle(itx, ity, ix1, iy1, ix2, iy2, kColorBlack);

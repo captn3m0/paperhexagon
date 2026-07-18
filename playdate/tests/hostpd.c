@@ -62,6 +62,7 @@ static void sys_buttons(PDButtons *c, PDButtons *pushed, PDButtons *released) {
     if (released) *released = 0;
 }
 static float sys_crank(void) { return 0.0f; }
+static int sys_crank_docked(void) { return 0; }   /* undocked */
 static float fake_crank_angle = 0.0f;   /* -c ANGLE */
 static float sys_crank_angle(void) { return fake_crank_angle; }
 static void sys_setcb(PDCallbackFunction *cb, void *ud) { update_cb = cb; update_ud = ud; }
@@ -274,6 +275,7 @@ int main(int argc, char **argv) {
     sys.getButtonState = sys_buttons;
     sys.getCrankChange = sys_crank;
     sys.getCrankAngle = sys_crank_angle;
+    sys.isCrankDocked = sys_crank_docked;   /* undocked: crank helpers visible */
     sys.addCheckmarkMenuItem = sys_addCheckmarkMenuItem;
     sys.addMenuItem = sys_addMenuItem;
     sys.getMenuItemValue = sys_getMenuItemValue;
