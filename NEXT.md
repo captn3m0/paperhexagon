@@ -370,3 +370,27 @@ binaries; compare seed-RELATIVE shapes (RNG-free waves like 402 CAN be
 byte-compared). `delta` only lists fields that changed that call. Ghidra
 splits one wave across partial joins at different dedup granularity (201 used
 three), and duplicate variants are real (201 v2 == v4).
+
+## Session 2026-07-18 — constructor modernization (readability)
+
+User goal: **"more readable / more human instead of looking decompiled — use
+new constructors from C++."** All class ctors converted from decompiled
+assignment bodies to modern C++ idioms. Two gated commits:
+
+- **Small classes → member-initializer lists** (`enemyclass`, `musicclass`,
+  `scoreclass`, `graphicsclass`). The `graphicsclass` ctor's raw
+  `((char*)this)[0x29fc]=0` write is now the named member `field_29fc`;
+  `scoreclass`'s `flags[]` uses brace-init `flags{0,0,1,1}`; `enemyclass`'s
+  `0xa0`/`0xf` obstacle defaults decimalized to `160`/`15` (+ header comments).
+  `fadein`/`_pad3[0]` left exactly as the original ctor had them.
+- **`gameclass` ctor de-decompiled** (body kept — 178 fields, many set from XML
+  or twice, so a member-init list doesn't fit): dropped the `char*self /
+  gameclass*gc` aliasing + `gc->` prefix, deleted the 9 redundant raw
+  `*(unsigned long*)(&vec)=0` writes (no-ops on empty vectors), converted the 4
+  `*(unsigned long*)(&field)=0` double zero-writes to named assignments, dropped
+  the `sinv`/`cosv` aliases. No offset/order/value changed.
+
+Both certified: frame-state MATCH-900 (13 inputs) + autoplay MATCH-1500
+(stage0/1/2) + wave-table (33 ids, 309 rows). FUTURE (not done, larger/riskier):
+fold `gameclass`'s pure-constant defaults into header default-member-initializers
+so the ctor body shrinks to just the sin/cos build + XML load.
