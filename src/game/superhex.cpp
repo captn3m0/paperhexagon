@@ -42,7 +42,7 @@ float startTime;
 #include <vector>
 extern int g_ending_frame;   // defined in secret_ending_schedule.inc
 namespace {
-struct EndSample { int ef; int rot; std::vector<int> w; };
+struct EndSample { int ef; int rot; int scam; int coff; std::vector<int> w; };
 std::vector<EndSample> g_replay;
 int g_replay_loaded = 0;
 void load_ending_replay() {
@@ -56,6 +56,8 @@ void load_ending_replay() {
         EndSample s; char *p = line;
         s.ef = (int)strtol(p, &p, 10);
         s.rot = (int)strtol(p, &p, 10);
+        s.scam = (int)strtol(p, &p, 10);
+        s.coff = (int)strtol(p, &p, 10);
         while (*p) {
             char *q = p;
             int side = (int)strtol(p, &p, 10);
@@ -288,7 +290,9 @@ void superhex::gamerender() {
             gc->clearenemies();
             for (size_t i = 0; i + 2 < s.w.size(); i += 3)
                 gc->spawnwall(s.w[i], s.w[i + 1], s.w[i + 2], 0);
-            _gc.field_ec = s.rot;
+            _gc.field_ec = s.rot;              // rotation
+            _gc.start_camera = s.scam;         // zoom base
+            _gc.camera_offset = s.coff;        // zoom pulse (the beat "breathing")
             break;
         }
         gfx->compose3dframe_ending(*gc, *hc);
@@ -310,7 +314,9 @@ void superhex::gamerender() {
         int idx = _gc.lastflags[i];
         int x   = _gc.screenx[i];
         int y   = _gc.screeny[i];
-        if (idx == -1)
+        // idx is a palette index into light_r/g/b[10]; culled-wall slots can leave
+        // an unset (garbage) flag, so treat anything out of range as "no colour".
+        if (idx < 0 || idx >= 10)
             gfx->addvertex(x, y, 0, 0, 0, 0);
         else
             gfx->addvertex(x, y, 0, gfx->light_r[idx], gfx->light_g[idx], gfx->light_b[idx]);
