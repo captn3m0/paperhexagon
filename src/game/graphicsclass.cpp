@@ -2143,7 +2143,7 @@ LAB_0044edf0:
           if (vertIdx < 0x2bd) {
             curAngle = (parityFlag - curAngle) + 700;
             gc->field_118 = curAngle;
-            vertIdx = gc->enemies[numSides].distance / 5;  // was an uninitialized `wallPtr+4` decompiler artifact; wallPtr tracks the current wall, +4 is its distance
+            vertIdx = gc->enemies[numSides].width / 5;  // wall-band thickness = width/5. (The decompiler lost `wallPtr`: it cursors the distance field, so wallPtr+4 is the WIDTH, not distance — verified against orig wall-vertex radii: thickness is exactly width/5, giving thin bands not center-filling wedges.)
             gc->_p_11c[0] = vertIdx;
             if (curAngle < vertIdx) {
               gc->_p_11c[0] = curAngle;
