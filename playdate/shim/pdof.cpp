@@ -170,7 +170,8 @@ static void  *s_crank_frames = 0;   // LCDBitmapTable*
 static bool   s_crank_loaded  = false;
 static bool   s_crank_queued  = false;
 static int    s_crank_frame   = 0;      // 0-based, wraps at CRANK_TOTAL_FRAMES
-static bool   s_marker_on     = false;  // fixed 0-degree border reference (persists across frames)
+static bool   s_marker_on     = false;  // crank-helper markers (persist across frames)
+static int    s_marker_rot    = 0;      // scene rotation (deg) the markers orbit with
 static unsigned s_crank_last_ms = 0;
 static const int CRANK_TEXT_FRAMES  = 14;
 static const int CRANK_ROT_FRAMES   = 12;
@@ -272,7 +273,10 @@ void pdof_queue_crank_indicator() {
     s_crank_queued = true;
 }
 
-void pdof_set_border_marker(int on) { s_marker_on = on != 0; }
+void pdof_set_border_marker(int on, int scene_rotation_deg) {
+    s_marker_on = on != 0;
+    s_marker_rot = scene_rotation_deg;
+}
 
 static bool s_invert = false;    // hyper colour-reversal: flip the dithered scene
 void pdof_set_invert(int on) { s_invert = on != 0; }
@@ -400,16 +404,43 @@ void pdof_flush_text() {
         }
     }
     if (s_marker_on) {
-        // Fixed 0-degree reference at the top border, pointing down toward the
-        // centre. Drawn post-dither (solid) with a white halo so it reads on
-        // either ground; it never rotates with the scene. Adjust MK_* to move it.
-        const int MK_CX = FB_W / 2, MK_TOP = 4, MK_H = 16, MK_HW = 9;
-        int tipy = MK_TOP + MK_H, basey = MK_TOP;   // tip below the base -> points down
+        // Crank helpers: two triangles orbiting with the scene rotation so the
+        // crank's frame stays readable — solid black at scene angle 0, black
+        // outline w/ white fill at 180. Scene angle psi projects to screen
+        // direction (sin psi, cos psi) (transformscene: screeny uses +cos), so
+        // psi=0 = bottom of screen, psi=180 = top. Base sits on a circle of
+        // MK_R device pixels, tip points MK_H inward at the centre. Drawn
+        // post-dither (solid) so they read on either ground.
+        const float MK_R = 104.0f, MK_H = 16.0f, MK_HW = 9.0f;
+        const float cx = FB_W / 2.0f, cy = FB_H / 2.0f;
         s_pd->graphics->setDrawMode(kDrawModeCopy);
-        s_pd->graphics->fillTriangle(MK_CX, tipy + 2, MK_CX - MK_HW - 2, basey - 2,
-                                     MK_CX + MK_HW + 2, basey - 2, kColorWhite);
-        s_pd->graphics->fillTriangle(MK_CX, tipy, MK_CX - MK_HW, basey,
-                                     MK_CX + MK_HW, basey, kColorBlack);
+        for (int m = 0; m < 2; m++) {
+            float psi = (float)(((s_marker_rot + m * 180) % 360 + 360) % 360) *
+                        (float)M_PI / 180.0f;
+            float ux = sinf(psi), uy = cosf(psi);    // radial unit, outward
+            float tx = cosf(psi), ty = -sinf(psi);   // tangent unit
+            // outer triangle (halo/outline): ~2px beyond the inner on all sides
+            int ox1 = (int)(cx + ux * (MK_R + 2) + tx * (MK_HW + 2));
+            int oy1 = (int)(cy + uy * (MK_R + 2) + ty * (MK_HW + 2));
+            int ox2 = (int)(cx + ux * (MK_R + 2) - tx * (MK_HW + 2));
+            int oy2 = (int)(cy + uy * (MK_R + 2) - ty * (MK_HW + 2));
+            int otx = (int)(cx + ux * (MK_R - MK_H - 2));
+            int oty = (int)(cy + uy * (MK_R - MK_H - 2));
+            // inner triangle: base chord on the MK_R circle, tip inward
+            int ix1 = (int)(cx + ux * MK_R + tx * MK_HW);
+            int iy1 = (int)(cy + uy * MK_R + ty * MK_HW);
+            int ix2 = (int)(cx + ux * MK_R - tx * MK_HW);
+            int iy2 = (int)(cy + uy * MK_R - ty * MK_HW);
+            int itx = (int)(cx + ux * (MK_R - MK_H));
+            int ity = (int)(cy + uy * (MK_R - MK_H));
+            if (m == 0) {   // scene angle 0: white halo + solid black
+                s_pd->graphics->fillTriangle(otx, oty, ox1, oy1, ox2, oy2, kColorWhite);
+                s_pd->graphics->fillTriangle(itx, ity, ix1, iy1, ix2, iy2, kColorBlack);
+            } else {        // scene angle 180: black outline + white fill
+                s_pd->graphics->fillTriangle(otx, oty, ox1, oy1, ox2, oy2, kColorBlack);
+                s_pd->graphics->fillTriangle(itx, ity, ix1, iy1, ix2, iy2, kColorWhite);
+            }
+        }
     }
     for (size_t i = 0; i < s_textq.size(); i++) {
         PdofText &t = s_textq[i];

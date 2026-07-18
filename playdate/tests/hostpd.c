@@ -101,8 +101,32 @@ static int gfx_drawText(const void *s, size_t len, PDStringEncoding e, int x, in
 static void gfx_fillRect(int x, int y, int w, int h, LCDColor c) {
     (void)x; (void)y; (void)w; (void)h; (void)c;
 }
+/* Real fill so the crank-helper markers (drawn via fillTriangle post-dither)
+ * appear in the PBM dumps. framebuf bit convention matches the shim's text
+ * ground-sampling read: bit set = white, MSB = leftmost pixel. */
+static void px_set(int x, int y, int white) {
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
+    uint8_t *b = &framebuf[y * ROWSIZE + (x >> 3)];
+    uint8_t m = (uint8_t)(0x80u >> (x & 7));
+    if (white) *b |= m; else *b &= (uint8_t)~m;
+}
 static void gfx_fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3, LCDColor c) {
-    (void)x1; (void)y1; (void)x2; (void)y2; (void)x3; (void)y3; (void)c;
+    int minx = x1 < x2 ? (x1 < x3 ? x1 : x3) : (x2 < x3 ? x2 : x3);
+    int maxx = x1 > x2 ? (x1 > x3 ? x1 : x3) : (x2 > x3 ? x2 : x3);
+    int miny = y1 < y2 ? (y1 < y3 ? y1 : y3) : (y2 < y3 ? y2 : y3);
+    int maxy = y1 > y2 ? (y1 > y3 ? y1 : y3) : (y2 > y3 ? y2 : y3);
+    long area = (long)(x2 - x1) * (y3 - y1) - (long)(y2 - y1) * (x3 - x1);
+    if (area == 0) return;
+    int white = (c == (LCDColor)kColorWhite);
+    for (int y = miny; y <= maxy; y++)
+        for (int x = minx; x <= maxx; x++) {
+            long e1 = (long)(x2 - x1) * (y - y1) - (long)(y2 - y1) * (x - x1);
+            long e2 = (long)(x3 - x2) * (y - y2) - (long)(y3 - y2) * (x - x2);
+            long e3 = (long)(x1 - x3) * (y - y3) - (long)(y1 - y3) * (x - x3);
+            if (area > 0 ? (e1 >= 0 && e2 >= 0 && e3 >= 0)
+                         : (e1 <= 0 && e2 <= 0 && e3 <= 0))
+                px_set(x, y, white);
+        }
 }
 static void gfx_clear(LCDColor c) { (void)c; }
 /* fake bitmap: same non-null-sentinel trick as gfx_loadFont; drawBitmap is a

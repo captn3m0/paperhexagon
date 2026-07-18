@@ -127,6 +127,19 @@ static void on_credits_menu(void *) {
  * the scope-cut). Exposed here as a system-menu shortcut so it can be seen
  * without that run — drops straight into the stage-4 no-obstacle, no-death
  * ending (curstage=4 forces wall_contact=0 every tick). */
+/* "Crank Helper" system-menu toggle: shows/hides the two orbiting scene-angle
+ * markers (0 solid / 180 outlined) the shim draws during live level play.
+ * Value is tracked via the change callback rather than polled — the headless
+ * harness (tests/hostpd.c) fakes getMenuItemValue() as a constant 0, so
+ * polling would force the markers off there; the callback never fires in the
+ * harness and the default (on) holds. */
+static PDMenuItem *crank_helper_item;
+static int crank_helper_on = 1;
+static void on_crank_helper_menu(void *) {
+    if (crank_helper_item)
+        crank_helper_on = pd->system->getMenuItemValue(crank_helper_item);
+}
+
 static void on_secret_ending_menu(void *) {
     if (app) {
         app->_gc.special_screen = 3;      /* so the stage-4 tick path stays in ending mode */
@@ -275,9 +288,17 @@ static int update(void *) {
         pdof_set_ending(ending_bw);
     }
 
-    /* fixed 0-degree border reference: shown only in an actual stage (curstage
-     * >= 0), not on the title/wheel/menus where there's no spin to read. */
-    pdof_set_border_marker(app->_gc.curstage >= 0);
+    /* Crank-helper markers: only during a LIVE level run — stages 0..2 with
+     * the run active (start_pulse==0) and not the stage-select tutorial.
+     * Excludes the title (curstage -1), wheel (-2), secret ending /
+     * GAME COMPLETE (curstage 4), tutorial, and the death/results panels
+     * (start_pulse > 0). The markers orbit with the scene rotation. */
+    {
+        int in_level = app->_gc.curstage >= 0 && app->_gc.curstage <= 2 &&
+                       app->_gc.start_pulse == 0 && !(app->_gc.tutorial_active);
+        pdof_set_border_marker(crank_helper_on && in_level,
+                               app->_gc.scene_rotation);
+    }
 
     pdof_begin_frame();
     app->draw();                  /* gamerender: batch -> shim framebuffer */
@@ -363,6 +384,8 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
 
         pd->system->addMenuItem("Credits", on_credits_menu, NULL);
         pd->system->addMenuItem("Secret Ending", on_secret_ending_menu, NULL);
+        crank_helper_item = pd->system->addCheckmarkMenuItem(
+            "Crank Helper", crank_helper_on, on_crank_helper_menu, NULL);
 
         pd->display->setRefreshRate(50.0f);
         pd->system->setUpdateCallback(update, NULL);

@@ -37,11 +37,15 @@ void pdof_queue_title_logo();
 // movement control, which is the crank here). Playdate-only.
 void pdof_queue_crank_indicator();
 
-// Show/hide a small FIXED reference triangle at the top border. Unlike every
-// other on-screen element it does NOT rotate with the scene (scene_rotation), giving
-// the eye a stable landmark to read the constant spin against. Set on during
-// active play, off in menus. Playdate-only.
-void pdof_set_border_marker(int on);
+// Show/hide the crank-helper markers: two small triangles that ORBIT with the
+// scene so the crank's frame of reference stays readable on the spinning
+// screen — a solid black one at scene angle 0 and a black-outline/white-fill
+// one at 180. `scene_rotation_deg` is gameclass::scene_rotation (degrees);
+// scene angle psi projects to screen direction (sin psi, cos psi), i.e.
+// psi=0 is the bottom of the screen and psi=180 the top (same identity the
+// stage-select wheel uses: scene_rotation + angle == 180 faces the camera).
+// The driver gates `on` to live level play only. Playdate-only.
+void pdof_set_border_marker(int on, int scene_rotation_deg);
 
 // Hyper-mode colour reversal: flip the dithered SCENE black<->white (HUD/text,
 // drawn after, stay normal). The 1-bit tone mapper otherwise normalises the
