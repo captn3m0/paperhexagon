@@ -37,9 +37,9 @@
 
 // Provided by vendor/lodepng/lodepng.c (compiled as C). Declared here rather
 // than including lodepng.h to avoid its optional C++ (std::vector) wrappers.
-// (The vendored LodePNG revision uses the CamelCase name; flibit's newer copy
-// called the lowercase lodepng_decode24_file — same signature.)
-extern "C" unsigned LodePNG_decode24_file(unsigned char** out, unsigned* w,
+// (Current LodePNG uses the lowercase name; same signature as the old CamelCase
+// LodePNG_decode24_file the original binary called.)
+extern "C" unsigned lodepng_decode24_file(unsigned char** out, unsigned* w,
                                           unsigned* h, const char* filename);
 
 // Free function (as in upstream OF); used by the mouse handlers below.
@@ -127,7 +127,7 @@ void ofAppGlutWindow::setupOpenGL(int w, int h, int screenMode){
 	{
 		unsigned char *pixels = 0;
 		unsigned iw = 0, ih = 0;
-		if (LodePNG_decode24_file(&pixels, &iw, &ih, "SuperHexagon.png") == 0) {
+		if (lodepng_decode24_file(&pixels, &iw, &ih, "SuperHexagon.png") == 0) {
 			SDL_Surface *icon = SDL_CreateRGBSurfaceFrom(
 				pixels, iw, ih, 24, iw * 3,
 				0x000000ff, 0x0000ff00, 0x00ff0000, 0);
