@@ -23,6 +23,7 @@
  * simulator's dlsym("eventHandler") would miss it. Rename the header's
  * declaration out of the way and define the real, unmangled one below. */
 #define eventHandler eventHandler_cpp_decl_unused
+#include <math.h>
 #include "pd_api.h"
 #undef eventHandler
 
@@ -105,6 +106,9 @@ static unsigned last_ms;
  * steering goes through the normal input path (assigned[2]/[3] -> start_val_b ->
  * the collision-vetted start_val_a — see superhex_gamelogic.cpp). */
 static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_crank */
+static float crank_acc;              /* crank backlog (deg accumulated, not yet
+                                        drained into taps); file-scope so the
+                                        crank-helper anchor can compensate it */
 
 /* Credits (menu 1 — same screen the desktop title's CREDITS row used to
  * open) is reachable from the Playdate system menu instead, now that the
@@ -185,7 +189,6 @@ static int update(void *) {
      * CRANK_DEG_PER_TICK each, so a fast flick still delivers its full rotation
      * across the following ticks. */
     last_crank_angle_dbg = pd->system->getCrankAngle();   /* harness oracle only */
-    static float crank_acc;
     crank_acc += pd->system->getCrankChange();
     if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
     if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
@@ -307,28 +310,51 @@ static int update(void *) {
         if (getenv("PDOF_HIDE_HELPERS"))
             active = 0;
         /* The helpers are WORLD landmarks: they mark the crank-0 spot as a
-         * fixed scene angle and afterwards rotate with the background
-         * (scene_rotation) ONLY. The crank<->world correspondence is
-         * LATCHED once, on the rising edge of the helpers becoming active
-         * (level start, undock, or toggle-on — so any crank orientation at
-         * start works): anchor = start_val_a + crank_angle, the scene angle
-         * the player reaches by cranking back to 0 (positive crank taps
-         * RIGHT = lowers start_val_a; if the drain's branches are ever
-         * swapped for hardware, flip the crank sign here too). At latch
-         * with the crank at 0 the anchor IS the player's angle, so the
-         * cursor sits on the solid helper. Do NOT track the crank live:
-         * taps are 7-degree quantized, wall-blocks reject motion, and the
-         * backlog clamp (CRANK_ACC_MAX) drops degrees on fast turns — a
-         * live sum trembles with every tap and lurches by whatever the
-         * clamp discarded (up to a 3/4-turn jump on a fast full crank). */
-        static int helper_anchor;
-        static int helper_was_active;
-        if (active && !helper_was_active)
-            helper_anchor = (int)((float)app->_gc.start_val_a +
-                                  pd->system->getCrankAngle() + 0.5f) % 360;
+         * scene angle and rotate with the background (scene_rotation) ONLY.
+         * `target` is the live crank<->world correspondence, BACKLOG-
+         * COMPENSATED so ordinary cranking at any speed leaves it constant:
+         * turning the crank moves crank_angle and crank_acc together, and
+         * each drained tap moves crank_acc and start_val_a together
+         * (positive crank taps RIGHT = lowers start_val_a; if the drain's
+         * branches are ever swapped for hardware, negate the crank terms
+         * here too). The target genuinely shifts only when crank degrees
+         * are lost or the player moves without the crank: a wall-block
+         * rejecting a tap, the CRANK_ACC_MAX clamp on a fast spin, or
+         * d-pad steering. The anchor is latched on the rising edge of the
+         * helpers activating (any starting crank orientation works) and
+         * stays FROZEN while within one tap (9 deg) of the target — no
+         * flutter from tap quantization. Past that it GLIDES at 1.5 deg
+         * per frame until realigned (hysteresis: converge under 1 deg,
+         * then freeze), so cranking against a wall re-syncs smoothly
+         * instead of leaving the helpers misaligned; nothing ever jumps. */
+        static float helper_anchor;
+        static int helper_was_active, helper_resync;
+        float target = fmodf((float)app->_gc.start_val_a - crank_acc +
+                             pd->system->getCrankAngle(), 360.0f);
+        if (target < 0.0f) target += 360.0f;
+        if (active && !helper_was_active) {
+            helper_anchor = target;
+            helper_resync = 0;
+        } else if (active) {
+            float err = target - helper_anchor;
+            if (err > 180.0f)  err -= 360.0f;
+            if (err < -180.0f) err += 360.0f;
+            if (!helper_resync && (err > 9.0f || err < -9.0f))
+                helper_resync = 1;
+            if (helper_resync) {
+                float step = err;
+                if (step >  1.5f) step =  1.5f;
+                if (step < -1.5f) step = -1.5f;
+                helper_anchor += step;
+                if (helper_anchor >= 360.0f) helper_anchor -= 360.0f;
+                if (helper_anchor < 0.0f)    helper_anchor += 360.0f;
+                if (err > -1.0f && err < 1.0f) helper_resync = 0;
+            }
+        }
         helper_was_active = active;
         pdof_set_border_marker(active,
-                               app->_gc.scene_rotation + helper_anchor);
+                               app->_gc.scene_rotation +
+                               (int)(helper_anchor + 0.5f));
     }
 
     pdof_begin_frame();
