@@ -25,7 +25,6 @@ static void generate_either(gameclass *gc, int a, int b) {
 void superhex::gamelogic() {
     gameclass *gc = (&_gc);
     graphicsclass *gfx = (&_gfx);
-    int iVar1, iVar7;
 
     /* SCOPE-CUT: score — scoreclass::updatescoreapi() */
 
@@ -61,8 +60,8 @@ void superhex::gamelogic() {
     if ((_gc._pg1[1]) > 0)
         ((_gc._pg1[1]))--;
 
-    iVar1 = _gc.start_pulse;
-    if (iVar1 < 1) {
+    int pulse = _gc.start_pulse;
+    if (pulse < 1) {
         // Level-up ramp: five thresholds (bar_start..bar_cur-ish fields at
         // 0x5448/0x544c/0x5450/0x5454/0x5458/0x545c) advance this+0x28f0
         // 0->6, each calling gc->levelup(n); the fifth calls gc->winlevel().
@@ -77,7 +76,7 @@ void superhex::gamelogic() {
                     // Record-cross frame (orig 0x45c98d): save it, start the
                     // 45-frame "NEW RECORD" flash, voice "excellent" + chime.
                     gc->setbesttime(dist);
-                    _gc.damage_flash_timer = 0x2d;
+                    _gc.damage_flash_timer = 45;
                     musicclass *m = (&_music);
                     m->playef(1);
                     m->playef(3);
@@ -86,48 +85,48 @@ void superhex::gamelogic() {
                 dist++;
                 gc->setbesttime(dist);
             }
-            iVar1 = dist;
+            int distNow = dist;
             int &prog = _gc.field_28d8;
-            if (_gc.levelthresh[0] < iVar1 && prog == 0) {
+            if (_gc.levelthresh[0] < distNow && prog == 0) {
                 prog = 1;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 1) gc->levelup(1);
                 { musicclass *m = (&_music); m->playef(5); m->playef(6); }
-            } else if (_gc.levelthresh[1] < iVar1 && prog == 1) {
+            } else if (_gc.levelthresh[1] < distNow && prog == 1) {
                 prog = 2;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 2) gc->levelup(2);
                 { musicclass *m = (&_music); m->playef(5); m->playef(7); }  // triangle
-            } else if (_gc.levelthresh[2] < iVar1 && prog == 2) {
+            } else if (_gc.levelthresh[2] < distNow && prog == 2) {
                 prog = 3;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 3) gc->levelup(3);
                 { musicclass *m = (&_music); m->playef(5); m->playef(8); }  // square
-            } else if (_gc.levelthresh[3] < iVar1 && prog == 3) {
+            } else if (_gc.levelthresh[3] < distNow && prog == 3) {
                 prog = 4;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 4) gc->levelup(4);
                 { musicclass *m = (&_music); m->playef(5); m->playef(9); }  // pentagon
-            } else if (_gc.levelthresh[4] < iVar1 && prog == 4) {
+            } else if (_gc.levelthresh[4] < distNow && prog == 4) {
                 prog = 5;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 5) gc->levelup(5);
                 { musicclass *m = (&_music); m->playef(5); m->playef(10); }  // hexagon
                 gc->winlevel();
-            } else if (_gc.levelthresh[5] < iVar1 && prog == 5) {
+            } else if (_gc.levelthresh[5] < distNow && prog == 5) {
                 prog = 6;
-                _gc.pulse_decay_timer = 0x1e;
+                _gc.pulse_decay_timer = 30;
                 if (_gc.cur_stage_num < 5) gc->levelup(5);
                 { musicclass *m = (&_music); m->playef(5); m->playef(13); }  // awesome
             }
-            iVar1 = _gc.start_pulse;
+            pulse = _gc.start_pulse;   // winlevel()/levelup() may have moved it
         }
         // Camera zoom-out (0x108) relaxes back toward its resting value.
-        if (_gc.start_camera > 0x28) {
-            int z = _gc.start_camera - 0x14;
+        if (_gc.start_camera > 40) {
+            int z = _gc.start_camera - 20;
             _gc.start_camera = z;
-            if (z < 0x28) {
-                _gc.start_camera = 0x28;
+            if (z < 40) {
+                _gc.start_camera = 40;
                 _gc.check_collisions_flag = 1;
                 (_gc._p1d1[0]) = 100;
             }
@@ -135,15 +134,15 @@ void superhex::gamelogic() {
     } else {
         // Post-win countdown (started by winlevel() setting this+0x5420=1,
         // handled below): tick up to 100.
-        if (iVar1 < 100) {
-            iVar1++;
-            _gc.start_pulse = iVar1;
-            /* SCOPE-CUT: score — at iVar1==10 the original reports the run's
+        if (pulse < 100) {
+            pulse++;
+            _gc.start_pulse = pulse;
+            /* SCOPE-CUT: score — at pulse==10 the original reports the run's
                score/achievement via scoreclass::reportScore()/
                reportAchievement() and gameclass::savescore() (disk IO and
                network); no state needed by the rest of this function
                depends on their result. */
-            if (iVar1 == 10) {
+            if (pulse == 10) {
                 // orig 0x45c33c: run-end sting + arcade highscore check fire
                 // at pulse tick 10 (the network reporting above stays cut).
                 if (!(_gc.field_550d) &&
@@ -167,9 +166,9 @@ void superhex::gamelogic() {
         // start_camera@0xf0 instead of self-advancing [0xec]. That is fixed
         // at the source — gameclass::updatevisualeffects — so the phase now
         // spins faithfully with no per-frame overwrite.)
-        if (iVar1 > 0x3b) {
+        if (pulse > 59) {
             if (!(_gc.field_550d)) {
-                int z = _gc.start_camera + 0x14;
+                int z = _gc.start_camera + 20;
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
                 if (z > 199) {
@@ -210,16 +209,16 @@ void superhex::gamelogic() {
                     _gc.field_53f8 = 0;
                     (_gc._pg1[1]) = 10;
                 }
-                iVar1 = _gc.start_pulse;
+                pulse = _gc.start_pulse;
             } else {
-                int z = _gc.start_camera + 0x14;
+                int z = _gc.start_camera + 20;
                 (_gc._p1d1[0]) = -40;
                 _gc.start_camera = z;
-                if (z > 0xa0) {
+                if (z > 160) {
                     (_gc.field_5510) = 2;
                     (_gc.field_5514) = 0;
                     gc->restart();
-                    iVar1 = _gc.start_pulse;
+                    pulse = _gc.start_pulse;
                 }
             }
         }
@@ -234,7 +233,7 @@ void superhex::gamelogic() {
     {
         int angle = _gc.start_val_b;
         int sides = _gc.start_divisor;
-        int degPerSide = 0x168 / sides;
+        int degPerSide = 360 / sides;
         _gc.field_114 = angle / degPerSide;
 
         int enemyCount = _gc.enemy_count;
@@ -245,8 +244,8 @@ void superhex::gamelogic() {
                 int side = elem->field0;
                 int dist = elem->distance;
                 int mySide = _gc.field_114;
-                if (!active || side != mySide || dist > 0x96) continue;
-                if (dist < 0x91 - _gc.wall_speed) {
+                if (!active || side != mySide || dist > 150) continue;
+                if (dist < 145 - _gc.wall_speed) {
                     int width = elem->width;
                     if (width > 199) {
                         // orig 0x45c6e4..0x45c702: the snap WRITES the live
@@ -270,7 +269,7 @@ void superhex::gamelogic() {
     }
 
     // Per-frame wall tick + the winlevel()-triggered flash/clear sequence.
-    // iVar1 here still carries gc->start_pulse from above.
+    // pulse still carries gc->start_pulse as of the countdown above.
     bool ending_active = _gc.curstage == 4 && _gc.field_551c == 3;
     if (ending_active) {
         _gc.field_2894 = 0;
@@ -320,15 +319,15 @@ void superhex::gamelogic() {
     // Wall contact while the run is live (start_pulse still 0): winlevel()'s
     // flash absorbs it; otherwise it is the death.
     bool died = false;
-    if (!ending_active && _gc.field_2894 >= 1 && iVar1 == 0) {
+    if (!ending_active && _gc.field_2894 >= 1 && pulse == 0) {
         if (_gc.win_state == 1) {
             // winlevel() fired: flash + clear + begin the post-win countdown.
-            gfx->changepal(0x1e);
+            gfx->changepal(30);
             float r = ofRandom(2.0f);
             _gc.visual_pulse_state = 1;
-            _gc.pulse_cooldown = 0xb4;
+            _gc.pulse_cooldown = 180;
             (_gc.field_c8) = 10;
-            (_gc._p_b8[3]) = 0x14;
+            (_gc._p_b8[3]) = 20;
             _gc.check_collisions_flag = (int)r + 8;
             gc->clearenemies();
             (&_music)->play(4);  // orig 0x45d240
@@ -352,7 +351,7 @@ void superhex::gamelogic() {
     // driven negative by the post-win/death camera. Walls only march once it
     // clears 2; below that they fly back outward.
     int tickscale = (_gc._p1d1[0]);   // the death above just zeroed it
-    if (!died && iVar1 == 0) {
+    if (!died && pulse == 0) {
         if (_gc.wave_kind_flag < 1) {
             if (tickscale < 10) {
                 tickscale++;
@@ -429,17 +428,17 @@ void superhex::gamelogic() {
 
     // Damage/hit palette-flash decay (0x110 state machine drives 0x10c
     // toward 0/255; 0xebc8 layers a second "palette swap mid-flash" state).
-    iVar1 = (_gc._p1c[1]);
-    if (iVar1 == 0) {
+    int flashPhase = (_gc._p1c[1]);
+    if (flashPhase == 0) {
         (_gc._p1c[1]) = 1;
-    } else if (iVar1 == 1) {
+    } else if (flashPhase == 1) {
         int v = (_gc._p1c[0]) + 4;
         (_gc._p1c[0]) = v;
-        if (v > 0xfe) {
-            (_gc._p1c[0]) = 0xff;
+        if (v > 254) {
+            (_gc._p1c[0]) = 255;
             (_gc._p1c[1]) = 2;
         }
-    } else if (iVar1 == 2) {
+    } else if (flashPhase == 2) {
         int v = (_gc._p1c[0]) - 4;
         (_gc._p1c[0]) = v;
         if (v < 1) {
@@ -447,11 +446,11 @@ void superhex::gamelogic() {
             (_gc._p1c[1]) = 0;
         }
     }
-    iVar1 = _gfx.changepal_flag;
-    if (iVar1 == 0) {
+    int palFlag = _gfx.changepal_flag;
+    if (palFlag == 0) {
         gfx->updatepal((_gc._p1c[0]));
-    } else if (iVar1 == 1) {
-        int v = (_gc._p1c[0]) - 0x19;
+    } else if (palFlag == 1) {
+        int v = (_gc._p1c[0]) - 25;
         (_gc._p1c[0]) = v;
         if (v < 1) {
             (_gc._p1c[0]) = 0;
@@ -459,12 +458,12 @@ void superhex::gamelogic() {
             gfx->setpal(1000, false);
             _gfx.changepal_flag = 2;
         }
-    } else if (iVar1 == 2) {
+    } else if (palFlag == 2) {
         gfx->updatepal((_gc._p1c[0]));
         int v = (_gc._p1c[0]) + 4;
         (_gc._p1c[0]) = v;
-        if (v > 0xfe) {
-            (_gc._p1c[0]) = 0xff;
+        if (v > 254) {
+            (_gc._p1c[0]) = 255;
             (_gc._p1c[1]) = 2;
             _gfx.changepal_flag = 0;
             gfx->setpal(_gfx.changepal_val, false);
@@ -472,7 +471,7 @@ void superhex::gamelogic() {
     }
 
     if (_gc.hyperflag)
-        _gc.current_time += 0xe10;
+        _gc.current_time += 3600;
 
     // Hyper-mode unlock signals (set elsewhere on completing a run) swap the
     // active difficulty into its Hyper variant and rebase the distance
@@ -480,19 +479,19 @@ void superhex::gamelogic() {
     if (_gc.field_557c == 1) {
         _gc.curstage = 1;
         _gc.hyperflag = 1;
-        _gc.current_time -= 0x1c20;
+        _gc.current_time -= 7200;
     }
     if (_gc.field_5574 == 2) {
         _gc.curstage = 2;
         _gc.hyperflag = 1;
-        _gc.current_time -= 0x1c20;
+        _gc.current_time -= 7200;
     } else if (_gc.curstage == 1) {
         gc->otisrotate();
     }
 
     // Camera-zoom target driven by the current track's beat table (orig
     // 0x45c5a9): playing position (ms) * 60 / 1000 = the game jiffy, which
-    // indexes musicclass's beat buffer (musicbuf @+0x18, this+0x20a38);
+    // indexes musicclass's beat buffer (musicbuf @+24, this+0x20a38);
     // the value lands in the zoom target @+0x28dc. Track index -1 = silent.
     {
         int track = _music.curtrack;  // musicclass+0x1d6f0
@@ -505,31 +504,30 @@ void superhex::gamelogic() {
     }
 
     // Zoom-timer target (this+0x28dc, "how tight the tunnel funnel looks")
-    // eases toward a per-state target; the same clamp/dispatch tail is
-    // shared by all three entry shapes below (the original reaches it via
-    // several gotos into one physical block).
-    iVar1 = _gc.curstage;
-    if (iVar1 == -2) {
-        (_gc._pa[0]) = 0x78;
-        iVar7 = 0x3c;
+    // eases toward a per-stage target.
+    int stage = _gc.curstage;
+    int zoomTarget;
+    if (stage == -2) {
+        (_gc._pa[0]) = 120;
+        zoomTarget = 60;
         /* The original nests a curstage==4 "secret ending" state machine
-           here (LAB_0045cc2e in the raw disassembly), gated on iVar1==4
-           inside this iVar1==-2 branch — unreachable given iVar1 is not
+           here (LAB_0045cc2e in the raw disassembly), gated on stage==4
+           inside this stage==-2 branch — unreachable given stage is not
            reassigned between the two checks (confirmed dead code in the
            decompiled control flow), so nothing to port. */
-    } else if (iVar1 != 2) {
-        iVar7 = (int)fabs((double)(_gc._pa[0]) * 0.5);
+    } else if (stage != 2) {
+        zoomTarget = (int)fabs((double)(_gc._pa[0]) * 0.5);
     } else if (_gc.pulse_cooldown < 1) {
-        iVar7 = (int)fabs((double)(_gc._pa[0]) / 3.0);
+        zoomTarget = (int)fabs((double)(_gc._pa[0]) / 3.0);
     } else {
-        (_gc._pa[0]) = 0x3c;
-        iVar7 = 0x14;
+        (_gc._pa[0]) = 60;
+        zoomTarget = 20;
     }
-    _gc.field_114 = iVar7;
-    if (_gc.camera_offset < iVar7) {
-        _gc.camera_offset = iVar7;
-        if (iVar7 > 0)
-            _gc.camera_offset = iVar7 - 1;
+    _gc.field_114 = zoomTarget;
+    if (_gc.camera_offset < zoomTarget) {
+        _gc.camera_offset = zoomTarget;
+        if (zoomTarget > 0)
+            _gc.camera_offset = zoomTarget - 1;
     } else {
         int v = _gc.camera_offset - 1;
         if (v > 0)
@@ -546,7 +544,7 @@ void superhex::gamelogic() {
     } else if (_gc.win_state >= 2) {
         // Mid win-flash / on the title wheel: hold a placeholder wave
         // instead of the difficulty-specific generator below.
-        _gc.wall_speed = 0xf;
+        _gc.wall_speed = 15;
         int c = _gc.wave_delay;
         if (_gc.side_change_pending == 0) {
             c--;
@@ -555,13 +553,13 @@ void superhex::gamelogic() {
         if (c < 1) gc->generatewave(1000);
     } else if (!(_gc.field_550d)) {
         // Per-difficulty wave-generation cadence + pattern selection.
-        if (iVar1 == 0) {
+        if (stage == 0) {
             if (_gc.start_pulse == 0) {
-                gc->seekangle(0x1e);
+                gc->seekangle(30);
                 int dist = _gc.current_time;
-                if (dist < 0x2a31) {
-                    if (dist < 0x1c21) {
-                        if (dist > 0xe10 && (_gfx._pad3[0]) == 0) {
+                if (dist < 10801) {
+                    if (dist < 7201) {
+                        if (dist > 3600 && (_gfx._pad3[0]) == 0) {
                             gfx->changepal(3);
                             _gc.visual_pulse_state = 1;
                         }
@@ -581,17 +579,17 @@ void superhex::gamelogic() {
                 }
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
-                    if (tick < 0xc) {
-                        _gc.wall_speed = 0x16;
+                    if (tick < 12) {
+                        _gc.wall_speed = 22;
                     } else {
                         int gap = _gc.wall_speed;
-                        if (tick < 0x1e) {
-                            if (gap < 0x19) _gc.wall_speed = gap + 1;
-                        } else if (gap < 0x1c) {
+                        if (tick < 30) {
+                            if (gap < 25) _gc.wall_speed = gap + 1;
+                        } else if (gap < 28) {
                             _gc.wall_speed = gap + 1;
                         }
                     }
-                    if (dist > 0xe10 && _gc.wall_speed < 0x21)
+                    if (dist > 3600 && _gc.wall_speed < 33)
                         (_gc.wall_speed)++;
 
                     if (tick == 5) {
@@ -723,21 +721,21 @@ void superhex::gamelogic() {
                     }
                     _gc.waves_generated = tick + 1;
                 }
-            } else if (_gc.start_pulse > 0x27) {
+            } else if (_gc.start_pulse > 39) {
                 gc->seekangle(0);
             }
-            if (_gc.start_camera > 0x13f &&
+            if (_gc.start_camera > 319 &&
                 _gc.start_divisor < 6 &&
                 _gc.field_140 == 0) {
                 _gc.field_140 = 4;
             }
-        } else if (iVar1 == 1) {
-            gc->seekangle(0x14);
+        } else if (stage == 1) {
+            gc->seekangle(20);
             if (_gc.start_pulse == 0) {
                 int dist = _gc.current_time;
-                if (dist < 0x2a31) {
-                    if (dist < 0x1c21) {
-                        if (dist > 0xe10 && (_gfx._pad3[0]) == 5 &&
+                if (dist < 10801) {
+                    if (dist < 7201) {
+                        if (dist > 3600 && (_gfx._pad3[0]) == 5 &&
                             _gfx.changepal_flag == 0) {
                             gfx->changepal(6);
                         }
@@ -753,12 +751,12 @@ void superhex::gamelogic() {
                 _gc.wave_delay = spawnTimer;
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
-                    if ((int)tick < 0xc) {
-                        _gc.wall_speed = 0x18;
-                    } else if ((int)tick < 0x1e && _gc.wall_speed < 0x1c) {
+                    if ((int)tick < 12) {
+                        _gc.wall_speed = 24;
+                    } else if ((int)tick < 30 && _gc.wall_speed < 28) {
                         (_gc.wall_speed)++;
                     }
-                    if (dist > 0xe10 && _gc.wall_speed < 0x21)
+                    if (dist > 3600 && _gc.wall_speed < 33)
                         (_gc.wall_speed)++;
 
                     if (tick == 5) {
@@ -873,16 +871,16 @@ void superhex::gamelogic() {
                     }
                     (_gc.waves_generated)++;
                 }
-            } else if (_gc.start_pulse > 0x27) {
+            } else if (_gc.start_pulse > 39) {
                 gc->seekangle(0);
             }
-        } else if (iVar1 == 2) {
+        } else if (stage == 2) {
             gc->seekangle(0);
             if (_gc.start_pulse == 0) {
                 int dist = _gc.current_time;
-                if (dist < 0x1c21) {
-                    if (dist < 0xe11) {
-                        if (dist > 0 && dist == (dist / 0x78) * 0x78) {
+                if (dist < 7201) {
+                    if (dist < 3601) {
+                        if (dist > 0 && dist == (dist / 120) * 120) {
                             gfx->changepal(((_gfx._pad3[0]) - 9) % 6 + 10);
                         }
                     } else if ((_gfx._pad3[0]) > 9 &&
@@ -890,14 +888,14 @@ void superhex::gamelogic() {
                         gfx->changepal(9);
                         _gc.visual_pulse_state = 1;
                     }
-                } else if ((_gfx._pad3[0]) != 0x1e &&
+                } else if ((_gfx._pad3[0]) != 30 &&
                            _gfx.changepal_flag == 0) {
-                    gfx->changepal(0x1e);
+                    gfx->changepal(30);
                     int r8 = (int)ofRandom(2.0f);
                     _gc.visual_pulse_state = 1;
-                    _gc.pulse_cooldown = 0xb4;
+                    _gc.pulse_cooldown = 180;
                     (_gc.field_c8) = 10;
-                    (_gc._p_b8[3]) = 0x14;
+                    (_gc._p_b8[3]) = 20;
                     _gc.check_collisions_flag = r8 + 8;
                     gc->clearenemies();
                     (&_music)->play(4);  // orig 0x45ed69
@@ -907,8 +905,8 @@ void superhex::gamelogic() {
                 _gc.wave_delay = spawnTimer;
                 if (spawnTimer < 1) {
                     unsigned int tick = _gc.waves_generated;
-                    if ((int)tick < 0xc) _gc.wall_speed = 0x23;
-                    if (dist > 0xe10) _gc.wall_speed = 0x28;
+                    if ((int)tick < 12) _gc.wall_speed = 35;
+                    if (dist > 3600) _gc.wall_speed = 40;
 
                     if (tick == 5) {
                         // Wave 5: pivot the camera axis within band 2/3.
@@ -1025,25 +1023,25 @@ void superhex::gamelogic() {
                     (_gc.waves_generated)++;
                 }
             }
-        } else if (iVar1 == -2) {
+        } else if (stage == -2) {
             // Stage-select-carousel re-entry camera pan: face the wheel and
             // ease the display angle around to the opposite side.
             _gc.field_2890 = 4;
             _gc.check_collisions_flag = -1;
             _gc.field_ec =
-                (0x21c - _gc.start_val_a) % 0x168;
+                (540 - _gc.start_val_a) % 360;
             // orig really does step the seek TWICE per -2 frame (trace-proven:
             // two seekangle(45) events at wheel entry; a lone 0x45d2fd grep is
             // misleading — don't "deduplicate" this again).
-            gc->seekangle(0x2d);
-            gc->seekangle(0x2d);
+            gc->seekangle(45);
+            gc->seekangle(45);
         }
     } else {
         // Exiting stage-select back into the wheel: a short 5-state camera
         // pan/settle animation (this+0x5528), ending in savescore()+detach().
         _gc.current_time = 0;
         if (_gc.start_pulse == 0) {
-            gc->seekangle(0x1e);
+            gc->seekangle(30);
             int st = (_gc.field_5510);
             if (st == 0) {
                 (_gc._pg1[1]) = 10;
@@ -1053,7 +1051,7 @@ void superhex::gamelogic() {
                 int &cnt = (_gc.field_5514);
                 if (cnt > 2) {
                     cnt++;
-                    if (cnt > 0x3b) {
+                    if (cnt > 59) {
                         int v = (_gc._pg1[1]) + 2;
                         (_gc._pg1[1]) = v;
                         if (v > 10) {
@@ -1063,7 +1061,7 @@ void superhex::gamelogic() {
                     }
                 }
             } else if (st == 2) {
-                _gc.wall_speed = 0x12;
+                _gc.wall_speed = 18;
                 int cnt = (_gc.field_5514) + 1;
                 (_gc.field_5514) = cnt;
                 int spawnTimer = _gc.wave_delay;
@@ -1072,7 +1070,7 @@ void superhex::gamelogic() {
                     _gc.wave_delay = spawnTimer;
                 }
                 if (spawnTimer < 1) {
-                    gc->generatewave(0xcd);
+                    gc->generatewave(205);
                     cnt = (_gc.field_5514);
                 }
                 if (cnt > 299) {
@@ -1085,9 +1083,9 @@ void superhex::gamelogic() {
                 }
             } else if (st == 3) {
                 int cnt = (_gc.field_5514);
-                _gc.wall_speed = 0x16;
+                _gc.wall_speed = 22;
                 (_gc.field_5514) = cnt + 1;
-                if (cnt + 1 > 0x77) {
+                if (cnt + 1 > 119) {
                     int v = (_gc._pg1[1]) + 2;
                     (_gc._pg1[1]) = v;
                     if (v > 10) {
@@ -1114,23 +1112,22 @@ void superhex::gamelogic() {
         _gc.curstage = _gc.field_5570;
         _gc.hyperflag = _gc.field_556c;
         if (_gc.field_5580 != 1)
-            _gc.current_time += 0x1c20;
+            _gc.current_time += 7200;
         else
             _gc.field_5580 = 0;
     }
-    iVar1 = _gc.field_5574;
-    if (iVar1 == 2) {
+    if (_gc.field_5574 == 2) {
         _gc.curstage = _gc.field_5570;
         hyper = _gc.field_556c != 0;
         _gc.hyperflag = hyper;
         if (_gc.field_5578 == 1) {
             _gc.field_5578 = 0;
         } else {
-            _gc.current_time += 0x1c20;
+            _gc.current_time += 7200;
         }
     } else {
         hyper = _gc.hyperflag != 0;
     }
     if (hyper)
-        _gc.current_time -= 0xe10;
+        _gc.current_time -= 3600;
 }
