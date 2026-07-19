@@ -1885,8 +1885,12 @@ std::string gameclass::getcurrent(helpclass &h) {
 }
 
 std::string gameclass::getbest(helpclass &h) {
-    // besttimes[3] in hyper/arcade mode (flag @ 0x5410), besttimes[0] otherwise
-    int idx = hyperflag != 0 ? 3 : 0;
+    // The in-run "BEST:" HUD (drawgui_text/shapes) wants the CURRENT difficulty's
+    // best = besttimes[curstage + hyper*3]. Raw besttimes[hyper?3:0] dropped the
+    // curstage term (decomp misread) and showed level-1's best on levels 2/3.
+    // Guard for the arcade mode-select wheel, which also calls this with
+    // curstage == -2 (there it keeps the old besttimes[hyper?3:0] behaviour).
+    int idx = (curstage < 0 ? 0 : curstage) + (hyperflag != 0 ? 3 : 0);
     return converttotimer(besttimes[idx], h);
 }
 
@@ -1937,11 +1941,16 @@ void gameclass::writegamescores() {
 }
 
 int gameclass::readarcadescores() {
-    return xml98f0.loadFile(userpath("/scores.dat"));
+    // scores.dat holds the arcade leaderboards, which live in xml9a00 (this is
+    // where loadarcadescores/savearcadescores read/write the S:n/S:s/S:b keys).
+    // Was xml98f0 (the suphex.dat / normal-scores object) — a decomp offset mixup
+    // that made arcade scores never persist AND wrote a junk copy of the normal
+    // <VARIABLES> into scores.dat (xml98f0's live content).
+    return xml9a00.loadFile(userpath("/scores.dat"));
 }
 
 void gameclass::writearcadescores() {
-    xml98f0.saveFile(userpath("/scores.dat"));
+    xml9a00.saveFile(userpath("/scores.dat"));
 }
 
 int gameclass::readsettings() {

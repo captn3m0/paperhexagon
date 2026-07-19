@@ -157,6 +157,13 @@ void superhex::gamelogic() {
                         if (_gc.field_5748 == -1)
                             (&_music)->playef(2);
                     }
+                    // Restore the run-end LOCAL persist. The original called
+                    // savescore() here alongside the (removed) online report;
+                    // dropping the whole call meant a normal death — start_pulse=1
+                    // -> this pulse==10 tick — never wrote besttimes to suphex.dat
+                    // (arcade: the checkhighscore leaderboard to scores.dat).
+                    // Idempotent: besttimes are already updated live in memory.
+                    gc->savescore();
                 }
             }
         }
