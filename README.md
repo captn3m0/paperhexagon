@@ -67,21 +67,41 @@ The linker is GNU `bfd` (the default). It is pinned in `gen_ninja.sh`
 (`-fuse-ld=bfd`) because `mold`/`gold` mis-order the static initialisers on the
 current GCC and crash before `main`; `lld` also works if you prefer it.
 
-**Host development libraries** (link inputs + headers pulled in by `ofMain.h`):
+**Host development libraries.** These are the game's system-level dependencies —
+link inputs plus the headers `ofMain.h` pulls in. The list below is exactly the
+binary's `DT_NEEDED` set (`objdump -p dist/superhexagon | grep NEEDED`, or
+`ldd dist/superhexagon`); each row names the Arch package that provides it.
 
-| purpose | libraries |
+| purpose | libraries (Arch package) |
 | --- | --- |
-| OpenGL + windowing | `libGL`, `libGLU`, `libGLEW`, `libglfw`, `libX11` (+ `Xrandr`, `Xi`, `Xcursor`, `Xinerama`) |
-| audio | `libopenal`, `libsndfile`, `libportaudio` |
-| text / vector | `libcairo`, `libfreetype`, `libfontconfig` |
-| misc runtime | `libcurl`, `libssl`/`libcrypto`, `liburiparser` (OF's URL loader) |
-| headers only (via `pkg-config`) | `freetype2`, `cairo`, `gstreamer-1.0` (+ `-app`, `-video`) |
+| OpenGL + loader | `libGL`, `libGLU` (`mesa`, `glu`) · `libGLEW` (`glew`) |
+| windowing (GLFW → X11) | `libglfw` (`glfw`) · `libX11` `libXrandr` `libXi` `libXcursor` `libXinerama` |
+| audio | `libopenal` (`openal`) · `libsndfile` |
+| text / vector | `libcairo` · `libfreetype` (`freetype2`) · `libfontconfig` |
+| URL loader (OF `ofURLFileLoader`) | `libcurl` · `libssl` `libcrypto` (`openssl`) · `liburiparser` |
+| video (linked by OF core) | `libgstreamer-1.0` `-base` `-app` `-video` (`gstreamer`, `gst-plugins-base`) |
+| math (headers only) | `glm` (system, `/usr/include/glm`) |
 
-On Arch:
-`pacman -S git ninja base-devel glm glu glew glfw openal libsndfile cairo freetype2 fontconfig curl openssl uriparser libx11 libxrandr libxi libxcursor libxinerama gstreamer gst-plugins-base`.
-gstreamer supplies **headers only** — `ofMain.h` transitively includes the
-video-grabber headers, but none of the `video/*.cpp` translation units are
-compiled, so gstreamer is not used at runtime.
+`libpthread`, `libdl`, `libm`, `libstdc++`, `libgcc_s` come with the toolchain /
+glibc; `libglib-2.0` / `libgobject-2.0` arrive transitively with gstreamer and
+cairo. Build-time header lookups go through `pkg-config` (`freetype2`, `cairo`,
+`gstreamer-1.0`/`-app`/`-video`).
+
+On Arch, one line installs the build tools and every library above:
+
+```sh
+pacman -S git ninja base-devel pkgconf \
+  mesa glu glew glfw glm \
+  openal libsndfile cairo freetype2 fontconfig \
+  curl openssl uriparser \
+  libx11 libxrandr libxi libxcursor libxinerama \
+  gstreamer gst-plugins-base
+```
+
+gstreamer **is** linked (OF's core references it) even though the game compiles
+no `video/*.cpp` and grabs no video — its four `libgst*` objects show up in
+`ldd`. `libportaudio` is **not** used: sound goes through OpenAL
+(`-DOF_SOUND_PLAYER_OPENAL`), so portaudio was dropped with the OF-nightly upgrade.
 
 ## The Ninja build, in detail
 
@@ -116,8 +136,8 @@ only the affected objects.
   vendor/of_core  ─┤        (after of_patch)                │
   vendor/addons   ─┘                                        ├──[ rule link ]──▶ dist/superhexagon
                                                             ┘
-  + host libs: GL GLU GLEW glfw X11 openal sndfile portaudio cairo freetype fontconfig curl …
-       (no FreeImage — mocked; no Poco/SDL2 — removed with the OF-nightly upgrade)
+  + host libs: GL GLU GLEW glfw X11 openal sndfile cairo freetype fontconfig curl gstreamer …
+       (no FreeImage — mocked; no Poco/SDL2/portaudio — removed with the OF-nightly upgrade)
 ```
 
 `obj/` and `.ninja/` are pure build cache (gitignored); `dist/superhexagon` is
@@ -280,7 +300,7 @@ full HUD/menu text, menu navigation, the play loop (start → steer with
 wall-blocking → collide → death → restart), and **full audio**: streamed music
 tracks, all 16 sound effects, per-rank level-up voices, the new-record chime +
 flash, and the music-beat-driven camera pulse. The ALSA/JACK warnings on stdout
-at launch come from OpenAL/portaudio enumerating devices and are harmless.
+at launch come from OpenAL enumerating devices and are harmless.
 `SUPERHEX_NOAUDIO=1` disables all audio (headless/CI escape hatch).
 
 **Out of scope (by project decision):** network / online leaderboards are removed
