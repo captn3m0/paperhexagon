@@ -719,3 +719,17 @@ host libs current.
   desktop run and harness must unset it to force X11.
 - SDL window backend retired in favour of stock GLFW (the shipped game linked
   SDL2; if SDL fidelity matters, rebuild an SDL ofAppBaseWindow for 0.12 later).
+
+## Deferred feature ideas (Playdate)
+
+- **Crank steering: true 1:1 option.** Today `main_pd.cpp` drains a fixed
+  `CRANK_DEG_PER_TICK = 7` per tap, which is exact 1:1 only while the game's own
+  per-tick turn is 7° (the standard stages). On the fastest stages the game bumps
+  `rotate_speed` to 9, so the fixed-7 threshold over-gears the player 9/7≈1.28×
+  (a built-in speed *assist*); the ending drops it to 4 but that's a camera pan,
+  not steered. Making the drain threshold the live `app->_gc.rotate_speed`
+  (guarded > 0, else 7) gives exact crank-angle = player-angle on every stage, at
+  the cost of removing that hard-stage assist (you must crank ~28% faster to keep
+  up when walls are quickest). Genuine feel trade-off, not a pure win — wire it as
+  a system-menu toggle ("1:1 Crank") so it can be A/B'd on hardware, since the
+  host harness can prove the seek math but not feel. (Discussed 2026-07.)

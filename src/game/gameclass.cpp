@@ -1890,8 +1890,15 @@ std::string gameclass::getbest(helpclass &h) {
     return converttotimer(besttimes[idx], h);
 }
 
-std::string gameclass::getbestmenu(int stage, helpclass &h) {
-    return converttotimer(besttimes[stage], h);
+std::string gameclass::getbestmenu(int sel, helpclass &h) {
+    // `sel` is the mode-select wheel position (gc->_pg1[0]), NOT a besttimes slot.
+    // The wheel places difficulties non-linearly: gameinput's confirm handler maps
+    // wedge 0/5/4 -> stage 0/1/2 (base) and 3/2/1 -> stage 0/1/2 (hyper), i.e.
+    // besttimes slot = stage + hyper*3 = (6 - sel) % 6 (its own inverse is at
+    // superhex_gameinput.cpp:648). Reading besttimes[sel] raw only lined up for
+    // sel 0 (HEXAGON) and 3 (HEXAGON-hyper); every other difficulty showed the
+    // wrong slot -> "BEST TIME: 0:00" for HEXAGONER and beyond (decomp misread).
+    return converttotimer(besttimes[(6 - sel) % 6], h);
 }
 
 // time remaining until the next stage, as MM:SS. Per-stage thresholds are frame
