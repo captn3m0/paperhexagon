@@ -1,7 +1,7 @@
 /* hostpd.c — headless smoke harness for the Playdate build.
  *
  * dlopens Source/pdex.so with a fake PlaydateAPI that implements just the
- * slots the game + sdl-playdate fork touch (system time/buttons, graphics
+ * slots the game + shim touch (system time/buttons, graphics
  * getFrame/markUpdatedRows, file, sound stubs, fonts as fixed-metric fakes),
  * runs a scripted number of update() frames, and dumps the 1-bit LCD
  * framebuffer to PBM files so rendering can be verified without the real

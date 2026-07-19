@@ -1,11 +1,11 @@
 // Playdate drop-in for ofxShapeBatchRenderer (the game's one and only geometry
 // interface — see clean/vendor/addons/ofxShapeBatchRenderer for the GL
 // original). Same public API; the batch is a plain vertex list in device
-// coordinates that draw() hands to SDL_RenderGeometry (software renderer),
-// which the sdl-playdate fork dithers onto the 1-bit LCD.
+// coordinates that draw() scanline-fills into the shim's 8-bit framebuffer
+// (pdof.cpp), which pdof_present() then dithers onto the 1-bit LCD.
 //
-// The logical->device transform (0.5x + letterbox offset) is applied when a
-// triangle is ADDED, so the stored floats are ready for SDL as-is.
+// The logical->device fill transform is applied when a triangle is ADDED, so
+// the stored floats are in device space, ready for the rasterizer as-is.
 #ifndef OFX_SHAPE_BATCH_RENDERER_H
 #define OFX_SHAPE_BATCH_RENDERER_H
 

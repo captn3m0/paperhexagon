@@ -1,6 +1,6 @@
 // pdof.cpp — implementation of the mini-oF shim (ofMain.h) plus the
 // ofxShapeBatchRenderer / ofxXmlSettings backends, on top of the Playdate C
-// API and the sdl-playdate fork's software renderer.
+// API (pd->graphics for the framebuffer; no SDL).
 //
 // Coordinate model: the game works in its original fixed 768x480 logical
 // space (ofGetWidth/Height report that), and this file owns the one
@@ -125,8 +125,8 @@ static int pdof_pal_index(int r, int g, int b) {
 }
 
 // ------------------------------------------------------------------ text queue
-// Text is drawn with pd->graphics AFTER the SDL present (the dither pass runs
-// on SDL_UpdateWindowSurface), so drawString() only queues here.
+// Text is drawn with pd->graphics AFTER pdof_present() (the dither pass), so
+// drawString() only queues here.
 struct PdofText {
     std::string txt;
     int  x, y;          // device px, top-left

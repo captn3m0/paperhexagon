@@ -1,5 +1,5 @@
 // Driver-facing interface of the mini-oF shim (pdof.cpp). The driver
-// (src/main_pd.cpp) owns SDL + the Playdate callbacks; the shim owns the
+// (src/main_pd.cpp) owns the Playdate callbacks; the shim owns the
 // logical->device transform, the text queue, fonts, sound and settings IO.
 #pragma once
 
@@ -17,7 +17,7 @@ void pdof_begin_frame();
 // renderer is no longer in the frame path — the shim rasterizes directly).
 void pdof_present();
 
-// Draw all queued text via pd->graphics — call AFTER SDL_UpdateWindowSurface
+// Draw all queued text via pd->graphics — call AFTER pdof_present()
 // so the glyphs land on top of the dithered frame.
 void pdof_flush_text();
 

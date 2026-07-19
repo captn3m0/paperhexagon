@@ -34,7 +34,7 @@
 #include <new>
 #include <cstdlib>
 
-#ifndef TARGET_SIMULATOR   /* device build; the SDL fork #undefs TARGET_PLAYDATE */
+#ifndef TARGET_SIMULATOR   /* device build (the sim build defines TARGET_SIMULATOR) */
 /* Bare-metal C++ runtime glue. The SDK's setup.c already routes newlib's
  * _malloc_r/_realloc_r/_free_r to pd->system->realloc; what's left is running
  * the global constructors (std::string statics, the ios_base::Init instances
@@ -385,7 +385,7 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
     if (event == kEventInit) {
         pd = playdate;
 
-#ifndef TARGET_SIMULATOR   /* device build; the SDL fork #undefs TARGET_PLAYDATE */
+#ifndef TARGET_SIMULATOR   /* device build (the sim build defines TARGET_SIMULATOR) */
         pd_run_ctors();   /* after pd is set: ctors may allocate via pd->realloc */
 #endif
 

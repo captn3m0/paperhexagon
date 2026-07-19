@@ -3,9 +3,10 @@
 // Drop-in replacement for the slice of oF 0.7.1 that the game code in
 // ../src/game actually uses (surveyed: ~45 symbols). The game TUs are
 // compiled UNMODIFIED against this header instead of the real ofMain.h:
-//   * geometry   -> ofxShapeBatchRenderer (shim) -> SDL_RenderGeometry -> the
-//                   sdl-playdate fork dithers onto the 1-bit LCD
-//   * text       -> queued here, drawn with pd->graphics after the SDL present
+//   * geometry   -> ofxShapeBatchRenderer (shim) -> flat-triangle rasterizer
+//                   into an 8-bit framebuffer -> pdof_present() 2x2-Bayer
+//                   dithers onto the 1-bit LCD (all via pd->graphics; no SDL)
+//   * text       -> queued here, drawn with pd->graphics after the dither pass
 //   * sound      -> pd->sound (FilePlayer for music, SamplePlayer for SFX)
 //   * settings   -> ofxXmlSettings (shim) -> pd->file key=value store
 // Everything game-side works in the original's fixed 768x480 logical space;
@@ -13,7 +14,7 @@
 // onto the 400x240 LCD when it emits vertices/text (see pdof.cpp
 // PDOF_SCALE_X/PDOF_SCALE_Y).
 //
-// No pd_api.h / SDL.h here: game TUs stay platform-clean; all backends live in
+// No pd_api.h here: game TUs stay platform-clean; all backends live in
 // pdof.cpp behind opaque pointers.
 #pragma once
 

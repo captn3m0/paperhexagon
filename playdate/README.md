@@ -79,8 +79,8 @@ pick, at a hardcoded device position — title-screen gfx mode is always 768x480
 mode 0 on this port, so the position is a constant, not something worth
 plumbing from `gameclass`.
 
-The driver `src/main_pd.cpp` replaces oF's app runner: it owns SDL init, maps
-d-pad/crank to the oF key events `superhex::generickeypoll` expects
+The driver `src/main_pd.cpp` replaces oF's app runner: it owns the boot/run
+loop, maps d-pad/crank to the oF key events `superhex::generickeypoll` expects
 (A=confirm, B=back, crank=steer), runs game logic at a fixed **60Hz** on the
 50Hz display via an accumulator (the game is one-tick-per-frame at 60fps), and
 allocates the `superhex` object with **calloc + placement-new** — the game
@@ -198,9 +198,6 @@ only each string's queued draw position moves with the X scale. The title
 logo bitmap (baked at a uniform 0.5x) is drawn with `drawScaledBitmap` to
 make up the difference to the possibly-non-uniform fill scale.
 
-The previous hand-transcribed C seed loop is kept for reference in
-`src/main.c` but is no longer built.
-
 ## Build
 
 The Playdate build is part of `clean/`'s Ninja graph — `playdate/` was folded
@@ -272,9 +269,6 @@ so the `../../sdl-playdate` fork is no longer linked; see "Rendering".)
 * Device crash logs: `pc − 0x90000000` → `arm-none-eabi-addr2line -e
   build/pdex.elf`. A fault address derived from `0xAAAAAAAA` means an
   uninitialized-memory read that the (zero-filling) simulator can't show.
-* Gotcha: the SDL fork's `SDL_platform.h` **#undefs `TARGET_PLAYDATE`**
-  (normalising it to `PLAYDATE`), so device-only code in TUs that include
-  SDL headers must test `#ifndef TARGET_SIMULATOR` instead.
 
 ### Audio assets
 
@@ -318,23 +312,21 @@ magick tests/out/f0300.pbm f0300.png    # 1-bit LCD frames as images
 Fonts are fake in the harness (fixed metrics, no glyph output), so text only
 shows in the real simulator. Sounds report "missing" — also real-sim-only.
 
-## Fork fixes (`../../sdl-playdate`)
+## History: the SDL fork (no longer used)
 
-Six files of uncommitted local diffs: the seed build's five (thread backend +
-sensor glob, `SDL_config` for `-DPLAYDATE`, `extern pd` + newlib stubs,
-joystick vtable realign, `VideoBootStrap.create` signature) plus a
-performance rewrite of `src/video/playdate/SDL_playdate_framebuffer.c`:
+Earlier iterations rendered through the moocow1452/SDL `playdate-support` fork
+(`../../sdl-playdate`): geometry went to `SDL_RenderGeometry` on a software
+renderer, and the fork's video driver dithered the surface onto the 1-bit LCD.
+The seed of that build — a hand-transcribed C game loop drawing directly with
+SDL — lived in `src/main.c`.
 
-* window surface is **RGB565** (half the SDRAM traffic of RGB888),
-* the dither is a tight integer loop — the old one called `SDL_GetRGB()` per
-  pixel (96k calls/frame), walked a 1.1MB per-pixel lookup table and marked
-  rows dirty pixel-by-pixel: ~50-90ms/frame on the 168MHz device by itself,
-* luma is linear BT.601 — the old float path doubled it into a `Uint8`,
-  overflowing/aliasing mid-tones,
-* one `markUpdatedRows(0,239)` per present.
-
-The fork's SDL joystick backend still predates SDL's instance-id model, so
-input is read from `pd->system` directly (SDL drives all video).
+That whole path is **gone**. The shim now rasterizes *and* dithers directly
+through `pd->graphics` (see the shim table above and "Performance"), so no SDL
+is compiled or linked and the fork is not a dependency. The dither performance
+work that once lived in the fork's `SDL_playdate_framebuffer.c` (RGB565 surface,
+tight integer dither loop, linear BT.601 luma) now lives in `pdof_present()`;
+input was, and still is, read straight from `pd->system` rather than through
+SDL's joystick layer.
 
 ## Performance
 
@@ -408,7 +400,7 @@ hardware yet — do that before further micro-optimizing.
   build needs Boost headers + `-Wno-error`): the full C++ init runs on the
   emulated Cortex-M7 — global ctors, malloc→`pd->realloc`, game-object
   construction, settings/audio/font loading, complete `setup()` — then the
-  first present faults inside the SDL fork's dither loop on a pointer no
+  first present faults inside the dither loop (`pdof_present`) on a pointer no
   guest region owns. The identical code path runs clean every frame in the
   sim build (hostpd), and Cranked's log bridge visibly garbles guest varargs
   (`%p` prints 64-bit host-style values), so this looks like emulator
