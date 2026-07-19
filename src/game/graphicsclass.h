@@ -67,7 +67,6 @@ public:
     ofTrueTypeFont fonts[5];              // 0x2170 (stride 0x168, ends 0x2878)
     int   _pad0c[(0x2884 - 0x2878)/4];
     char   attached;                      // 0x2884
-    char   _pad1[0x2888 - 0x2885];
     int    start_r[10];                   // 0x2888
     int    start_g[10];                   // 0x28b0
     int    start_b[10];                   // 0x28d8
@@ -108,16 +107,14 @@ public:
     int    digit_a[10];                   // 0x146c8 (ctor body: 0)
     int    digit_b[10];                   // 0x146f0 (ctor body: -1)
     int    timer_ndigits;                 // 0x14718 (updatetimer digit count)
-    int    powers[10];                    // 0x1471c (1, 10, 100, ... for digit extraction)
-    char   _pad9[0x147e4 - 0x14744];
-    int    hudint0;                       // 0x147e4 (ctor body: -1)
+    int    powers[10];                    // 1, 10, 100, ... for digit extraction
+    int    hudint0;                       // ctor body: -1
     int    hudint1;                       // 0x147e8
     int    hudint2;                       // 0x147ec
     ofRectangle rect;                     // 0x147f0 (0x30 bytes, ends 0x14820)
     ofPoint hud[3];                       // 0x14820 (vertex staging, ends 0x14844)
-    char   flag14844;                     // 0x14844 (setgametext one-shot gate)
-    char   flag14845;                     // 0x14845 (ctor body: 0)
-    char   _pad10[2];                     // -> 0x14848
+    char   flag14844;                     // setgametext one-shot gate
+    char   flag14845;                     // ctor body: 0
 
     // pure converters
     double getcoorx(int);

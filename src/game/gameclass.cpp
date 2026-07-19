@@ -237,9 +237,8 @@ gameclass::gameclass() {
     // before this body runs, so there is no placement-new here. `sc`'s own ctor
     // builds its 1000-row score arrays and strings (formerly hand-constructed at
     // 0x5768/0x76a8/0x98b0/0x96b0/0x96c8, plus the duplicate xml @0x9608 that
-    // overlapped sc — that duplicate is gone). The former HTTP client slot
-    // (sc._httpslot @0x9720) stays unconstructed reserved data — the networking
-    // that used it has been removed.
+    // overlapped sc — that duplicate is gone). The former HTTP client slot in
+    // scoreclass is gone too, dropped with the networking.
 
     // --- per-degree sin/cos lookup tables (sin @0x98c0, cos @0x98d8) ------
     // Probed in the original (frida, entry [30]=0.5 / [90]=1.0 at 0x98c0):
@@ -316,12 +315,13 @@ gameclass::gameclass() {
     readarcadescores();
     loadarcadescores();
 
-    // The original ctor calls initcredits() here (@0x447f16), which pushes 22
-    // contributor names into the credits vector @0x5550 and increments a
-    // counter @0x5568 once each. The credits screen is out of scope; only the
-    // counter is observed at frame 0, so set it directly (the push_backs proved
-    // unstable in the relink).
-    field_5568 = 22;
+    // Populate the credits list (22 contributor names) + the counter @0x5568,
+    // exactly as the original ctor does (@0x447f16). Previously only the counter
+    // was set (the credits screen was scope-cut and the push_backs were unstable
+    // in the byte-match relink) — but that left `credits` EMPTY, so scrolling the
+    // credits screen indexed an empty vector and segfaulted. The relink is gone
+    // (normal build), so populate it for real.
+    initcredits();
 }
 // ===== end gameclass_ctor.inl =====
 

@@ -304,6 +304,20 @@ void superhex::gamelogic() {
                     if (END_ROT_CCF[i] <= 7) _gc.rotation_effect_state = 1; break; }
             for (int i = 0; i < END_MORPH_N; i++)
                 if (END_MORPH_EF[i] == ef) { _gc.morph_state = END_MORPH_F140[i]; break; }
+            // Camera TILT — scope-cut restored. The ending pitches the whole tunnel
+            // via gc->rotation (transformscene adds it to the rotatepointx pitch for
+            // curstage==4), so a non-zero rotation tilts the hexagon/walls (near
+            // sides bigger than far). otisrotate() ramps rotation toward +/-9 or
+            // +/-19 per check_collisions_flag (driven by END_ROT above). The tilt runs
+            // ONLY during the COLOURED level-dances — the pure-B/W start and end stay
+            // head-on/symmetric. Derive the colour phase statelessly from END_PAL:
+            // B/W (palette 30) before the first change and again at the closing 30.
+            bool coloured = false;
+            for (int i = 0; i < END_PAL_N; i++)
+                if (ef >= END_PAL_EF[i]) coloured = (END_PAL_ID[i] != 30);
+            if (coloured) gc->otisrotate();
+            else if (_gc.rotation > 0) _gc.rotation--;   // ease the tilt back to head-on
+            else if (_gc.rotation < 0) _gc.rotation++;    // over the B/W fade, no snap
             if (ef == END_GAMECOMPLETE_EF) {
                 // GAME COMPLETE: enter the post-win results state. drawgui_text's
                 // results screen (CONGRATULATIONS / GAME COMPLETE) only draws when
@@ -497,8 +511,13 @@ void superhex::gamelogic() {
         if (track >= 0) {
             ofSoundPlayer *p = (&_music.music[track]);          // musicclass+0x1d4e0
             int jiffy = (p->getPositionMS() * 60) / 1000;
-            (_gc._pa[0]) =
-                _music.musicbuf[jiffy];
+            // Bounds-guard the beat-buffer index. getPositionMS() is untrusted
+            // per backend: OF 0.12's OpenAL returns an in-range ms, but the
+            // Playdate shim's getOffset() on a just-started player can return an
+            // out-of-range value, and musicbuf[jiffy] has no implicit bound
+            // (crashes on level start). 30000 = sizeof musicbuf.
+            if ((unsigned)jiffy < 30000u)
+                (_gc._pa[0]) = _music.musicbuf[jiffy];
         }
     }
 
@@ -1097,7 +1116,7 @@ void superhex::gamelogic() {
                 (_gc.tutorial_tick) = 0;
                 (_gc.tutorial_phase) = 0;
                 _gc.tutorialflag = 1;
-                /* SCOPE-CUT: score — gameclass::savescore() */
+                gc->savescore();   // persist tutorialflag (savescore is implemented)
                 gfx->detach();
             }
         }

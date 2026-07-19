@@ -42,7 +42,7 @@ void scoreclass::reportAchievement(int) {}
 
 // All members are destroyed implicitly in reverse declaration order (the two
 // 500-row row arrays, the response XML, the working strings/vectors/map,
-// username). The _httpslot blob was never constructed, so it is left alone.
+// username).
 scoreclass::~scoreclass() {
 }
 

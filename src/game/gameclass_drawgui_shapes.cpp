@@ -392,12 +392,11 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                   (self,param_1,gfx->center_x - gc->cursector,
                    gfx->gfield_110 + 0x1e,gfx->center_x + gc->cursector,
                    gfx->gfield_6c + gfx->gfield_110 + 0x28,-1);
-#ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: no arrows */
+        // Title cycle arrows (left/right) — restored on Playdate too.
         drawleftbutton(self,param_1,0x50,gfx->design_h - gfx->gfield_7c,
                        (bool)gc->assigned[2]);
         drawrightbutton(self,param_1,(gfx->design_w + -0x50) - gfx->gfield_70,
                         gfx->design_h - gfx->gfield_7c,(bool)gc->assigned[3]);
-#endif
       }
 #ifndef PLAYAGON_PLAYDATE   /* no quit key on Playdate: drop the hint plate */
       iVar2 = gfx->design_w;

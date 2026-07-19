@@ -110,27 +110,6 @@ static float crank_acc;              /* crank backlog (deg accumulated, not yet
                                         drained into taps); file-scope so the
                                         crank-helper anchor can compensate it */
 
-/* Credits (menu 1 — same screen the desktop title's CREDITS row used to
- * open) is reachable from the Playdate system menu instead, now that the
- * title row itself is just START GAME. Only actually jump if we're
- * currently on some menu/title screen (curstage<0) — a mid-run click would
- * otherwise yank the player out of a stage into the credits screen, and
- * the system menu can be opened during gameplay too. Exiting credits
- * (B) already resets to the title's menu_row row via the existing desktop
- * logic; apply_menu_policy's unconditional row-0 clamp absorbs the stale
- * row 2 it writes (see superhex_gameinput.cpp menu==1 exit). */
-static void on_credits_menu(void *) {
-    if (app->_gc.curstage < 0) {
-        app->_gc.menu_id = 1;
-        app->_gc.await_key_release = 1;   /* swallow the A that opened the system menu */
-    }
-}
-
-/* Secret ending: normally reached only by winning Hyper Hexagonest for the
- * first time (winlevel -> special_screen=3 -> gameclass::secretending, restored from
- * the scope-cut). Exposed here as a system-menu shortcut so it can be seen
- * without that run — drops straight into the stage-4 no-obstacle, no-death
- * ending (curstage=4 forces wall_contact=0 every tick). */
 /* "Crank Helper" system-menu toggle: shows/hides the two orbiting scene-angle
  * markers (0 solid / 180 outlined) the shim draws during live level play.
  * The value is POLLED from the menu item every frame — callback-only tracking
@@ -141,14 +120,6 @@ static void on_credits_menu(void *) {
  * value, so the default (on) reads back correctly there. */
 static PDMenuItem *crank_helper_item;
 static int crank_helper_on = 1;   /* fallback if the item failed to create */
-
-static void on_secret_ending_menu(void *) {
-    if (app) {
-        app->_gc.special_screen = 3;      /* so the stage-4 tick path stays in ending mode */
-        app->_gc.secretending(app->_gfx, app->_music);
-        app->_gc.await_key_release = 1;        /* swallow the A that opened the system menu */
-    }
-}
 
 static void set_key(int code, bool down) {
     if (vkey[code] == down)
@@ -172,11 +143,8 @@ static void apply_menu_policy(void) {
         app->_gc.menu_row = 0;      /* row reset */
         app->_gc.await_key_release = 1;        /* swallow held keys until release */
     }
-    /* title row: OPTIONS and CREDITS are both gone (options doesn't apply
-     * here, credits moved to the system menu) — START GAME is the only
-     * item, so there's nothing left to cycle; force row 0 every tick. */
-    if (menu == 0)
-        app->_gc.menu_row = 0;
+    /* Title cycles START GAME <-> CREDITS (the input layer skips the OPTIONS
+     * row on Playdate); no row clamp, so CREDITS stays reachable. */
     app->_gc.arcademode = 0;
 }
 
@@ -439,8 +407,9 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
             app->_gc.initcredits();
         pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
 
-        pd->system->addMenuItem("Credits", on_credits_menu, NULL);
-        pd->system->addMenuItem("Secret Ending", on_secret_ending_menu, NULL);
+        /* Credits is back on the title screen; the secret-ending shortcut is
+         * removed (reachable only by winning). Only the Crank Helper toggle
+         * stays in the system menu. */
         crank_helper_item = pd->system->addCheckmarkMenuItem(
             "Crank Helper", crank_helper_on, NULL, NULL);
 

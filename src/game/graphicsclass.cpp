@@ -2761,11 +2761,15 @@ void graphicsclass::precache(helpclass &) {
     }
 
     // reset the timer origin (hud[2].x/.y, cf. updatetimer's "scratch @hud[2].x")
-    // and build the base-10 place-value table (10^i, i=0..29) that updatetimer
-    // reads from +0x14724 (= +0x1471c + 8).
+    // and build the base-10 place-value table 10^i for digit extraction.
+    // BUGFIX: powers is int[10] (indices 0..9 cover every int digit; 10^10+
+    // overflows int anyway). The original looped i<30, but powers[10..29] are
+    // dead — writing them overran the array and, on the Playdate's tighter
+    // object layout, corrupted the adjacent musicclass::beatdata vector (heap
+    // crash the first time a level's music loads). Write only the 10 real ones.
     hud[2].x = 0.0f;
     hud[2].y = 0.0f;
-    for (int i = 0; i < 30; i++)
+    for (int i = 0; i < 10; i++)
         powers[i] = (int)powf(10.0f, (float)i);
     flag14844 = 0;
 }

@@ -477,13 +477,10 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
           gfx->print(0, gfx->gfield_110 + 35, std::string("OPTIONS"), tint, tint, tint, 1);
 #endif
         }
-#ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: credits moved to
-                               the Playdate system menu, no title row for it */
-        else if (cursor == 2) {
+        else if (cursor == 2) {   // CREDITS row — restored on the Playdate title
           tint = 225 - help->glow;
           gfx->print(0, gfx->gfield_110 + 35, std::string("CREDITS"), tint, tint, tint, 1);
         }
-#endif
 #ifndef PLAYAGON_PLAYDATE   /* title-screen simplification: no select hint */
         gc->cursector = gfx->len(std::string("PRESS SPACE TO SELECT"), 1) / 2 + 20;
         gfx->print(0, (gfx->design_h - gfx->gfield_6c) + gc->_pg1[1] * 15,

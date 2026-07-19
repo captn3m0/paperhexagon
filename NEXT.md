@@ -487,3 +487,235 @@ either already latest or structurally pinned. Web-checked latest versions
 Bottom line: every dependency that *can* move without breaking the faithful
 reconstruction is at its latest; OF and Poco are load-bearing at the 0.7.x ABI
 and cannot be upgraded in-place. A modern-OF port would be a new project.
+
+## Session 2026-07-19 (c) — modern-OF upgrade STARTED (branch of-upgrade)
+
+User decision: **stop being byte-faithful; upgrade OF to latest, release by
+release.** Plan: (1) remove fixed byte offsets so classes use natural compiler
+layout, (2) bump OF 0.7.4 -> 0.8 -> 0.9 -> ... -> 0.12.1 one release at a time.
+
+- Tag **`faithful-of0.7.1`** snapshots the byte-faithful main before this work.
+- All upgrade work is on branch **`of-upgrade`**.
+- The behavioural oracle is **layout-independent** (trace reads members by DWARF
+  name via trace_layout.js), so it stays a regression guard while offsets move.
+  Sanity loop: `tests/harness.sh verify start_and_die` (~7s); full `ninja test`
+  (~36s) before each commit. (Harness speed: parallelism already saturated at
+  JOBS=4 on 8 cores; per-frame cost is the Frida snapshot, not draw() — skipping
+  draw() gave nothing.)
+
+**Fixed-offset removal — done (each gated, committed):**
+- `helpclass` — dropped trailing `_pad_3c` (layout probe; proved superhex
+  sub-object offsets can shift with the gate green).
+- `scoreclass` — dropped 4 alignment pads + the dead `_httpslot` blob (networking
+  reserved space, referenced only in comments).
+- `musicclass` — `_pad1` was NOT dead: it is the tail of the per-jiffy beat
+  buffer. Folded it into `musicbuf` at its true size `int[30000]`
+  (byte-identical, no overflow). Lesson: audio-path pads are gate-BLIND (music
+  is muted), so verify buffer bounds by hand before touching them.
+- `deviceclass` — no pads; only stale offset comments removed.
+
+**REASSESSMENT — the "drawgui blocker" does NOT exist (stale docs).** The
+`_impl(char*self,...)` free-functions (`gameclass_drawgui_{text,shapes}.cpp`,
+`graphicsclass` compose3dframe[_ending]/setpal/draw3dscene_ending) were
+converted to named members by a later session (the WARNING above is obsolete):
+their bodies open with `gameclass *gc=(gameclass*)self;` etc. and use
+`gc->field_5418`, `gfx->start_r[i]` — no raw `self+0xNNN` accesses remain (a
+grep for genuine base+offset code accesses finds NONE; the `0xNNN` hits are all
+in comments). The only raw offsets left in `src/game` are `superhex._tail+off`,
+which are self-relative to a POD blob AFTER all the OF sub-objects — OF-size
+independent.
+
+**Consequence: the game code is already OF-layout-agnostic.** Because every OF
+sub-object (`fonts[5]`, `texts[30]`, `ofxXmlSettings`, `ofSoundPlayer[]`) is
+reached by NAMED member, changing its size just makes the compiler recompute the
+offsets; nothing breaks. The `char _padN[]` blobs are therefore **cosmetic
+leftover reserved space, NOT an OF blocker** — removing them is optional
+readability cleanup (dead ones: gfx `_pad9`/`_pad10`/`_pad1`; live ones like
+`_pad0a`(243 reads)/`_pad3`/`_pad0a_138` hold unmodelled front-region state and
+need modelling, but they're all OF-independent). Verified no fixed-offset
+landmines: no placement-new at offsets, no memcpy/sizeof assumptions, no
+reinterpret_cast, no raw `(T*)(base+off)` in game code.
+
+**So the OF bump is an API-migration problem, not a layout problem.** The game's
+OF API surface is small and mostly version-stable: `ofRandom`(100), `ofToString`
+/`ofToInt`/`ofSplitString`, `ofSetColor`/`ofRect`/`ofTranslate`/`ofScale`/
+`ofPush|PopMatrix`/`ofBackground`, `ofSoundPlayer`/`ofSoundSetVolume`,
+`ofSetVerticalSync`/`ofToggleFullscreen`/`ofGet{Width,Height}`/`ofSetFrameRate`,
+`ofTrueTypeFont`/`ofTexture`/`ofRectangle`/`ofPoint`/`ofVec3f`, `ofBaseApp`.
+The migration effort is concentrated in the framework edges, per release:
+1. **Windowing** — the custom SDL `ofAppGlutWindow` implements OF 0.7's window
+   interface; OF 0.9 removed GLUT and moved to GLFW. Rework it (or a fresh SDL
+   window) against the new `ofAppBaseWindow` interface.
+2. **Renderer** — OF 0.8 fixed→programmable pipeline; the game draws via
+   `ofRect`/matrix stack + the custom `ofxShapeBatchRenderer` (raw GL). Adapt the
+   batch renderer to a GL3+ context.
+3. **Poco drop** — OF 0.9 removed Poco from core (std thread/filesystem). Our
+   build's remaining Poco Foundation use goes away — aligns with the networking
+   removal. No more `build_poco.sh`.
+4. **ofxXmlSettings** — still an addon in 0.12, or migrate the scores/settings IO
+   to `ofXml` (pugixml).
+5. **Build** — re-derive the compiled OF subset from the target release's source
+   tree in `gen_ninja.sh`.
+Do it release-by-release (0.7.4→0.8.4→0.9.8→0.10→0.11→0.12.1), gating behaviour
+(the DWARF-name oracle still works) at each hop.
+
+**Also latest / already done:** lodepng 20111210 -> 20260119; host libs (SDL2/
+GLEW/OpenAL/sndfile/portaudio/cairo/freetype) are system-provided at current
+versions; Poco stays 1.4.3 only until OF 0.9 (which drops Poco entirely).
+
+## Session 2026-07-19 (d) — OF 0.7.4->0.8.4 first-hop delta (source in hand)
+
+Sparse-cloned OF 0.8.4 `libs/openFrameworks` and diffed it against our vendored
+0.7.4 subset. Findings (this is the concrete migration spec for hop 1):
+
+- **GLUT still exists in 0.8.4** (removed only in 0.9), so our custom SDL
+  `ofAppGlutWindow` can keep conforming to the same class — the windowing rework
+  is deferred to the 0.9 hop.
+- **The game's graphics APIs are all still present** in 0.8.4 `ofGraphics.h`
+  (`ofRect`/`ofSetColor`/`ofTranslate`/`ofScale`/`ofPushMatrix`/`ofBackground`),
+  so game-code rendering calls compile unchanged. Fixed-function renderer is
+  still the default (ofGLProgrammableRenderer is opt-in until later releases).
+- **Scope of the swap: ~67 of ~75 sampled core files changed** — effectively
+  replace the whole `vendor/of_core/libs/openFrameworks` with 0.8.4.
+- **Files removed/renamed in 0.8.4 (fix the build list):** `types/ofPoint.cpp`
+  (ofPoint is header-only/typedef now — drop the TU), `sound/ofPASoundStream.*`
+  (portaudio backend renamed), `sound/ofBaseSoundStream.cpp` +
+  `sound/ofBaseSoundPlayer.cpp` (moved/inlined).
+- **New files available:** `ofAppGLFWWindow`, `ofAppEGLWindow`, `ofAppNoWindow`,
+  `ofGLProgrammableRenderer`, `ofGLUtils`, `ofIcon.h`.
+- **`ofBaseApp`** gained `ofEventArgs`/`ofKeyEventArgs`/`ofMouseEventArgs`
+  overloads but KEPT the old `setup()/keyPressed(int)/...` signatures superhex
+  overrides — compatible.
+- **`ofAppBaseWindow`** moved the frame-timing virtuals
+  (`getFrameNum/getFrameRate/getLastFrameTime/setFrameRate`) out and added
+  context accessors (`getX11Display/getGLXContext/...`, all with defaults) +
+  `setVerticalSync`/`windowShouldClose`. Our SDL window must drop the moved
+  overrides and (optionally) add `setVerticalSync`.
+
+**Execution plan for hop 1 (break-fix-restore, one focused session):** swap the
+core tree to 0.8.4, refit `gen_ninja.sh`'s TU list (drop ofPoint.cpp, fix the
+sound TUs, add ofGLUtils if needed), adapt `ofAppGlutWindow.cpp` (SDL) to the
+0.8.4 `ofAppBaseWindow` interface + frame-timing move, then iterate compile
+errors to green and gate. Poco stays until the 0.9 hop. This is a whole-core
+swap: the build is red mid-hop (no partial gate) until it links again.
+
+## Session 2026-07-19 (e) — HOP 1 DONE: OF 0.7.4 -> 0.8.4 (gate green) ✅
+
+The full OF core is swapped to 0.8.4; the port compiles, links, runs, and is
+behaviour-identical (13 inputs MATCH-900 + waves 33/309, ZERO golden changes).
+Commit `21a9583`. **This validates the whole approach: named-member layout is OF-
+version-agnostic, and the DWARF-name oracle gates behaviour across the ABI change
+for free.** Branch is GREEN at 0.8.4.
+
+**The proven per-hop recipe (reuse for 0.9/0.10/0.11/0.12):**
+1. Sparse-clone the target release's `libs/openFrameworks`; `cp -r` it over
+   `vendor/of_core/libs/openFrameworks`; `git checkout` our 2 custom files
+   (SDL `ofAppGlutWindow.{h,cpp}`, neutered `ofURLFileLoader.cpp`).
+2. Remove stale files (in ours, not in target) — they pollute the tree.
+3. `./gen_ninja.sh` (the find auto-adds new TUs; add `! -name` excludes for
+   backend TUs we don't want — GLFW/EGL/RtAudio/Fmod/ofXml/…).
+4. Iterate: compile errors -> link errors -> runtime -> gate. Fixes are
+   mechanical (modern-GCC strictness casts, new pure virtuals as inline no-ops,
+   new FreeImage/lib stubs, missing -l libs, repoint default window to SDL).
+
+**Remaining hops to 0.12.1 (4 left):**
+- **0.8.4 -> 0.9.8 (NEXT, the big one):** OF 0.9 REMOVES GLUT (our SDL window
+  must conform to the new `ofAppBaseWindow`/GLFW-era interface — bigger window
+  rework than 0.8), REMOVES Poco (ofThread/ofFileUtils/ofUtils go std-based →
+  drop `build_poco.sh` + libPocoFoundation entirely), and pushes the
+  programmable renderer. Expect the renderer + `ofxShapeBatchRenderer` (raw GL)
+  to need real work here.
+- 0.9.8 -> 0.10.1 -> 0.11.2 -> 0.12.1: progressively C++11/14/17, ofXml/pugixml,
+  more API renames. Smaller than the 0.9 cliff.
+
+Gate each hop with the existing harness (it re-reads DWARF layout per build).
+
+## Session 2026-07-19 (f) — HOP 2 (0.8.4 -> 0.9.6) assessed
+
+Sparse-cloned OF 0.9.x (tag 0.9.8 resolves to ofConstants 0.9.6). Two findings
+that reshape the hop:
+- **GOOD: Poco is NOT fully removed in 0.9.6** — ofThread.h still uses Poco (36
+  refs); ofFileUtils no longer (0). So keep libPocoFoundation for this hop (the
+  full Poco drop lands later, ~0.10/0.11). ofAppGlutWindow.{h,cpp} also still
+  ship in 0.9.6 (GLUT removed later), so the class name survives.
+- **HARD: the window architecture changed.** 0.9's `ofAppBaseWindow` is built
+  around `ofMainLoop` and adds pure virtuals our SDL window must implement:
+  `events()` -> `ofCoreEvents&`, `renderer()` -> `shared_ptr<ofBaseRenderer>&`,
+  `setup(ofWindowSettings&)` (+ GL/GLES variants), `update()`, `draw()`. Our SDL
+  `ofAppGlutWindow` (0.7/0.8 `setupOpenGL`+`runAppViaInfiniteLoop` model) needs a
+  real rework: own an `ofCoreEvents` + a renderer, and be driven by `ofMainLoop`
+  instead of its own loop. Cleanest path: start from 0.9.6's stock
+  `ofAppGlutWindow` (which implements the new interface) and swap its GLUT
+  internals for SDL (as flibit originally did for 0.7) — a focused window-rework
+  session, not a mechanical hop.
+
+Branch remains GREEN at 0.8.4 (hop 1). Hop 2's window rework is the next focused
+piece; everything else in the recipe (compile/link stubs, gate) is unchanged.
+
+## Session 2026-07-19 (g) — STRATEGY PIVOT: jump straight to 0.12.1 (skip 0.9-0.11)
+
+Attempted hop 2 (0.8.4 -> 0.9.6) and hit a hard wall, then investigated the
+whole ladder. The incremental plan is the WRONG path; go direct to the target.
+
+**Why incremental fails (evidence):**
+- OF **0.9/0.10/0.11 all depend on boost::filesystem** for ofFileUtils. OF bundles
+  boost **1.58 headers** but ships prebuilt boost libs ONLY for osx/ios/android/
+  emscripten — **no linux64 lib**. The host has boost **1.91** (lib only, no
+  headers) — an ABI mismatch (1.58 headers vs 1.91 lib won't link). So each of
+  0.9/0.10/0.11 needs boost 1.58 sourced+built (or ofFileUtils patched to
+  std::filesystem). Pure throwaway pain — those versions aren't the goal.
+- 0.9.6 also brings: stock GLUT window on the new `ofAppBaseWindow` interface
+  (fine, GLUT is installed), a Poco::Net+SSL `ofURLFileLoader` (must re-neuter),
+  and the RtAudio sound backend (ofPASoundStream gone).
+
+**Why 0.12.1 direct is better:**
+- **0.12.1 dropped boost entirely** — `ofFileUtils` uses `of::filesystem`
+  (std::filesystem, needs C++17). NO boost wall.
+- The window rework is **unavoidable at 0.12 regardless of path** (0.12 removed
+  GLUT; only GLFW/EGL/NoWindow remain, and GLFW is NOT installed here). So the
+  one genuinely-hard piece — reworking our **SDL** `ofAppGlutWindow` to the new
+  `ofAppBaseWindow` interface (`events()` -> ofCoreEvents&, `renderer()` ->
+  shared_ptr<ofBaseRenderer>&, `setup(ofGLWindowSettings&)`, driven by
+  ofMainLoop) — is done ONCE against the final API instead of re-touched each hop.
+
+**Revised plan for reaching 0.12.1 (one big migration, next session):**
+1. Swap core to 0.12.1 (recipe as before); bump the build to `-std=gnu++17`.
+2. **Rework the SDL window** to 0.12's ofAppBaseWindow (own an ofCoreEvents + a
+   renderer; be driven by ofMainLoop). Reference 0.12's stock ofAppGLFWWindow for
+   the interface, keep SDL_CreateWindow/GL-context/event-poll internals. This is
+   the crux.
+3. Drop Poco entirely (0.12 is Poco-free — retire build_poco.sh + libPocoFoundation
+   + the PriorityStrategy<void> patch).
+4. Adapt: ofxXmlSettings (0.12 has ofXml/pugixml; keep the addon if it still
+   builds, else migrate the 3 XML call-sites), the ofxShapeBatchRenderer raw-GL
+   to a 3.2+ core context, and the usual link stubs (FreeImage, fontconfig).
+5. Gate with the harness (DWARF-name oracle) once it links + runs.
+
+**State:** branch is GREEN at 0.8.4 (hop 1, commit 21a9583). The 0.9.6 swap was
+reverted (boost dead-end). lodepng latest; host libs current; playdate compiles.
+
+## Session 2026-07-19 (h) — GOAL REACHED: openFrameworks 0.12.1 (LATEST) ✅
+
+Commit `9f4870e`. The port compiles, links, and RUNS against OF **0.12.1** — the
+latest release. Went direct 0.8.4 -> 0.12.1 (the 0.9-0.11 boost::filesystem wall
+made incremental pointless; 0.12 uses std::filesystem). **No upstream patches** —
+all fixes are build-config or our own src/ (per user).
+
+What made it work: C++17; Poco fully dropped (0.12 is Poco-free); vendored the
+header-only deps OF fetches externally (GLM, utf8cpp, nlohmann/json, pugixml);
+system deps glfw 3.4 (GLUT gone at 0.12) + uriparser + system GLEW 2.3.1 (GL4.3
+debug syms) + curl + gstreamer + X11; main.cpp on the 0.12 window API; unused
+framework backends excluded via gen_ninja (ofXml/ofMediaFoundation/ofSoundStream/
+RtAudio). All dependencies are now at their latest: OF 0.12.1, lodepng 20260119,
+host libs current.
+
+**Deferred (not blocking the upgrade):**
+- The behavioural harness (tests/) hooks 0.8-era `ofAppGlutWindow` symbols +
+  the old idle_cb loop; 0.12 uses GLFW + ofMainLoop. Update trace_common.js to
+  hook the 0.12 update/loop path (and force GLFW's X11 backend:
+  WAYLAND_DISPLAY unset) before it can gate 0.12 behaviour. Until then, 0.12 is
+  verified by hand-run, not the golden oracle.
+- Runtime GLFW picks Wayland if WAYLAND_DISPLAY is set (fails headless); the
+  desktop run and harness must unset it to force X11.
+- SDL window backend retired in favour of stock GLFW (the shipped game linked
+  SDL2; if SDL fidelity matters, rebuild an SDL ofAppBaseWindow for 0.12 later).

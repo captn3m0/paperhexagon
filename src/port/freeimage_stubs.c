@@ -26,6 +26,8 @@ unsigned DLL_CALLCONV FreeImage_GetBPP(FIBITMAP *dib) { return 0; }
 unsigned DLL_CALLCONV FreeImage_GetPitch(FIBITMAP *dib) { return 0; }
 BYTE * DLL_CALLCONV FreeImage_GetBits(FIBITMAP *dib) { return NULL; }
 FREE_IMAGE_COLOR_TYPE DLL_CALLCONV FreeImage_GetColorType(FIBITMAP *dib) { return FIC_RGB; }
+FREE_IMAGE_TYPE DLL_CALLCONV FreeImage_GetImageType(FIBITMAP *dib) { return FIT_UNKNOWN; }  /* OF 0.8 ofImage.cpp */
+FIBITMAP * DLL_CALLCONV FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_linear) { return NULL; }  /* OF 0.8 */
 FREE_IMAGE_FORMAT DLL_CALLCONV FreeImage_GetFIFFromFilename(const char *filename) { return FIF_UNKNOWN; }
 FREE_IMAGE_FORMAT DLL_CALLCONV FreeImage_GetFileType(const char *filename, int size) { return FIF_UNKNOWN; }
 BOOL DLL_CALLCONV FreeImage_FIFSupportsReading(FREE_IMAGE_FORMAT fif) { return FALSE; }

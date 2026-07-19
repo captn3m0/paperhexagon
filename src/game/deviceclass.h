@@ -7,11 +7,11 @@
 
 class deviceclass {
 public:
-    std::string text[20];   // 0x00  UI hint strings (only 0..11 used)
-    int  devicemode;        // 0xa0  (0 = keyboard/desktop, 1 = touch)
-    int  deviceparam;       // 0xa4
-    int  width;             // 0xa8  (read by graphicsclass::setwindowsize)
-    int  height;            // 0xac
+    std::string text[20];   // UI hint strings (only 0..11 used)
+    int  devicemode;        // 0 = keyboard/desktop, 1 = touch
+    int  deviceparam;
+    int  width;             // read by graphicsclass::setwindowsize
+    int  height;
 
     void init(int mode, int param);
 };

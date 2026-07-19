@@ -1,0 +1,4 @@
+Couldn't find XDG_DATA_HOME.
+Fall back to hardcoded ~/.local/share/SuperHexagon/.
+[audiolog] play(track=1) enter
+[audiolog]   music[1].play() begin (track 1-3)

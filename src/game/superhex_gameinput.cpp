@@ -379,14 +379,20 @@ void superhex::gameinput() {
             } else {
                 if (_gc.assigned[2]) {
                     (_gc.input_cooldown) = 8;
-                    (_gc.menu_row) =
-                        ((_gc.menu_row) + 2) % 3;
+#ifdef PLAYAGON_PLAYDATE
+                    (_gc.menu_row) = ((_gc.menu_row) == 0) ? 2 : 0;  // START <-> CREDITS (OPTIONS skipped)
+#else
+                    (_gc.menu_row) = ((_gc.menu_row) + 2) % 3;
+#endif
                     (&_music)->playef(12);
                 }
                 if (_gc.assigned[3]) {
                     (_gc.input_cooldown) = 8;
-                    (_gc.menu_row) =
-                        ((_gc.menu_row) + 1) % 3;
+#ifdef PLAYAGON_PLAYDATE
+                    (_gc.menu_row) = ((_gc.menu_row) == 0) ? 2 : 0;
+#else
+                    (_gc.menu_row) = ((_gc.menu_row) + 1) % 3;
+#endif
                     (&_music)->playef(12);
                 }
             }

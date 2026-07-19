@@ -3,7 +3,7 @@
 ninja_required_version = 1.10
 builddir = .ninja
 
-cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14   -DOF_SOUND_PLAYER_OPENAL  -DOF_SOUNDSTREAM_PORTAUDIO -Isrc/game -Ivendor/of_core/libs/openFrameworks -Ivendor/of_core/libs/openFrameworks/3d -Ivendor/of_core/libs/openFrameworks/app -Ivendor/of_core/libs/openFrameworks/communication -Ivendor/of_core/libs/openFrameworks/events  -Ivendor/of_core/libs/openFrameworks/gl -Ivendor/of_core/libs/openFrameworks/graphics -Ivendor/of_core/libs/openFrameworks/math -Ivendor/of_core/libs/openFrameworks/sound -Ivendor/of_core/libs/openFrameworks/types -Ivendor/of_core/libs/openFrameworks/utils  -Ivendor/of_core/libs/openFrameworks/video -Ivendor/of_core/libs/poco/include -Ivendor/of_core/libs/freetype/include  -Ivendor/of_core/libs/freetype/include/freetype2 -Ivendor/of_core/libs/glew/include  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/addons/ofxXmlSettings/src -Ivendor/of_core/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4 -I/usr/include/SDL2 -D_GNU_SOURCE=1 -D_REENTRANT
+cxxflags = -O1 -g -w -std=gnu++17   -DJPEG_GREYSCALE=0x0001 -DJPEG_ACCURATE=0 -DJPEG_EXIFROTATE=0x0008 -DJPEG_CMYK=0x0004 -DOF_SOUND_PLAYER_OPENAL -Isrc/game -Ivendor/openFrameworks/libs/openFrameworks -Ivendor/openFrameworks/libs/openFrameworks/3d -Ivendor/openFrameworks/libs/openFrameworks/app -Ivendor/openFrameworks/libs/openFrameworks/communication -Ivendor/openFrameworks/libs/openFrameworks/events  -Ivendor/openFrameworks/libs/openFrameworks/gl -Ivendor/openFrameworks/libs/openFrameworks/graphics -Ivendor/openFrameworks/libs/openFrameworks/math -Ivendor/openFrameworks/libs/openFrameworks/sound -Ivendor/openFrameworks/libs/openFrameworks/types -Ivendor/openFrameworks/libs/openFrameworks/utils  -Ivendor/openFrameworks/libs/openFrameworks/video -Ivendor/json/single_include -Ivendor/utfcpp/source -Ivendor/pugixml/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/openFrameworks/addons/ofxXmlSettings/src -Ivendor/openFrameworks/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4
 cflags = -O1 -g -w  -Ivendor/of_core/libs/kiss/include -Ivendor/of_core/libs/kiss/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/libs/tess2/Sources
 
 rule cxx
@@ -18,8 +18,20 @@ rule cc
   depfile = $out.d
   deps = gcc
 
+rule apply_patch
+  command = /bin/git -C $dir checkout -- . && /bin/git -C $dir apply --whitespace=nowarn "$$(pwd)/$patch" && touch $out
+  description = PATCH $dir ($patch)
+
+build obj/.of_patched.stamp: apply_patch patches/openframeworks.patch
+  dir = vendor/openFrameworks
+  patch = patches/openframeworks.patch
+
+build obj/.ofxsbr_patched.stamp: apply_patch patches/ofxShapeBatchRenderer.patch
+  dir = vendor/addons/ofxShapeBatchRenderer
+  patch = patches/ofxShapeBatchRenderer.patch
+
 rule link
-  command = g++  -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lSDL2 -lGLEW -lopenal -lsndfile -lportaudio -lcairo  -lfreetype -lpthread -ldl -lm
+  command = g++  -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lGLEW -lopenal -lsndfile -lcairo  -lfreetype -lfontconfig -lglfw -lX11 -lXrandr -lXi -lXcursor -lXinerama  -luriparser -lcurl -lssl -lcrypto -lgstapp-1.0 -lgstvideo-1.0 -lgstbase-1.0 -lgstreamer-1.0 -lgobject-2.0 -lglib-2.0  -lpthread -ldl -lm
   description = LINK $out
 
 rule harness
@@ -47,64 +59,78 @@ build obj/gameclass_generatewave.o: cxx src/game/gameclass_generatewave.cpp
 build obj/gameclass.o: cxx src/game/gameclass.cpp
 build obj/enemyclass.o: cxx src/game/enemyclass.cpp
 build obj/deviceclass.o: cxx src/game/deviceclass.cpp
-build obj/of3dUtils.o: cxx vendor/of_core/libs/openFrameworks/3d/of3dUtils.cpp
-build obj/ofCamera.o: cxx vendor/of_core/libs/openFrameworks/3d/ofCamera.cpp
-build obj/ofEasyCam.o: cxx vendor/of_core/libs/openFrameworks/3d/ofEasyCam.cpp
-build obj/ofMesh.o: cxx vendor/of_core/libs/openFrameworks/3d/ofMesh.cpp
-build obj/ofNode.o: cxx vendor/of_core/libs/openFrameworks/3d/ofNode.cpp
-build obj/ofAppGlutWindow.o: cxx vendor/of_core/libs/openFrameworks/app/ofAppGlutWindow.cpp
-build obj/ofAppRunner.o: cxx vendor/of_core/libs/openFrameworks/app/ofAppRunner.cpp
-build obj/ofEvents.o: cxx vendor/of_core/libs/openFrameworks/events/ofEvents.cpp
-build obj/ofFbo.o: cxx vendor/of_core/libs/openFrameworks/gl/ofFbo.cpp
-build obj/ofGLRenderer.o: cxx vendor/of_core/libs/openFrameworks/gl/ofGLRenderer.cpp
-build obj/ofLight.o: cxx vendor/of_core/libs/openFrameworks/gl/ofLight.cpp
-build obj/ofMaterial.o: cxx vendor/of_core/libs/openFrameworks/gl/ofMaterial.cpp
-build obj/ofShader.o: cxx vendor/of_core/libs/openFrameworks/gl/ofShader.cpp
-build obj/ofTexture.o: cxx vendor/of_core/libs/openFrameworks/gl/ofTexture.cpp
-build obj/ofVbo.o: cxx vendor/of_core/libs/openFrameworks/gl/ofVbo.cpp
-build obj/ofVboMesh.o: cxx vendor/of_core/libs/openFrameworks/gl/ofVboMesh.cpp
-build obj/ofBitmapFont.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofBitmapFont.cpp
-build obj/ofCairoRenderer.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofCairoRenderer.cpp
-build obj/ofGraphics.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofGraphics.cpp
-build obj/ofImage.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofImage.cpp
-build obj/ofPath.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofPath.cpp
-build obj/ofPixels.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofPixels.cpp
-build obj/ofPolyline.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofPolyline.cpp
-build obj/ofTessellator.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofTessellator.cpp
-build obj/ofTrueTypeFont.o: cxx vendor/of_core/libs/openFrameworks/graphics/ofTrueTypeFont.cpp
-build obj/ofMath.o: cxx vendor/of_core/libs/openFrameworks/math/ofMath.cpp
-build obj/ofMatrix3x3.o: cxx vendor/of_core/libs/openFrameworks/math/ofMatrix3x3.cpp
-build obj/ofMatrix4x4.o: cxx vendor/of_core/libs/openFrameworks/math/ofMatrix4x4.cpp
-build obj/ofQuaternion.o: cxx vendor/of_core/libs/openFrameworks/math/ofQuaternion.cpp
-build obj/ofVec2f.o: cxx vendor/of_core/libs/openFrameworks/math/ofVec2f.cpp
-build obj/ofVec4f.o: cxx vendor/of_core/libs/openFrameworks/math/ofVec4f.cpp
-build obj/ofBaseSoundPlayer.o: cxx vendor/of_core/libs/openFrameworks/sound/ofBaseSoundPlayer.cpp
-build obj/ofBaseSoundStream.o: cxx vendor/of_core/libs/openFrameworks/sound/ofBaseSoundStream.cpp
-build obj/ofOpenALSoundPlayer.o: cxx vendor/of_core/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
-build obj/ofPASoundStream.o: cxx vendor/of_core/libs/openFrameworks/sound/ofPASoundStream.cpp
-build obj/ofSoundPlayer.o: cxx vendor/of_core/libs/openFrameworks/sound/ofSoundPlayer.cpp
-build obj/ofSoundStream.o: cxx vendor/of_core/libs/openFrameworks/sound/ofSoundStream.cpp
-build obj/ofBaseTypes.o: cxx vendor/of_core/libs/openFrameworks/types/ofBaseTypes.cpp
-build obj/ofColor.o: cxx vendor/of_core/libs/openFrameworks/types/ofColor.cpp
-build obj/ofPoint.o: cxx vendor/of_core/libs/openFrameworks/types/ofPoint.cpp
-build obj/ofRectangle.o: cxx vendor/of_core/libs/openFrameworks/types/ofRectangle.cpp
-build obj/ofFileUtils.o: cxx vendor/of_core/libs/openFrameworks/utils/ofFileUtils.cpp
-build obj/ofLog.o: cxx vendor/of_core/libs/openFrameworks/utils/ofLog.cpp
-build obj/ofSystemUtils.o: cxx vendor/of_core/libs/openFrameworks/utils/ofSystemUtils.cpp
-build obj/ofThread.o: cxx vendor/of_core/libs/openFrameworks/utils/ofThread.cpp
-build obj/ofURLFileLoader.o: cxx vendor/of_core/libs/openFrameworks/utils/ofURLFileLoader.cpp
-build obj/ofUtils.o: cxx vendor/of_core/libs/openFrameworks/utils/ofUtils.cpp
-build obj/ofxXmlSettings.o: cxx vendor/of_core/addons/ofxXmlSettings/src/ofxXmlSettings.cpp
-build obj/tinyxml.o: cxx vendor/of_core/addons/ofxXmlSettings/libs/tinyxml.cpp
-build obj/tinyxmlerror.o: cxx vendor/of_core/addons/ofxXmlSettings/libs/tinyxmlerror.cpp
-build obj/tinyxmlparser.o: cxx vendor/of_core/addons/ofxXmlSettings/libs/tinyxmlparser.cpp
+build obj/of3dPrimitives.o: cxx vendor/openFrameworks/libs/openFrameworks/3d/of3dPrimitives.cpp || obj/.of_patched.stamp
+build obj/of3dUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/3d/of3dUtils.cpp || obj/.of_patched.stamp
+build obj/ofCamera.o: cxx vendor/openFrameworks/libs/openFrameworks/3d/ofCamera.cpp || obj/.of_patched.stamp
+build obj/ofEasyCam.o: cxx vendor/openFrameworks/libs/openFrameworks/3d/ofEasyCam.cpp || obj/.of_patched.stamp
+build obj/ofNode.o: cxx vendor/openFrameworks/libs/openFrameworks/3d/ofNode.cpp || obj/.of_patched.stamp
+build obj/ofAppGLFWWindow.o: cxx vendor/openFrameworks/libs/openFrameworks/app/ofAppGLFWWindow.cpp || obj/.of_patched.stamp
+build obj/ofAppNoWindow.o: cxx vendor/openFrameworks/libs/openFrameworks/app/ofAppNoWindow.cpp || obj/.of_patched.stamp
+build obj/ofAppRunner.o: cxx vendor/openFrameworks/libs/openFrameworks/app/ofAppRunner.cpp || obj/.of_patched.stamp
+build obj/ofBaseApp.o: cxx vendor/openFrameworks/libs/openFrameworks/app/ofBaseApp.cpp || obj/.of_patched.stamp
+build obj/ofMainLoop.o: cxx vendor/openFrameworks/libs/openFrameworks/app/ofMainLoop.cpp || obj/.of_patched.stamp
+build obj/ofEvents.o: cxx vendor/openFrameworks/libs/openFrameworks/events/ofEvents.cpp || obj/.of_patched.stamp
+build obj/ofBufferObject.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofBufferObject.cpp || obj/.of_patched.stamp
+build obj/ofCubeMap.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofCubeMap.cpp || obj/.of_patched.stamp
+build obj/ofFbo.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofFbo.cpp || obj/.of_patched.stamp
+build obj/ofGLProgrammableRenderer.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofGLProgrammableRenderer.cpp || obj/.of_patched.stamp
+build obj/ofGLRenderer.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofGLRenderer.cpp || obj/.of_patched.stamp
+build obj/ofGLUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofGLUtils.cpp || obj/.of_patched.stamp
+build obj/ofLight.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofLight.cpp || obj/.of_patched.stamp
+build obj/ofMaterial.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofMaterial.cpp || obj/.of_patched.stamp
+build obj/ofShader.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofShader.cpp || obj/.of_patched.stamp
+build obj/ofShadow.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofShadow.cpp || obj/.of_patched.stamp
+build obj/ofTexture.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofTexture.cpp || obj/.of_patched.stamp
+build obj/ofVbo.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofVbo.cpp || obj/.of_patched.stamp
+build obj/ofVboMesh.o: cxx vendor/openFrameworks/libs/openFrameworks/gl/ofVboMesh.cpp || obj/.of_patched.stamp
+build obj/of3dGraphics.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/of3dGraphics.cpp || obj/.of_patched.stamp
+build obj/ofBitmapFont.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofBitmapFont.cpp || obj/.of_patched.stamp
+build obj/ofCairoRenderer.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofCairoRenderer.cpp || obj/.of_patched.stamp
+build obj/ofGraphics.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofGraphics.cpp || obj/.of_patched.stamp
+build obj/ofGraphicsBaseTypes.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofGraphicsBaseTypes.cpp || obj/.of_patched.stamp
+build obj/ofGraphicsCairo.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofGraphicsCairo.cpp || obj/.of_patched.stamp
+build obj/ofImage.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofImage.cpp || obj/.of_patched.stamp
+build obj/ofPath.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofPath.cpp || obj/.of_patched.stamp
+build obj/ofPixels.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofPixels.cpp || obj/.of_patched.stamp
+build obj/ofRendererCollection.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofRendererCollection.cpp || obj/.of_patched.stamp
+build obj/ofTessellator.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofTessellator.cpp || obj/.of_patched.stamp
+build obj/ofTrueTypeFont.o: cxx vendor/openFrameworks/libs/openFrameworks/graphics/ofTrueTypeFont.cpp || obj/.of_patched.stamp
+build obj/ofMath.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofMath.cpp || obj/.of_patched.stamp
+build obj/ofMatrix3x3.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofMatrix3x3.cpp || obj/.of_patched.stamp
+build obj/ofMatrix4x4.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofMatrix4x4.cpp || obj/.of_patched.stamp
+build obj/ofQuaternion.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofQuaternion.cpp || obj/.of_patched.stamp
+build obj/ofVec2f.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofVec2f.cpp || obj/.of_patched.stamp
+build obj/ofVec4f.o: cxx vendor/openFrameworks/libs/openFrameworks/math/ofVec4f.cpp || obj/.of_patched.stamp
+build obj/ofOpenALSoundPlayer.o: cxx vendor/openFrameworks/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp || obj/.of_patched.stamp
+build obj/ofSoundBaseTypes.o: cxx vendor/openFrameworks/libs/openFrameworks/sound/ofSoundBaseTypes.cpp || obj/.of_patched.stamp
+build obj/ofSoundBuffer.o: cxx vendor/openFrameworks/libs/openFrameworks/sound/ofSoundBuffer.cpp || obj/.of_patched.stamp
+build obj/ofSoundPlayer.o: cxx vendor/openFrameworks/libs/openFrameworks/sound/ofSoundPlayer.cpp || obj/.of_patched.stamp
+build obj/ofBaseTypes.o: cxx vendor/openFrameworks/libs/openFrameworks/types/ofBaseTypes.cpp || obj/.of_patched.stamp
+build obj/ofColor.o: cxx vendor/openFrameworks/libs/openFrameworks/types/ofColor.cpp || obj/.of_patched.stamp
+build obj/ofParameter.o: cxx vendor/openFrameworks/libs/openFrameworks/types/ofParameter.cpp || obj/.of_patched.stamp
+build obj/ofParameterGroup.o: cxx vendor/openFrameworks/libs/openFrameworks/types/ofParameterGroup.cpp || obj/.of_patched.stamp
+build obj/ofRectangle.o: cxx vendor/openFrameworks/libs/openFrameworks/types/ofRectangle.cpp || obj/.of_patched.stamp
+build obj/ofFileUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofFileUtils.cpp || obj/.of_patched.stamp
+build obj/ofFpsCounter.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofFpsCounter.cpp || obj/.of_patched.stamp
+build obj/ofLog.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofLog.cpp || obj/.of_patched.stamp
+build obj/ofMatrixStack.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofMatrixStack.cpp || obj/.of_patched.stamp
+build obj/ofSystemUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofSystemUtils.cpp || obj/.of_patched.stamp
+build obj/ofThread.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofThread.cpp || obj/.of_patched.stamp
+build obj/ofTimer.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofTimer.cpp || obj/.of_patched.stamp
+build obj/ofTimerFps.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofTimerFps.cpp || obj/.of_patched.stamp
+build obj/ofURLFileLoader.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofURLFileLoader.cpp || obj/.of_patched.stamp
+build obj/ofUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/utils/ofUtils.cpp || obj/.of_patched.stamp
+build obj/ofxXmlSettings.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/src/ofxXmlSettings.cpp || obj/.of_patched.stamp
+build obj/tinyxml.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxml.cpp || obj/.of_patched.stamp
+build obj/tinyxmlerror.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxmlerror.cpp || obj/.of_patched.stamp
+build obj/tinyxmlparser.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxmlparser.cpp || obj/.of_patched.stamp
 build obj/main.o: cxx src/port/main.cpp
-build obj/ofxShapeBatchRenderer.o: cxx vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp
+build obj/ofxShapeBatchRenderer.o: cxx vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp || obj/.ofxsbr_patched.stamp
 build obj/getUserDir.o: cxx src/port/getUserDir.cpp
+build obj/ofGstUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/video/ofGstUtils.cpp || obj/.of_patched.stamp
 build obj/kiss_fft.o: cc vendor/of_core/libs/kiss/src/kiss_fft.c
 build obj/kiss_fftr.o: cc vendor/of_core/libs/kiss/src/kiss_fftr.c
 build obj/freeimage_stubs.o: cc src/port/freeimage_stubs.c
-build obj/lodepng.o: cc vendor/lodepng/lodepng.c
 build obj/bucketalloc.o: cc vendor/of_core/libs/tess2/Sources/bucketalloc.c
 build obj/dict.o: cc vendor/of_core/libs/tess2/Sources/dict.c
 build obj/geom.o: cc vendor/of_core/libs/tess2/Sources/geom.c
@@ -113,7 +139,7 @@ build obj/priorityq.o: cc vendor/of_core/libs/tess2/Sources/priorityq.c
 build obj/sweep.o: cc vendor/of_core/libs/tess2/Sources/sweep.c
 build obj/tess.o: cc vendor/of_core/libs/tess2/Sources/tess.c
 
-build dist/superhexagon: link obj/superhex.o obj/scoreclass.o obj/musicclass.o obj/highscoreclass.o obj/superhex_gameinput.o obj/superhex_gamelogic.o obj/helpclass.o obj/graphicsclass_initgfx.o obj/graphicsclass.o obj/gameclass_drawgui_text.o obj/gameclass_drawgui_shapes.o obj/gameclass_generatewave.o obj/gameclass.o obj/enemyclass.o obj/deviceclass.o obj/of3dUtils.o obj/ofCamera.o obj/ofEasyCam.o obj/ofMesh.o obj/ofNode.o obj/ofAppGlutWindow.o obj/ofAppRunner.o obj/ofEvents.o obj/ofFbo.o obj/ofGLRenderer.o obj/ofLight.o obj/ofMaterial.o obj/ofShader.o obj/ofTexture.o obj/ofVbo.o obj/ofVboMesh.o obj/ofBitmapFont.o obj/ofCairoRenderer.o obj/ofGraphics.o obj/ofImage.o obj/ofPath.o obj/ofPixels.o obj/ofPolyline.o obj/ofTessellator.o obj/ofTrueTypeFont.o obj/ofMath.o obj/ofMatrix3x3.o obj/ofMatrix4x4.o obj/ofQuaternion.o obj/ofVec2f.o obj/ofVec4f.o obj/ofBaseSoundPlayer.o obj/ofBaseSoundStream.o obj/ofOpenALSoundPlayer.o obj/ofPASoundStream.o obj/ofSoundPlayer.o obj/ofSoundStream.o obj/ofBaseTypes.o obj/ofColor.o obj/ofPoint.o obj/ofRectangle.o obj/ofFileUtils.o obj/ofLog.o obj/ofSystemUtils.o obj/ofThread.o obj/ofURLFileLoader.o obj/ofUtils.o obj/ofxXmlSettings.o obj/tinyxml.o obj/tinyxmlerror.o obj/tinyxmlparser.o obj/main.o obj/ofxShapeBatchRenderer.o obj/getUserDir.o obj/kiss_fft.o obj/kiss_fftr.o obj/freeimage_stubs.o obj/lodepng.o obj/bucketalloc.o obj/dict.o obj/geom.o obj/mesh.o obj/priorityq.o obj/sweep.o obj/tess.o prebuilt/poco/lib/libPocoFoundation.a
+build dist/superhexagon: link obj/superhex.o obj/scoreclass.o obj/musicclass.o obj/highscoreclass.o obj/superhex_gameinput.o obj/superhex_gamelogic.o obj/helpclass.o obj/graphicsclass_initgfx.o obj/graphicsclass.o obj/gameclass_drawgui_text.o obj/gameclass_drawgui_shapes.o obj/gameclass_generatewave.o obj/gameclass.o obj/enemyclass.o obj/deviceclass.o obj/of3dPrimitives.o obj/of3dUtils.o obj/ofCamera.o obj/ofEasyCam.o obj/ofNode.o obj/ofAppGLFWWindow.o obj/ofAppNoWindow.o obj/ofAppRunner.o obj/ofBaseApp.o obj/ofMainLoop.o obj/ofEvents.o obj/ofBufferObject.o obj/ofCubeMap.o obj/ofFbo.o obj/ofGLProgrammableRenderer.o obj/ofGLRenderer.o obj/ofGLUtils.o obj/ofLight.o obj/ofMaterial.o obj/ofShader.o obj/ofShadow.o obj/ofTexture.o obj/ofVbo.o obj/ofVboMesh.o obj/of3dGraphics.o obj/ofBitmapFont.o obj/ofCairoRenderer.o obj/ofGraphics.o obj/ofGraphicsBaseTypes.o obj/ofGraphicsCairo.o obj/ofImage.o obj/ofPath.o obj/ofPixels.o obj/ofRendererCollection.o obj/ofTessellator.o obj/ofTrueTypeFont.o obj/ofMath.o obj/ofMatrix3x3.o obj/ofMatrix4x4.o obj/ofQuaternion.o obj/ofVec2f.o obj/ofVec4f.o obj/ofOpenALSoundPlayer.o obj/ofSoundBaseTypes.o obj/ofSoundBuffer.o obj/ofSoundPlayer.o obj/ofBaseTypes.o obj/ofColor.o obj/ofParameter.o obj/ofParameterGroup.o obj/ofRectangle.o obj/ofFileUtils.o obj/ofFpsCounter.o obj/ofLog.o obj/ofMatrixStack.o obj/ofSystemUtils.o obj/ofThread.o obj/ofTimer.o obj/ofTimerFps.o obj/ofURLFileLoader.o obj/ofUtils.o obj/ofxXmlSettings.o obj/tinyxml.o obj/tinyxmlerror.o obj/tinyxmlparser.o obj/main.o obj/ofxShapeBatchRenderer.o obj/getUserDir.o obj/ofGstUtils.o obj/kiss_fft.o obj/kiss_fftr.o obj/freeimage_stubs.o obj/bucketalloc.o obj/dict.o obj/geom.o obj/mesh.o obj/priorityq.o obj/sweep.o obj/tess.o
 
 build port: phony dist/superhexagon
 build frametest: harness | dist/superhexagon
@@ -166,7 +192,7 @@ build simulator: phony playdate/Source/pdex.so
 build pdcheck: pd_hostcheck playdate/tests/hostpd | playdate/Source/pdex.so
 pd_devflags = -std=gnu++14 -O3 -g -w -fno-exceptions -fno-rtti  -fno-strict-aliasing -DPLAYAGON_PLAYDATE -Iplaydate/shim -Isrc/game -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
 pd_devcflags = -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
-pd_ldflags = -nostartfiles -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -T/opt/playdate-sdk/C_API/buildsupport/link_map.ld  -Wl,--defsym=__exidx_start=0,--defsym=__exidx_end=0  -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs
+pd_ldflags = -nostartfiles -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -T/opt/playdate-sdk/C_API/buildsupport/link_map.ld  -Wl,--defsym=__exidx_start=0,--defsym=__exidx_end=0  -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs,--no-warn-rwx-segments
 rule cxx_pd_device
   command = arm-none-eabi-g++ -MMD -MF $out.d $pd_devflags -c $in -o $out
   description = CXX(pd-dev) $in

@@ -1,7 +1,5 @@
-// Reconstructed declaration of Super Hexagon's `musicclass`. Field offsets come
-// from the disassembly; the OF/STL member sizes match the original layout (see
-// NEXT.md), so these are real named members. The static_asserts below prove
-// every member lands at its recovered offset.
+// Reconstructed declaration of Super Hexagon's `musicclass`. Members use
+// natural compiler layout (the fixed byte offsets have been removed).
 #ifndef PLAYAGON_MUSICCLASS_H
 #define PLAYAGON_MUSICCLASS_H
 
@@ -12,18 +10,18 @@
 
 class musicclass {
 public:
-    std::vector<std::string> beatdata;       // 0x0     comma-split beat timings
-    int  musicbuf[0x11940 / 4];              // 0x18    beat frames (zeroed by musicinit)
-    char _pad1[0x1d4d8 - (0x18 + 0x11940)];  // 0x11958 (unmodelled)
-    int  field_1d4d8;                        // 0x1d4d8 (cleared by musicinit)
-    int  loadedsong;                         // 0x1d4dc loaded song-data index (-1 = none)
-    ofSoundPlayer music[6];                  // 0x1d4e0 streamed tracks (stride 0x18)
-    ofSoundPlayer effects[16];               // 0x1d570 sound effects
-    int  curtrack;                           // 0x1d6f0 current music index (-1 = none)
-    int  fade_1d6f4;                         // 0x1d6f4 fade-out frames remaining
-    int  fadein;                             // 0x1d6f8 fade-in frames remaining
-    int  replaycount;                        // 0x1d6fc replay counter
-    char effectsmuted;                       // 0x1d700 effects-muted flag
+    std::vector<std::string> beatdata;       // comma-split beat timings
+    int  musicbuf[30000];                    // per-jiffy beat frames (~500s @60fps);
+                                             // musicinit zeroes the first 18000
+    int  field_1d4d8;                        // cleared by musicinit
+    int  loadedsong;                         // loaded song-data index (-1 = none)
+    ofSoundPlayer music[6];                  // streamed tracks
+    ofSoundPlayer effects[16];               // sound effects
+    int  curtrack;                           // current music index (-1 = none)
+    int  fade_1d6f4;                         // fade-out frames remaining
+    int  fadein;                             // fade-in frames remaining
+    int  replaycount;                        // replay counter
+    char effectsmuted;                       // effects-muted flag
 
     musicclass();
     void createmusicblob();                  // no-op on this build

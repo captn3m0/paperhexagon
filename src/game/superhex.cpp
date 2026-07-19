@@ -159,8 +159,9 @@ void superhex::draw() {
 }
 
 void superhex::exit() {
-    /* SCOPE-CUT: score/settings — gameclass::savesettings() writes to the
-       real user config dir; not needed for rendering+input only. */
+    // Persist settings on quit (orig behaviour). savesettings() is implemented
+    // (writes settings.dat via ofxXmlSettings); readsettings() loads it at boot.
+    _gc.savesettings();
 }
 
 void superhex::windowResized(int w, int h) {
@@ -189,14 +190,28 @@ void superhex::windowResized(int w, int h) {
         _gfx.updategraphicsmode(_gc, false);
 }
 
-void superhex::keyPressed(int key) {
-    if (key < 0 || 0x3e224 + key >= 0x3ecd8) return;  // guard OOB keycodes
-    (*(_tail + 0x4 + (key))) = 1;
+// Route an OF key event into the game's keystate blob. The game reads the four
+// arrow keys at fixed slots (_tail+0x168..0x16b = LEFT/UP/RIGHT/DOWN); map OF's
+// arrow key *constants* there, so steering is correct whatever numeric value the
+// OF version assigns them (0x164.. on GLUT-era OF, 0xe00C.. on OF 0.12/GLFW).
+// Every other key the game reads is ASCII and stored by its own code (< 2740,
+// which fits the blob). On Playdate the shim feeds the small legacy codes
+// directly, so the arrow switch is desktop-only.
+static void setkeydown(char *tail, int key, char v) {
+#ifndef PLAYAGON_PLAYDATE
+    switch (key) {
+    case OF_KEY_LEFT:  tail[0x168] = v; return;
+    case OF_KEY_UP:    tail[0x169] = v; return;
+    case OF_KEY_RIGHT: tail[0x16a] = v; return;
+    case OF_KEY_DOWN:  tail[0x16b] = v; return;
+    default: break;
+    }
+#endif
+    if (key >= 0 && 0x3e224 + key < 0x3ecd8)   // in-bounds ASCII/other keys
+        tail[0x4 + key] = v;
 }
-void superhex::keyReleased(int key) {
-    if (key < 0 || 0x3e224 + key >= 0x3ecd8) return;
-    (*(_tail + 0x4 + (key))) = 0;
-}
+void superhex::keyPressed(int key)  { setkeydown(_tail, key, 1); }
+void superhex::keyReleased(int key) { setkeydown(_tail, key, 0); }
 void superhex::mouseMoved(int x, int y) {}
 void superhex::mouseDragged(int x, int y, int button) {}
 void superhex::mousePressed(int x, int y, int button) {

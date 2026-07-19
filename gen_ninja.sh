@@ -2,7 +2,8 @@
 # gen_ninja.sh — regenerate the Ninja build graph for the Super Hexagon port.
 #
 # This is a self-contained copy of the port build: it compiles the decompiled
-# game (src/game) and the vendored openFrameworks 0.7.1 core (vendor/) from
+# game (src/game) and the openFrameworks core (nightly, pinned as the
+# vendor/openFrameworks git submodule + patches/openframeworks.patch) from
 # source and links a runnable executable into dist/superhexagon.
 #
 # Ninja cannot glob, so the build edges are enumerated by this shell script
@@ -18,8 +19,27 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# OFSUB is the openFrameworks source, pinned as a git submodule at the OF nightly
+# commit (vendor/openFrameworks, sparse-checked-out to libs/openFrameworks +
+# addons/ofxXmlSettings). Our single local change to it — the streaming-audio
+# self-deadlock fix — lives in patches/openframeworks.patch and is applied to the
+# submodule working tree by the `apply_patch` ninja rule below (never committed
+# into the submodule). External deps are git submodules too: nlohmann/json,
+# nemtrif/utfcpp, zeux/pugixml (header-only, byte-identical to upstream tags) and
+# danoli3/ofxShapeBatchRenderer (a project-adapted derivative, so it carries a
+# build-time patch like OF). glm comes from the system (-I/usr/include/glm).
+# OFROOT (vendor/of_core/libs) now holds only kiss + tess2 — OF-patched forks of
+# kissfft/libtess2 with no clean upstream commit to submodule against, so they
+# stay vendored. (freetype = system; Poco/SDL2/glew/lodepng removed w/ OF-nightly.)
+OFSUB=vendor/openFrameworks
 OFROOT=vendor/of_core
-OF=$OFROOT/libs/openFrameworks
+OF=$OFSUB/libs/openFrameworks
+OF_PATCH=patches/openframeworks.patch
+OF_PATCH_STAMP=obj/.of_patched.stamp
+# ofxShapeBatchRenderer submodule (danoli3) + our OF-0.7-era adaptation patch.
+OFSBR_SUB=vendor/addons/ofxShapeBatchRenderer
+OFSBR_PATCH=patches/ofxShapeBatchRenderer.patch
+OFSBR_STAMP=obj/.ofxsbr_patched.stamp
 
 # --- source list ------------------------------------------------------------
 
@@ -27,24 +47,28 @@ GAME_TUS="deviceclass enemyclass gameclass gameclass_generatewave gameclass_draw
           highscoreclass musicclass scoreclass superhex"
 
 # OF core minus video/ (gstreamer 0.10 API) and communication/ (serial), and
-# minus the other-backend TUs (Qt/DirectShow/RtAudio/Fmod/Quicktime/EGL).
+# minus the non-desktop / other-backend TUs (Qt/DirectShow/RtAudio/Fmod/
+# Quicktime/EGL/MediaFoundation/Xml). The GLFW window IS compiled — it is OF's
+# stock desktop backend, driven from src/port/main.cpp.
 OF_SRCS=$(find "$OF/3d" "$OF/app" "$OF/events" "$OF/gl" "$OF/graphics" \
                "$OF/math" "$OF/sound" "$OF/types" "$OF/utils" \
                -name '*.cpp' ! -name 'ofQt*' ! -name 'ofDirectShow*' \
                ! -name 'ofRtAudio*' ! -name 'ofFmod*' ! -name 'ofQuicktime*' \
-               ! -name 'ofAppEGLWindow*' | LC_ALL=C sort)
+               ! -name 'ofAppEGLWindow*' \
+               ! -name 'ofXml*' ! -name 'ofMediaFoundation*' ! -name 'ofSoundStream*' | LC_ALL=C sort)
 
 # C++ translation units (the `cxx` rule).
 CXX_SRCS="$OF_SRCS"
 for tu in $GAME_TUS; do CXX_SRCS="src/game/$tu.cpp $CXX_SRCS"; done
 CXX_SRCS="$CXX_SRCS
- $OFROOT/addons/ofxXmlSettings/src/ofxXmlSettings.cpp
- $OFROOT/addons/ofxXmlSettings/libs/tinyxml.cpp
- $OFROOT/addons/ofxXmlSettings/libs/tinyxmlerror.cpp
- $OFROOT/addons/ofxXmlSettings/libs/tinyxmlparser.cpp
+ $OFSUB/addons/ofxXmlSettings/src/ofxXmlSettings.cpp
+ $OFSUB/addons/ofxXmlSettings/libs/tinyxml.cpp
+ $OFSUB/addons/ofxXmlSettings/libs/tinyxmlerror.cpp
+ $OFSUB/addons/ofxXmlSettings/libs/tinyxmlparser.cpp
  src/port/main.cpp
  vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp
- src/port/getUserDir.cpp"
+ src/port/getUserDir.cpp
+ $OF/video/ofGstUtils.cpp"
 
 # C translation units (the `cc` rule): kiss_fft + the tess2 tessellator, plus
 # the FreeImage mock. FreeImage is only reached by ofImage (image loading /
@@ -53,32 +77,34 @@ CXX_SRCS="$CXX_SRCS
 # stubs instead of linking the 6.7 MB library — matching the shipped game, whose
 # ldd pulls no image library at all.
 CC_SRCS="$OFROOT/libs/kiss/src/kiss_fft.c $OFROOT/libs/kiss/src/kiss_fftr.c \
- src/port/freeimage_stubs.c vendor/lodepng/lodepng.c"
+ src/port/freeimage_stubs.c"
 for c in "$OFROOT"/libs/tess2/Sources/*.c; do CC_SRCS="$CC_SRCS $c"; done
 
 # --- flags ------------------------------------------------------------------
 #
 # Modern std::string ABI (host default, SSO/32-byte): the game classes are now
 #   fully by-member with no raw-offset code assuming the old 8-byte COW string,
-#   so the whole tree (game + OF-from-source + Poco) uses the modern ABI.
-# -fno-strict-aliasing : a few self-relative type puns remain (POD _tail views,
-#   vector data-pointer reads, a char view of an int); kept until those are
-#   cleaned, then dropped for UBSAN.
-DEFS="-DOF_SOUND_PLAYER_OPENAL \
- -DOF_SOUNDSTREAM_PORTAUDIO"
+#   so the whole tree (game + OF-from-source) uses the modern ABI.
+# -fno-strict-aliasing was DROPPED from the desktop cxxflags: the whole tree
+#   builds + passes the golden gate (13/13) as strict-aliasing at -O1. Caveat:
+#   ~67 self-relative type puns remain (3 char-buffer _tail views + 64 member/pad
+#   casts) — defined at -O1 but technically UB, so clean them (memcpy / __may_alias__)
+#   before enabling -O2 or UBSAN. The PLAYDATE build keeps -fno-strict-aliasing:
+#   it compiles at -O3, where the aliasing optimiser is aggressive enough for
+#   those puns to actually miscompile (PD_GAME_CXXFLAGS below).
+DEFS="-DJPEG_GREYSCALE=0x0001 -DJPEG_ACCURATE=0 -DJPEG_EXIFROTATE=0x0008 -DJPEG_CMYK=0x0004 -DOF_SOUND_PLAYER_OPENAL"
 
-# The Poco include is OF's bundled Poco 1.4.3 header tree (-I .../poco/include):
-# it is the exact version OF 0.7.1 targets. Poco 1.4.5 (the oldest upstream git
-# tag) is NOT usable — OF's own ofEvent<void> forces Poco::AbstractEvent<void>,
-# which 1.4.3 instantiates but 1.4.5 rejects under modern GCC ("forming reference
-# to void"). The FreeImage header comes from the vendor/freeimage clone (Source/).
+# freetype headers come from the system (-lfreetype is the system lib; the
+# matching freetype2 headers are added via pkg-config in HOST_PKGCFG below). The
+# FreeImage header comes from the vendor/freeimage clone (Source/). glm, utf8,
+# json, pugixml are header-only deps the OF repo does not itself commit, kept
+# vendored under vendor/of_core/libs.
 OF_INC="-Isrc/game -I$OF -I$OF/3d -I$OF/app -I$OF/communication -I$OF/events \
  -I$OF/gl -I$OF/graphics -I$OF/math -I$OF/sound -I$OF/types -I$OF/utils \
- -I$OF/video -I$OFROOT/libs/poco/include -I$OFROOT/libs/freetype/include \
- -I$OFROOT/libs/freetype/include/freetype2 -I$OFROOT/libs/glew/include \
+ -I$OF/video -Ivendor/json/single_include -Ivendor/utfcpp/source -Ivendor/pugixml/src \
  -Ivendor/freeimage/Source -I$OFROOT/libs/kiss/include \
  -I$OFROOT/libs/kiss/src -I$OFROOT/libs/tess2/include \
- -I$OFROOT/addons/ofxXmlSettings/src -I$OFROOT/addons/ofxXmlSettings/libs \
+ -I$OFSUB/addons/ofxXmlSettings/src -I$OFSUB/addons/ofxXmlSettings/libs \
  -Ivendor/addons/ofxShapeBatchRenderer"
 
 C_INC="-I$OFROOT/libs/kiss/include -I$OFROOT/libs/kiss/src \
@@ -87,22 +113,17 @@ C_INC="-I$OFROOT/libs/kiss/include -I$OFROOT/libs/kiss/src \
 
 # cairo + gstreamer headers come from the HOST (ofMain.h pulls video headers);
 # gstreamer is header-only here (the video/ .cpp TUs are not compiled).
-HOST_PKGCFG=$(pkg-config --cflags cairo gstreamer-1.0 gstreamer-app-1.0 \
-              gstreamer-video-1.0 2>/dev/null || pkg-config --cflags cairo)
+HOST_PKGCFG=$(pkg-config --cflags freetype2 cairo gstreamer-1.0 gstreamer-app-1.0 \
+              gstreamer-video-1.0 2>/dev/null || pkg-config --cflags freetype2 cairo)
 
-# SDL2 headers for the windowing backend (ofAppGlutWindow.cpp is flibit's SDL2
-# reimplementation). -I/usr/include/SDL2 so <SDL.h> resolves.
-SDL_CFLAGS=$(pkg-config --cflags sdl2)
-
-# Poco Foundation static lib, built from source by ./build_poco.sh (run it once
-# before ninja). Only Foundation is needed: it is the runtime file/thread/time
-# path. Net was the HTTP/leaderboard path — the networking has been removed, so
-# Net is no longer built or linked. Util/XML are unused (OF 0.7.1 does XML via
-# tinyxml). FreeImage is NOT linked — it is mocked (src/port/freeimage_stubs.c,
-# compiled above), so there is no image library.
-POCO="prebuilt/poco/lib/libPocoFoundation.a"
-SYSLIBS="-lGL -lGLU -lSDL2 -lGLEW -lopenal -lsndfile -lportaudio -lcairo \
- -lfreetype -lpthread -ldl -lm"
+# Poco is gone: it was OF 0.7's file/thread/time + HTTP/leaderboard path. The
+# networking is removed and modern OF uses std::filesystem/std::thread, so no
+# Poco is built or linked. FreeImage is NOT linked either — it is mocked
+# (src/port/freeimage_stubs.c, compiled above), so there is no image library.
+SYSLIBS="-lGL -lGLU -lGLEW -lopenal -lsndfile -lcairo \
+ -lfreetype -lfontconfig -lglfw -lX11 -lXrandr -lXi -lXcursor -lXinerama \
+ -luriparser -lcurl -lssl -lcrypto $(pkg-config --libs gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0) \
+ -lpthread -ldl -lm"
 
 # Linker: bfd (the default GNU ld). NOT mold/gold — on GCC 16.1.1 (gcc/libstdc++
 # pkgrel -3, 2026-07-12) mold and gold lay out the static-init (.init_array) such
@@ -167,7 +188,7 @@ PD_DEV_FLAGS="$PD_MCFLAGS -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-
 # table bounds — an empty table makes any unwind abort, the right answer here.
 PD_DEV_LDFLAGS="-nostartfiles $PD_MCFLAGS -T$PD_CAPI/buildsupport/link_map.ld \
  -Wl,--defsym=__exidx_start=0,--defsym=__exidx_end=0 \
- -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs"
+ -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs,--no-warn-rwx-segments"
 # The two Playdate-only TUs (mini-oF shim + driver); the 15 game TUs are GAME_TUS.
 PD_EXTRA_TUS="$PD_SRC/main_pd.cpp $PD_SHIM/pdof.cpp"
 
@@ -181,8 +202,8 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
-  printf 'cxxflags = -O1 -g -w -fpermissive -fno-strict-aliasing -std=gnu++14 %s %s %s %s %s %s\n' \
-         "$SAN" "$ENDING_REPLAY_DEF" "$DEFS" "$OF_INC" "$HOST_PKGCFG" "$SDL_CFLAGS"
+  printf 'cxxflags = -O1 -g -w -std=gnu++17 %s %s %s %s %s\n' \
+         "$SAN" "$ENDING_REPLAY_DEF" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
   printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any
@@ -191,6 +212,18 @@ mkdir -p obj dist .ninja
   printf '  description = CXX $in\n  depfile = $out.d\n  deps = gcc\n\n'
   printf 'rule cc\n  command = gcc -MMD -MF $out.d $cflags -c $in -o $out\n'
   printf '  description = CC $in\n  depfile = $out.d\n  deps = gcc\n\n'
+
+  # Apply our local changes to a pinned submodule's working tree before anything
+  # under it is compiled. Idempotent: it first `git checkout`s the submodule back
+  # to its pinned pristine state, then re-applies the patch, so editing the .patch
+  # reruns cleanly and re-touches the affected source (its mtime bump drives the
+  # dependent object rebuild). The stamp is an order-only prerequisite of the
+  # matching compile edges below.
+  printf 'rule apply_patch\n'
+  printf '  command = /bin/git -C $dir checkout -- . && /bin/git -C $dir apply --whitespace=nowarn "$$(pwd)/$patch" && touch $out\n'
+  printf '  description = PATCH $dir ($patch)\n\n'
+  printf 'build %s: apply_patch %s\n  dir = %s\n  patch = %s\n\n' "$OF_PATCH_STAMP" "$OF_PATCH" "$OFSUB" "$OF_PATCH"
+  printf 'build %s: apply_patch %s\n  dir = %s\n  patch = %s\n\n' "$OFSBR_STAMP" "$OFSBR_PATCH" "$OFSBR_SUB" "$OFSBR_PATCH"
 
   printf 'rule link\n  command = g++ %s %s -o $out $in %s\n' "$SAN" "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
@@ -203,21 +236,24 @@ mkdir -p obj dist .ninja
   printf 'rule waves\n  command = tests/waves.sh $mode\n'
   printf '  description = WAVES $mode\n  pool = console\n\n'
 
+  # Order-only dep on a patch stamp for sources inside a patched submodule, so the
+  # patch is applied before they compile. Non-submodule TUs skip it.
+  patchdep() { case "$1" in "$OFSUB"/*) echo " || $OF_PATCH_STAMP";; "$OFSBR_SUB"/*) echo " || $OFSBR_STAMP";; esac; }
   objs=''
   for src in $CXX_SRCS; do
     b=$(basename "$src" .cpp); obj="obj/$b.o"
-    printf 'build %s: cxx %s\n' "$obj" "$src"
+    printf 'build %s: cxx %s%s\n' "$obj" "$src" "$(patchdep "$src")"
     objs="$objs $obj"
   done
   for src in $CC_SRCS; do
     b=$(basename "$src" .c); obj="obj/$b.o"
-    printf 'build %s: cc %s\n' "$obj" "$src"
+    printf 'build %s: cc %s%s\n' "$obj" "$src" "$(patchdep "$src")"
     objs="$objs $obj"
   done
   printf '\n'
 
-  # Link edge: objects first, then Poco Foundation+Net (static-lib order).
-  printf 'build dist/superhexagon: link%s %s\n\n' "$objs" "$POCO"
+  # Link edge: all objects -> executable (system libs come from the `link` rule).
+  printf 'build dist/superhexagon: link%s\n\n' "$objs"
   printf 'build port: phony dist/superhexagon\n'
   printf 'build frametest: harness | dist/superhexagon\n  mode = verify\n'
   printf 'build wavetest: waves | dist/superhexagon\n  mode = verify\n'

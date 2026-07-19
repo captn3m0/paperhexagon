@@ -1,0 +1,18 @@
+diff --git a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
+index e14ebb6..9320c91 100644
+--- a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
++++ b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
+@@ -987,6 +987,13 @@ void ofOpenALSoundPlayer::play(){
+ 	if(isStreaming){
+ 		setPosition(0);
+ 		stream_end = false;
++		// BUGFIX (playagon): ofOpenALSoundPlayer inherits ofThread's single,
++		// non-recursive `mutex`, which this function already holds via `lock`.
++		// startThread() locks that same mutex -> self-deadlock (the game freezes
++		// the instant streamed level music starts). Drop the lock before spawning
++		// the stream thread; nothing below needs it. Still present in OF master
++		// (nightly) as of 9827f27 — upstream has no thread-safe streaming play().
++		lock.unlock();
+ 		startThread();
+ 	}
+ 

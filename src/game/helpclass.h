@@ -11,10 +11,9 @@ class helpclass {
 public:
     std::vector<double> sintable;                       // 0x00  (sin(k deg), k=0..359)
     std::vector<double> costable;                       // 0x18  (cos(k deg))
-    int  glow;                                          // 0x30  (ping-pong 2..0x3d)
-    int  glow_counter;                                  // 0x34  (cycles 0..63)
-    int  glow_dir;                                      // 0x38  (0 up, 1 down)
-    char _pad_3c[0x48 - 0x3c];                          // 0x3c  (-> object size 0x48)
+    int  glow;                                          // ping-pong 2..0x3d
+    int  glow_counter;                                  // cycles 0..63
+    int  glow_dir;                                      // 0 up, 1 down
 
     void init();
     int  opa(int v);
