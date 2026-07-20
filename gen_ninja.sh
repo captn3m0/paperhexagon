@@ -236,6 +236,16 @@ mkdir -p obj dist .ninja
   printf 'rule waves\n  command = tests/waves.sh $mode\n'
   printf '  description = WAVES $mode\n  pool = console\n\n'
 
+  # Audio-asset guard. The copyrighted music + SFX are NOT distributed with the
+  # source (see README "Audio assets"); they are loaded at runtime, so the
+  # compiler never sees them. This makes a build with them absent fail early,
+  # naming every missing file, instead of a silent "no sound" at play time.
+  printf 'rule check_assets\n  command = tools/check_assets.sh $target && touch $out\n'
+  printf '  description = CHECK-ASSETS $target\n  pool = console\n\n'
+  # `.ninja/always` is an input-less phony: whatever lists it re-checks every build.
+  printf 'build .ninja/always: phony\n'
+  printf 'build .ninja/assets-desktop.stamp: check_assets .ninja/always\n  target = desktop\n\n'
+
   # Order-only dep on a patch stamp for sources inside a patched submodule, so the
   # patch is applied before they compile. Non-submodule TUs skip it.
   patchdep() { case "$1" in "$OFSUB"/*) echo " || $OF_PATCH_STAMP";; "$OFSBR_SUB"/*) echo " || $OFSBR_STAMP";; esac; }
@@ -254,7 +264,7 @@ mkdir -p obj dist .ninja
 
   # Link edge: all objects -> executable (system libs come from the `link` rule).
   printf 'build dist/superhexagon: link%s\n\n' "$objs"
-  printf 'build port: phony dist/superhexagon\n'
+  printf 'build port: phony dist/superhexagon .ninja/assets-desktop.stamp\n'
   printf 'build frametest: harness | dist/superhexagon\n  mode = verify\n'
   printf 'build wavetest: waves | dist/superhexagon\n  mode = verify\n'
   printf 'build test: phony frametest wavetest\n'
@@ -334,7 +344,8 @@ mkdir -p obj dist .ninja
                   2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
       printf 'build dist/Playagon.pdx: pdc %s/pdex.so %s/pdex.elf | %s\n' "$PD_SOURCE" "$PD_SOURCE" "$pd_assets"
       printf '  srcdir = %s\n' "$PD_SOURCE"
-      printf 'build pdx: phony dist/Playagon.pdx\n'
+      printf 'build .ninja/assets-playdate.stamp: check_assets .ninja/always\n  target = playdate\n'
+      printf 'build pdx: phony dist/Playagon.pdx .ninja/assets-playdate.stamp\n'
     else
       printf '# arm-none-eabi cross toolchain not found: device build + `pdx` target skipped.\n'
       printf '#   (`ninja simulator` and `ninja pdcheck` still work with the SDK alone.)\n'

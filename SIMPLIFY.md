@@ -101,7 +101,8 @@ set.
   `.cpp` — never rename them to `.cpp` (README explains).
 - `dist/` must contain `data/` + `SuperHexagon.png` when running; both are
   already there.
-- Poco is a one-time prebuilt (`./build_poco.sh`); it is already built in
-  `prebuilt/poco/` — you should not need to touch it.
+- Poco is gone: it was OF 0.7's file/thread/time + HTTP/leaderboard path, all
+  removed with the OF-nightly upgrade. Nothing links it; the old `prebuilt/poco/`
+  static libs have been deleted.
 - This tree is not a git repository; there is nothing to commit. Leave the
   working tree tidy (no editor backups, no stray objects).

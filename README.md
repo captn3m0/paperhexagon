@@ -29,8 +29,9 @@ cd dist
 ~5 MB) at the pinned nightly commit; `ninja` then applies our one local OF change
 (`patches/openframeworks.patch`) to it automatically and builds. `build.ninja` is
 already generated and checked in, so you do **not** normally run `gen_ninja.sh`.
-The binary must run from a directory that contains `data/` (font, music, and
-sound assets); it is already in `dist/`.
+The binary must run from a directory that contains `data/`; `dist/` already holds
+the font. The **music and sound effects are not distributed** with this source —
+see [Audio assets](#audio-assets) below (the build fails early if they are absent).
 
 The game renders a spinning hexagon, tunnel walls, the player triangle,
 palette/visual effects, and the full HUD/menu text; steer with Left/Right,
@@ -53,6 +54,32 @@ These targets are **opt-in**: a bare `ninja` builds only `dist/superhexagon`, an
 device build, the `arm-none-eabi-*` cross toolchain) are present — so a
 desktop-only checkout is unaffected. `-DPLAYAGON_PLAYDATE` is confined to the
 Playdate compile edges, keeping `dist/superhexagon` unaffected by the Playdate port.
+
+## Audio assets
+
+The game's **music tracks and sound effects are the original _Super Hexagon_'s
+copyrighted audio** and are **not distributed** with this source — they were
+removed from the git history before publishing. Only the reverse-engineered code
+that plays them (and the beat-timing tables in `src/game/songdata.h`) is included.
+Supply your own copies at these paths:
+
+| build | music tracks | sound effects |
+| --- | --- | --- |
+| desktop  | `dist/data/music/music0.dat` … `music5.dat`             | `dist/data/sounds/*.ogg` |
+| Playdate | `playdate/Source/data/music/music0.wav` … `music5.wav` | `playdate/Source/data/sounds/*.wav` |
+
+- **Sound effects** (16 per build, same base names): `awesome begin die excellent
+  gameover hexagon line menuchoose menuselect pentagon rankup square start
+  superhexagon triangle wonderful`.
+- **Formats.** Desktop tracks are the game's own `.dat` beat/stream container and
+  desktop SFX are Ogg Vorbis; Playdate audio is 16-bit PCM WAV (`pdc` converts it
+  to `.pda` when packaging the `.pdx`).
+
+The build **checks for these files and fails early**, naming every one that is
+missing — `tools/check_assets.sh`, wired into `ninja` (desktop) and `ninja pdx`
+(Playdate) — so a build without them stops with a clear message instead of a
+silent "no sound" at play time. The paths above are gitignored, so your local
+copies never re-enter the repo.
 
 ## Requirements
 
@@ -197,7 +224,7 @@ kissfft/libtess2 with no clean upstream commit to submodule against.
 | zeux/pugixml   | submodule @ `v1.13` (header-only) |
 | ofxShapeBatchRenderer | submodule `danoli3/…` + `patches/ofxShapeBatchRenderer.patch` (our OF-0.7 adaptation) |
 | glm | system (`/usr/include/glm`) |
-| kiss, tess2 | vendored (OF-patched forks) |
+| kiss, tess2 | vendored (OF-patched forks); licences in `vendor/of_core` — kiss = BSD-3-Clause, tess2 = SGI-B-2.0 |
 | FreeImage | single header, mocked; gitignored |
 
 **openFrameworks → git submodule, pinned to a nightly commit, patched at build time.**
