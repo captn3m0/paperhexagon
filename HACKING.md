@@ -427,3 +427,206 @@ Device-build traps worth knowing (details in `playdate/README.md`): calloc +
 placement-new for the big objects (the device heap doesn't zero), explicit
 `.bss` zeroing, `atexit` no-ops, and `-DPLAYAGON_PLAYDATE` confined to the
 Playdate edges of the tree.
+
+
+## The Ninja build, in detail
+
+Ninja cannot glob source files, so the build edges are enumerated once by
+`gen_ninja.sh` (bash `find` + `printf`) and written to `build.ninja`. This
+generator is the **only** scripting in the pipeline. Re-run it *only when the
+set of source files changes* — adding or removing a `.cpp`/`.c`. Editing a
+source or a header does **not** need it: every compile edge carries a proper
+`gcc -MMD` depfile (`deps = gcc`), so Ninja recompiles precisely the objects
+affected by a header edit and nothing more.
+
+```sh
+./gen_ninja.sh           # -> build.ninja, only if the file SET changed
+ninja                    # incremental build
+ninja -t clean           # remove built objects
+```
+
+The one non-compile edge is `of_patch`: it resets the openFrameworks submodule to
+its pinned pristine state and re-applies `patches/openframeworks.patch`, stamped
+into `obj/.of_patched.stamp`. Every compile edge whose source lives in the
+submodule takes an order-only dependency on that stamp, so the patch always lands
+before anything under it is compiled. Editing the patch re-applies it and rebuilds
+only the affected objects.
+
+### Build graph
+
+```
+                        ~94 objects (obj/*.o)
+  src/game/*.cpp  ─┐    (incl. src/port/freeimage_stubs.c = the FreeImage mock)
+  src/port/*.cpp  ─┤
+  vendor/openFrameworks ─┼──[ rule cxx / cc ]──▶  obj/*.o ──┐
+  vendor/of_core  ─┤        (after of_patch)                │
+  vendor/addons   ─┘                                        ├──[ rule link ]──▶ dist/superhexagon
+                                                            ┘
+  + host libs: GL GLU GLEW glfw X11 openal sndfile cairo freetype fontconfig curl gstreamer …
+       (no FreeImage — mocked; no Poco/SDL2/portaudio — removed with the OF-nightly upgrade)
+```
+
+`obj/` and `.ninja/` are pure build cache (gitignored); `dist/superhexagon` is
+the linked product.
+
+## Directory layout
+
+```
+clean/
+├── README.md                 this file
+├── build.ninja               the build graph (generated; checked in)
+├── gen_ninja.sh              regenerates build.ninja (run only if source SET changes)
+├── patches/
+│   └── openframeworks.patch  our sole OF change (streaming-audio deadlock fix), applied by ninja
+├── src/
+│   ├── game/                 the decompiled game classes (.cpp + .h) — SHARED with playdate/
+│   └── port/                 main(), getUserDir(), freeimage_stubs.c (the mock)
+├── playdate/                 the Playdate port (ninja pdx): mini-oF shim/ + src/main_pd.cpp
+│                             compile src/game/*.cpp against pd_api.h; Source/ = pdc input tree
+│                             (Makefile here is a thin `ninja -C ..` wrapper; see its README)
+├── vendor/                   (external code is git submodules; see .gitmodules)
+│   ├── openFrameworks/       submodule: OF nightly, sparse to libs/openFrameworks +
+│   │                         addons/ofxXmlSettings; patched at build time (see patches/)
+│   ├── json/                 submodule: nlohmann/json  v3.11.3 (header-only)
+│   ├── utfcpp/               submodule: nemtrif/utfcpp  v3.2.1  (header-only)
+│   ├── pugixml/              submodule: zeux/pugixml    v1.13   (header-only)
+│   ├── addons/ofxShapeBatchRenderer/  submodule: danoli3/… + a build-time patch — COMPILED
+│   ├── of_core/libs/{kiss,tess2}/     kiss_fft + tess2 — OF-patched forks, kept vendored (C)
+│   └── freeimage/            single header FreeImage.h (impl is mocked; gitignored, not in repo)
+└── dist/
+    ├── data/                 font + music + sounds (game assets)
+    └── superhexagon          the linked binary (built here)
+```
+
+### What is compiled
+
+**Compiled by `ninja` (~94 translation units):** the decompiled game classes,
+the openFrameworks nightly core (from the submodule, minus the
+video/serial/other-backend TUs), the `ofxXmlSettings` (from the submodule) and
+`ofxShapeBatchRenderer` addons, `main()`, `getUserDir()`, the FreeImage mock, and
+the C libraries kiss_fft + tess2. No prebuilt libraries are used — everything
+above is compiled from source; only the host system libraries in the table above
+are linked.
+
+### Dependencies
+
+External code is pinned as **git submodules** (`git submodule update --init` after
+clone). glm comes from the **system** (`/usr/include/glm`, 1.0.3). Only `kiss` +
+`tess2` remain vendored in `vendor/of_core/libs` — they are OF-patched forks of
+kissfft/libtess2 with no clean upstream commit to submodule against.
+
+| dep | source |
+| --- | --- |
+| openFrameworks | submodule `openframeworks/openFrameworks` @ nightly + `patches/openframeworks.patch` |
+| nlohmann/json  | submodule @ `v3.11.3` (header-only, `single_include`) |
+| nemtrif/utfcpp | submodule @ `v3.2.1` (header-only) |
+| zeux/pugixml   | submodule @ `v1.13` (header-only) |
+| ofxShapeBatchRenderer | submodule `danoli3/…` + `patches/ofxShapeBatchRenderer.patch` (our OF-0.7 adaptation) |
+| glm | system (`/usr/include/glm`) |
+| kiss, tess2 | vendored (OF-patched forks); licences in `vendor/of_core` — kiss = BSD-3-Clause, tess2 = SGI-B-2.0 |
+| FreeImage | single header, mocked; gitignored |
+
+**openFrameworks → git submodule, pinned to a nightly commit, patched at build time.**
+- `vendor/openFrameworks` is a submodule of `openframeworks/openFrameworks`,
+  configured shallow + sparse (only `libs/openFrameworks` and
+  `addons/ofxXmlSettings` are checked out, ~5 MB) and `ignore = dirty` (the build
+  modifies its working tree in place).
+- Our single change to OF — a fix for a streaming-audio self-deadlock in
+  `ofOpenALSoundPlayer::play()` (it holds `ofThread`'s non-recursive mutex, then
+  `startThread()` re-locks it) — is **not** committed into the submodule. It lives
+  in `patches/openframeworks.patch` and is applied by the `of_patch` ninja rule, so
+  the submodule stays a clean upstream checkout you can diff and bump.
+- To move the pin forward as the nightly advances:
+  `git -C vendor/openFrameworks fetch --depth 1 origin master && git -C vendor/openFrameworks checkout <sha>`,
+  re-verify the patch still applies, then commit the bumped gitlink.
+The other addon/library submodules follow the same pattern; `ofxShapeBatchRenderer`
+also carries a build-time patch (our OF-0.7-era adaptation) since our copy is a
+derivative, not a pristine upstream tag.
+
+**FreeImage → mocked; git clone kept for the header/provenance.**
+- FreeImage is only reached by OF's `ofImage` (image loading). The game renders
+  GL primitives + freetype text and loads no image at runtime (`precache` is
+  scope-cut) — matching the shipped game, whose `ldd` pulls no image library at
+  all. So `src/port/freeimage_stubs.c` provides no-op `FreeImage_*` stubs and **no
+  FreeImage library is linked**.
+- `vendor/freeimage/` is a git clone of a FreeImage mirror; the build uses only
+  its `Source/FreeImage.h` (the mock and OF's `ofImage.cpp` compile against it).
+  It is gitignored (kept on disk for the local build).
+
+## About the code
+
+- **The game classes, mostly one `.cpp` each.** The decomp-era `.inl`
+  fragments have been merged back into their parent `.cpp` (they were textual
+  includes compiled in a specific order inside one TU, never standalone). A few
+  classes are split across several `.cpp` for readability where the split is
+  safe (`gameclass_generatewave.cpp`, `gameclass_drawgui_{shapes,text}.cpp`,
+  `superhex_game{input,logic}.cpp`).
+
+- **`generatewave` is real wave code, not a table.** It was originally a ~16 K-
+  line Ghidra dump — an inlined slot-allocator welded together by ~540
+  `goto`/`LAB_` labels. It is now `gameclass_generatewave.cpp`: a dispatch on
+  the wave id that calls 33 named `gameclass::wave_<id>()` members, each built
+  from `spawnwall()`/`addenemy()` calls. 0 gotos, 0 labels. See the wave-table
+  gate in `tests/README.md`.
+
+- **Members are named, not raw offsets.** The reconstruction originally accessed
+  fields by raw offset (`*(int*)(self + 0xNNN)`); the tree has since been
+  converted to named struct members (`grep reinterpret_cast src/` == 0). A
+  handful of `field_XXXX` members remain where the field's purpose isn't yet
+  identified, and six drawgui/graphics free-functions still use offset C-casts
+  (see *Known limitations*). One build flag is load-bearing:
+  - `-fno-strict-aliasing` — a few self-relative type puns remain (POD tail
+    views, the cos/sin table aliasing); without this the optimizer can delete
+    stores it wrongly thinks are dead. The tree is otherwise on the **modern**
+    C++11 `std::string` ABI throughout.
+
+## Windowing backend (GLFW)
+
+The window / input / GL-context layer is openFrameworks' **stock GLFW backend**
+(`ofAppGLFWWindow`), created by `ofSetupOpenGL(768, 480, OF_WINDOW)` in
+`main.cpp`. (The original GOG binary used a private GLUT-era fork; the byte-match
+research track reconstructed an SDL2 backend, but this from-source port tracks
+stock OF, which is GLFW.)
+
+`main.cpp` forces the **GLFW X11 backend** (`glfwInitHint(GLFW_PLATFORM,
+GLFW_PLATFORM_X11)`) before OF calls `glfwInit`. OF's `ofAppGLFWWindow` makes
+unconditional X11 calls (IME, window icon, keyboard) that crash on a native
+Wayland GLFW context; X11 works on X11 sessions and, via Xwayland, on Wayland
+sessions too — so this runs everywhere. (OF upstream now forces the same hint;
+ours is belt-and-suspenders.)
+
+`main.cpp` also zero-initialises the `superhex` object before construction
+(`calloc` + placement-new, mirroring the original's `operator new` + `memset`):
+a few decompiled fields have no constructor initialiser, and `ofSetupOpenGL`
+churns the heap enough (GL context creation allocates) that `new superhex()`
+would otherwise read garbage where GLUT happened to get fresh zeroed pages.
+
+## Known limitations
+
+Documented, not release blockers — the gate is green with all of these:
+
+- **Six free-functions still use raw-offset C-casts** instead of named members:
+  `gameclass_drawgui_{text,shapes}` and the `graphicsclass` compose/setpal/
+  draw3dscene bodies. They are Ghidra `_impl(char *self, …)` free functions; the
+  typed-member conversion crashes at a specific gameover frame (unresolved), so
+  they were left as explicit offset arithmetic. Faithful, just less readable.
+- **One latent out-of-model read** in the credits screen
+  (`gameclass_drawgui_text.cpp`, `credits[]` indexed past its declared model):
+  benign in normal play, but flagged by UBSAN. Fix or model before enabling a
+  sanitizer build in CI.
+- **Online leaderboards are removed.** Scoreoid.com, the provider that hosted
+  these leaderboards is not online anymore.
+
+## Scope
+
+**Works:** hexagon + tunnel + player rendering, palette/visual effects, the
+full HUD/menu text, menu navigation, the play loop (start → steer with
+wall-blocking → collide → death → restart), and **full audio**: streamed music
+tracks, all 16 sound effects, per-rank level-up voices, the new-record chime +
+flash, and the music-beat-driven camera pulse. The ALSA/JACK warnings on stdout
+at launch come from OpenAL enumerating devices and are harmless.
+`SUPERHEX_NOAUDIO=1` disables all audio (headless/CI escape hatch).
+
+**Out of scope (by project decision):** network / online leaderboards are removed
+entirely (the Scoreoid HTTP client is gone). Local score/settings persistence to
+XML still works.

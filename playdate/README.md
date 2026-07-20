@@ -2,11 +2,7 @@
 
 Super Hexagon running on a **Playdate**, built with `pdc`. The game logic is
 the verified-faithful `clean/` port compiled unmodified; rendering, sound,
-input and persistence go straight through the Playdate C API. (Earlier
-iterations rendered through the
-[moocow1452/SDL `playdate-support`](https://github.com/moocow1452/SDL/tree/playdate-support)
-fork in `../../sdl-playdate`; SDL's software rasterizer was the device
-bottleneck and is no longer in the build — see "Rendering".)
+input and persistence go straight through the Playdate C API.
 
 ## Architecture: the `clean/` game, relinked
 
@@ -39,17 +35,10 @@ vector empty, and the credits screen crashes dereferencing it).
 **Simplified title screen:** the desktop title has a 3-item cursor (START
 GAME / OPTIONS / CREDITS) with arrow buttons either side and a "PRESS SPACE
 TO SELECT" hint underneath. OPTIONS was already gone (no settings screen);
-this port also drops CREDITS from the cursor (`gameclass_drawgui_text.cpp`,
-guarded), the arrow buttons (`gameclass_drawgui_shapes.cpp`, both the title
-and the redundant shapes-side copy of the tutorial hint's arrows — see
-below), and the select hint text, leaving a single-item START GAME "menu"
 — `apply_menu_policy` (`main_pd.cpp`) forces the cursor row to 0
 unconditionally now that there's nothing to cycle between. Credits itself
 is unchanged (still the desktop's `field_53f8==1` screen) but reachable
-only from the **system menu** ("Credits" item, `on_credits_menu` in
-`main_pd.cpp`) — it jumps straight into it, but only when not mid-run
-(`curstage<0`), so opening the system menu during actual gameplay can't
-yank the player out of a stage.
+only from the
 
 **Crank indicator (tutorial):** the desktop tutorial's "move around the
 hexagon" hint shows arrow-button graphics next to the on-screen text
@@ -311,85 +300,6 @@ magick tests/out/f0300.pbm f0300.png    # 1-bit LCD frames as images
 
 Fonts are fake in the harness (fixed metrics, no glyph output), so text only
 shows in the real simulator. Sounds report "missing" — also real-sim-only.
-
-## History: the SDL fork (no longer used)
-
-Earlier iterations rendered through the moocow1452/SDL `playdate-support` fork
-(`../../sdl-playdate`): geometry went to `SDL_RenderGeometry` on a software
-renderer, and the fork's video driver dithered the surface onto the 1-bit LCD.
-The seed of that build — a hand-transcribed C game loop drawing directly with
-SDL — lived in `src/main.c`.
-
-That whole path is **gone**. The shim now rasterizes *and* dithers directly
-through `pd->graphics` (see the shim table above and "Performance"), so no SDL
-is compiled or linked and the fork is not a dependency. The dither performance
-work that once lived in the fork's `SDL_playdate_framebuffer.c` (RGB565 surface,
-tight integer dither loop, linear BT.601 luma) now lives in `pdof_present()`;
-input was, and still is, read straight from `pd->system` rather than through
-SDL's joystick layer.
-
-## Performance
-
-Profiled with `gprof` (`-pg`), against a **statically-linked** variant of
-`tests/hostpd` — the normal harness `dlopen()`s `Source/pdex.so`, but code
-loaded that way never accumulates gprof samples (a known Linux `-pg`
-limitation: the mcount hooks don't wire up across a `dlopen()`ed shared
-object), so profiling needs the game code linked directly into the test
-binary instead. This variant isn't part of the build (assembled by hand:
-compile `tests/hostpd.c` as C++, hide `pd_api.h`'s un-`extern "C"`
-`eventHandler` declaration the same way `main_pd.cpp` does, declare +
-call the real one instead of `dlsym`-ing it) — worth doing again by hand if
-performance work continues, not worth maintaining as a standing target.
-
-A 500,000-frame headless run (real gameplay: title → wheel → stage 0,
-waves spawning, collision live) put **~94% of all time in two functions**,
-game logic barely registering by comparison:
-
-| function | share |
-| --- | --- |
-| `pdof_present()` (2x2 Bayer dither, 96,000 pixel tests/frame) | ~54% |
-| `ofxShapeBatchRenderer::draw()` (triangle scanline fill + tone mapping) | ~40% |
-| everything else (`transformscene`, `gamelogic`, `gameinput`, ...) | ~2% |
-
-Two changes followed directly from that, both behaviour-preserving (same
-math, different order of operations — `hostcheck` and the `clean/` desktop
-gate are unaffected since the desktop never touches this file):
-
-- **`pdof_present()`**: the 8-branch per-byte dither test
-  (`if (p[i] >= t) byte |= mask;` ×8) became a branchless shift-and-OR
-  (`(p[i] >= t) << bit`, comparison results are already 0/1). Data-dependent
-  branches here are about as unpredictable as branches get (whether a given
-  pixel dithers on/off has no real pattern), so this was the single biggest
-  lever available.
-- **`pdof_fill_tri()`**: each of a triangle's 3 edges computed its
-  `dx/dy` slope fresh on *every scanline* it covered
-  (`(yc-ay)*(bx-ax)/(by-ay)`, one division per edge per row) — hoisted to
-  once per triangle (once per edge, 3 total), reusing the precomputed slope
-  for every row. Large background wedges span most of the 240-row screen,
-  so this cuts a lot of redundant division.
-
-Measured on the static-link harness (500k frames, wall clock, no `-pg`):
-
-| build | time | vs. baseline |
-| --- | --- | --- |
-| baseline (`-O2`, pre-fix) | 81.2s | — |
-| loop fixes above (`-O2`) | 74.2s | −8.7% |
-| loop fixes + **`-O3`** | 45.7s | **−43.7%** |
-
-`-O3` alone (once the loops were in a shape it could work with) was the
-single largest lever — almost certainly auto-vectorization the tighter
-`-O2` doesn't attempt on these tight pixel/scanline loops. Both `CXX_GAME_FLAGS`
-(sim + device) and `DEV_CFLAGS` now build at `-O3`; `pdex.bin` is 299KB
-post-`pdc` (was ~289KB), so the usual `-O3` code-size cost isn't a real
-concern against a multi-MB flash budget. `hostcheck` passes unchanged at
-`-O3`.
-
-These numbers are from the **host x86 build** driving the exact same C++
-source the device compiles — relative hot-spot ranking should hold on
-Cortex-M7 (same algorithms, same asymptotic shape), but absolute timings
-don't transfer 1:1 to a 168MHz in-order-ish ARM core. Device FPS
-(`PDOF_SHOW_FPS`) with these changes hasn't been re-measured on real
-hardware yet — do that before further micro-optimizing.
 
 ## Status / known gaps
 
