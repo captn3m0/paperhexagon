@@ -162,6 +162,16 @@ static LCDBitmap *gfx_getTableBitmap(LCDBitmapTable *t, int idx) {
     (void)t; (void)idx;
     return (LCDBitmap *)0x1;
 }
+/* used only by the on-screen keyboard overlay (pdof_keyboard_draw) */
+static void gfx_fillRoundRect(int x, int y, int w, int h, int r, LCDColor c) {
+    (void)r; gfx_fillRect(x, y, w, h, c);
+}
+static void gfx_getBitmapData(LCDBitmap *b, int *w, int *h, int *rb,
+                              uint8_t **mask, uint8_t **data) {
+    (void)b;
+    if (w) *w = 30; if (h) *h = 30; if (rb) *rb = 4;
+    if (mask) *mask = 0; if (data) *data = 0;
+}
 
 /* -------------------------------------------------------------------- file */
 /* -T serves a fake existing save so the game skips the first-run tutorial
@@ -169,6 +179,16 @@ static LCDBitmap *gfx_getTableBitmap(LCDBitmapTable *t, int idx) {
 static int seed_tutorial = 0;
 struct memfile { const char *data; size_t len, pos; };
 static struct memfile mf_scores = { "VARIABLES:tutorialflag=1\n", 0, 0 };
+/* A returning-player settings file (the seeded defaults, but username=TESTER)
+ * so the first-launch on-screen keyboard (opens when username=="PLAYER") does
+ * NOT take over and freeze the headless run. Served under -T, like the save. */
+static struct memfile mf_settings = {
+    "SETTINGS:fullscreen=1\nSETTINGS:soundenabled=1\nSETTINGS:vsync=1\n"
+    "SETTINGS:vcrash=1\nSETTINGS:scale=1\nSETTINGS:arcademode=0\n"
+    "SETTINGS:firstlaunchflag=0\nSETTINGS:username=TESTER\n"
+    "SETTINGS:usejoypad=1\nSETTINGS:profile=1\nSETTINGS:left=b4\n"
+    "SETTINGS:right=b5\nSETTINGS:confirm=b0\nSETTINGS:back=b1\n"
+    "SETTINGS:scores=b6\nSETTINGS:up=p0\nSETTINGS:down=p1\n", 0, 0 };
 
 static SDFile *file_open(const char *name, FileOptions mode) {
     if (seed_tutorial && mode == kFileReadData && strstr(name, "suphex")) {
@@ -176,16 +196,23 @@ static SDFile *file_open(const char *name, FileOptions mode) {
         mf_scores.pos = 0;
         return (SDFile *)&mf_scores;
     }
+    if (seed_tutorial && mode == kFileReadData && strstr(name, "settings")) {
+        mf_settings.len = strlen(mf_settings.data);
+        mf_settings.pos = 0;
+        return (SDFile *)&mf_settings;
+    }
     (void)mode;
     return NULL;   /* nothing else persisted: game falls back to defaults */
 }
 static int file_close(SDFile *f) { (void)f; return 0; }
 static int file_read(SDFile *f, void *buf, unsigned int len) {
-    if (f == (SDFile *)&mf_scores) {
-        size_t left = mf_scores.len - mf_scores.pos;
+    struct memfile *m = (f == (SDFile *)&mf_scores)   ? &mf_scores
+                      : (f == (SDFile *)&mf_settings) ? &mf_settings : 0;
+    if (m) {
+        size_t left = m->len - m->pos;
         size_t n = len < left ? len : left;
-        memcpy(buf, mf_scores.data + mf_scores.pos, n);
-        mf_scores.pos += n;
+        memcpy(buf, m->data + m->pos, n);
+        m->pos += n;
         return (int)n;
     }
     (void)buf; (void)len;
@@ -317,6 +344,8 @@ int main(int argc, char **argv) {
     gfx.getFontHeight = gfx_getFontHeight;
     gfx.drawText = gfx_drawText;
     gfx.fillRect = gfx_fillRect;
+    gfx.fillRoundRect = gfx_fillRoundRect;
+    gfx.getBitmapData = gfx_getBitmapData;
     gfx.fillTriangle = gfx_fillTriangle;
     gfx.clear = gfx_clear;
     gfx.loadBitmap = gfx_loadBitmap;

@@ -149,15 +149,48 @@ static void apply_menu_policy(void) {
 }
 
 static int update(void *) {
-    PDButtons cur = (PDButtons)0;
-    pd->system->getButtonState(&cur, NULL, NULL);
+    PDButtons cur = (PDButtons)0, pushed = (PDButtons)0;
+    pd->system->getButtonState(&cur, &pushed, NULL);
 
     /* Accumulate the crank's rotational delta into a backlog (clamped to a
      * quarter-turn); the tick loop drains it into left/right taps at
      * CRANK_DEG_PER_TICK each, so a fast flick still delivers its full rotation
      * across the following ticks. */
     last_crank_angle_dbg = pd->system->getCrankAngle();   /* harness oracle only */
-    crank_acc += pd->system->getCrankChange();
+    float crank_change = pd->system->getCrankChange();
+
+    /* First-launch username entry via the on-screen keyboard (a C port of
+     * CoreLibs/keyboard.lua — see pdof.cpp). Shown once, when the name is still
+     * the seeded default "PLAYER". While it's up it OWNS input and freezes the
+     * game (the title/menu underneath stops advancing); on OK the entered name
+     * is committed to gc.sc.username and persisted to settings.dat. */
+    static bool kb_checked = false, kb_was_up = false;
+    if (!kb_checked) {
+        kb_checked = true;
+        if (app->_gc.sc.username == "PLAYER")
+            pdof_keyboard_show(app->_gc.sc.username.c_str());
+    }
+    if (pdof_keyboard_is_visible()) {
+        pdof_keyboard_update((unsigned)cur, (unsigned)pushed, crank_change);
+        pdof_begin_frame();
+        app->draw();                  /* redraw the frozen frame underneath */
+        pdof_present();
+        pdof_flush_text();
+        pdof_keyboard_draw();         /* overlay, on top of the dither */
+        last_ms = pd->system->getCurrentTimeMilliseconds();  /* pause the game */
+        logic_acc_ms = 0;             /* clock: no catch-up burst on resume */
+        kb_was_up = true;
+        return 1;
+    }
+    if (kb_was_up) {                  /* keyboard just finished closing */
+        kb_was_up = false;
+        if (pdof_keyboard_ok()) {
+            std::string name = pdof_keyboard_text();
+            if (!name.empty()) { app->_gc.sc.username = name; app->_gc.savesettings(); }
+        }
+    }
+
+    crank_acc += crank_change;
     if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
     if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
 
@@ -377,6 +410,14 @@ extern "C" void pdof_debug_crank(int *absolute, int *player_angle, int *step,
     if (crank_angle_raw) *crank_angle_raw = (int)last_crank_angle_dbg;
 }
 
+/* System-menu "Edit Name": reopen the on-screen keyboard on the current
+ * username. Fires from the OS menu callback; the keyboard takes over input on
+ * the next update() (which commits the result on OK, exactly like first-launch). */
+static void on_edit_name(void *) {
+    if (app && !pdof_keyboard_is_visible())
+        pdof_keyboard_show(app->_gc.sc.username.c_str());
+}
+
 #ifdef _WINDLL
 __declspec(dllexport)
 #endif
@@ -408,10 +449,12 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
         pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
 
         /* Credits is back on the title screen; the secret-ending shortcut is
-         * removed (reachable only by winning). Only the Crank Helper toggle
-         * stays in the system menu. */
+         * removed (reachable only by winning). Crank Helper toggle + an
+         * "Edit Name" item that reopens the on-screen keyboard (so the name is
+         * changeable after the first-launch prompt) stay in the system menu. */
         crank_helper_item = pd->system->addCheckmarkMenuItem(
             "Crank Helper", crank_helper_on, NULL, NULL);
+        pd->system->addMenuItem("Edit Name", on_edit_name, NULL);
 
         pd->display->setRefreshRate(50.0f);
         pd->system->setUpdateCallback(update, NULL);
