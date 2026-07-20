@@ -65,22 +65,6 @@ into `Source/images/` from the SDK's `CoreLibs/assets/crank/` — the "1x"
 variants only, since Playdate hardware has no display-scale concept the
 Lua code's 2x/4x/8x branches key off).
 
-**On-screen keyboard (username entry):** shown once on **first launch** (when
-the saved name is still the seeded default `PLAYER`) to enter a username, and
-reopenable anytime from the **"Edit Name" system-menu item**. Like the crank
-indicator, `playdate.keyboard` is a CoreLibs Lua module with no C API — and
-this is a pure-C game with no Lua VM — so it's a faithful C port of
-`CoreLibs/keyboard.lua` in `pdof.cpp` (`pdof_keyboard_show/update/draw/…`): four
-columns (symbols / UPPER / lower / menu[space, OK, delete, cancel]), slides in
-from the right with the outBack ease, per-column vertical scroll, d-pad + crank
-(15 clicks/rev) + A(enter)/B(delete). The keyboard font + 4 menu icons are
-copied into `Source/keyboard/` from `CoreLibs/assets/keyboard/`. While it's up
-it owns input and freezes the game; OK commits the name to `gc.sc.username` and
-`savesettings()`. Sounds and the finest jiggle polish are the only omissions.
-Rendering is device-space (drawn after the dither pass), so it only works at 1x
-scale — which is exactly what device space is. `hostpd` serves a returning-player
-settings file under `-T` so the first-launch keyboard doesn't freeze the gate.
-
 **Title-screen logo** (`Source/images/title_logo.png`, drawn via
 `pdof_queue_title_logo()`): the real bumpitup.ttf "SUPER HEXAGON" wordmark,
 traced to a static 1-bit bitmap — Playdate has no on-device TTF rasterizer,

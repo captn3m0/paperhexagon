@@ -68,24 +68,3 @@ void pdof_set_ending(int on);
 // index has a unique RGB — several original palettes reuse one RGB for both
 // a wedge and the walls, which no colour-only classifier can split.
 void pdof_set_palette(int *r, int *g, int *b);
-
-// ---------------------------------------------------------------- keyboard
-// On-screen keyboard for username entry: a C port of CoreLibs/keyboard.lua
-// (there is no C API for playdate.keyboard, and this is a pure-C game with no
-// Lua VM, so it is reimplemented here — like the crank indicator above). Four
-// columns (symbols / UPPER / lower / menu[space,OK,delete,cancel]); it slides
-// in from the right, d-pad or crank scroll the current column, left/right
-// switch columns, A enters, B deletes. Drawn in device space AFTER the dither
-// pass. Playdate-only.
-//   show(text)  opens with `text` as the initial value.
-//   update()    runs one frame of input+animation (buttons = current mask,
-//               pushed = just-pressed mask, crank = getCrankChange this frame).
-//   draw()      draws the overlay (call after pdof_flush_text).
-//   is_visible() stays true through the closing slide; when it drops to false,
-//   ok() reports whether OK (vs CANCEL/back) closed it and text() is the value.
-void        pdof_keyboard_show(const char *text);
-void        pdof_keyboard_update(unsigned buttons, unsigned pushed, float crank);
-void        pdof_keyboard_draw();
-bool        pdof_keyboard_is_visible();
-bool        pdof_keyboard_ok();
-const char *pdof_keyboard_text();
