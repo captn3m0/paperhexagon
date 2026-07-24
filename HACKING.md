@@ -460,13 +460,13 @@ only the affected objects.
   src/port/*.cpp  ─┤
   vendor/openFrameworks ─┼──[ rule cxx / cc ]──▶  obj/*.o ──┐
   vendor/of_core  ─┤        (after of_patch)                │
-  vendor/addons   ─┘                                        ├──[ rule link ]──▶ dist/superhexagon
+  vendor/addons   ─┘                                        ├──[ rule link ]──▶ dist/paperhexagon
                                                             ┘
   + host libs: GL GLU GLEW glfw X11 openal sndfile cairo freetype fontconfig curl gstreamer …
        (no FreeImage — mocked; no Poco/SDL2/portaudio — removed with the OF-nightly upgrade)
 ```
 
-`obj/` and `.ninja/` are pure build cache (gitignored); `dist/superhexagon` is
+`obj/` and `.ninja/` are pure build cache (gitignored); `dist/paperhexagon` is
 the linked product.
 
 ## Directory layout
@@ -495,7 +495,7 @@ clean/
 │   └── freeimage/            single header FreeImage.h (impl is mocked; gitignored, not in repo)
 └── dist/
     ├── data/                 font + music + sounds (game assets)
-    └── superhexagon          the linked binary (built here)
+    └── paperhexagon          the linked binary (built here)
 ```
 
 ### What is compiled

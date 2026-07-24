@@ -1,4 +1,4 @@
-// Super Hexagon `gameclass` — matched method implementations.
+// Paper Hexagon `gameclass` — matched method implementations.
 //
 // Functions are kept in the SAME ORDER as the original binary (ascending address
 // = original source order): GCC's -O2 codegen for a function depends on the
@@ -258,7 +258,7 @@ gameclass::gameclass() {
         cv = std::cos(ang);
     }
 
-    // --- load persisted scores + settings from ~/.local/share/SuperHexagon --
+    // --- load persisted scores + settings from ~/.local/share/PaperHexagon --
     // Reproduces the original ctor's load sequence (orig 0x4480c0-0x449a5b).
     // For each XML file the game first tries to load it; on load-FAILURE (first
     // launch / missing file, readXxx() returns 0) it seeds defaults and writes

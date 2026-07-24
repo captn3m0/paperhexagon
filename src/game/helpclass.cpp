@@ -1,4 +1,4 @@
-// Super Hexagon `helpclass` — matched method implementations.
+// Paper Hexagon `helpclass` — matched method implementations.
 //
 // Verify with:  tools/match.py build src/game/helpclass.cpp --update
 #include "helpclass.h"

@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `superhex` — the ofBaseApp
+// Reconstructed declaration of Paper Hexagon's `superhex` — the ofBaseApp
 // driver class. Port-only: this class has no byte-matching counterpart (see
 // decomp/PORT.md).
 //

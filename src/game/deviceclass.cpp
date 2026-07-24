@@ -1,4 +1,4 @@
-// Super Hexagon `deviceclass` — accurate (non-byte-exact) implementation.
+// Paper Hexagon `deviceclass` — accurate (non-byte-exact) implementation.
 //
 // Verify with:  tools/match.py build src/game/deviceclass.cpp --update
 #include "deviceclass.h"

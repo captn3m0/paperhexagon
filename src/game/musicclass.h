@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `musicclass`. Members use
+// Reconstructed declaration of Paper Hexagon's `musicclass`. Members use
 // natural compiler layout (the fixed byte offsets have been removed).
 #ifndef PLAYAGON_MUSICCLASS_H
 #define PLAYAGON_MUSICCLASS_H

@@ -21,7 +21,7 @@ void pdof_present();
 // so the glyphs land on top of the dithered frame.
 void pdof_flush_text();
 
-// Queue the title-screen "SUPER HEXAGON" wordmark for this frame: a static
+// Queue the title-screen "PAPER HEXAGON" wordmark for this frame: a static
 // 1-bit bitmap traced from the real bumpitup.ttf rendering (Playdate has no
 // on-device TTF rasterizer), positioned to match the desktop layout exactly.
 // Drawn at flush time alongside the text queue, same background-sampled ink

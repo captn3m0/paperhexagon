@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `enemyclass` (a single obstacle).
+// Reconstructed declaration of Paper Hexagon's `enemyclass` (a single obstacle).
 // Layout from the constructor/clear stores at offsets 0x0..0x10.
 #ifndef PLAYAGON_ENEMYCLASS_H
 #define PLAYAGON_ENEMYCLASS_H

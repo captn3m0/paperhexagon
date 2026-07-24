@@ -13,7 +13,7 @@ void getUserDir(char *buf) {
     static bool warnFail = true;
     const char *xdg = getenv("XDG_DATA_HOME");
     if (xdg) {
-        strcpy(stpcpy(buf, xdg), "/SuperHexagon");
+        strcpy(stpcpy(buf, xdg), "/PaperHexagon");
         mkdir(buf, 0777);
         return;
     }
@@ -22,9 +22,9 @@ void getUserDir(char *buf) {
         if (warnFail) {
             warnFail = false;
             fwrite("Couldn't find XDG_DATA_HOME.\n", 1, 0x1d, stderr);
-            fwrite("Fall back to hardcoded ~/.local/share/SuperHexagon/.\n", 1, 0x35, stderr);
+            fwrite("Fall back to hardcoded ~/.local/share/PaperHexagon/.\n", 1, 0x35, stderr);
         }
-        strcpy(stpcpy(buf, home), "/.local/share/SuperHexagon");
+        strcpy(stpcpy(buf, home), "/.local/share/PaperHexagon");
         mkdir(buf, 0777);
         return;
     }

@@ -26,8 +26,8 @@ ln -s "$MAIN/vendor/freeimage" "$WT/vendor/freeimage"
 # keeps worktree builds incremental (only the edited game TU + relink).
 cp -r "$MAIN/obj"    "$WT/obj"
 cp -r "$MAIN/.ninja" "$WT/.ninja"
-cp "$MAIN/dist/superhexagon" "$WT/dist/superhexagon"
+cp "$MAIN/dist/paperhexagon" "$WT/dist/paperhexagon"
 # make the cache newer than the just-checked-out sources so ninja stays incremental
-find "$WT/obj" "$WT/.ninja" "$WT/dist/superhexagon" -exec touch {} +
+find "$WT/obj" "$WT/.ninja" "$WT/dist/paperhexagon" -exec touch {} +
 
 echo "$WT"

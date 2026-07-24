@@ -1,4 +1,4 @@
-// Super Hexagon `highscoreclass` — accurate (non-byte-exact) implementation.
+// Paper Hexagon `highscoreclass` — accurate (non-byte-exact) implementation.
 //
 // Verify with:  tools/match.py build src/game/highscoreclass.cpp --update
 #include "highscoreclass.h"

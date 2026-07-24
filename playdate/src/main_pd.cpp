@@ -1,4 +1,4 @@
-/* Super Hexagon (playagon) — Playdate driver for the relinked clean/ game.
+/* Paper Hexagon (playagon) — Playdate driver for the relinked clean/ game.
  *
  * This replaces the hand-transcribed seed loop (src/main.c, kept for
  * reference): the actual game — waves, levels, collision, palette, HUD — is

@@ -1,4 +1,4 @@
-// Super Hexagon `enemyclass` — matched method implementations.
+// Paper Hexagon `enemyclass` — matched method implementations.
 //
 // Verify with:  tools/match.py build src/game/enemyclass.cpp --update
 #include "enemyclass.h"

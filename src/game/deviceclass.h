@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `deviceclass`: holds the platform
+// Reconstructed declaration of Paper Hexagon's `deviceclass`: holds the platform
 // profile (keyboard vs touch UI hint strings) and the render dimensions.
 #ifndef PLAYAGON_DEVICECLASS_H
 #define PLAYAGON_DEVICECLASS_H

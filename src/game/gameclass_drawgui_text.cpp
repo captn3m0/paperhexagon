@@ -452,7 +452,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
        * TTF rasterizer) — see pdof_queue_title_logo(). */
       pdof_queue_title_logo();
 #else
-      gfx->bigprint(0,gfx->gfield_108,std::string("SUPER "),255,255,255,1,5);
+      gfx->bigprint(0,gfx->gfield_108,std::string("PAPER "),255,255,255,1,5);
       gfx->bigprint(-10,gfx->gfield_10c,std::string("   HEXAGON"),255,255, 255,1,3);
 #endif
       if (gc->arcademode != 0) {

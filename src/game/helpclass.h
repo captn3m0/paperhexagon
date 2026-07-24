@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `helpclass` (small math/geometry
+// Reconstructed declaration of Paper Hexagon's `helpclass` (small math/geometry
 // helpers). These take only parameters, so no member layout is needed yet.
 #ifndef PLAYAGON_HELPCLASS_H
 #define PLAYAGON_HELPCLASS_H

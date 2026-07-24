@@ -1,4 +1,4 @@
-// Super Hexagon `musicclass` — matched method implementations.
+// Paper Hexagon `musicclass` — matched method implementations.
 #include "musicclass.h"
 #include <iostream>
 #include "ofMain.h"
@@ -110,19 +110,19 @@ void musicclass::play(int track) {
             if ((unsigned)idx < (unsigned)n)
                 pos = tbl[idx];
         }
-        // No seek: OF 0.12's streaming ofOpenALSoundPlayer::setPositionMS is
-        // unlocked and races the background stream thread's sf_read, corrupting
-        // libsndfile's state mid-read (audio glitch, then a hard freeze). OF
-        // provides no thread-safe streaming seek (setPositionMS/getPositionMS
-        // both skip the mutex play()/stop() take — an upstream bug), so we don't
-        // seek streamed music at all. Cost: replays start from the loop's start
-        // instead of a fresh random offset. `pos` is retained above only so the
-        // replay RNG draw stays in step with the original.
-        (void)pos;
+        // Start the track, then seek to `pos`: 0 on a track's first play, a
+        // random loop offset on replays, so each retry begins from a fresh point
+        // — matching the original, which starts level music from various points.
+        // The seek is safe now that the streaming backends serialise it: our
+        // vendored OpenAL player takes the stream mutex in setPositionMS (see
+        // ofOpenALSoundPlayer.cpp), and the Playdate FilePlayer seek goes through
+        // the SDK's own audio thread — neither races the background decode.
         music[track].play();
+        music[track].setPositionMS(pos);
         replaycount = replaycount + 1;
     } else {
         music[track].play();
+        music[track].setPositionMS(0);
     }
     loadsongdata(track);
     processmusicfadein();
@@ -152,8 +152,16 @@ void musicclass::loadmusic() {
         effects[i].loadSound(ofToDataPath(fx[i]), false);
 }
 
-// Parse the current track's comma-separated beat-timing data into musicbuf
-// (track 2's values are scaled from sample counts to frames).
+// Parse the current track's comma-separated beat-timing data into musicbuf.
+// Track 2 (stage-2 music) scales its beat values by 0.6 — the original then
+// divides by 3 in the zoom (superhex_gamelogic) for a subtler stage-2 pulse.
+//
+// The 0.6 was verified byte-for-byte against orig.x86_64 @0x461635:
+//   cvtsi2sd; mulsd [0x7c3c90]; cvttsd2si   with [0x7c3c90] = 0.6 (double).
+// The decomp/clean previously had 4.17232506322307e-08 here: that is exactly
+// float32(low 4 bytes of the 0.6 double = 0x33333333) — a decompiler misread of
+// the mulsd's double operand as a float. It zeroed track 2's beat table (killing
+// the stage-2 beat-zoom); undetected because the behavior oracle mutes music.
 void musicclass::loadsongdata(int track) {
     if (loadedsong == track || track == 0)
         return;
@@ -163,7 +171,7 @@ void musicclass::loadsongdata(int track) {
     int n = (int)beatdata.size();
     for (int i = 0; i < n; i++) {
         int v = ofToInt(beatdata[i]);
-        musicbuf[i] = track == 2 ? (int)((double)v * 4.17232506322307e-08) : v;
+        musicbuf[i] = track == 2 ? (int)((double)v * 0.6) : v;
     }
 }
 

@@ -3,7 +3,7 @@
 #
 # The card is a 350x155 1-bit image; card-highlighted/ is an animated loop of
 # the same size. Both are captured straight from the port (the exact render the
-# device shows) via the headless hostpd harness, then the SUPER HEXAGON wordmark
+# device shows) via the headless hostpd harness, then the PAPER HEXAGON wordmark
 # (Source/images/title_logo.png) is composited on top.
 #
 # Everything is a knob. Move the logo with GRAVITY / LOGO_DX / LOGO_DY; resize

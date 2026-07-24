@@ -2,7 +2,7 @@
 /obj/
 /.ninja/
 # Linked binary — build product (kept in dist/ as a convenience only).
-/dist/superhexagon
+/dist/paperhexagon
 # FreeImage is an embedded git clone (~44 MB, its own .git) used header-only and
 # earmarked for submodule conversion (see README "Dependencies"). Not tracked
 # here to avoid a dangling gitlink; it stays on disk for the local build.

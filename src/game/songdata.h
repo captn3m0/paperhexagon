@@ -1,5 +1,9 @@
 // Super Hexagon per-track beat-timing data (comma-separated), extracted from
 // the original binary. Consumed by musicclass::loadsongdata.
+// Each value is a per-frame (1/60 s) camera zoom-pulse level, 0..100.
+// To regenerate from your own audio (for a release), see tools/gen_songdata.py:
+//   uv run tools/gen_songdata.py --header m0.ogg m1.ogg m2.ogg m3.ogg triangle m5.ogg > src/game/songdata.h
+// (it reproduces the shipped arrays to ~0.8 correlation; songdata4 is a synthetic triangle.)
 #ifndef PLAYAGON_SONGDATA_H
 #define PLAYAGON_SONGDATA_H
 

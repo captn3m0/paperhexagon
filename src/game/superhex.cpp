@@ -1,4 +1,4 @@
-// Super Hexagon `superhex` — the ofBaseApp driver. Port-only (see PORT.md):
+// Paper Hexagon `superhex` — the ofBaseApp driver. Port-only (see PORT.md):
 // approximate, compiling C++ reconstructed from the disassembly of main()
 // (0x410590, fully inlined ctor) and ~superhex() (0x467c60/0x468090). Not
 // part of the byte-matching corpus, so no ordering/matching constraints.
@@ -97,7 +97,7 @@ void superhex::setup() {
        original didn't have. */
     ofSetFrameRate(60);
     ofBackground(0, 0, 0, 0xff);
-    ofSetWindowTitle("Super Hexagon");
+    ofSetWindowTitle("Paper Hexagon");
 
     int screenH = ofGetScreenHeight();
     int screenW = ofGetScreenWidth();

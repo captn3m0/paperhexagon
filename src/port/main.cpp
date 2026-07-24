@@ -1,4 +1,4 @@
-// Reconstructed main() for Super Hexagon
+// Reconstructed main() for Paper Hexagon
 // Based on disassembly of original binary at 0x410590: the original news the
 // 0x3ecd8-byte `superhex` app object (vtable @0x7c4290) and runs it via
 // ofSetupOpenGL(768, 480, OF_WINDOW) + ofRunApp.

@@ -55,7 +55,7 @@ variants only, since Playdate hardware has no display-scale concept the
 Lua code's 2x/4x/8x branches key off).
 
 **Title-screen logo** (`Source/images/title_logo.png`, drawn via
-`pdof_queue_title_logo()`): the real bumpitup.ttf "SUPER HEXAGON" wordmark,
+`pdof_queue_title_logo()`): the real bumpitup.ttf "PAPER HEXAGON" wordmark,
 traced to a static 1-bit bitmap — Playdate has no on-device TTF rasterizer,
 so the two `bigprint()` calls that draw it are guarded out under
 `PLAYAGON_PLAYDATE` in `gameclass_drawgui_text.cpp`. The source trace was a
@@ -203,7 +203,7 @@ ninja simulator  # just Source/pdex.so   (sim binary alone)
 ninja device     # just Source/pdex.elf  (ARM device binary alone)
 ```
 
-A bare `ninja` builds **only** the desktop port (`dist/superhexagon`); the
+A bare `ninja` builds **only** the desktop port (`dist/paperhexagon`); the
 Playdate targets are opt-in, so a desktop-only checkout needs neither the SDK
 nor the ARM cross toolchain. `gen_ninja.sh` detects both and degrades
 gracefully: no SDK → desktop rules only; SDK but no `arm-none-eabi-*` →
@@ -317,7 +317,7 @@ shows in the real simulator. Sounds report "missing" — also real-sim-only.
   fidelity, not game code. Validate the present path on real hardware.
 * HUD/menu text uses Playdate system fonts (Roobert), not the game's
   bumpitup.ttf, so box widths differ slightly from the original — except the
-  title-screen "SUPER HEXAGON" wordmark, which is the real font (a static
+  title-screen "PAPER HEXAGON" wordmark, which is the real font (a static
   bitmap trace; see "Title-screen logo" above).
 * Online leaderboards are inert (as on the desktop port).
 * First run is the faithful tutorial; finish it once (or seed

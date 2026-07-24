@@ -138,7 +138,7 @@ static std::vector<PdofText> s_textq;
 static int s_last_text = -1;   // index of the most recent queue entry
 
 // Title-screen logo bitmap (Source/images/title_logo.png, pdc-compiled):
-// a 1-bit trace of the real bumpitup.ttf "SUPER HEXAGON" wordmark, since
+// a 1-bit trace of the real bumpitup.ttf "PAPER HEXAGON" wordmark, since
 // Playdate has no on-device TTF rasterizer. Anchor is the logical (768x480)
 // top-left where the crop was taken from a verified-faithful desktop
 // screenshot (menu_wheel golden, frame 20) — gfx mode 0's design_w/h

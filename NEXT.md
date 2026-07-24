@@ -131,7 +131,7 @@ cd ../decomp
 export DISPLAY=:0
 cp build/port/superhexagon build/port/superhexagon.bak
 trap 'mv -f build/port/superhexagon.bak build/port/superhexagon' EXIT
-cp ../clean/dist/superhexagon build/port/superhexagon
+cp ../clean/dist/paperhexagon build/port/superhexagon
 NOISE=$(grep -v '^#' tools/noise_port_draw.txt | grep -v '^$' | sed 's/^/--ignore /' | tr '\n' ' ')
 for i in start_and_die steer_and_die death_restart; do
   timeout 140 tools/diffbehavior.py run --frames 900 --input tools/inputs/$i.json $NOISE 2>&1 | tail -1
@@ -143,7 +143,7 @@ frame 364** for `stage3_start` (documented by-design palette-fade cosmetic —
 364 exactly, never earlier). Any earlier divergence = a rename shifted a field:
 bisect your edits, do NOT touch the noise list.
 
-Notes: sound is dead in the dev environment (no JACK) — a bare `./superhexagon`
+Notes: sound is dead in the dev environment (no JACK) — a bare `./paperhexagon`
 aborts on portaudio; that is not a regression and the oracle run is unaffected.
 
 ## Checklist (smallest → largest)

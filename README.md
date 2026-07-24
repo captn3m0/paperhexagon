@@ -1,7 +1,6 @@
-# Super Hexagon — clean source port (Ninja build)
+# Paper Hexagon
 
-A self-contained, from-source build of the **Super Hexagon** built against OpenFrameworks 0.12.1-nightly.
-It is not byte-identical to the original binary, but is behaviour-matching.
+A decompiled port of the original Super Hexagon. Compiles for both Linux and the Playdate.
 
 See <https://captnemo.in/superhexagon/> for the blog post.
 
@@ -10,9 +9,9 @@ See <https://captnemo.in/superhexagon/> for the blog post.
 ```sh
 cd clean
 git submodule update --init          # ONE-TIME: fetch the pinned openFrameworks nightly
-ninja                                # compile + link -> dist/superhexagon
+ninja                                # compile + link -> dist/paperhexagon
 cd dist
-./superhexagon
+./paperhexagon
 ```
 
 `git submodule update --init` fetches `vendor/openFrameworks` (shallow + sparse,
@@ -25,20 +24,14 @@ see [Audio assets](#audio-assets) below (the build fails early if they are absen
 
 ### Playdate build
 
-The same `ninja` graph also builds the **Playdate** port from the same
-`src/game/*.cpp` (compiled against the mini-oF shim in `playdate/shim` instead
-of openFrameworks — see `playdate/README.md`):
+The Playdate port builds the same code against a Open Frameworks shim (see `playdate/README.md`):
+
+You'll need the Playdate SDK installed.
 
 ```sh
 ninja pdx        # -> dist/Playagon.pdx  (sim pdex.so + ARM device pdex.elf, via pdc)
 ninja pdcheck    # headless smoke gate for the sim binary (no GUI)
 ```
-
-These targets are **opt-in**: a bare `ninja` builds only `dist/superhexagon`, and
-`gen_ninja.sh` emits the Playdate rules only when the Playdate SDK (and, for the
-device build, the `arm-none-eabi-*` cross toolchain) are present — so a
-desktop-only checkout is unaffected. `-DPLAYAGON_PLAYDATE` is confined to the
-Playdate compile edges, keeping `dist/superhexagon` unaffected by the Playdate port.
 
 ## Audio assets
 
@@ -77,8 +70,8 @@ current GCC and crash before `main`; `lld` also works if you prefer it.
 
 **Host development libraries.** These are the game's system-level dependencies —
 link inputs plus the headers `ofMain.h` pulls in. The list below is exactly the
-binary's `DT_NEEDED` set (`objdump -p dist/superhexagon | grep NEEDED`, or
-`ldd dist/superhexagon`); each row names the Arch package that provides it.
+binary's `DT_NEEDED` set (`objdump -p dist/paperhexagon | grep NEEDED`, or
+`ldd dist/paperhexagon`); each row names the Arch package that provides it.
 
 | purpose | libraries (Arch package) |
 | --- | --- |
@@ -114,9 +107,7 @@ no `video/*.cpp` and grabs no video — its four `libgst*` objects show up in
 ## Provenance
 
 Reconstructed from the **GOG Linux build of Super Hexagon** (Terry Cavanagh),
-originally built with GCC 4.7.2 against a private openFrameworks 0.7.x fork and
-packaged by flibitijibibo. This port recompiles the decompiled game against
+originally built with GCC 4.7.2 / OpenFrameworks 0.7.x and
+packaged by flibitijibibo. This port compiles against
 **stock openFrameworks (nightly)** on a modern host toolchain, with FreeImage
-mocked and networking removed. See the `decomp/` project (`README.md`, `PLAN.md`,
-`NEXT.md`, `PORT.md`, `DELINK.md`) for the full decompilation history and
-methodology.
+mocked and networking removed.

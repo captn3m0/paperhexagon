@@ -1,7 +1,7 @@
-name=Super Hexagon PD
+name=Paper Hexagon PD
 author=playagon
 description=The Super Hexagon tunnel, hand-ported to Playdate. Crank or d-pad to survive.
-bundleID=in.captnemo.playagon.superhexagon
+bundleID=in.captnemo.playagon.paperhexagon
 version=0.1
 buildNumber=1
 imagePath=launcher

@@ -1,4 +1,4 @@
-// Super Hexagon `scoreclass` — local score bookkeeping.
+// Paper Hexagon `scoreclass` — local score bookkeeping.
 //
 // The original class wrapped an online Scoreoid leaderboard client (async HTTP
 // via ofxHttpUtils). That networking path has been removed — it was never

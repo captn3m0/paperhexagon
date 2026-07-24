@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `gameclass`.
+// Reconstructed declaration of Paper Hexagon's `gameclass`.
 //
 // Field offsets come from the disassembly (cross-checked against ../SuperHexagonRE).
 // Members are placed with explicit padding (offset arithmetic in the array sizes)

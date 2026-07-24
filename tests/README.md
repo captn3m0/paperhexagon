@@ -1,6 +1,6 @@
 # tests/ — headless, stateless golden-trace harness
 
-The regression gate for the clean port. It runs `dist/superhexagon` under a
+The regression gate for the clean port. It runs `dist/paperhexagon` under a
 **private headless [weston](https://gitlab.freedesktop.org/wayland/weston)
 compositor** (no window appears on your desktop), with determinized RNG / time /
 input over a **fresh XDG fixture** (nothing persists between runs), captures a
@@ -11,7 +11,7 @@ shipped game once (see below), and is the reference from then on.
 
 ```sh
 cd clean
-ninja                       # build dist/superhexagon
+ninja                       # build dist/paperhexagon
 ninja test                  # the full gate: frame-state goldens + wave-table goldens
 ./tests/harness.sh verify   # just the frame-state goldens (headless: run every input, diff vs golden)
 ./tests/waves.sh   verify   # just the wave-table goldens (all 33 generatewave wave_<id>())

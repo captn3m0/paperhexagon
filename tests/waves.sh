@@ -28,7 +28,7 @@ GOLD=$TESTS/golden/waves.jsonl.zst
 command -v weston >/dev/null || { echo "need weston"; exit 3; }
 command -v frida  >/dev/null || { echo "need frida";  exit 3; }
 command -v zstd   >/dev/null || { echo "need zstd";   exit 3; }
-[ -x "$DIST/superhexagon" ] || { echo "build first: ninja"; exit 3; }
+[ -x "$DIST/paperhexagon" ] || { echo "build first: ninja"; exit 3; }
 
 mode=${1:-verify}
 case "$mode" in capture|verify) ;; *) echo "usage: waves.sh {capture|verify}"; exit 2 ;; esac
@@ -51,9 +51,9 @@ done
 
 # per-build DWARF member layout (same cache harness.sh uses)
 stamp="$TESTS/.trace_layout.stamp"
-cur=$(sha256sum "$DIST/superhexagon" "$TESTS/gen_layout.py" | sha256sum | cut -d' ' -f1)
+cur=$(sha256sum "$DIST/paperhexagon" "$TESTS/gen_layout.py" | sha256sum | cut -d' ' -f1)
 if [ ! -f "$TESTS/trace_layout.js" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$cur" ]; then
-    uv run --no-project python3 "$TESTS/gen_layout.py" "$DIST/superhexagon"; echo "$cur" >"$stamp"
+    uv run --no-project python3 "$TESTS/gen_layout.py" "$DIST/paperhexagon"; echo "$cur" >"$stamp"
 fi
 
 # --- one determinized run that force-calls every wave, reseeded ---
@@ -70,7 +70,7 @@ globalThis.TRACE_DEF = { side: 'port', root: '$RUN' };
 EOF
 ( cd "$DIST" && timeout 120 env DISPLAY="$DISP" WAYLAND_DISPLAY="$SOCK" \
         XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" XDG_DATA_HOME="$RUN/xdg" \
-        frida -q --runtime=v8 -t 90 -f ./superhexagon -l "$RUN/loader.js" \
+        frida -q --runtime=v8 -t 90 -f ./paperhexagon -l "$RUN/loader.js" \
         >"$RUN/frida.log" 2>&1 ) || true
 grep -q '"t":"end"' "$RUN/waves.jsonl" 2>/dev/null \
     || { echo "capture FAILED — no end marker"; tail -5 "$RUN/frida.log"; exit 5; }

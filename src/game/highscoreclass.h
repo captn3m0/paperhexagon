@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `highscoreclass`: one leaderboard
+// Reconstructed declaration of Paper Hexagon's `highscoreclass`: one leaderboard
 // entry (a name and its score). The only non-trivial member is the name string,
 // which the destructor releases.
 #ifndef PLAYAGON_HIGHSCORECLASS_H

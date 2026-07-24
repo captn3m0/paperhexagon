@@ -1,4 +1,4 @@
-// Reconstructed declaration of Super Hexagon's `scoreclass`. Field offsets come
+// Reconstructed declaration of Paper Hexagon's `scoreclass`. Field offsets come
 // from the disassembly; the OF/STL member sizes match the original layout (see
 // NEXT.md), so these are named members. scoreclass wrapped the online scoreboard
 // / achievement client, but the networking has been removed: the platform hooks

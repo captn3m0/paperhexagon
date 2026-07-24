@@ -4,7 +4,7 @@
 # layout. Writes tests/trace_layout.js (loaded by trace_common.js).
 import re, subprocess, json, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-BIN = sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE, '..', 'dist', 'superhexagon')
+BIN = sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE, '..', 'dist', 'paperhexagon')
 NOISE = os.path.join(HERE, 'noise.txt')
 OUT = os.path.join(HERE, 'trace_layout.js')
 def dump(cls):

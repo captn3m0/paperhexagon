@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # harness.sh — headless / stateless golden-trace harness for the clean port.
 #
-# Runs dist/superhexagon under a PRIVATE headless weston compositor (no visible
+# Runs dist/paperhexagon under a PRIVATE headless weston compositor (no visible
 # window on your desktop), with determinized RNG/time/input and a fresh XDG
 # fixture (stateless), and captures/compares per-frame state traces.
 #
@@ -52,7 +52,7 @@ export XDG_RUNTIME_DIR
 command -v weston >/dev/null || { echo "need weston"; exit 3; }
 command -v frida  >/dev/null || { echo "need frida";  exit 3; }
 command -v zstd   >/dev/null || { echo "need zstd";   exit 3; }
-[ -x "$DIST/superhexagon" ] || { echo "build first: ninja (no dist/superhexagon)"; exit 3; }
+[ -x "$DIST/paperhexagon" ] || { echo "build first: ninja (no dist/paperhexagon)"; exit 3; }
 
 RUN=$(mktemp -d)
 SOCK="wl-harness-$$"
@@ -81,10 +81,10 @@ start_weston() {
 # dump costs ~2s and the binary rarely changes between harness invocations.
 gen_layout() {
     local stamp="$TESTS/.trace_layout.stamp" cur
-    cur=$(sha256sum "$DIST/superhexagon" "$TESTS/gen_layout.py" | sha256sum | cut -d' ' -f1)
+    cur=$(sha256sum "$DIST/paperhexagon" "$TESTS/gen_layout.py" | sha256sum | cut -d' ' -f1)
     [ -f "$TESTS/trace_layout.js" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$cur" ] && return 0
-    uv run --no-project python3 "$TESTS/gen_layout.py" "$DIST/superhexagon" \
-        || { echo "gen_layout.py failed (need gdb + DWARF in dist/superhexagon)"; exit 3; }
+    uv run --no-project python3 "$TESTS/gen_layout.py" "$DIST/paperhexagon" \
+        || { echo "gen_layout.py failed (need gdb + DWARF in dist/paperhexagon)"; exit 3; }
     echo "$cur" >"$stamp"
 }
 
@@ -132,7 +132,7 @@ EOF
     ( cd "$DIST" && timeout $((frames / 2 + 60)) \
         env DISPLAY="$DISP" WAYLAND_DISPLAY="$SOCK" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
             XDG_DATA_HOME="$job/xdg" \
-            frida -q --runtime=v8 -t $((frames / 2 + 50)) -f ./superhexagon -l "$job/loader.js" \
+            frida -q --runtime=v8 -t $((frames / 2 + 50)) -f ./paperhexagon -l "$job/loader.js" \
             >"$job/frida.log" 2>&1 ) || true
     if [ -n "${SHOTS:-}" ]; then
         mkdir -p "$TESTS/shots"

@@ -1,4 +1,4 @@
-// Super Hexagon `graphicsclass` — matched method implementations.
+// Paper Hexagon `graphicsclass` — matched method implementations.
 //
 // Verify with:  tools/match.py build src/game/graphicsclass.cpp --update
 #include "graphicsclass.h"

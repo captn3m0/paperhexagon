@@ -1,10 +1,73 @@
 diff --git a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
-index e14ebb6..9320c91 100644
+index e14ebb6..543da04 100644
 --- a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
 +++ b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
-@@ -987,6 +987,13 @@ void ofOpenALSoundPlayer::play(){
+@@ -373,7 +373,7 @@ bool ofOpenALSoundPlayer::sfStream(const fs::path & path, std::vector<short> & b
+ 		if(samples_read<(int)fftAuxBuffer.size()){
+ 			fftAuxBuffer.resize(samples_read);
+ 			buffer.resize(samples_read);
+-			setPosition(0);
++			setPositionMS_nolock(0);  // holds `mutex` (or pre-thread) -> non-locking seek
+ 			if(!bLoop) stopThread();
+ 			stream_samples_read = 0;
+ 			stream_end = true;
+@@ -388,7 +388,7 @@ bool ofOpenALSoundPlayer::sfStream(const fs::path & path, std::vector<short> & b
+ 		if(frames_read<curr_buffer_size/channels){
+ 			fftAuxBuffer.resize(frames_read*channels);
+ 			buffer.resize(frames_read*channels);
+-			setPosition(0);
++			setPositionMS_nolock(0);  // holds `mutex` (or pre-thread) -> non-locking seek
+ 			if(!bLoop) stopThread();
+ 			stream_samples_read = 0;
+ 			stream_end = true;
+@@ -438,7 +438,7 @@ bool ofOpenALSoundPlayer::mpg123Stream(const fs::path & path, std::vector<short>
+ 	fftAuxBuffer.resize(buffer.size());
+ 	size_t done=0;
+ 	if(mpg123_read(mp3streamf,(unsigned char*)&buffer[0],curr_buffer_size*2,&done)==MPG123_DONE){
+-		setPosition(0);
++		setPositionMS_nolock(0);  // holds `mutex` (or pre-thread) -> non-locking seek
+ 		buffer.resize(done/2);
+ 		fftAuxBuffer.resize(done/2);
+ 		if(!bLoop) stopThread();
+@@ -816,7 +816,9 @@ void ofOpenALSoundPlayer::setPosition(float pct){
+ }
+ 
+ //------------------------------------------------------------
+-void ofOpenALSoundPlayer::setPositionMS(int ms){
++// non-locking seek body. Internal callers (play/stop/stream) invoke this while
++// they already hold `mutex`; the public setPositionMS() below takes the lock.
++void ofOpenALSoundPlayer::setPositionMS_nolock(int ms){
+ 	if(sources.empty()) return;
+ #ifdef OF_USING_MPG123
+ 	if(mp3streamf){
+@@ -832,6 +834,21 @@ void ofOpenALSoundPlayer::setPositionMS(int ms){
+ 	}
+ }
+ 
++//------------------------------------------------------------
++// Public, thread-safe seek. Streamed music is decoded on a background thread
++// that holds `mutex` while it reads streamf (sf_readf_short) / mp3streamf. A
++// concurrent sf_seek corrupts libsndfile's read state (audio glitch, then a
++// hard freeze). Take the lock so a caller-driven seek can't overlap a decode.
++// Non-streaming (SFX) sources have no decode thread, so the lock is uncontended.
++void ofOpenALSoundPlayer::setPositionMS(int ms){
++	if(isStreaming){
++		std::unique_lock<std::mutex> lock(mutex);
++		setPositionMS_nolock(ms);
++	}else{
++		setPositionMS_nolock(ms);
++	}
++}
++
+ //------------------------------------------------------------
+ float ofOpenALSoundPlayer::getPosition() const{
+ 	if(duration==0 || sources.empty())
+@@ -985,8 +1002,15 @@ void ofOpenALSoundPlayer::play(){
+ 		ofAddListener(ofEvents().update,this,&ofOpenALSoundPlayer::update);
+ 	}
  	if(isStreaming){
- 		setPosition(0);
+-		setPosition(0);
++		setPositionMS_nolock(0);  // holds `mutex` (or pre-thread) -> non-locking seek
  		stream_end = false;
 +		// BUGFIX (playagon): ofOpenALSoundPlayer inherits ofThread's single,
 +		// non-recursive `mutex`, which this function already holds via `lock`.
@@ -16,3 +79,25 @@ index e14ebb6..9320c91 100644
  		startThread();
  	}
  
+@@ -998,7 +1022,7 @@ void ofOpenALSoundPlayer::stop(){
+ 	std::unique_lock<std::mutex> lock(mutex);
+ 	alSourceStopv(channels,&sources[sources.size()-channels]);
+ 	if(isStreaming){
+-		setPosition(0);
++		setPositionMS_nolock(0);  // holds `mutex` (or pre-thread) -> non-locking seek
+ 		stopThread();
+ 	}
+ }
+diff --git a/libs/openFrameworks/sound/ofOpenALSoundPlayer.h b/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
+index e000086..b76c7ca 100644
+--- a/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
++++ b/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
+@@ -60,6 +60,8 @@ class ofOpenALSoundPlayer : public ofBaseSoundPlayer, public ofThread {
+ 		void setMultiPlay(bool bMp);
+ 		void setPosition(float pct); // 0 = start, 1 = end;
+ 		void setPositionMS(int ms);
++		// non-locking seek body; callers must hold `mutex` when the stream thread runs
++		void setPositionMS_nolock(int ms);
+ 
+ 
+ 		float getPosition() const;
