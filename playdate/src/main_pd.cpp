@@ -406,10 +406,6 @@ extern "C" int eventHandler(PlaydateAPI *playdate, PDSystemEvent event, uint32_t
         if (app->_gc.credits.empty())
             app->_gc.initcredits();
         pd->system->logToConsole("playagon: clean/ game up (logical 768x480 -> 400x240)");
-
-        /* Credits is back on the title screen; the secret-ending shortcut is
-         * removed (reachable only by winning). Only the Crank Helper toggle
-         * stays in the system menu. */
         crank_helper_item = pd->system->addCheckmarkMenuItem(
             "Crank Helper", crank_helper_on, NULL, NULL);
 
