@@ -14,13 +14,9 @@ cd dist
 ./paperhexagon
 ```
 
-`git submodule update --init` fetches `vendor/openFrameworks` (shallow + sparse,
-~5 MB) at the pinned nightly commit; `ninja` then applies our one local OF change
-(`patches/openframeworks.patch`) to it automatically and builds. `build.ninja` is
-already generated and checked in, so you do **not** normally run `gen_ninja.sh`.
-The binary must run from a directory that contains `data/`; `dist/` already holds
-the font. The **music and sound assets are not distributed** with this source —
-see [Audio assets](#audio-assets) below (the build fails early if they are absent).
+The binary must run from a directory that contains `data/`. The **music and
+sound assets are not distributed** with this source — see [Audio assets]
+(#audio-assets) below (the build fails early if they are absent).
 
 ### Playdate build
 
