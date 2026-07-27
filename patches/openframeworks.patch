@@ -1,5 +1,5 @@
 diff --git a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
-index e14ebb6..543da04 100644
+index e14ebb63d..84195096c 100644
 --- a/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
 +++ b/libs/openFrameworks/sound/ofOpenALSoundPlayer.cpp
 @@ -373,7 +373,7 @@ bool ofOpenALSoundPlayer::sfStream(const fs::path & path, std::vector<short> & b
@@ -29,7 +29,21 @@ index e14ebb6..543da04 100644
  		buffer.resize(done/2);
  		fftAuxBuffer.resize(done/2);
  		if(!bLoop) stopThread();
-@@ -816,7 +816,9 @@ void ofOpenALSoundPlayer::setPosition(float pct){
+@@ -703,6 +703,13 @@ void ofOpenALSoundPlayer::threadedFunction(){
+ 
+ 			stream_end = false;
+ 		}
++		// BUGFIX (playagon): `lock` covers this sleep too, so the decode thread
++		// owns `mutex` ~100% of the time and std::mutex is not fair — a seek
++		// from the game thread (setPositionMS below) waited a median of 392 ms,
++		// up to 1.2 s, i.e. a multi-second freeze at every music change. Drop it
++		// before sleeping: same seek then costs ~0.4 ms. Nothing here carries
++		// state across the sleep (multibuffer is thread-local).
++		lock.unlock();
+ 		sleep(1);
+ 	}
+ }
+@@ -816,7 +823,9 @@ void ofOpenALSoundPlayer::setPosition(float pct){
  }
  
  //------------------------------------------------------------
@@ -40,7 +54,7 @@ index e14ebb6..543da04 100644
  	if(sources.empty()) return;
  #ifdef OF_USING_MPG123
  	if(mp3streamf){
-@@ -832,6 +834,21 @@ void ofOpenALSoundPlayer::setPositionMS(int ms){
+@@ -832,6 +841,21 @@ void ofOpenALSoundPlayer::setPositionMS(int ms){
  	}
  }
  
@@ -62,7 +76,7 @@ index e14ebb6..543da04 100644
  //------------------------------------------------------------
  float ofOpenALSoundPlayer::getPosition() const{
  	if(duration==0 || sources.empty())
-@@ -985,8 +1002,15 @@ void ofOpenALSoundPlayer::play(){
+@@ -985,8 +1009,15 @@ void ofOpenALSoundPlayer::play(){
  		ofAddListener(ofEvents().update,this,&ofOpenALSoundPlayer::update);
  	}
  	if(isStreaming){
@@ -79,7 +93,7 @@ index e14ebb6..543da04 100644
  		startThread();
  	}
  
-@@ -998,7 +1022,7 @@ void ofOpenALSoundPlayer::stop(){
+@@ -998,7 +1029,7 @@ void ofOpenALSoundPlayer::stop(){
  	std::unique_lock<std::mutex> lock(mutex);
  	alSourceStopv(channels,&sources[sources.size()-channels]);
  	if(isStreaming){
@@ -89,7 +103,7 @@ index e14ebb6..543da04 100644
  	}
  }
 diff --git a/libs/openFrameworks/sound/ofOpenALSoundPlayer.h b/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
-index e000086..b76c7ca 100644
+index e00008625..b76c7ca66 100644
 --- a/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
 +++ b/libs/openFrameworks/sound/ofOpenALSoundPlayer.h
 @@ -60,6 +60,8 @@ class ofOpenALSoundPlayer : public ofBaseSoundPlayer, public ofThread {

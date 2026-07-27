@@ -22,10 +22,6 @@ public:
     ~ofxShapeBatchRenderer();
 
     bool addTriangle(ofPoint a, ofPoint b, ofPoint c, int layer = DEFAULT_LAYER);
-    inline bool addTriangle(float x1, float y1, float x2, float y2,
-                            float x3, float y3, int layer = DEFAULT_LAYER) {
-        return addTriangle(ofPoint(x1, y1), ofPoint(x2, y2), ofPoint(x3, y3), layer);
-    }
 
     void draw();
     void clear();

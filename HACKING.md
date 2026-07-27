@@ -478,7 +478,7 @@ clean/
 │   ├── json/                 submodule: nlohmann/json  v3.11.3 (header-only)
 │   ├── utfcpp/               submodule: nemtrif/utfcpp  v3.2.1  (header-only)
 │   ├── pugixml/              submodule: zeux/pugixml    v1.13   (header-only)
-│   ├── addons/ofxShapeBatchRenderer/  submodule: danoli3/… + a build-time patch — COMPILED
+│   ├── addons/ofxShapeBatchRenderer/  submodule: danoli3/… @ v1.0, unmodified — COMPILED
 │   ├── of_core/libs/{kiss,tess2}/     kiss_fft + tess2 — OF-patched forks, kept vendored (C)
 │   └── freeimage/            single header FreeImage.h (impl is mocked; gitignored, not in repo)
 └── dist/
@@ -509,7 +509,7 @@ kissfft/libtess2 with no clean upstream commit to submodule against.
 | nlohmann/json  | submodule @ `v3.11.3` (header-only, `single_include`) |
 | nemtrif/utfcpp | submodule @ `v3.2.1` (header-only) |
 | zeux/pugixml   | submodule @ `v1.13` (header-only) |
-| ofxShapeBatchRenderer | submodule `danoli3/…` + `patches/ofxShapeBatchRenderer.patch` (our OF-0.7 adaptation) |
+| ofxShapeBatchRenderer | submodule `danoli3/…` @ `v1.0` (2011, Zach Gage — the OF-0.7-era revision), compiled unmodified |
 | glm | system (`/usr/include/glm`) |
 | kiss, tess2 | vendored (OF-patched forks); licences in `vendor/of_core` — kiss = BSD-3-Clause, tess2 = SGI-B-2.0 |
 | FreeImage | single header, mocked; gitignored |
@@ -519,17 +519,43 @@ kissfft/libtess2 with no clean upstream commit to submodule against.
   configured shallow + sparse (only `libs/openFrameworks` and
   `addons/ofxXmlSettings` are checked out, ~5 MB) and `ignore = dirty` (the build
   modifies its working tree in place).
-- Our single change to OF — a fix for a streaming-audio self-deadlock in
-  `ofOpenALSoundPlayer::play()` (it holds `ofThread`'s non-recursive mutex, then
-  `startThread()` re-locks it) — is **not** committed into the submodule. It lives
-  in `patches/openframeworks.patch` and is applied by the `of_patch` ninja rule, so
-  the submodule stays a clean upstream checkout you can diff and bump.
+- Our only change to OF — three thread-safety fixes on `ofOpenALSoundPlayer`'s
+  streaming path, all upstream bugs — is **not** committed into the submodule. It
+  lives in `patches/openframeworks.patch`, applied by the `of_patch` ninja rule, so
+  the submodule stays a clean upstream checkout you can diff and bump. The three:
+  1. `play()` self-deadlocks — it holds `ofThread`'s non-recursive mutex, then
+     `startThread()` re-locks it. Streamed music never starts without this.
+  2. `setPositionMS()` took no lock, so the game's seek-after-`play()` raced the
+     decode thread inside `sf_readf_short()` on the same handle — reproducibly a
+     SIGSEGV in libvorbis, which is the "glitch, then freeze" this port used to hit.
+  3. The decode loop held that mutex across its `sleep(1)`, so with fix 2 in place
+     a seek waited on an almost-permanently-held, unfair mutex: **median 392 ms,
+     max 1.2 s** of main-thread stall at every music change. Releasing it before
+     the sleep takes the same seek to **~0.4 ms**.
+- Upstream is unfixed as of master `9827f2748` (verified 2026-07-27; the deadlock
+  dates to the `std::thread` rewrite of `ofThread` in 0.10.0, and OF's own
+  `ofThread` docs still promise it "does not lock its own mutex at any point").
+  A report with reproducers and patches is drafted for filing; when it lands
+  upstream, bump the pin and delete both the patch and the `of_patch` rule.
 - To move the pin forward as the nightly advances:
   `git -C vendor/openFrameworks fetch --depth 1 origin master && git -C vendor/openFrameworks checkout <sha>`,
   re-verify the patch still applies, then commit the bumped gitlink.
-The other addon/library submodules follow the same pattern; `ofxShapeBatchRenderer`
-also carries a build-time patch (our OF-0.7-era adaptation) since our copy is a
-derivative, not a pristine upstream tag.
+The other addon/library submodules are plain pristine checkouts — nothing else is
+patched.
+
+**ofxShapeBatchRenderer → git submodule, pinned to upstream `v1.0`, compiled as-is.**
+- The addon has two lives upstream: Zach Gage's original (`v1.0`, Jan 2011 — the
+  revision Super Hexagon was built against) and Dan Rosser's later rework (`double`
+  vertices, VBO/instanced draw paths). The game needs the former, so the submodule
+  pins `v1.0` instead of the branch tip; nothing in the checkout is modified.
+- Its one snag on a modern toolchain is its age: it reports over-allocation with
+  bare `cerr << … << endl`, which compiled in OF 0.7 because `ofMain.h` did
+  `using namespace std;` (dropped in OF 0.10). `src/port/sbr_std_compat.h` supplies
+  the two `using` declarations and is injected into that single translation unit
+  with `-include` (see `gen_ninja.sh`) — no patch, no fork.
+- The game reaches it through one entry point, `addTriangle(ofPoint, ofPoint,
+  ofPoint, layer)`; `gameclass::drawgui3dquad` builds its two triangles from
+  `ofPoint`s directly, and the Playdate shim mirrors the same v1.0 API.
 
 **FreeImage → mocked; git clone kept for the header/provenance.**
 - FreeImage is only reached by OF's `ofImage` (image loading). The game renders

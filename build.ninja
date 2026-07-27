@@ -26,10 +26,6 @@ build obj/.of_patched.stamp: apply_patch patches/openframeworks.patch
   dir = vendor/openFrameworks
   patch = patches/openframeworks.patch
 
-build obj/.ofxsbr_patched.stamp: apply_patch patches/ofxShapeBatchRenderer.patch
-  dir = vendor/addons/ofxShapeBatchRenderer
-  patch = patches/ofxShapeBatchRenderer.patch
-
 rule link
   command = g++  -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lGLEW -lopenal -lsndfile -lcairo  -lfreetype -lfontconfig -lglfw -lX11 -lXrandr -lXi -lXcursor -lXinerama  -luriparser -lcurl -lssl -lcrypto -lgstapp-1.0 -lgstvideo-1.0 -lgstbase-1.0 -lgstreamer-1.0 -lgobject-2.0 -lglib-2.0  -lpthread -ldl -lm
   description = LINK $out
@@ -124,7 +120,8 @@ build obj/tinyxml.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxm
 build obj/tinyxmlerror.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxmlerror.cpp || obj/.of_patched.stamp
 build obj/tinyxmlparser.o: cxx vendor/openFrameworks/addons/ofxXmlSettings/libs/tinyxmlparser.cpp || obj/.of_patched.stamp
 build obj/main.o: cxx src/port/main.cpp
-build obj/ofxShapeBatchRenderer.o: cxx vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp || obj/.ofxsbr_patched.stamp
+build obj/ofxShapeBatchRenderer.o: cxx vendor/addons/ofxShapeBatchRenderer/ofxShapeBatchRenderer.cpp
+  cxxflags = $cxxflags -include src/port/sbr_std_compat.h
 build obj/getUserDir.o: cxx src/port/getUserDir.cpp
 build obj/ofGstUtils.o: cxx vendor/openFrameworks/libs/openFrameworks/video/ofGstUtils.cpp || obj/.of_patched.stamp
 build obj/kiss_fft.o: cc vendor/of_core/libs/kiss/src/kiss_fft.c

@@ -21,13 +21,14 @@ cd "$(dirname "$0")"
 
 # OFSUB is the openFrameworks source, pinned as a git submodule at the OF nightly
 # commit (vendor/openFrameworks, sparse-checked-out to libs/openFrameworks +
-# addons/ofxXmlSettings). Our single local change to it — the streaming-audio
-# self-deadlock fix — lives in patches/openframeworks.patch and is applied to the
+# addons/ofxXmlSettings). Our only local change to it — three streaming-audio
+# thread-safety fixes — lives in patches/openframeworks.patch and is applied to the
 # submodule working tree by the `apply_patch` ninja rule below (never committed
 # into the submodule). External deps are git submodules too: nlohmann/json,
 # nemtrif/utfcpp, zeux/pugixml (header-only, byte-identical to upstream tags) and
-# danoli3/ofxShapeBatchRenderer (a project-adapted derivative, so it carries a
-# build-time patch like OF). glm comes from the system (-I/usr/include/glm).
+# danoli3/ofxShapeBatchRenderer (pinned at Zach Gage's v1.0, the OF-0.7-era
+# revision the game was built against — compiled unmodified, see OFSBR_PRELUDE).
+# glm comes from the system (-I/usr/include/glm).
 # OFROOT (vendor/of_core/libs) now holds only kiss + tess2 — OF-patched forks of
 # kissfft/libtess2 with no clean upstream commit to submodule against, so they
 # stay vendored. (freetype = system; Poco/SDL2/glew/lodepng removed w/ OF-nightly.)
@@ -36,10 +37,12 @@ OFROOT=vendor/of_core
 OF=$OFSUB/libs/openFrameworks
 OF_PATCH=patches/openframeworks.patch
 OF_PATCH_STAMP=obj/.of_patched.stamp
-# ofxShapeBatchRenderer submodule (danoli3) + our OF-0.7-era adaptation patch.
+# ofxShapeBatchRenderer submodule, pinned to upstream v1.0 (2011) and compiled
+# as-is. Its one modern-toolchain snag — bare `cerr`/`endl`, legal back when
+# ofMain.h did `using namespace std;` — is handled by injecting a prelude header
+# into that TU only (-include), so the checkout stays pristine.
 OFSBR_SUB=vendor/addons/ofxShapeBatchRenderer
-OFSBR_PATCH=patches/ofxShapeBatchRenderer.patch
-OFSBR_STAMP=obj/.ofxsbr_patched.stamp
+OFSBR_PRELUDE=src/port/sbr_std_compat.h
 
 # --- source list ------------------------------------------------------------
 
@@ -216,7 +219,6 @@ mkdir -p obj dist .ninja
   printf '  command = /bin/git -C $dir checkout -- . && /bin/git -C $dir apply --whitespace=nowarn "$$(pwd)/$patch" && touch $out\n'
   printf '  description = PATCH $dir ($patch)\n\n'
   printf 'build %s: apply_patch %s\n  dir = %s\n  patch = %s\n\n' "$OF_PATCH_STAMP" "$OF_PATCH" "$OFSUB" "$OF_PATCH"
-  printf 'build %s: apply_patch %s\n  dir = %s\n  patch = %s\n\n' "$OFSBR_STAMP" "$OFSBR_PATCH" "$OFSBR_SUB" "$OFSBR_PATCH"
 
   printf 'rule link\n  command = g++ %s %s -o $out $in %s\n' "$SAN" "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
@@ -233,11 +235,14 @@ mkdir -p obj dist .ninja
 
   # Order-only dep on a patch stamp for sources inside a patched submodule, so the
   # patch is applied before they compile. Non-submodule TUs skip it.
-  patchdep() { case "$1" in "$OFSUB"/*) echo " || $OF_PATCH_STAMP";; "$OFSBR_SUB"/*) echo " || $OFSBR_STAMP";; esac; }
+  patchdep() { case "$1" in "$OFSUB"/*) echo " || $OF_PATCH_STAMP";; esac; }
   objs=''
   for src in $CXX_SRCS; do
     b=$(basename "$src" .cpp); obj="obj/$b.o"
     printf 'build %s: cxx %s%s\n' "$obj" "$src" "$(patchdep "$src")"
+    # ofxShapeBatchRenderer v1.0 predates OF dropping `using namespace std;`
+    # from its headers: give that TU (and only it) the compat prelude.
+    case "$src" in "$OFSBR_SUB"/*) printf '  cxxflags = $cxxflags -include %s\n' "$OFSBR_PRELUDE";; esac
     objs="$objs $obj"
   done
   for src in $CC_SRCS; do

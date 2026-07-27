@@ -1623,8 +1623,10 @@ void gameclass::drawgui3dquad(graphicsclass &g, double x1, double y1, double x2,
         y1 = y1 * sy + oy; y2 = y2 * sy + oy; y3 = y3 * sy + oy; y4 = y4 * sy + oy;
     }
 
-    rend->addTriangle((float)x1, (float)y1, (float)x2, (float)y2, (float)x4, (float)y4);
-    rend->addTriangle((float)x2, (float)y2, (float)x3, (float)y3, (float)x4, (float)y4);
+    // ofPoint triples: the addon's only triangle entry point (v1.0). The
+    // original inlined the vertex stores here; the quad is two triangles.
+    rend->addTriangle(ofPoint(x1, y1), ofPoint(x2, y2), ofPoint(x4, y4));
+    rend->addTriangle(ofPoint(x2, y2), ofPoint(x3, y3), ofPoint(x4, y4));
 }
 
 // ===== gameclass_transformscene.inl (merged in place) =====
