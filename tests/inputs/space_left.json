@@ -1,8 +1,0 @@
-[
-  {"f": 60,  "ev": "press",   "key": "space"},
-  {"f": 65,  "ev": "release", "key": "space"},
-  {"f": 130, "ev": "press",   "key": "left"},
-  {"f": 190, "ev": "release", "key": "left"},
-  {"f": 220, "ev": "press",   "key": "right"},
-  {"f": 280, "ev": "release", "key": "right"}
-]

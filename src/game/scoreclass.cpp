@@ -7,7 +7,6 @@
 // model: `username`, the leaderboard row arrays the UI reads, and the
 // platform-integration hooks the GOG build ships as empty stubs.
 #include "scoreclass.h"
-#include <iostream>
 #include "ofMain.h"
 #include "ofxXmlSettings.h"
 #include <string>

@@ -3,7 +3,7 @@
 ninja_required_version = 1.10
 builddir = .ninja
 
-cxxflags = -O1 -g -w -std=gnu++17   -DJPEG_GREYSCALE=0x0001 -DJPEG_ACCURATE=0 -DJPEG_EXIFROTATE=0x0008 -DJPEG_CMYK=0x0004 -DOF_SOUND_PLAYER_OPENAL -Isrc/game -Ivendor/openFrameworks/libs/openFrameworks -Ivendor/openFrameworks/libs/openFrameworks/3d -Ivendor/openFrameworks/libs/openFrameworks/app -Ivendor/openFrameworks/libs/openFrameworks/communication -Ivendor/openFrameworks/libs/openFrameworks/events  -Ivendor/openFrameworks/libs/openFrameworks/gl -Ivendor/openFrameworks/libs/openFrameworks/graphics -Ivendor/openFrameworks/libs/openFrameworks/math -Ivendor/openFrameworks/libs/openFrameworks/sound -Ivendor/openFrameworks/libs/openFrameworks/types -Ivendor/openFrameworks/libs/openFrameworks/utils  -Ivendor/openFrameworks/libs/openFrameworks/video -Ivendor/json/single_include -Ivendor/utfcpp/source -Ivendor/pugixml/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/openFrameworks/addons/ofxXmlSettings/src -Ivendor/openFrameworks/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4
+cxxflags = -O1 -g -w -std=gnu++17  -DJPEG_GREYSCALE=0x0001 -DJPEG_ACCURATE=0 -DJPEG_EXIFROTATE=0x0008 -DJPEG_CMYK=0x0004 -DOF_SOUND_PLAYER_OPENAL -Isrc/game -Ivendor/openFrameworks/libs/openFrameworks -Ivendor/openFrameworks/libs/openFrameworks/3d -Ivendor/openFrameworks/libs/openFrameworks/app -Ivendor/openFrameworks/libs/openFrameworks/communication -Ivendor/openFrameworks/libs/openFrameworks/events  -Ivendor/openFrameworks/libs/openFrameworks/gl -Ivendor/openFrameworks/libs/openFrameworks/graphics -Ivendor/openFrameworks/libs/openFrameworks/math -Ivendor/openFrameworks/libs/openFrameworks/sound -Ivendor/openFrameworks/libs/openFrameworks/types -Ivendor/openFrameworks/libs/openFrameworks/utils  -Ivendor/openFrameworks/libs/openFrameworks/video -Ivendor/json/single_include -Ivendor/utfcpp/source -Ivendor/pugixml/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/kiss/include  -Ivendor/of_core/libs/kiss/src -Ivendor/of_core/libs/tess2/include  -Ivendor/openFrameworks/addons/ofxXmlSettings/src -Ivendor/openFrameworks/addons/ofxXmlSettings/libs  -Ivendor/addons/ofxShapeBatchRenderer -I/usr/include/cairo -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/pixman-1 -I/usr/include/gstreamer-1.0 -I/usr/include/libdrm -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include -I/usr/include/sysprof-6 -pthread -I/usr/include/orc-0.4
 cflags = -O1 -g -w  -Ivendor/of_core/libs/kiss/include -Ivendor/of_core/libs/kiss/src  -Ivendor/freeimage/Source -Ivendor/of_core/libs/tess2/include  -Ivendor/of_core/libs/tess2/Sources
 
 rule cxx
@@ -33,16 +33,6 @@ build obj/.ofxsbr_patched.stamp: apply_patch patches/ofxShapeBatchRenderer.patch
 rule link
   command = g++  -no-pie -fuse-ld=bfd -o $out $in -lGL -lGLU -lGLEW -lopenal -lsndfile -lcairo  -lfreetype -lfontconfig -lglfw -lX11 -lXrandr -lXi -lXcursor -lXinerama  -luriparser -lcurl -lssl -lcrypto -lgstapp-1.0 -lgstvideo-1.0 -lgstbase-1.0 -lgstreamer-1.0 -lgobject-2.0 -lglib-2.0  -lpthread -ldl -lm
   description = LINK $out
-
-rule harness
-  command = tests/harness.sh $mode
-  description = HARNESS $mode
-  pool = console
-
-rule waves
-  command = tests/waves.sh $mode
-  description = WAVES $mode
-  pool = console
 
 rule check_assets
   command = tools/check_assets.sh $target && touch $out
@@ -151,15 +141,6 @@ build obj/tess.o: cc vendor/of_core/libs/tess2/Sources/tess.c
 build dist/paperhexagon: link obj/superhex.o obj/scoreclass.o obj/musicclass.o obj/highscoreclass.o obj/superhex_gameinput.o obj/superhex_gamelogic.o obj/helpclass.o obj/graphicsclass_initgfx.o obj/graphicsclass.o obj/gameclass_drawgui_text.o obj/gameclass_drawgui_shapes.o obj/gameclass_generatewave.o obj/gameclass.o obj/enemyclass.o obj/deviceclass.o obj/of3dPrimitives.o obj/of3dUtils.o obj/ofCamera.o obj/ofEasyCam.o obj/ofNode.o obj/ofAppGLFWWindow.o obj/ofAppNoWindow.o obj/ofAppRunner.o obj/ofBaseApp.o obj/ofMainLoop.o obj/ofEvents.o obj/ofBufferObject.o obj/ofCubeMap.o obj/ofFbo.o obj/ofGLProgrammableRenderer.o obj/ofGLRenderer.o obj/ofGLUtils.o obj/ofLight.o obj/ofMaterial.o obj/ofShader.o obj/ofShadow.o obj/ofTexture.o obj/ofVbo.o obj/ofVboMesh.o obj/of3dGraphics.o obj/ofBitmapFont.o obj/ofCairoRenderer.o obj/ofGraphics.o obj/ofGraphicsBaseTypes.o obj/ofGraphicsCairo.o obj/ofImage.o obj/ofPath.o obj/ofPixels.o obj/ofRendererCollection.o obj/ofTessellator.o obj/ofTrueTypeFont.o obj/ofMath.o obj/ofMatrix3x3.o obj/ofMatrix4x4.o obj/ofQuaternion.o obj/ofVec2f.o obj/ofVec4f.o obj/ofOpenALSoundPlayer.o obj/ofSoundBaseTypes.o obj/ofSoundBuffer.o obj/ofSoundPlayer.o obj/ofBaseTypes.o obj/ofColor.o obj/ofParameter.o obj/ofParameterGroup.o obj/ofRectangle.o obj/ofFileUtils.o obj/ofFpsCounter.o obj/ofLog.o obj/ofMatrixStack.o obj/ofSystemUtils.o obj/ofThread.o obj/ofTimer.o obj/ofTimerFps.o obj/ofURLFileLoader.o obj/ofUtils.o obj/ofxXmlSettings.o obj/tinyxml.o obj/tinyxmlerror.o obj/tinyxmlparser.o obj/main.o obj/ofxShapeBatchRenderer.o obj/getUserDir.o obj/ofGstUtils.o obj/kiss_fft.o obj/kiss_fftr.o obj/freeimage_stubs.o obj/bucketalloc.o obj/dict.o obj/geom.o obj/mesh.o obj/priorityq.o obj/sweep.o obj/tess.o
 
 build port: phony dist/paperhexagon .ninja/assets-desktop.stamp
-build frametest: harness | dist/paperhexagon
-  mode = verify
-build wavetest: waves | dist/paperhexagon
-  mode = verify
-build test: phony frametest wavetest
-build golden: harness | dist/paperhexagon
-  mode = capture
-build wavegolden: waves | dist/paperhexagon
-  mode = capture
 
 # ===== Playdate targets (SDK: /opt/playdate-sdk) =====
 pd_simflags = -std=gnu++14 -O3 -g -w -fno-exceptions -fno-rtti  -fno-strict-aliasing -DPLAYAGON_PLAYDATE -Iplaydate/shim -Isrc/game -DPLAYDATE=1 -DTARGET_SIMULATOR=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
@@ -171,13 +152,6 @@ rule cxx_pd_sim
 rule link_pd_sim
   command = g++ -shared -fPIC -o $out $in -lm
   description = LINK(pd-sim) $out
-rule cc_hostpd
-  command = gcc -O1 -g -DTARGET_SIMULATOR=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API $in -ldl -o $out
-  description = CC(hostpd) $in
-rule pd_hostcheck
-  command = playdate/tests/pdcheck.sh
-  description = PDCHECK
-  pool = console
 build obj-pd-sim/main_pd.o: cxx_pd_sim playdate/src/main_pd.cpp
 build obj-pd-sim/pdof.o: cxx_pd_sim playdate/shim/pdof.cpp
 build obj-pd-sim/deviceclass.o: cxx_pd_sim src/game/deviceclass.cpp
@@ -196,9 +170,7 @@ build obj-pd-sim/musicclass.o: cxx_pd_sim src/game/musicclass.cpp
 build obj-pd-sim/scoreclass.o: cxx_pd_sim src/game/scoreclass.cpp
 build obj-pd-sim/superhex.o: cxx_pd_sim src/game/superhex.cpp
 build playdate/Source/pdex.so: link_pd_sim obj-pd-sim/main_pd.o obj-pd-sim/pdof.o obj-pd-sim/deviceclass.o obj-pd-sim/enemyclass.o obj-pd-sim/gameclass.o obj-pd-sim/gameclass_generatewave.o obj-pd-sim/gameclass_drawgui_shapes.o obj-pd-sim/gameclass_drawgui_text.o obj-pd-sim/graphicsclass.o obj-pd-sim/graphicsclass_initgfx.o obj-pd-sim/helpclass.o obj-pd-sim/superhex_gamelogic.o obj-pd-sim/superhex_gameinput.o obj-pd-sim/highscoreclass.o obj-pd-sim/musicclass.o obj-pd-sim/scoreclass.o obj-pd-sim/superhex.o
-build playdate/tests/hostpd: cc_hostpd playdate/tests/hostpd.c
 build simulator: phony playdate/Source/pdex.so
-build pdcheck: pd_hostcheck playdate/tests/hostpd | playdate/Source/pdex.so
 pd_devflags = -std=gnu++14 -O3 -g -w -fno-exceptions -fno-rtti  -fno-strict-aliasing -DPLAYAGON_PLAYDATE -Iplaydate/shim -Isrc/game -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
 pd_devcflags = -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -O3 -falign-functions=16 -fomit-frame-pointer -gdwarf-2  -Wall -Wno-unused -mword-relocations -fno-common -ffunction-sections -fdata-sections  -DPLAYDATE=1 -DTARGET_PLAYDATE=1 -DTARGET_EXTENSION=1 -I/opt/playdate-sdk/C_API
 pd_ldflags = -nostartfiles -mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -D__FPU_USED=1 -T/opt/playdate-sdk/C_API/buildsupport/link_map.ld  -Wl,--defsym=__exidx_start=0,--defsym=__exidx_end=0  -Wl,-Map=obj-pd-device/pdex.map,--cref,--gc-sections,--no-warn-mismatch,--emit-relocs,--no-warn-rwx-segments
@@ -238,8 +210,9 @@ build obj-pd-device/highscoreclass.o: cxx_pd_device src/game/highscoreclass.cpp
 build obj-pd-device/musicclass.o: cxx_pd_device src/game/musicclass.cpp
 build obj-pd-device/scoreclass.o: cxx_pd_device src/game/scoreclass.cpp
 build obj-pd-device/superhex.o: cxx_pd_device src/game/superhex.cpp
-build obj-pd-device/pd_setup.o: cc_pd_device playdate/src/pd_setup.c
-build obj-pd-device/pdex.elf: link_pd_device obj-pd-device/main_pd.o obj-pd-device/pdof.o obj-pd-device/deviceclass.o obj-pd-device/enemyclass.o obj-pd-device/gameclass.o obj-pd-device/gameclass_generatewave.o obj-pd-device/gameclass_drawgui_shapes.o obj-pd-device/gameclass_drawgui_text.o obj-pd-device/graphicsclass.o obj-pd-device/graphicsclass_initgfx.o obj-pd-device/helpclass.o obj-pd-device/superhex_gamelogic.o obj-pd-device/superhex_gameinput.o obj-pd-device/highscoreclass.o obj-pd-device/musicclass.o obj-pd-device/scoreclass.o obj-pd-device/superhex.o obj-pd-device/pd_setup.o
+build obj-pd-device/setup.o: cc_pd_device /opt/playdate-sdk/C_API/buildsupport/setup.c
+build obj-pd-device/pd_syscalls.o: cc_pd_device playdate/src/pd_syscalls.c
+build obj-pd-device/pdex.elf: link_pd_device obj-pd-device/main_pd.o obj-pd-device/pdof.o obj-pd-device/deviceclass.o obj-pd-device/enemyclass.o obj-pd-device/gameclass.o obj-pd-device/gameclass_generatewave.o obj-pd-device/gameclass_drawgui_shapes.o obj-pd-device/gameclass_drawgui_text.o obj-pd-device/graphicsclass.o obj-pd-device/graphicsclass_initgfx.o obj-pd-device/helpclass.o obj-pd-device/superhex_gamelogic.o obj-pd-device/superhex_gameinput.o obj-pd-device/highscoreclass.o obj-pd-device/musicclass.o obj-pd-device/scoreclass.o obj-pd-device/superhex.o obj-pd-device/setup.o obj-pd-device/pd_syscalls.o
 build playdate/Source/pdex.elf: postprocess_pd_device obj-pd-device/pdex.elf
 build device: phony playdate/Source/pdex.elf
 build dist/Playagon.pdx: pdc playdate/Source/pdex.so playdate/Source/pdex.elf | playdate/Source/data/music/music0.wav playdate/Source/data/music/music1.wav playdate/Source/data/music/music2.wav playdate/Source/data/music/music3.wav playdate/Source/data/music/music4.wav playdate/Source/data/music/music5.wav playdate/Source/data/sounds/awesome.wav playdate/Source/data/sounds/begin.wav playdate/Source/data/sounds/die.wav playdate/Source/data/sounds/excellent.wav playdate/Source/data/sounds/gameover.wav playdate/Source/data/sounds/hexagon.wav playdate/Source/data/sounds/line.wav playdate/Source/data/sounds/menuchoose.wav playdate/Source/data/sounds/menuselect.wav playdate/Source/data/sounds/pentagon.wav playdate/Source/data/sounds/rankup.wav playdate/Source/data/sounds/square.wav playdate/Source/data/sounds/start.wav playdate/Source/data/sounds/superhexagon.wav playdate/Source/data/sounds/triangle.wav playdate/Source/data/sounds/wonderful.wav playdate/Source/images/crank-frames-table-52-38.png playdate/Source/images/crank-notice-bubble.png playdate/Source/images/crank-notice-text.png playdate/Source/images/title_logo.png playdate/Source/launcher/card-highlighted/1.png playdate/Source/launcher/card-highlighted/10.png playdate/Source/launcher/card-highlighted/11.png playdate/Source/launcher/card-highlighted/12.png playdate/Source/launcher/card-highlighted/13.png playdate/Source/launcher/card-highlighted/14.png playdate/Source/launcher/card-highlighted/15.png playdate/Source/launcher/card-highlighted/16.png playdate/Source/launcher/card-highlighted/17.png playdate/Source/launcher/card-highlighted/18.png playdate/Source/launcher/card-highlighted/19.png playdate/Source/launcher/card-highlighted/2.png playdate/Source/launcher/card-highlighted/20.png playdate/Source/launcher/card-highlighted/21.png playdate/Source/launcher/card-highlighted/22.png playdate/Source/launcher/card-highlighted/23.png playdate/Source/launcher/card-highlighted/24.png playdate/Source/launcher/card-highlighted/25.png playdate/Source/launcher/card-highlighted/26.png playdate/Source/launcher/card-highlighted/3.png playdate/Source/launcher/card-highlighted/4.png playdate/Source/launcher/card-highlighted/5.png playdate/Source/launcher/card-highlighted/6.png playdate/Source/launcher/card-highlighted/7.png playdate/Source/launcher/card-highlighted/8.png playdate/Source/launcher/card-highlighted/9.png playdate/Source/launcher/card.png playdate/Source/launcher/icon.png playdate/Source/pdxinfo 

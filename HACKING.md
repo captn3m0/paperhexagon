@@ -337,8 +337,8 @@ inlined enemy-slot allocation. This tree decomposed it (2026-07-13/14) into:
   wave_125, wave_200, wave_201, wave_300..302, wave_400..403, wave_406,
   wave_407, wave_500..502, wave_600, wave_601, wave_1000, wave_1001` — each a
   wave's spawn list as straight-line code, certified against the original via
-  the `FORCE_WAVE` harness (closed-form spawn formula fitted on the old binary
-  first, refitted on the new one, then the full golden gate).
+  a closed-form spawn formula fitted on the old binary first, refitted on the
+  new one, then verified against the full regression trace.
 - **`gameclass::spawnwall(int side, int distance, int width, int kind)`** — a
   new helper naming the inlined slot-search + field-write idiom; the original
   `addenemy` exists (0x4185f0) but generatewave never called it, everything
@@ -365,18 +365,6 @@ the disassembly) — functionally it renders all HUD/menu/game-over text.
 - `freeimage_stubs.c` — link stubs for the image loader the game never uses at
   runtime.
 
-### Env-gated diagnostics (no effect unless set)
-
-- `ENDING_SEED` — reseed the stage-4 secret ending's RNG for side-by-side
-  comparison against the original (the shipped ending stays random).
-- `ENDING_REPLAY` — exact-replay capture tool, compile-gated behind
-  `-DPLAYAGON_ENDING_REPLAY` (off in normal builds).
-- `PDOF_FORCE_PAL` / `PDOF_FORCE_SECRET` / `PDOF_DEBUG_INV` — Playdate shim
-  debug switches (force a palette / the secret ending / show tone-mapper
-  inversion state).
-- The test harness's `FORCE_WAVE` / `AUTOPILOT` / `FAKE_TIMER` hooks live on
-  the Frida side (`tests/`), not in the game source.
-
 ## Playdate shims
 
 The Playdate port (`playdate/`) relinks the game sources **unmodified**
@@ -384,11 +372,11 @@ against a mini-openFrameworks shim instead of real OF. Layout:
 
 - `playdate/shim/` — the shim itself (`pdof.cpp`, ~930 lines, plus headers).
 - `playdate/src/` — the driver: `main_pd.cpp` owns SDL + the Playdate
-  callbacks and the update/draw loop; `main.c` / `pd_setup.c` are the Playdate
-  event-handler entry and newlib glue for the device build.
-- `playdate/tests/hostpd` — headless host harness that certifies the shim'd
-  game logic against `clean/` behavior (`ninja pdcheck`).
-- Build via `gen_ninja.sh`: `ninja pdx | simulator | device | pdcheck`
+  callbacks and the update/draw loop; `pd_syscalls.c` is the handful of
+  newlib syscall stubs the SDK's own `buildsupport/setup.c` (compiled
+  as-is, unmodified, for the device build's malloc→`pd->realloc` routing)
+  doesn't provide.
+- Build via `gen_ninja.sh`: `ninja pdx | simulator | device`
   (SDK/arm toolchain auto-detected; bare `ninja` stays desktop-only).
 
 ### Driver-facing shim API (`playdate/shim/pdof.h`)
@@ -566,8 +554,7 @@ derivative, not a pristine upstream tag.
   line Ghidra dump — an inlined slot-allocator welded together by ~540
   `goto`/`LAB_` labels. It is now `gameclass_generatewave.cpp`: a dispatch on
   the wave id that calls 33 named `gameclass::wave_<id>()` members, each built
-  from `spawnwall()`/`addenemy()` calls. 0 gotos, 0 labels. See the wave-table
-  gate in `tests/README.md`.
+  from `spawnwall()`/`addenemy()` calls. 0 gotos, 0 labels.
 
 - **Members are named, not raw offsets.** The reconstruction originally accessed
   fields by raw offset (`*(int*)(self + 0xNNN)`); the tree has since been
@@ -625,7 +612,6 @@ wall-blocking → collide → death → restart), and **full audio**: streamed m
 tracks, all 16 sound effects, per-rank level-up voices, the new-record chime +
 flash, and the music-beat-driven camera pulse. The ALSA/JACK warnings on stdout
 at launch come from OpenAL enumerating devices and are harmless.
-`SUPERHEX_NOAUDIO=1` disables all audio (headless/CI escape hatch).
 
 **Out of scope (by project decision):** network / online leaderboards are removed
 entirely (the Scoreoid HTTP client is gone). Local score/settings persistence to

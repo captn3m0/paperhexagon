@@ -29,59 +29,6 @@ superhex::~superhex() {
 extern float startTime;
 float startTime;
 
-// ---- secret-ending exact-replay (movie/validation TOOL — off by default) -----
-// The shipped ending GENERATES itself: seeded identically, the port reproduces
-// the original's ofRandom wall layouts + rotation + polygon morph on its own
-// (secret_ending_schedule.inc + the ENDING_SEED hook in superhex_gamelogic.cpp),
-// so nothing is injected. This block is a separate diagnostic that OVERRIDES the
-// generated walls/rotation each ending frame with an exact arrangement captured
-// from the original binary — only useful for a frame-identical colour-vs-1-bit
-// side-by-side. Compile it in with -DPLAYAGON_ENDING_REPLAY; then set
-// ENDING_REPLAY=<file> at runtime to activate. Never built for the Playdate
-// device (arm-none-eabi/newlib has no filesystem — fopen would break the link on
-// _open). Line format: "<ef> <rot> <scam> <coff> <sdiv> <p144> s,d,w s,d,w ...".
-#if defined(PLAYAGON_ENDING_REPLAY) && !defined(TARGET_PLAYDATE)
-#define ENDING_REPLAY_TOOL 1
-#include <cstdio>
-#include <cstdlib>
-#include <vector>
-extern int g_ending_frame;   // defined in secret_ending_schedule.inc
-namespace {
-struct EndSample { int ef; int rot; int scam; int coff; int sdiv; int p144; std::vector<int> w; };
-std::vector<EndSample> g_replay;
-int g_replay_loaded = 0;
-void load_ending_replay() {
-    g_replay_loaded = 1;
-    const char *path = getenv("ENDING_REPLAY");
-    if (!path) return;
-    FILE *f = fopen(path, "r");
-    if (!f) return;
-    char line[8192];
-    while (fgets(line, sizeof line, f)) {
-        EndSample s; char *p = line;
-        s.ef = (int)strtol(p, &p, 10);
-        s.rot = (int)strtol(p, &p, 10);
-        s.scam = (int)strtol(p, &p, 10);
-        s.coff = (int)strtol(p, &p, 10);
-        s.sdiv = (int)strtol(p, &p, 10);
-        s.p144 = (int)strtol(p, &p, 10);
-        while (*p) {
-            char *q = p;
-            int side = (int)strtol(p, &p, 10);
-            if (p == q) break;
-            if (*p == ',') p++; else break;
-            int dist = (int)strtol(p, &p, 10);
-            if (*p == ',') p++; else break;
-            int wid = (int)strtol(p, &p, 10);
-            s.w.push_back(side); s.w.push_back(dist); s.w.push_back(wid);
-        }
-        g_replay.push_back(s);
-    }
-    fclose(f);
-}
-}  // namespace
-#endif
-
 void superhex::setup() {
     gameclass *gc = (&_gc);
 
@@ -306,24 +253,6 @@ void superhex::gamerender() {
         gfx->flashlight();
 
     if (_gc.curstage == 4) {
-#ifdef ENDING_REPLAY_TOOL
-        // Diagnostic override (see -DPLAYAGON_ENDING_REPLAY above): stamp the
-        // captured original arrangement over the port's generated ending.
-        if (!g_replay_loaded) load_ending_replay();
-        for (size_t k = 0; k < g_replay.size(); k++) {
-            if (g_replay[k].ef != g_ending_frame) continue;
-            EndSample &s = g_replay[k];
-            gc->clearenemies();
-            for (size_t i = 0; i + 2 < s.w.size(); i += 3)
-                gc->spawnwall(s.w[i], s.w[i + 1], s.w[i + 2], 0);
-            _gc.scene_rotation = s.rot;              // rotation
-            _gc.start_camera = s.scam;         // zoom base
-            _gc.camera_offset = s.coff;        // zoom pulse (the beat "breathing")
-            _gc.start_divisor = s.sdiv;        // polygon side count (hexagon/pentagon/square morph)
-            _gc._p_144[0] = s.p144;            // angle per side (follows the morph)
-            break;
-        }
-#endif
         gfx->compose3dframe_ending(*gc, *hc);
     } else
         gfx->compose3dframe(*gc, *hc);

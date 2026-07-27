@@ -1,16 +1,10 @@
 // Paper Hexagon `musicclass` — matched method implementations.
 #include "musicclass.h"
-#include <iostream>
 #include "ofMain.h"
 #include <vector>
 #include <string>
 #include <new>
 #include "songdata.h"
-#include <cstdlib>   // getenv
-
-// SUPERHEX_NOAUDIO=1 disables all music/SFX loading + playback — a runtime
-// escape hatch for headless/CI runs and machines without a working OpenAL device.
-static bool audio_off() { static bool off = std::getenv("SUPERHEX_NOAUDIO") != nullptr; return off; }
 
 // Construct the beat-data list and the inline sound-player arrays (beatdata,
 // music[6], effects[16]) implicitly as members, then reset the playback
@@ -67,13 +61,13 @@ void musicclass::processmusic() {
 }
 
 void musicclass::playef(int ef) {
-    if (audio_off() || effectsmuted != 0)                                  // effects muted
+    if (effectsmuted != 0)                                                 // effects muted
         return;
     effects[ef].play();
 }
 
 void musicclass::playef(int ef, int posMS) {
-    if (audio_off() || effectsmuted != 0)
+    if (effectsmuted != 0)
         return;
     effects[ef].play();
     if (posMS > 0)
@@ -85,7 +79,6 @@ void musicclass::playef(int ef, int posMS) {
 // it: from the beginning the first time a main track (1..3) plays, otherwise
 // from a random position in the loop so replays feel fresh.
 void musicclass::play(int track) {
-    if (audio_off()) return;
     int cur = curtrack;
     if (cur == track)
         return;
@@ -131,7 +124,6 @@ void musicclass::play(int track) {
 
 // Load the six streamed music tracks (looping) and the sixteen sound effects.
 void musicclass::loadmusic() {
-    if (audio_off()) return;
     static const char *const musicfiles[6] = {
         "data/music/music0.dat", "data/music/music1.dat", "data/music/music2.dat",
         "data/music/music3.dat", "data/music/music4.dat", "data/music/music5.dat",

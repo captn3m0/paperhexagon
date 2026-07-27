@@ -4,7 +4,6 @@
 #include "helpclass.h"
 #include "ofMain.h"   // ofToString
 #include <cmath>
-#include <iostream>   // the original TU pulls in <iostream>; emits the ios_base::Init static ctor
 
 // build the per-degree lookup tables: sintable[k] = sin(k deg), costable[k] =
 // cos(k deg), for k = 0..359 (the loop counter i steps by 2, angle = i*pi/360).

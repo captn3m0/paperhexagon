@@ -171,6 +171,32 @@ template <typename T> std::string ofToString(const T &v) {
     ss << v;
     return ss.str();
 }
+// Explicit specializations (not overloads: several src/game/ call sites use
+// explicit-template-argument syntax like ofToString<int>(x), which can only
+// ever bind to a template — a plain non-template overload is invisible to
+// that syntax and wouldn't be selected) for the only three types ever
+// actually instantiated (int, char, std::string). <sstream>'s operator<<
+// pulls in libstdc++'s locale/num_put facet machinery unconditionally (one
+// generic path handles ALL numeric types, float included), which calls
+// vsnprintf internally — dragging in newlib's dtoa (and its own internal
+// assert()) even though nothing here ever streams a float. See
+// playdate/src/pd_syscalls.c. These hand-rolled bodies avoid the C++ stream
+// formatter entirely, so they can't pull any of that in; the primary
+// template above is never actually instantiated for THIS build (kept only
+// so a genuinely new type wouldn't hard-fail to compile) as long as every
+// call site's argument type stays one of these three.
+template <> inline std::string ofToString<int>(const int &v) {
+    char buf[16];   // INT_MIN "-2147483648" + nul = 12 bytes
+    char *p = buf + sizeof(buf);
+    *--p = '\0';
+    bool neg = v < 0;
+    unsigned uv = neg ? (unsigned)(-(v + 1)) + 1u : (unsigned)v;  // no INT_MIN negation UB
+    do { *--p = (char)('0' + uv % 10); uv /= 10; } while (uv);
+    if (neg) *--p = '-';
+    return std::string(p);
+}
+template <> inline std::string ofToString<char>(const char &v) { return std::string(1, v); }
+template <> inline std::string ofToString<std::string>(const std::string &v) { return v; }
 int ofToInt(const std::string &s);
 std::vector<std::string> ofSplitString(const std::string &s, const std::string &delim);
 

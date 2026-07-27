@@ -139,13 +139,6 @@ LDFLAGS="-no-pie -fuse-ld=bfd"
 # signal than the golden anchor once the layout/ABI hacks are gone.
 SAN="${SAN:-}"
 
-# Secret-ending exact-replay diagnostic (off by default). The shipped ending
-# generates itself; this compiles in the ENDING_REPLAY=<file> injector used for a
-# frame-identical colour-vs-1-bit side-by-side (see superhex.cpp). Build it with:
-#   ENDING_REPLAY_TOOL=1 ./gen_ninja.sh && ninja
-ENDING_REPLAY_DEF=""
-[ -n "${ENDING_REPLAY_TOOL:-}" ] && ENDING_REPLAY_DEF="-DPLAYAGON_ENDING_REPLAY"
-
 # --- Playdate target (optional) ---------------------------------------------
 #
 # Compiles the SAME 15 game TUs (GAME_TUS) a second and third way — against the
@@ -158,8 +151,8 @@ ENDING_REPLAY_DEF=""
 #
 # Degrades gracefully so clean/'s desktop-only workflow never breaks for someone
 # without the toolchains: no SDK -> only the desktop rules are emitted; SDK but
-# no arm-none-eabi cross toolchain -> the sim + headless gate (`pdcheck`) are
-# emitted but the device build and the `pdx` target are skipped.
+# no arm-none-eabi cross toolchain -> the sim rules are emitted but the device
+# build and the `pdx` target are skipped.
 PD_ROOT=playdate
 PD_SHIM=$PD_ROOT/shim
 PD_SRC=$PD_ROOT/src
@@ -202,8 +195,8 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
-  printf 'cxxflags = -O1 -g -w -std=gnu++17 %s %s %s %s %s\n' \
-         "$SAN" "$ENDING_REPLAY_DEF" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
+  printf 'cxxflags = -O1 -g -w -std=gnu++17 %s %s %s %s\n' \
+         "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
   printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
 
   # Compile rules with gcc-style depfiles: precise incremental rebuilds on any
@@ -227,14 +220,6 @@ mkdir -p obj dist .ninja
 
   printf 'rule link\n  command = g++ %s %s -o $out $in %s\n' "$SAN" "$LDFLAGS" "$SYSLIBS"
   printf '  description = LINK $out\n\n'
-
-  # `ninja test` — headless regression gate (see tests/README.md): the per-frame
-  # state goldens (harness) + the wave-table goldens (waves). console pool so
-  # progress streams; both depend on the linked binary.
-  printf 'rule harness\n  command = tests/harness.sh $mode\n'
-  printf '  description = HARNESS $mode\n  pool = console\n\n'
-  printf 'rule waves\n  command = tests/waves.sh $mode\n'
-  printf '  description = WAVES $mode\n  pool = console\n\n'
 
   # Audio-asset guard. The copyrighted music + SFX are NOT distributed with the
   # source (see README "Audio assets"); they are loaded at runtime, so the
@@ -265,11 +250,6 @@ mkdir -p obj dist .ninja
   # Link edge: all objects -> executable (system libs come from the `link` rule).
   printf 'build dist/paperhexagon: link%s\n\n' "$objs"
   printf 'build port: phony dist/paperhexagon .ninja/assets-desktop.stamp\n'
-  printf 'build frametest: harness | dist/paperhexagon\n  mode = verify\n'
-  printf 'build wavetest: waves | dist/paperhexagon\n  mode = verify\n'
-  printf 'build test: phony frametest wavetest\n'
-  printf 'build golden: harness | dist/paperhexagon\n  mode = capture\n'
-  printf 'build wavegolden: waves | dist/paperhexagon\n  mode = capture\n'
 
   # --- Playdate rules + edges (only when the toolchains are present) ---------
   if [ "$PD_HAVE_SDK" = 1 ]; then
@@ -281,10 +261,6 @@ mkdir -p obj dist .ninja
     printf '  description = CXX(pd-sim) $in\n  depfile = $out.d\n  deps = gcc\n'
     printf 'rule link_pd_sim\n  command = g++ -shared -fPIC -o $out $in -lm\n'
     printf '  description = LINK(pd-sim) $out\n'
-    printf 'rule cc_hostpd\n  command = gcc -O1 -g -DTARGET_SIMULATOR=1 -DTARGET_EXTENSION=1 -I%s $in -ldl -o $out\n' "$PD_CAPI"
-    printf '  description = CC(hostpd) $in\n'
-    printf 'rule pd_hostcheck\n  command = %s/tests/pdcheck.sh\n' "$PD_ROOT"
-    printf '  description = PDCHECK\n  pool = console\n'
 
     sim_objs=''
     for src in $PD_EXTRA_TUS; do
@@ -296,9 +272,7 @@ mkdir -p obj dist .ninja
       printf 'build %s: cxx_pd_sim src/game/%s.cpp\n' "$o" "$tu"; sim_objs="$sim_objs $o"
     done
     printf 'build %s/pdex.so: link_pd_sim%s\n' "$PD_SOURCE" "$sim_objs"
-    printf 'build %s/tests/hostpd: cc_hostpd %s/tests/hostpd.c\n' "$PD_ROOT" "$PD_ROOT"
     printf 'build simulator: phony %s/pdex.so\n' "$PD_SOURCE"
-    printf 'build pdcheck: pd_hostcheck %s/tests/hostpd | %s/pdex.so\n' "$PD_ROOT" "$PD_SOURCE"
 
     # Device (ARM) build + pdx packaging — need the arm-none-eabi cross toolchain.
     if [ "$PD_HAVE_ARM" = 1 ]; then
@@ -328,9 +302,16 @@ mkdir -p obj dist .ninja
         o="obj-pd-device/$tu.o"
         printf 'build %s: cxx_pd_device src/game/%s.cpp\n' "$o" "$tu"; dev_objs="$dev_objs $o"
       done
-      # pd_setup.c (C): routes newlib malloc to pd->realloc and zeroes .bss at entry.
-      printf 'build obj-pd-device/pd_setup.o: cc_pd_device %s/pd_setup.c\n' "$PD_SRC"
-      dev_objs="$dev_objs obj-pd-device/pd_setup.o"
+      # setup.c (C): the SDK's own buildsupport/setup.c, unmodified — routes
+      # newlib malloc to pd->realloc. Compiled straight from the SDK install
+      # rather than a local fork (see playdate/src/pd_syscalls.c for why the
+      # actual .bss-zeroing story lives entirely in postprocess_pd_device now).
+      printf 'build obj-pd-device/setup.o: cc_pd_device %s/buildsupport/setup.c\n' "$PD_CAPI"
+      dev_objs="$dev_objs obj-pd-device/setup.o"
+      # pd_syscalls.c (C): the handful of newlib syscall stubs setup.c doesn't
+      # provide — see that file's header comment for exactly why each is needed.
+      printf 'build obj-pd-device/pd_syscalls.o: cc_pd_device %s/pd_syscalls.c\n' "$PD_SRC"
+      dev_objs="$dev_objs obj-pd-device/pd_syscalls.o"
       printf 'build obj-pd-device/pdex.elf: link_pd_device%s\n' "$dev_objs"
       printf 'build %s/pdex.elf: postprocess_pd_device obj-pd-device/pdex.elf\n' "$PD_SOURCE"
       printf 'build device: phony %s/pdex.elf\n' "$PD_SOURCE"
@@ -348,7 +329,7 @@ mkdir -p obj dist .ninja
       printf 'build pdx: phony dist/Playagon.pdx .ninja/assets-playdate.stamp\n'
     else
       printf '# arm-none-eabi cross toolchain not found: device build + `pdx` target skipped.\n'
-      printf '#   (`ninja simulator` and `ninja pdcheck` still work with the SDK alone.)\n'
+      printf '#   (`ninja simulator` still works with the SDK alone.)\n'
     fi
   else
     printf '\n# Playdate SDK not found (looked for %s/bin/pdc): Playdate targets skipped.\n' "$PD_SDK"
@@ -361,9 +342,9 @@ mkdir -p obj dist .ninja
 echo "wrote build.ninja ($(grep -c '^build .*: cxx\|^build .*: cc' build.ninja) compile edges)"
 if [ "$PD_HAVE_SDK" = 1 ]; then
   if [ "$PD_HAVE_ARM" = 1 ]; then
-    echo "  Playdate: enabled (ninja pdx | simulator | device | pdcheck)"
+    echo "  Playdate: enabled (ninja pdx | simulator | device)"
   else
-    echo "  Playdate: sim only — arm-none-eabi not found (ninja simulator | pdcheck; no pdx/device)" >&2
+    echo "  Playdate: sim only — arm-none-eabi not found (ninja simulator; no pdx/device)" >&2
   fi
 else
   echo "  Playdate: disabled — SDK not found at $PD_SDK (desktop targets only)" >&2

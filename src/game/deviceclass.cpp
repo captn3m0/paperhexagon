@@ -2,7 +2,6 @@
 //
 // Verify with:  tools/match.py build src/game/deviceclass.cpp --update
 #include "deviceclass.h"
-#include <iostream>
 
 // Load the platform UI-hint strings: mode 0 = keyboard/desktop, mode 1 = touch.
 void deviceclass::init(int mode, int param) {

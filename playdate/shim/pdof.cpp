@@ -25,7 +25,6 @@
 #include "pd_api.h"
 
 #include <cstdarg>
-#include <cstdio>
 #include <cstring>
 #include <cstdlib>
 #include <cmath>
@@ -71,12 +70,6 @@ static bool s_bg_pending = false;   // clear deferred into the batch flush
 // evenly across the tone range, so every palette entry lands in its own
 // dither bucket. Set to 0 to pass raw colours to the dither.
 #define PDOF_TONEMAP 1
-
-// stderr dump of each frame's distinct colours + class + assigned tone
-// (harness diagnosis only; stderr is invisible on device/simulator)
-#ifndef PDOF_TONE_DEBUG
-#define PDOF_TONE_DEBUG 0
-#endif
 
 static inline int pdof_lum(int r, int g, int b) {
     return (r * 299 + g * 587 + b * 114) / 1000;
@@ -286,14 +279,6 @@ void pdof_set_ending(int on) { s_ending = on != 0; }
 
 // Dither the 8-bit frame straight onto the 1-bit LCD (2x2 ordered matrix,
 // same thresholds the SDL fork used) and mark it dirty once.
-/* Debug/capture export: the pre-dither 8-bit gray scene framebuffer.
- * tools/make_card.sh captures these REAL grays (hostpd -G) so its re-dither
- * at card scale starts from the same flat tone values the device dithers —
- * reconstructing grays from the 1-bit dump can't do that (upscaling a
- * dithered pattern leaves it oscillating, and re-thresholding beats it
- * against the new grid). */
-extern "C" const unsigned char *pdof_debug_grayfb(void) { return s_fb; }
-
 void pdof_present() {
     static const unsigned char bayer2[2][2] = {{51, 206}, {153, 102}};
     // hyper colour-reversal: flip every scene bit (HUD is drawn after, untouched)
@@ -500,7 +485,19 @@ void ofLog(ofLogLevel, const char *fmt, ...) {
     char buf[512];
     va_list ap;
     va_start(ap, fmt);
+    // vsniprintf, not vsnprintf, on device: no ofLog call site uses %f/%g/%e,
+    // and the float-capable variant unconditionally drags in newlib's dtoa —
+    // whose own internal assert() (baked into the prebuilt libc.a) is what
+    // forces the whole stdio syscall chain into the device link (see
+    // playdate/src/pd_syscalls.c). The integer-only engine avoids all of it.
+    // vsniprintf is a newlib-only extension, not available against the
+    // simulator's host glibc — and the simulator has no such link-size
+    // concern anyway, so it keeps the normal float-capable vsnprintf.
+#ifdef TARGET_PLAYDATE
+    vsniprintf(buf, sizeof buf, fmt, ap);
+#else
     vsnprintf(buf, sizeof buf, fmt, ap);
+#endif
     va_end(ap);
     s_pd->system->logToConsole("%s", buf);
 }
@@ -632,16 +629,6 @@ void ofxShapeBatchRenderer::draw() {
                 }
             }
         }
-#if PDOF_TONE_DEBUG
-        static int dbg_frame = 0;
-        if ((++dbg_frame % 50) == 0) {
-            fprintf(stderr, "[tones] f~%d:", dbg_frame);
-            for (int i = 0; i < ntones; i++)
-                fprintf(stderr, " %06x(l%d,%s->%d)", tones[i].key, tones[i].lum,
-                        tones[i].first ? "P" : "I", tones[i].out);
-            fprintf(stderr, "\n");
-        }
-#endif
     }
 #endif
 

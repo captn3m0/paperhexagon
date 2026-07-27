@@ -5,7 +5,6 @@
 #include "gameclass.h"
 #include "deviceclass.h"
 #include "helpclass.h"
-#include <iostream>
 #include <new>
 #include <string>
 #include <cmath>

@@ -2,7 +2,6 @@
 //
 // Verify with:  tools/match.py build src/game/enemyclass.cpp --update
 #include "enemyclass.h"
-#include <iostream>
 
 // A fresh obstacle starts inactive, one screen out (distance 160), at the
 // default wall thickness (width 15). clear() resets an existing slot to the

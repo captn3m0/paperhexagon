@@ -105,7 +105,6 @@ static unsigned last_ms;
  * (collision reads start_val_a, the world angle, not the on-screen angle). All
  * steering goes through the normal input path (assigned[2]/[3] -> start_val_b ->
  * the collision-vetted start_val_a — see superhex_gamelogic.cpp). */
-static float last_crank_angle_dbg;   /* harness oracle only, see pdof_debug_crank */
 static float crank_acc;              /* crank backlog (deg accumulated, not yet
                                         drained into taps); file-scope so the
                                         crank-helper anchor can compensate it */
@@ -115,9 +114,7 @@ static float crank_acc;              /* crank backlog (deg accumulated, not yet
  * The value is POLLED from the menu item every frame — callback-only tracking
  * left a stale "on" state behind whenever the callback's timing was missed
  * (first-launch toggle didn't take until re-toggled from the pause menu), and
- * a level-start read alone would miss mid-run toggles. Polling is safe in the
- * headless harness too: tests/hostpd.c's fake stores each item's creation
- * value, so the default (on) reads back correctly there. */
+ * a level-start read alone would miss mid-run toggles. */
 static PDMenuItem *crank_helper_item;
 static int crank_helper_on = 1;   /* fallback if the item failed to create */
 
@@ -156,7 +153,6 @@ static int update(void *) {
      * quarter-turn); the tick loop drains it into left/right taps at
      * CRANK_DEG_PER_TICK each, so a fast flick still delivers its full rotation
      * across the following ticks. */
-    last_crank_angle_dbg = pd->system->getCrankAngle();   /* harness oracle only */
     crank_acc += pd->system->getCrankChange();
     if (crank_acc >  CRANK_ACC_MAX) crank_acc =  CRANK_ACC_MAX;
     if (crank_acc < -CRANK_ACC_MAX) crank_acc = -CRANK_ACC_MAX;
@@ -212,20 +208,6 @@ static int update(void *) {
     if (last_steer_ms && now - last_steer_ms < 150)
         app->_gc.assigned[last_steer_dir < 0 ? 2 : 3] = 1;
 
-    /* harness-only: PDOF_FORCE_PAL=<idx> applies graphicsclass::changepal(idx)
-     * once (at frame 250) AND forces hyperflag, to eyeball the hyper invert
-     * palettes + the 1-bit reversal below without reaching an unlocked hyper stage. */
-    { static int fp_val = -2;
-      if (fp_val == -2) { const char *e = getenv("PDOF_FORCE_PAL"); fp_val = e ? atoi(e) : -1; }
-      static int fp_cnt = 0;
-      if (fp_val >= 0 && ++fp_cnt == 250) app->_gfx.changepal(fp_val); }
-
-    /* harness-only: PDOF_FORCE_SECRET=1 drops into the secret ending at frame 250. */
-    { static int se_on = -2;
-      if (se_on == -2) { const char *e = getenv("PDOF_FORCE_SECRET"); se_on = e ? atoi(e) : 0; }
-      static int se_cnt = 0;
-      if (se_on && ++se_cnt == 250) { app->_gc.special_screen = 3; app->_gc.secretending(app->_gfx, app->_music); } }
-
     /* Hyper colour-reversal on the 1-bit LCD: the palette inversions (changepal
      * 6/7 at 60s+ in hyper) push the background wedges brighter than the walls;
      * the tone mapper would normalise that away, so detect that luminance flip
@@ -245,12 +227,6 @@ static int update(void *) {
                 ending_bw = bg < 40 && wall > 150;
             } else {
                 inv = bg > wall + 24;                                      // hyper reversal
-            }
-            if (getenv("PDOF_DEBUG_INV")) {
-                static int dc = 0;
-                if ((++dc % 30) == 0)
-                    pd->system->logToConsole("bg=%d wall=%d cs=%d -> inv=%d bw=%d",
-                                             bg, wall, app->_gc.curstage, inv, ending_bw);
             }
         }
         pdof_set_invert(inv);
@@ -272,11 +248,6 @@ static int update(void *) {
                        app->_gc.start_pulse == 0;
         int crank_out = !pd->system->isCrankDocked();
         int active = crank_helper_on && in_level && crank_out;
-        /* PDOF_HIDE_HELPERS: capture tools (make_card.sh) suppress the
-         * helpers so they can't sweep into launcher art. getenv is a no-op
-         * NULL on device (newlib stub). */
-        if (getenv("PDOF_HIDE_HELPERS"))
-            active = 0;
         /* The helpers are WORLD landmarks: they mark the crank-0 spot as a
          * scene angle and rotate with the background (scene_rotation) ONLY.
          * `target` is the live crank<->world correspondence, BACKLOG-
@@ -334,47 +305,6 @@ static int update(void *) {
     pd->system->drawFPS(0, 228);
 #endif
     return 1;
-}
-
-/* State oracle for the headless harness (tests/hostpd.c): peek at the live
- * game state without exposing layout knowledge outside this TU. */
-extern "C" void pdof_debug_state(int *curstage, int *menu, int *current_time,
-                                 int *enemy_count, int *start_pulse, int *dead) {
-    if (!app) return;
-    if (curstage)     *curstage     = app->_gc.curstage;
-    if (menu)         *menu         = app->_gc.menu_id;
-    if (current_time) *current_time = app->_gc.current_time;
-    if (enemy_count)  *enemy_count  = app->_gc.enemy_count;
-    if (start_pulse)  *start_pulse  = app->_gc.start_pulse;
-    if (dead)         *dead         = app->_gc.wall_contact;   /* death signature */
-}
-
-/* raw address of the tick-gate byte, for harness-side watchpoints */
-extern "C" void *pdof_debug_addr(void) {
-    return app ? (void *)&app->_gc.tutorial_active : 0;
-}
-
-/* second oracle window: the in-run tick gate (superhex_gamelogic.cpp:61) */
-extern "C" void pdof_debug_state2(int *touchui, int *win_state, int *camera,
-                                  int *wave_delay, int *f38, int *collide) {
-    if (!app) return;
-    if (touchui)    *touchui    = app->_gc.tutorial_active;
-    if (win_state)  *win_state  = app->_gc.win_state;
-    if (camera)     *camera     = app->_gc.start_camera;
-    if (wave_delay) *wave_delay = app->_gc.wave_delay;
-    if (f38)        *f38        = app->_gc.field_38;
-    if (collide)    *collide    = app->_gc.check_collisions_flag;
-}
-
-/* third oracle window: crank-steering state, for the absolute-mode
- * convergence test (tests/hostpd -c ANGLE) */
-extern "C" void pdof_debug_crank(int *absolute, int *player_angle, int *step,
-                                 int *crank_angle_raw) {
-    if (!app) return;
-    if (absolute)        *absolute        = 0;   /* absolute mode removed; delta-only now */
-    if (player_angle)    *player_angle    = app->_gc.start_val_a;
-    if (step)            *step            = app->_gc.rotate_speed;
-    if (crank_angle_raw) *crank_angle_raw = (int)last_crank_angle_dbg;
 }
 
 #ifdef _WINDLL

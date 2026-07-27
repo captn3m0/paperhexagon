@@ -22,11 +22,11 @@ sound assets are not distributed** with this source — see [Audio assets]
 
 The Playdate port builds the same code against a Open Frameworks shim (see `playdate/README.md`):
 
-You'll need the Playdate SDK installed.
+You'll need the Playdate SDK installed — **3.1.0 or newer** (uses
+`pd->system->exitToLauncher()`, added in 3.1.0).
 
 ```sh
 ninja pdx        # -> dist/Playagon.pdx  (sim pdex.so + ARM device pdex.elf, via pdc)
-ninja pdcheck    # headless smoke gate for the sim binary (no GUI)
 ```
 
 ## Audio assets

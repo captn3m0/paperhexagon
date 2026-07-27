@@ -12,7 +12,6 @@
 #include <new>
 #include <string>
 
-#include <cstdlib>
 #include "secret_ending_schedule.inc"
 
 // 50/50 pick between two wave patterns — a shared tail in the original's
@@ -292,11 +291,6 @@ void superhex::gamelogic() {
            goldens (which never reach the ending) are unaffected. */
         {
             int ef = ++g_ending_frame;
-            // Honesty hook (comparison only): ENDING_SEED reseeds the RNG at the
-            // ending start so this build GENERATES the same ofRandom wall layouts
-            // as the original binary seeded identically — no injection. The
-            // shipped ending stays random (env unset).
-            if (ef == 0) { const char *sd = getenv("ENDING_SEED"); if (sd) srand(atoi(sd)); }
             // wall_speed ramps through the ending (gc+0x2878); replaying it keeps
             // the wall field's density tracking the original across all phases.
             for (int i = 0; i < END_SPEED_N; i++)

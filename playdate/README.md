@@ -59,9 +59,9 @@ Lua code's 2x/4x/8x branches key off).
 traced to a static 1-bit bitmap — Playdate has no on-device TTF rasterizer,
 so the two `bigprint()` calls that draw it are guarded out under
 `PLAYAGON_PLAYDATE` in `gameclass_drawgui_text.cpp`. The source trace was a
-`glReadPixels` screenshot of the desktop port's own title screen (`clean/`'s
-`menu_wheel` golden, frame 20 — a verified-faithful render, so the shape is
-the authentic font, not an approximation), cropped to the logical (768x480)
+`glReadPixels` screenshot of the desktop port's own title screen (a
+verified-faithful render, so the shape is the authentic font, not an
+approximation), cropped to the logical (768x480)
 rect `(175,125)–(635,268)`, downsampled 2:1 and thresholded to bilevel. Drawn
 at flush time (same as text) with the background-sampled white/black ink
 pick, at a hardcoded device position — title-screen gfx mode is always 768x480
@@ -98,18 +98,14 @@ convention is that RIGHT (`assigned[3]`) *decreases* `start_val_a` and LEFT
 background/world angle this drives rotates opposite to the player's own
 on-screen motion — so absolute mode's seek taps LEFT to close a *positive*
 delta, not RIGHT; get this backwards and the seek drives confidently away
-from the target (found by comparing `tests/hostpd -c ANGLE` convergence
-traces against the source, not by inspection). Absolute mode is inert on the
+from the target. Absolute mode is inert on the
 curstage `-2` LINE/TRIANGLE/.../HEXAGON mode-select wheel specifically — that
 screen has its own separate debounced LEFT/RIGHT handler and never updates
 `start_val_a`, so seeking toward it there would spam taps every tick; every
 other screen (title's decorative background spin, in-run steering) does
 drive it. The crank-angle-zero-to-game-angle-zero correspondence (target =
 crank angle, no offset) is a first guess, unverified on hardware — feel is
-the acceptance test for this feature, not the host harness (which only
-proves the seek math converges, via `tests/hostpd -c ANGLE
-PDOF_FORCE_ABSOLUTE_CRANK=1`, since its fake system-menu stub can't be
-clicked).
+the acceptance test for this feature.
 
 **1-bit tone mapping** (`PDOF_TONEMAP` in `pdof.cpp`, default on): the 2x2
 Bayer dither yields only ~5 tones and the game's palettes separate entries by
@@ -191,14 +187,15 @@ make up the difference to the possibly-non-uniform fill scale.
 
 The Playdate build is part of `clean/`'s Ninja graph — `playdate/` was folded
 into `clean/` (see `clean/MERGE_PLAN.md`), so there is no standalone build here
-any more. Run Ninja from `clean/`:
+any more. Requires SDK **3.1.0+** (`pd->system->exitToLauncher()`, called from
+`playdate/src/pd_syscalls.c`'s `_exit`, was added in 3.1.0). Run Ninja from
+`clean/`:
 
 ```sh
 export PLAYDATE_SDK_PATH=/opt/playdate-sdk   # if not already set
 
 cd clean
 ninja pdx        # compile both game binaries and package dist/Playagon.pdx
-ninja pdcheck    # headless smoke gate (no simulator/GUI — see below)
 ninja simulator  # just Source/pdex.so   (sim binary alone)
 ninja device     # just Source/pdex.elf  (ARM device binary alone)
 ```
@@ -207,7 +204,7 @@ A bare `ninja` builds **only** the desktop port (`dist/paperhexagon`); the
 Playdate targets are opt-in, so a desktop-only checkout needs neither the SDK
 nor the ARM cross toolchain. `gen_ninja.sh` detects both and degrades
 gracefully: no SDK → desktop rules only; SDK but no `arm-none-eabi-*` →
-`simulator`/`pdcheck` are emitted but `device`/`pdx` are skipped.
+`simulator` is emitted but `device`/`pdx` are skipped.
 
 A thin `playdate/Makefile` remains for convenience only: `make` forwards to
 `ninja -C .. pdx`, and `make run` builds then launches the pdx in the Simulator:
@@ -267,40 +264,6 @@ the shim strips the `.ogg`/`.dat` extensions when loading. Music streams via
 FilePlayer (looped, with the original's random replay start offsets); SFX are
 RAM samples.
 
-## Headless smoke harness (`ninja pdcheck`)
-
-`tests/hostpd.c` dlopens `Source/pdex.so` with a **fake PlaydateAPI** (fake
-clock, scripted buttons, framebuffer capture) and runs scripted frames — no
-simulator, no GUI. `ninja pdcheck` (from `clean/`) compiles it and runs
-`tests/pdcheck.sh`, which asserts the game actually plays (timer ticking by
-frame 300, a death recorded):
-
-```sh
-cd clean && ninja pdcheck      # boots the game, plays a scripted run, asserts
-                               # the timer ticks and death fires
-# or drive hostpd directly (from playdate/, so Source/pdex.so resolves):
-cd playdate
-./tests/hostpd -T -n 700 -p A@60 -p A@180 -p L@260:60 -e 100 -o tests/out
-magick tests/out/f0300.pbm f0300.png    # 1-bit LCD frames as images
-```
-
-* `-p X@F[:HOLD]` presses button X (A/B/L/R/U/D) at frame F for HOLD frames.
-* `-T` serves a fake save with `tutorialflag=1`: **fresh saves faithfully
-  enter the first-run tutorial** (no timer, no waves, hint arrows) — that's
-  original behaviour, not a bug.
-* `-w F` raises SIGTRAP at frame F with `watch_addr` set, for planting gdb
-  hardware watchpoints (this is how the calloc-garbage bug was found).
-* `-c ANGLE` fakes a fixed `getCrankAngle()`; combine with env
-  `PDOF_FORCE_ABSOLUTE_CRANK=1` to seed absolute-crank mode (the fake system
-  menu can't be clicked) and confirm the player-angle seek actually
-  converges toward `ANGLE` via `pdof_debug_crank`.
-* `pdof_debug_state/state2/crank` in `main_pd.cpp` expose curstage/menu/
-  timer/enemies/death, the tick-gate fields, and crank-steering state
-  (mode/player angle/step/raw crank angle) to the harness.
-
-Fonts are fake in the harness (fixed metrics, no glyph output), so text only
-shows in the real simulator. Sounds report "missing" — also real-sim-only.
-
 ## Status / known gaps
 
 * Verified headless: menu → mode wheel → stage 0 run with real waves,
@@ -312,7 +275,7 @@ shows in the real simulator. Sounds report "missing" — also real-sim-only.
   construction, settings/audio/font loading, complete `setup()` — then the
   first present faults inside the dither loop (`pdof_present`) on a pointer no
   guest region owns. The identical code path runs clean every frame in the
-  sim build (hostpd), and Cranked's log bridge visibly garbles guest varargs
+  sim build, and Cranked's log bridge visibly garbles guest varargs
   (`%p` prints 64-bit host-style values), so this looks like emulator
   fidelity, not game code. Validate the present path on real hardware.
 * HUD/menu text uses Playdate system fonts (Roobert), not the game's

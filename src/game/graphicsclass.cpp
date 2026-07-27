@@ -7,7 +7,6 @@
 #include "gameclass.h"
 #include "deviceclass.h"
 #include "helpclass.h"
-#include <iostream>   // emits this TU's ios_base::Init static ctor
 #include <new>
 #include <string>
 #include <cmath>

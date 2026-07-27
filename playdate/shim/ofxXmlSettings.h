@@ -33,14 +33,23 @@ public:
         return getValue(key, std::string(def));
     }
 
+    // sniprintf (device) / snprintf (simulator): plain "%d" never needs
+    // float support, but newlib's plain `snprintf` symbol is unconditionally
+    // the float-capable engine regardless of the format string used at any
+    // given call site — using it at all drags in dtoa (see
+    // playdate/src/pd_syscalls.c). sniprintf is a newlib-only extension not
+    // available against the simulator's host glibc, which has no such
+    // link-size concern anyway. No setValue(double) overload here: nothing
+    // in src/game/ ever calls it (checked every call site) — it used to
+    // exist for desktop ofxXmlSettings API parity but was dead weight that
+    // pulled in the whole dtoa/stdio chain for zero callers.
     void setValue(const std::string &key, int v) {
         char buf[32];
+#ifdef TARGET_PLAYDATE
+        sniprintf(buf, sizeof buf, "%d", v);
+#else
         snprintf(buf, sizeof buf, "%d", v);
-        kv[key] = buf;
-    }
-    void setValue(const std::string &key, double v) {
-        char buf[48];
-        snprintf(buf, sizeof buf, "%.17g", v);
+#endif
         kv[key] = buf;
     }
     void setValue(const std::string &key, const std::string &v) { kv[key] = v; }

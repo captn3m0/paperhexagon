@@ -6,7 +6,6 @@
 //
 // Verify with:  tools/match.py build src/game/gameclass.cpp --update
 #include "gameclass.h"
-#include <iostream>
 #include <cstring>
 #include <map>
 #include <cmath>
