@@ -12,17 +12,6 @@
 void gameclass::generatewave(int param_1)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  enemyclass *pgVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
-  long lVar9;
-  int iVar10;
-  float fVar11;
   
   if (param_1 != 200) {
     if (200 < param_1) {
@@ -522,7 +511,6 @@ void gameclass::wave_105()
   fVar11 = (float)ofRandom(6.0f);
   iVar3 = (int)fVar11;
   wave_pattern_seed = iVar3;
-  iVar2 = enemy_count;
   iVar1 = (iVar3 + 1) % 6;
   spawnwall(iVar1, 4000, 200, 0);
   iVar2 = (iVar3 + 2) % 6;
@@ -563,7 +551,6 @@ void gameclass::wave_106()
   fVar11 = (float)ofRandom(6.0f);
   iVar3 = (int)fVar11;
   wave_pattern_seed = iVar3;
-  iVar2 = enemy_count;
   iVar1 = (iVar3 + 5) % 6;
   spawnwall(iVar1, 4000, 200, 0);
   iVar2 = (iVar3 + 4) % 6;
@@ -622,7 +609,6 @@ void gameclass::wave_108()
   fVar11 = (float)ofRandom(6.0f);
   iVar3 = (int)fVar11;
   wave_pattern_seed = iVar3;
-  iVar2 = enemy_count;
   iVar1 = (iVar3 + 1) % 6;
   spawnwall(iVar1, 4000, 200, 0);
   iVar2 = (iVar3 + 2) % 6;
@@ -719,7 +705,6 @@ void gameclass::wave_123()
 
   fVar11 = (float)ofRandom(6.0f);
   iVar1 = (int)fVar11;
-  iVar2 = enemy_count;
   wave_pattern_seed = iVar1;
   spawnwall(iVar1 % 6, 4000, 5400, 0);
   spawnwall((iVar1 + 5) % 6, 4000, 5400, 0);
@@ -1103,7 +1088,6 @@ void gameclass::wave_502()
 
   fVar11 = (float)ofRandom(3.0f);
   iVar1 = (int)fVar11;
-  iVar2 = enemy_count;
   wave_pattern_seed = iVar1;
   spawnwall(iVar1 % 3, 4000, 3200, 0);
   iVar2 = (iVar1 + 1) % 3;
@@ -1135,7 +1119,6 @@ void gameclass::wave_601()
 {
   int iVar2;
 
-  iVar2 = enemy_count;
   spawnwall(0, 4000, 100, 0);
   spawnwall(0, 4150, 100, 0);
   spawnwall(0, 4300, 100, 0);
@@ -1165,7 +1148,6 @@ void gameclass::wave_1000()
 {
   int iVar2;
 
-  iVar2 = enemy_count;
   spawnwall(0, 4000, 5000, 0);
   spawnwall(1, 4000, 5000, 0);
   spawnwall(2, 4000, 5000, 0);

@@ -9,186 +9,6 @@
 #include <string>
 #include <cmath>
 
-
-// DAT_ rodata constants used by initgfx (guarded copies; defined in graphicsclass.cpp too).
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_00788128
-#define DAT_00788128 (1.6)
-#endif
-#ifndef DAT_00788130
-#define DAT_00788130 (0.5)
-#endif
-#ifndef DAT_007880c8
-#define DAT_007880c8 (360.0)
-#endif
-#ifndef DAT_00788148
-#define DAT_00788148 (20000.0)
-#endif
-#ifndef DAT_00788150
-#define DAT_00788150 (8.0)
-#endif
-#ifndef DAT_00788158
-#define DAT_00788158 (-6.0)
-#endif
-#ifndef DAT_00788190
-#define DAT_00788190 (16.0)
-#endif
-#ifndef DAT_00788198
-#define DAT_00788198 (0.81)
-#endif
-#ifndef DAT_007881a0
-#define DAT_007881a0 (32.0)
-#endif
-#ifndef DAT_007881a8
-#define DAT_007881a8 (48.0)
-#endif
-#ifndef DAT_007881b0
-#define DAT_007881b0 (64.0)
-#endif
-#ifndef DAT_007881b8
-#define DAT_007881b8 (72.0)
-#endif
-#ifndef DAT_007881c0
-#define DAT_007881c0 (30.0)
-#endif
-#ifndef DAT_007881c8
-#define DAT_007881c8 (80.0)
-#endif
-#ifndef DAT_007881d0
-#define DAT_007881d0 (75.0)
-#endif
-#ifndef DAT_007881d8
-#define DAT_007881d8 (200.0)
-#endif
-#ifndef DAT_007881e0
-#define DAT_007881e0 (150.0)
-#endif
-#ifndef DAT_007881e8
-#define DAT_007881e8 (50.0)
-#endif
-#ifndef DAT_007881f0
-#define DAT_007881f0 (25.0)
-#endif
-#ifndef DAT_007881f8
-#define DAT_007881f8 (180.0)
-#endif
-#ifndef DAT_00788200
-#define DAT_00788200 (400.0)
-#endif
-#ifndef DAT_00788208
-#define DAT_00788208 (129.0)
-#endif
-#ifndef DAT_00788210
-#define DAT_00788210 (234.0)
-#endif
-#ifndef DAT_00788218
-#define DAT_00788218 (334.0)
-#endif
-#ifndef DAT_00788220
-#define DAT_00788220 (101.0)
-#endif
-#ifndef DAT_00788228
-#define DAT_00788228 (211.0)
-#endif
-#ifndef DAT_00788230
-#define DAT_00788230 (311.0)
-#endif
-#ifndef DAT_00788238
-#define DAT_00788238 (133.0)
-#endif
-#ifndef DAT_00788240
-#define DAT_00788240 (55.0)
-#endif
-#ifndef DAT_00788248
-#define DAT_00788248 (18.0)
-#endif
-#ifndef DAT_00788250
-#define DAT_00788250 (35.0)
-#endif
-#ifndef DAT_00788258
-#define DAT_00788258 (351.0)
-#endif
-#ifndef DAT_00788260
-#define DAT_00788260 (374.0)
-#endif
-#ifndef DAT_00788268
-#define DAT_00788268 (270.0)
-#endif
-#ifndef DAT_00788270
-#define DAT_00788270 (45.0)
-#endif
-#ifndef DAT_00788278
-#define DAT_00788278 (320.0)
-#endif
-#ifndef DAT_00788280
-#define DAT_00788280 (162.0)
-#endif
-#ifndef DAT_00788288
-#define DAT_00788288 (300.0)
-#endif
-#ifndef DAT_00788290
-#define DAT_00788290 (252.0)
-#endif
-#ifndef DAT_00788298
-#define DAT_00788298 (242.0)
-#endif
-#ifndef DAT_007882a0
-#define DAT_007882a0 (195.0)
-#endif
-#ifndef DAT_007882a8
-#define DAT_007882a8 (124.0)
-#endif
-#ifndef DAT_007882b0
-#define DAT_007882b0 (210.0)
-#endif
-#ifndef DAT_007882b8
-#define DAT_007882b8 (130.0)
-#endif
-#ifndef DAT_007882c0
-#define DAT_007882c0 (22.0)
-#endif
-#ifndef DAT_007882c8
-#define DAT_007882c8 (70.0)
-#endif
-#ifndef DAT_007882d0
-#define DAT_007882d0 (3.0)
-#endif
-#ifndef DAT_007882d8
-#define DAT_007882d8 (20.0)
-#endif
-#ifndef DAT_007882e0
-#define DAT_007882e0 (140.0)
-#endif
-#ifndef DAT_007882e8
-#define DAT_007882e8 (220.0)
-#endif
-#ifndef DAT_007882f0
-#define DAT_007882f0 (250.0)
-#endif
-#ifndef DAT_007882f8
-#define DAT_007882f8 (230.0)
-#endif
-#ifndef DAT_00788300
-#define DAT_00788300 (110.0)
-#endif
-#ifndef DAT_00788308
-#define DAT_00788308 (60.0)
-#endif
-#ifndef DAT_00788310
-#define DAT_00788310 (128.0)
-#endif
-#ifndef DAT_00788318
-#define DAT_00788318 (768.0)
-#endif
-#ifndef DAT_00788320
-#define DAT_00788320 (480.0)
-#endif
-#ifndef DAT_00788328
-#define DAT_00788328 (90.0)
-#endif
-
 void graphicsclass::initgfx(deviceclass &param_1_ref)
 
 {
@@ -200,7 +20,6 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   bool square;        // true when the custom (mode==6) resolution is square (w==h)
   double dVar3;
   long i;             // loop index, reused across the fill loops below
-  char *p;            // walks byte offset i*4 across the 9 parallel palette arrays
   int mode;           // deviceclass::deviceparam (0xa4): selects a resolution profile
   int sharedval;      // scale-derived pixel value reused at a few UI offsets (mode==6)
   int tmp;            // short-lived scratch int for pixel casts (mode==6 tail section)
@@ -212,7 +31,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   double dVar14;
   double dVar15;
   double dVar16;
-  double half;        // mode==6: stable 0.5 constant (DAT_00788130) reused throughout
+  double half;        // mode==6: stable 0.5 constant reused throughout
   double dVar18;
   double dVar19;
   double dVar20;
@@ -239,7 +58,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
   i = 0;
   do {
     *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x1018) = (int)i;
-    dVar16 = DAT_00788320;
+    dVar16 = 480.0;
     i = i + 1;
   } while (i != 1000);
   if (mode == 0) {
@@ -664,7 +483,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     int devw = devp->width;
     if (devh == devw) {
       gfx->design_w = devh;
-      half = DAT_00788130;
+      half = 0.5;
       int adj = devh * 0x15;
       gfx->gfield_10 = devh;
       gfx->gfield_14 = devh;
@@ -681,9 +500,9 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     else {
       gfx->design_w = devw;
       gfx->design_h = devh;
-      half = DAT_00788130;
+      half = 0.5;
       gfx->gfield_10 = devw;
-      dVar16 = DAT_00788320;
+      dVar16 = 480.0;
       gfx->gfield_14 = devh;
       square = false;
       scale = (double)devh / dVar16;
@@ -691,88 +510,88 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       gfx->field_2a20 = scale;
       gfx->center_y = (int)((double)devh * half);
     }
-    dVar10 = DAT_007881e8;
-    dVar3 = DAT_007881e0;
-    dVar12 = DAT_00788198;
-    dVar20 = DAT_007881b8 * scale;
-    dVar18 = DAT_007881a0 * scale * DAT_00788198;
-    gfx->fontsizes[0] = (int)(DAT_00788190 * scale * DAT_00788198);
-    dVar19 = DAT_007881a8 * scale;
+    dVar10 = 50.0;
+    dVar3 = 150.0;
+    dVar12 = 0.81;
+    dVar20 = 72.0 * scale;
+    dVar18 = 32.0 * scale * 0.81;
+    gfx->fontsizes[0] = (int)(16.0 * scale * 0.81);
+    dVar19 = 48.0 * scale;
     gfx->fontsizes[1] = (int)dVar18;
-    dVar18 = DAT_007881b0 * scale;
+    dVar18 = 64.0 * scale;
     gfx->fontsizes[2] = (int)(dVar19 * dVar12);
     gfx->fontsizes[3] = (int)(dVar18 * dVar12);
-    dVar18 = DAT_007881c0 * scale;
+    dVar18 = 30.0 * scale;
     gfx->fontsizes[4] = (int)(dVar12 * dVar20);
-    dVar12 = DAT_007881c8 * scale;
+    dVar12 = 80.0 * scale;
     gfx->gfield_6c = (int)dVar18;
-    dVar18 = DAT_007881d0 * scale;
+    dVar18 = 75.0 * scale;
     gfx->gfield_70 = (int)dVar12;
-    dVar12 = DAT_007881d8 * scale;
+    dVar12 = 200.0 * scale;
     gfx->gfield_74 = (int)dVar18;
     gfx->gfield_78 = (int)dVar12;
     gfx->gfield_8c = (int)dVar12;
     tmp = (int)(scale * dVar10);
-    dVar13 = DAT_007881f0 * scale;
+    dVar13 = 25.0 * scale;
     gfx->gfield_7c = (int)(scale * dVar3);
-    dVar12 = DAT_007881f8 * scale;
+    dVar12 = 180.0 * scale;
     gfx->gfield_80 = tmp;
     sharedval = (int)dVar12;
-    dVar12 = DAT_00788200 * scale;
+    dVar12 = 400.0 * scale;
     gfx->gfield_84 = (int)dVar13;
-    dVar18 = DAT_00788208 * scale;
+    dVar18 = 129.0 * scale;
     gfx->gfield_88 = sharedval;
-    dVar19 = DAT_00788210 * scale;
+    dVar19 = 234.0 * scale;
     gfx->gfield_90 = (int)dVar12;
     gfx->gfield_98 = (int)dVar18;
     gfx->gfield_94 = (int)scale;
     gfx->gfield_9c = (int)dVar19;
-    dVar12 = DAT_00788218;
+    dVar12 = 334.0;
     gfx->gfield_b4 = tmp;
-    dVar18 = DAT_00788248;
+    dVar18 = 18.0;
     gfx->gfield_d0 = sharedval;
-    dVar11 = DAT_00788270;
-    dVar19 = DAT_00788250;
-    dVar14 = DAT_00788220 * scale;
+    dVar11 = 45.0;
+    dVar19 = 35.0;
+    dVar14 = 101.0 * scale;
     gfx->gfield_a0 = (int)(dVar12 * scale);
-    dVar12 = DAT_00788228 * scale;
+    dVar12 = 211.0 * scale;
     gfx->gfield_a4 = (int)dVar14;
-    dVar14 = DAT_00788230 * scale;
+    dVar14 = 311.0 * scale;
     gfx->gfield_a8 = (int)dVar12;
-    dVar12 = DAT_00788238 * scale;
+    dVar12 = 133.0 * scale;
     gfx->gfield_ac = (int)dVar14;
-    dVar14 = DAT_00788240 * scale;
+    dVar14 = 55.0 * scale;
     gfx->gfield_b0 = (int)dVar12;
     gfx->gfield_b8 = (int)dVar14;
     gfx->gfield_bc = (int)(scale * dVar18);
-    dVar12 = DAT_00788258 * scale;
+    dVar12 = 351.0 * scale;
     gfx->gfield_c0 = (int)(scale * dVar19);
-    dVar14 = DAT_00788260 * scale;
+    dVar14 = 374.0 * scale;
     gfx->gfield_c4 = (int)dVar12;
-    dVar12 = DAT_00788268 * scale;
+    dVar12 = 270.0 * scale;
     gfx->gfield_c8 = (int)dVar14;
     gfx->gfield_cc = (int)dVar20;
     gfx->gfield_d4 = (int)dVar12;
-    dVar14 = DAT_00788278 * scale;
-    dVar12 = DAT_00788280 * scale;
+    dVar14 = 320.0 * scale;
+    dVar12 = 162.0 * scale;
     gfx->gfield_d8 = (int)(scale * dVar11);
-    dVar20 = DAT_00788288 * scale;
+    dVar20 = 300.0 * scale;
     gfx->gfield_dc = (int)dVar14;
     gfx->gfield_e0 = (int)dVar12;
-    dVar12 = DAT_00788290 * scale;
+    dVar12 = 252.0 * scale;
     gfx->gfield_e4 = (int)dVar20;
     gfx->gfield_e8 = (int)dVar12;
-    dVar12 = DAT_00788298;
+    dVar12 = 242.0;
     gfx->gfield_f4 = (int)dVar13;
     gfx->gfield_110 = (int)dVar14;
     gfx->gfield_134 = (int)scale;
-    dVar13 = DAT_007882d8;
-    dVar14 = DAT_007882a0 * scale;
+    dVar13 = 20.0;
+    dVar14 = 195.0 * scale;
     gfx->gfield_ec = (int)(dVar12 * scale);
     tmp = (int)(scale * 0.0);
-    dVar12 = DAT_007880b8 * scale;
+    dVar12 = 5.0 * scale;
     gfx->gfield_f0 = (int)dVar14;
-    dVar14 = DAT_007882a8 * scale;
+    dVar14 = 124.0 * scale;
     gfx->gfield_f8 = tmp;
     gfx->gfield_fc = tmp;
     gfx->gfield_104 = tmp;
@@ -780,24 +599,24 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_11c = tmp;
     gfx->gfield_120 = tmp;
     gfx->gfield_140 = tmp;
-    dVar20 = DAT_007882b0 * scale;
+    dVar20 = 210.0 * scale;
     gfx->gfield_100 = (int)dVar12;
     gfx->gfield_124 = (int)dVar12;
     gfx->gfield_108 = (int)dVar14;
-    dVar12 = DAT_007882b8 * scale;
+    dVar12 = 130.0 * scale;
     gfx->gfield_10c = (int)dVar20;
-    dVar14 = DAT_007882c0 * scale;
+    dVar14 = 22.0 * scale;
     gfx->gfield_114 = (int)dVar12;
     gfx->gfield_128 = (int)(scale + scale);
     gfx->gfield_12c = (int)(scale + scale);
-    dVar12 = DAT_007882c8 * scale;
-    dVar15 = DAT_007882d0 * scale;
+    dVar12 = 70.0 * scale;
+    dVar15 = 3.0 * scale;
     gfx->gfield_130 = (int)dVar14;
     gfx->_pad0a_138[0] = (int)dVar12;
     gfx->_pad0a_138[1] = (int)dVar15;
     gfx->gfield_144 = (int)(scale * dVar13);
-    dVar14 = DAT_007882e8;
-    dVar12 = DAT_007882e0;
+    dVar14 = 220.0;
+    dVar12 = 140.0;
     if (square) {
       gfx->gfield_14c = sharedval;
       gfx->gfield_150 = (int)dVar20;
@@ -805,19 +624,19 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     }
     else {
       gfx->gfield_148 = sharedval;
-      dVar12 = DAT_007882e0;
-      dVar20 = scale * DAT_007882f0;
+      dVar12 = 140.0;
+      dVar20 = scale * 250.0;
       gfx->gfield_14c = (int)(dVar14 * scale);
       gfx->gfield_150 = (int)dVar20;
     }
-    dVar14 = DAT_00788300;
+    dVar14 = 110.0;
     scale = gfx->field_2a20;   // reload; same value stored at 0x2a20 above
-    dVar20 = DAT_007882f8 * scale;
+    dVar20 = 230.0 * scale;
     tmp = (int)(dVar10 * scale);
     gfx->gfield_158 = (int)(dVar12 * scale);
     gfx->gfield_154 = tmp;
     gfx->gfield_164 = tmp;
-    dVar12 = DAT_00788308;
+    dVar12 = 60.0;
     tmp = (int)(dVar13 * scale);
     gfx->gfield_15c = (int)dVar20;
     gfx->gfield_168 = tmp;
@@ -826,7 +645,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
     gfx->gfield_17c = (int)(scale * 0.0);
     gfx->gfield_16c = (int)(scale * dVar14);
     gfx->gfield_170 = (int)(scale * dVar12);
-    dVar10 = DAT_00788310 * scale;
+    dVar10 = 128.0 * scale;
     gfx->gfield_174 = (int)(scale * dVar19);
     gfx->gfield_180 = (int)dVar10;
     i = 0;
@@ -835,7 +654,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       i = i + 1;
     } while (i != 1000);
     // reassigned for a second, width-normalized scale used only by the next table
-    double wscale = (double)devp->width / DAT_00788318;
+    double wscale = (double)devp->width / 768.0;
     i = 0;
     do {
       *(int *)((char *)(&gfx->_pad0a[0]) + (i * 4) + 0x1018) = (int)((double)(int)i * wscale);
@@ -848,7 +667,7 @@ void graphicsclass::initgfx(deviceclass &param_1_ref)
       gfx->gfield_74 = (int)((double)gfx->gfield_74 + dVar11);
       gfx->gfield_78 = (int)((double)gfx->gfield_78 + dVar11);
       // uniform pixel bump applied to several offsets below (square-mode only)
-      double bump = DAT_00788328 * dVar16;
+      double bump = 90.0 * dVar16;
       gfx->gfield_7c = (int)(dVar3 * dVar16);
       gfx->gfield_d0 = (int)((double)gfx->gfield_d0 + bump);
       gfx->gfield_d4 = (int)((double)gfx->gfield_d4 + bump);

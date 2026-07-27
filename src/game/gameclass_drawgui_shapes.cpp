@@ -10,13 +10,6 @@
 #include <string>
 // Static char*-forwarders (self is passed as char*), duplicated here for this
 // TU; each just calls the matching gameclass method (linked from gameclass.cpp).
-// DAT_ rodata constants (guarded copies; also in gameclass.cpp).
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_007db048
-#define DAT_007db048 (2.87e-322)
-#endif
 
 #define GC(s) static_cast<gameclass *>(static_cast<void *>(s))
 #define GX(g) (*static_cast<graphicsclass *>(static_cast<void *>(g)))
@@ -33,41 +26,32 @@ static void drawskewpoly_center_button(char *s, char *g, int a, int b, int c, in
 static void drawleftbutton(char *s, char *g, int a, int b, bool c) { GC(s)->drawleftbutton(GX(g), a, b, c); }
 static void drawrightbutton(char *s, char *g, int a, int b, bool c) { GC(s)->drawrightbutton(GX(g), a, b, c); }
 
-
 // ===== end gameclass_controls.inl =====
 // ===== gameclass_drawgui_shapes.inl (merged in place) =====
 
 static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param_2)
 
 // NB this is a dense cascade of per-menu-state button/HUD layout branches; most
-// of the scalar temporaries below (iVar2/iVar3/iVar5/iVar6/iVar12, pgVar8) are
+// of the scalar temporaries below (iVar2/iVar3/iVar5/iVar6/iVar12) are
 // reused by Ghidra for unrelated quantities (screen width, string lengths, x/y
 // coordinates, mode selectors, ...) in different branches, so they are left as
 // Ghidra named them rather than given one misleading name; text_w and highlight
-// have a single stable role throughout and are renamed accordingly. __n,
-// pvVar1, pvVar11, bVar14, local_58, and ppvVar7 are Ghidra decompilation
-// artifacts that are written (if at all) but never read anywhere in this
-// function; local_5c is likewise write-only. All are left untouched.
+// have a single stable role throughout and are renamed accordingly. The
+// write-only Ghidra artifacts (__n, pvVar1, pvVar11, bVar14, local_58,
+// ppvVar7, pgVar8, local_48) have been deleted — nothing ever read them.
+// local_5c is still here: it looks write-only but is read at the bottom.
 {
     gameclass *gc = (gameclass *)self;
     graphicsclass *gfx = (graphicsclass *)param_1;
     helpclass *help = (helpclass *)param_2;
-  size_t __n;
-  void *pvVar1;
   int iVar2;
   int iVar3;
   int text_w;      // label width from ->len(), stored to self+0x118
   int iVar5;
   int iVar6;
-  void **ppvVar7;
-  char *pgVar8;
-  void *pvVar11;
   int iVar12;
-  bool bVar14;
   int highlight;   // drawskewpoly_center_button color/highlight flag (-1 or 0)
   int local_5c;
-  long local_58 [2];
-  void *local_48 [3];
 
   iVar2 = gc->field_5418 + gc->field_5420 + gc->field_541c;
   gc->field_5424 = 0;
@@ -84,7 +68,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         iVar2 = gfx->gfield_6c;
         iVar12 = gc->field_5544;
         iVar3 = gfx->len((gc->levelnames[11]),1);
-        pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - gc->field_5544,
                    iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
@@ -98,7 +81,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       iVar2 = gfx->design_w;
       iVar12 = gfx->gfield_6c;
       iVar3 = gfx->len((gc->levelnames[0]),1);
-      pgVar8 = param_1;
       drawskewpoly_center_button
                 (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e,
                  iVar12,-1);
@@ -156,7 +138,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
             iVar12 = gfx->gfield_74;
             iVar3 = gfx->design_w;
             iVar5 = gfx->len(std::string("HYPER MODE"),1);
-            pgVar8 = param_1;
             drawskewpoly_left(self,param_1,(iVar3 - iVar5) + -0x23,iVar12 + -0xf,iVar3,iVar2 + 0x4b)
             ;
           }
@@ -324,7 +305,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
                   gfx->gfield_cc,0,0);
       gc->levelup_flag = gc->levelup_flag + -1;
     }
-    ppvVar7 = local_48;
     local_5c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
     (gc->str_108) = ofToString(((gc->current_time / 0x3c) * 0x3c) / 0x3c);
     iVar2 = (int)(long)(gc->str_108).length();
@@ -362,7 +342,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         iVar2 = gfx->gfield_6c;
         iVar12 = gc->field_5544;
         iVar3 = gfx->len(std::string("ACHIEVEMENTS"),1);
-        pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5 - gc->field_5544,
                    iVar3 + gfx->gfield_130 + 0x14 + gfx->gfield_144,
@@ -372,7 +351,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       iVar2 = gfx->gfield_6c;
       std::string uname = "USERNAME: " + gc->sc.username;
       iVar12 = gfx->len(uname,1);
-      pgVar8 = param_1;
       drawskewpoly_center_button
                 (self,param_1,-0x1e,-5 - gc->field_5544,
                  iVar12 + gfx->gfield_130 + 0x14,iVar2,-1);
@@ -411,7 +389,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       if (gc->field_c1b4 == 1) {
         iVar2 = gfx->gfield_6c;
         iVar12 = gfx->len((gc->levelnames[10]),1);
-        pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,-0x1e,-5,iVar12 + 0x19 + gfx->gfield_144,iVar2,-1);
       }
@@ -431,7 +408,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
         iVar2 = gfx->design_w;
         iVar12 = gfx->gfield_6c;
         iVar3 = gfx->len((gc->levelnames[8]),1);
-        pgVar8 = param_1;
         drawskewpoly_center_button
                   (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,iVar2 + 0x1e
                    ,iVar12,-1);
@@ -467,7 +443,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
-          pgVar8 = param_1;
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
@@ -488,7 +463,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
           iVar2 = gfx->design_w;
           iVar12 = gfx->gfield_6c;
           iVar3 = gfx->len((gc->levelnames[0]),1);
-          pgVar8 = param_1;
           drawskewpoly_center_button
                     (self,param_1,((iVar2 - iVar3) + -0x14) - gfx->gfield_144,0,
                      iVar2 + 0x1e,iVar12,-1);
@@ -522,7 +496,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
               iVar2 = gfx->gfield_6c;
               iVar12 = gfx->design_w;
               iVar3 = gfx->len(std::string("DEL  END"),1);
-              pgVar8 = param_1;
               drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                                 iVar2 * 2 + 0x14a);
               iVar2 = gc->field_5744;
@@ -630,7 +603,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
     iVar12 = gfx->gfield_6c;
     iVar3 = gc->field_5544;
     iVar5 = gfx->len((gc->levelnames[11]),1);
-    pgVar8 = param_1;
     drawskewpoly_center_button
               (self,param_1,-gfx->_pad0a[60],
                gc->_pg1[1] * -0xf + (-5 - gc->field_5544),
@@ -731,7 +703,6 @@ static void gameclass_drawgui_shapes_impl(char *self, char *param_1, char *param
       iVar2 = gfx->gfield_6c;
       iVar12 = gfx->design_w;
       iVar3 = gfx->len(std::string("DEL  END"),1);
-      pgVar8 = param_1;
       drawskewpoly_left(self,param_1,(iVar12 + -0x23) - iVar3,iVar2 + 0x14a,iVar12 + 0x1e,
                         iVar2 * 2 + 0x14a);
       iVar2 = gc->field_5744;

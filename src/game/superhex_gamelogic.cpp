@@ -301,8 +301,11 @@ void superhex::gamelogic() {
                 if (END_WAVE_EF[i] == ef) { gc->generatewave(END_WAVE_ID[i]); break; }
             // Camera director: drive rotation + morph; updatevisualeffects generates them.
             for (int i = 0; i < END_ROT_N; i++)
-                if (END_ROT_EF[i] == ef) { _gc.check_collisions_flag = END_ROT_CCF[i];
-                    if (END_ROT_CCF[i] <= 7) _gc.rotation_effect_state = 1; break; }
+                if (END_ROT_EF[i] == ef) {
+                    _gc.check_collisions_flag = END_ROT_CCF[i];
+                    if (END_ROT_CCF[i] <= 7) _gc.rotation_effect_state = 1;
+                    break;   // unconditional: ends the search, not part of the if above
+                }
             for (int i = 0; i < END_MORPH_N; i++)
                 if (END_MORPH_EF[i] == ef) { _gc.morph_state = END_MORPH_F140[i]; break; }
             // Camera TILT — scope-cut restored. The ending pitches the whole tunnel

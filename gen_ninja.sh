@@ -95,7 +95,37 @@ for c in "$OFROOT"/libs/tess2/Sources/*.c; do CC_SRCS="$CC_SRCS $c"; done
 #   before enabling -O2 or UBSAN. The PLAYDATE build keeps -fno-strict-aliasing:
 #   it compiles at -O3, where the aliasing optimiser is aggressive enough for
 #   those puns to actually miscompile (PD_GAME_CXXFLAGS below).
-DEFS="-DJPEG_GREYSCALE=0x0001 -DJPEG_ACCURATE=0 -DJPEG_EXIFROTATE=0x0008 -DJPEG_CMYK=0x0004 -DOF_SOUND_PLAYER_OPENAL"
+# The four -DJPEG_* defines that used to live here are gone. They existed because
+# the old vendored FreeImage 3.15.3 header predates JPEG_GREYSCALE, which
+# ofImage.cpp references — so the build invented one. The invented value (0x0001)
+# was wrong twice over: it is JPEG_FAST's bit, and upstream's JPEG_GREYSCALE is
+# 0x0010. -DJPEG_ACCURATE=0 likewise overrode the real 0x0002 with a no-op.
+# vendor/freeimage is now the submodule apothecary itself uses (3.19.11), which
+# defines all four correctly, so the overrides are not just redundant but
+# actively wrong — GCC reported them as macro redefinitions.
+DEFS="-DOF_SOUND_PLAYER_OPENAL"
+
+# Warnings. The global cxxflags keep -w because we compile openFrameworks from
+# source and its headers alone emit hundreds of -Wunused-parameter /
+# -Wdeprecated-copy; drowning our own code in that is why -w was there.
+# Instead WARN is attached per-edge to OUR translation units only (src/game,
+# playdate/shim) — see the cxx loops below.
+#
+# WARN_ERR: classes that are always a real bug in this tree and currently sit
+#   at zero, so they are hard errors — a decompiled port must never silently
+#   grow a missing return or a use-before-init.
+# WARN_ON:  classes that carry real signal but are judgement calls; warn only.
+# Deliberately NOT enabled: -Wunused-parameter (the Ghidra `param_N` signatures
+#   legitimately ignore arguments) and -Wdeprecated-declarations (13 hits, all
+#   upstream OF API churn we track separately, not defects here).
+WARN_ERR="-Werror=return-type -Werror=uninitialized -Werror=parentheses \
+-Werror=sequence-point -Werror=address -Werror=nonnull \
+-Werror=sizeof-pointer-memaccess -Werror=memset-transposed-args \
+-Werror=logical-not-parentheses -Werror=bool-compare -Werror=tautological-compare \
+-Werror=array-bounds -Werror=dangling-else -Werror=format"
+WARN_ON="-Wreorder -Wunused-variable -Wunused-but-set-variable \
+-Wmisleading-indentation -Wswitch"
+WARN="$WARN_ERR $WARN_ON"
 
 # freetype headers come from the system (-lfreetype is the system lib; the
 # matching freetype2 headers are added via pkg-config in HOST_PKGCFG below). The
@@ -198,6 +228,7 @@ mkdir -p obj dist .ninja
   printf 'ninja_required_version = 1.10\n'
   printf 'builddir = .ninja\n\n'
 
+  printf 'warnflags = %s\n' "$WARN"
   printf 'cxxflags = -O1 -g -w -std=gnu++17 %s %s %s %s\n' \
          "$SAN" "$DEFS" "$OF_INC" "$HOST_PKGCFG"
   printf 'cflags = -O1 -g -w %s %s\n\n' "$SAN" "$C_INC"
@@ -242,7 +273,11 @@ mkdir -p obj dist .ninja
     printf 'build %s: cxx %s%s\n' "$obj" "$src" "$(patchdep "$src")"
     # ofxShapeBatchRenderer v1.0 predates OF dropping `using namespace std;`
     # from its headers: give that TU (and only it) the compat prelude.
-    case "$src" in "$OFSBR_SUB"/*) printf '  cxxflags = $cxxflags -include %s\n' "$OFSBR_PRELUDE";; esac
+    # Our own TUs get $warnflags; vendored ones stay under the global -w.
+    case "$src" in
+      "$OFSBR_SUB"/*) printf '  cxxflags = $cxxflags -include %s\n' "$OFSBR_PRELUDE";;
+      src/*|playdate/*) printf '  cxxflags = $cxxflags $warnflags\n';;
+    esac
     objs="$objs $obj"
   done
   for src in $CC_SRCS; do
@@ -261,7 +296,9 @@ mkdir -p obj dist .ninja
     printf '\n# ===== Playdate targets (SDK: %s) =====\n' "$PD_SDK"
 
     # Simulator (.so) + headless gate — need only the SDK, not the cross tools.
-    printf 'pd_simflags = %s %s\n' "$PD_GAME_CXXFLAGS" "$PD_SIM_FLAGS"
+    # every TU in the Playdate builds is ours (shim + GAME_TUS), so the
+    # warnings go straight into the flag set rather than per-edge.
+    printf 'pd_simflags = %s %s %s\n' "$PD_GAME_CXXFLAGS" "$PD_SIM_FLAGS" "$WARN"
     printf 'rule cxx_pd_sim\n  command = g++ -MMD -MF $out.d -fPIC $pd_simflags -c $in -o $out\n'
     printf '  description = CXX(pd-sim) $in\n  depfile = $out.d\n  deps = gcc\n'
     printf 'rule link_pd_sim\n  command = g++ -shared -fPIC -o $out $in -lm\n'
@@ -281,7 +318,7 @@ mkdir -p obj dist .ninja
 
     # Device (ARM) build + pdx packaging — need the arm-none-eabi cross toolchain.
     if [ "$PD_HAVE_ARM" = 1 ]; then
-      printf 'pd_devflags = %s %s\n' "$PD_GAME_CXXFLAGS" "$PD_DEV_FLAGS"
+      printf 'pd_devflags = %s %s %s\n' "$PD_GAME_CXXFLAGS" "$PD_DEV_FLAGS" "$WARN"
       printf 'pd_devcflags = %s\n' "$PD_DEV_FLAGS"
       printf 'pd_ldflags = %s\n' "$PD_DEV_LDFLAGS"
       printf 'rule cxx_pd_device\n  command = arm-none-eabi-g++ -MMD -MF $out.d $pd_devflags -c $in -o $out\n'

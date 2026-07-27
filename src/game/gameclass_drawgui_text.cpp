@@ -13,13 +13,6 @@
 #endif
 
 // Static char*-forwarders (self as char*), duplicated for this TU.
-// DAT_ rodata constants (guarded copies; also in gameclass.cpp).
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_007db048
-#define DAT_007db048 (2.87e-322)
-#endif
 
 #define GC(s) static_cast<gameclass *>(static_cast<void *>(s))
 #define GX(g) (*static_cast<graphicsclass *>(static_cast<void *>(g)))
@@ -34,8 +27,6 @@ static void drawskewpoly_center(char *s, char *g, int a, int b, int c, int d, in
 static void drawskewpoly_center_button(char *s, char *g, int a, int b, int c, int d, int e) { GC(s)->drawskewpoly_center_button(GX(g), a, b, c, d, e); }
 static void drawleftbutton(char *s, char *g, int a, int b, bool c) { GC(s)->drawleftbutton(GX(g), a, b, c); }
 static void drawrightbutton(char *s, char *g, int a, int b, bool c) { GC(s)->drawrightbutton(GX(g), a, b, c); }
-
-
 
 // Stage names by stage number (1..5); index 0 unused.
 static const char *const stage_labels[6] = {
@@ -85,7 +76,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   // briefly, to hold a text width (see the two call sites below flagged
   // "reused as a width here").
   int color1;
-  int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
@@ -93,11 +83,9 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   // rowy: computed y-coordinate for a leaderboard/rank row, fed straight
   // into the following print()/rprint() call.
   int rowy;
-  // unused_cowptr/unused_strbuf_*: dead stack temps left over from the
-  // decompiled std::string COW refcount juggling. They're written but
-  // never read back (RAII handles the real string lifetime in the port);
-  // kept as inert no-ops rather than deleted since this pass is rename-only.
-  long *unused_cowptr;
+  // (The dead stack temps left over from the decompiled std::string COW
+  // refcount juggling are gone — RAII handles the real string lifetime here,
+  // and nothing ever read them back.)
   // keych: 'A'..'Z' iterator for the on-screen keyboard picker (two
   // identical loops render the same picker row twice).
   char keych;
@@ -119,10 +107,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
   double drawy;
   int local_98;
   int local_7c;
-  long unused_strbuf_a [2];
-  long unused_strbuf_b [2];
-  long unused_strbuf_c [2];
-  long unused_strbuf_src [3];
 
   if ((gc->start_pulse < 2) || (gc->start_camera < 300)) {
     if (-1 < gc->curstage) {
@@ -200,7 +184,6 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
             gfx->updatebigtopleft(gc->cur_stage_num + 0x15,gfx->gfield_84 + -1);
           }
         }
-        unused_cowptr = unused_strbuf_src;
         local_7c = ((gc->current_time / 0x3c) * 0x3c) / 0x3c;
         (gc->str_108) = ofToString(0);
         int digits = (int)(long)(gc->str_108).length();
@@ -1217,7 +1200,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               // by len("W") on the skewed column
               iVar8 = gfx->gfield_e0;
               rowy = gc->_pg1[1];
-              rowy = (int)((((double)(local_98 * 0x1b) * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
+              rowy = (int)((((double)(local_98 * 0x1b) * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - 5.0);
               gfx->rprint(rowy,local_98 * 0x1b + iVar8,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color3,color2,color1 );
             }
             else {
@@ -1226,7 +1209,7 @@ static void gameclass_drawgui_text_impl(char *self, char *param_1, char *param_2
               iVar8 = gfx->gfield_e0;
               iVar6 = local_98 * 0x1b;
               rowy = gc->_pg1[1];
-              rowy = (int)((((double)iVar6 * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - DAT_007880b8);
+              rowy = (int)((((double)iVar6 * (gc->field_5530) + (double)(rowy * -0x3c + 0xc6)) - (double)(gfx->len(std::string("W"),1))) - 5.0);
               gfx->rprint(rowy,iVar8 + iVar6,(gc->arcadenames[(iVar7 + gc->field_574c)]) + "  ",color2,color3,color1);
               color1 = gfx->light_g[6];
               color2 = gfx->light_r[6];

@@ -1630,12 +1630,6 @@ void gameclass::drawgui3dquad(graphicsclass &g, double x1, double y1, double x2,
 }
 
 // ===== gameclass_transformscene.inl (merged in place) =====
-static const double DAT_00788070 = -600.0;
-static const double DAT_00788078 = 0.1;
-static const double DAT_00788080 = 1500.0;
-static const double DAT_007880d0 = -0.0;
-
-
 
 void gameclass::transformscene(graphicsclass &param_1_ref)
 
@@ -1686,12 +1680,12 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
           gc->field_55ac = 1000;
           depth_off = 1000;
           gc->field_5360 = -600.0;
-          camz = DAT_00788070;
+          camz = -600.0;
         }
         else {
           gc->geom_x[i] = gc->geom_x[i] + 0.0;
           gc->geom_y[i] = gc->geom_y[i] + 0.0;
-          gc->geom_z[i] = DAT_00788080 + gc->geom_z[i];
+          gc->geom_z[i] = 1500.0 + gc->geom_z[i];
           rotatepointy(i,-0x37);
           depth_off = gc->field_55ac;
           camz = gc->field_5360;
@@ -1723,7 +1717,7 @@ void gameclass::transformscene(graphicsclass &param_1_ref)
       gc->geom_x[i] = wx + 0.0;
       z = (double)depth_off + gc->geom_z[i];
       gc->geom_y[i] = wy + 0.0;
-      zdiv = DAT_00788078;
+      zdiv = 0.1;
       if (z == 0.0) {
         gc->geom_z[i] = 0.1;
       }
@@ -2156,12 +2150,6 @@ std::string gameclass::getcontrolname(std::string code) {
 // ===== end gameclass_drawgui_shapes.inl =====
 // Real C++ HUD/menu text renderer (orig call @0x4634e4, after the shape flush).
 // ===== gameclass_drawgui_text_port.inl (merged in place) =====
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_007db048
-#define DAT_007db048 (2.87e-322)
-#endif
 gameclass::~gameclass() {
     // Every non-trivial member — the control-name strings, str_b0/str_d0/
     // str_108, the three XmlSettings, the sin/cos vectors, the embedded

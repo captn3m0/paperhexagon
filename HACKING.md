@@ -475,12 +475,12 @@ clean/
 ├── vendor/                   (external code is git submodules; see .gitmodules)
 │   ├── openFrameworks/       submodule: OF nightly, sparse to libs/openFrameworks +
 │   │                         addons/ofxXmlSettings; patched at build time (see patches/)
-│   ├── json/                 submodule: nlohmann/json  v3.11.3 (header-only)
-│   ├── utfcpp/               submodule: nemtrif/utfcpp  v3.2.1  (header-only)
-│   ├── pugixml/              submodule: zeux/pugixml    v1.13   (header-only)
+│   ├── json/                 vendored: nlohmann/json  v3.11.3 — single_include/ + LICENCE
+│   ├── utfcpp/               vendored: nemtrif/utfcpp  v3.2.1  — source/ + LICENCE
+│   ├── pugixml/              vendored: zeux/pugixml    v1.13   — src/ + LICENCE
 │   ├── addons/ofxShapeBatchRenderer/  submodule: danoli3/… @ v1.0, unmodified — COMPILED
 │   ├── of_core/libs/{kiss,tess2}/     kiss_fft + tess2 — OF-patched forks, kept vendored (C)
-│   └── freeimage/            single header FreeImage.h (impl is mocked; gitignored, not in repo)
+│   └── freeimage/            submodule: danoli3/FreeImage @ 3.19.11 — header only, impl mocked
 └── dist/
     ├── data/                 font + music + sounds (game assets)
     └── paperhexagon          the linked binary (built here)
@@ -506,13 +506,13 @@ kissfft/libtess2 with no clean upstream commit to submodule against.
 | dep | source |
 | --- | --- |
 | openFrameworks | submodule `openframeworks/openFrameworks` @ nightly + `patches/openframeworks.patch` |
-| nlohmann/json  | submodule @ `v3.11.3` (header-only, `single_include`) |
-| nemtrif/utfcpp | submodule @ `v3.2.1` (header-only) |
-| zeux/pugixml   | submodule @ `v1.13` (header-only) |
+| nlohmann/json  | **vendored** @ `v3.11.3` — `single_include/` only, MIT (`LICENSE.MIT`) |
+| nemtrif/utfcpp | **vendored** @ `v3.2.1` — `source/` only, Boost-1.0 (`LICENSE`) |
+| zeux/pugixml   | **vendored** @ `v1.13` — `src/` only, MIT (`LICENSE.md`) |
 | ofxShapeBatchRenderer | submodule `danoli3/…` @ `v1.0` (2011, Zach Gage — the OF-0.7-era revision), compiled unmodified |
 | glm | system (`/usr/include/glm`) |
 | kiss, tess2 | vendored (OF-patched forks); licences in `vendor/of_core` — kiss = BSD-3-Clause, tess2 = SGI-B-2.0 |
-| FreeImage | single header, mocked; gitignored |
+| FreeImage | submodule `danoli3/FreeImage` @ `3.19.11` — header only, implementation mocked |
 
 **openFrameworks → git submodule, pinned to a nightly commit, patched at build time.**
 - `vendor/openFrameworks` is a submodule of `openframeworks/openFrameworks`,
@@ -557,15 +557,28 @@ patched.
   ofPoint, layer)`; `gameclass::drawgui3dquad` builds its two triangles from
   `ofPoint`s directly, and the Playdate shim mirrors the same v1.0 API.
 
-**FreeImage → mocked; git clone kept for the header/provenance.**
+**FreeImage → git submodule, header only; implementation mocked.**
 - FreeImage is only reached by OF's `ofImage` (image loading). The game renders
   GL primitives + freetype text and loads no image at runtime (`precache` is
   scope-cut) — matching the shipped game, whose `ldd` pulls no image library at
   all. So `src/port/freeimage_stubs.c` provides no-op `FreeImage_*` stubs and **no
   FreeImage library is linked**.
-- `vendor/freeimage/` is a git clone of a FreeImage mirror; the build uses only
-  its `Source/FreeImage.h` (the mock and OF's `ofImage.cpp` compile against it).
-  It is gitignored (kept on disk for the local build).
+- `vendor/freeimage` is a submodule of `danoli3/FreeImage` pinned to `3.19.11`
+  (`625117b`), shallow. Only `Source/FreeImage.h` is used — the mock and OF's
+  `ofImage.cpp` compile against it.
+- Why that fork: FreeImage has **no upstream git repo at all** (its SourceForge
+  project exposes only CVS and SVN, so it cannot be a submodule), and the
+  openFrameworks repo ships no copy of the header — OF pulls FreeImage as a
+  prebuilt release artifact via `scripts/*/download_libs.sh`. `danoli3/FreeImage`
+  is the source **openFrameworks' own apothecary uses**
+  (`apothecary/formulas/FreeImage/FreeImage.sh`: `GIT_URL=…/danoli3/FreeImage`,
+  `GIT_TAG=3.19.11`), so this pin tracks exactly what OF builds against.
+- This replaced an untracked on-disk copy of the much older 3.15.3 header, which
+  had made the tree unbuildable from a fresh clone. 3.19.11 is a strict superset
+  for our purposes: every `FIF_*` enum value is unchanged (it only adds
+  `FIF_WEBP`/`FIF_JXR`), and it declares every symbol the stubs define. It also
+  let four bogus `-DJPEG_*` overrides be deleted from `gen_ninja.sh` — see the
+  comment there.
 
 ## About the code
 

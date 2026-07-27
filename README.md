@@ -8,7 +8,7 @@ See <https://captnemo.in/superhexagon/> for the blog post.
 
 ```sh
 cd clean
-git submodule update --init          # ONE-TIME: fetch the pinned openFrameworks nightly
+git submodule update --init          # ONE-TIME: openFrameworks nightly + FreeImage header + the batch-renderer addon
 ninja                                # compile + link -> dist/paperhexagon
 cd dist
 ./paperhexagon

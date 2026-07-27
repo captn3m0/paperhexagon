@@ -1,0 +1,53 @@
+name: build
+
+# The desktop port is the only target CI can build: the Playdate build needs the
+# proprietary Playdate SDK (gen_ninja.sh omits those edges when it is absent).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: linux desktop (g++)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Mirrors README "Requirements", translated from the Arch package names.
+      # No FreeImage package: the header comes from the vendor/freeimage
+      # submodule and the implementation is mocked (src/port/freeimage_stubs.c),
+      # so no image library is linked.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            ninja-build pkg-config \
+            libgl-dev libglu1-mesa-dev libglew-dev libglfw3-dev libglm-dev \
+            libopenal-dev libsndfile1-dev \
+            libcairo2-dev libfreetype-dev libfontconfig1-dev \
+            libcurl4-openssl-dev libssl-dev liburiparser-dev \
+            libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      # build.ninja is committed, but it embeds this machine's pkg-config include
+      # paths, so CI must regenerate it. That also keeps gen_ninja.sh under test.
+      - name: Generate build.ninja
+        run: ./gen_ninja.sh
+
+      # `ninja` (the default `port` target) also runs tools/check_assets.sh, which
+      # fails without the original game's non-redistributable audio. The link edge
+      # itself does not depend on that check, so name the binary directly.
+      - name: Build
+        run: ninja dist/paperhexagon
+
+      - name: Show binary
+        run: |
+          ls -l dist/paperhexagon
+          ldd dist/paperhexagon

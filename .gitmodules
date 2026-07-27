@@ -8,18 +8,7 @@
 	url = https://github.com/danoli3/ofxShapeBatchRenderer.git
 	shallow = true
 	ignore = dirty
-[submodule "vendor/json"]
-	path = vendor/json
-	url = https://github.com/nlohmann/json.git
+[submodule "vendor/freeimage"]
+	path = vendor/freeimage
+	url = https://github.com/danoli3/FreeImage.git
 	shallow = true
-	branch = v3.11.3
-[submodule "vendor/utfcpp"]
-	path = vendor/utfcpp
-	url = https://github.com/nemtrif/utfcpp.git
-	shallow = true
-	branch = v3.2.1
-[submodule "vendor/pugixml"]
-	path = vendor/pugixml
-	url = https://github.com/zeux/pugixml.git
-	shallow = true
-	branch = v1.13

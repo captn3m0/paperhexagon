@@ -14,16 +14,6 @@
 // setwindowsize is defined first so GCC names that static ctor after it, matching
 // _GLOBAL__sub_I__ZN13graphicsclass13setwindowsizeER11deviceclassiii.
 // ===== graphicsclass_setwindowsize.inl (merged in place) =====
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_00788128
-#define DAT_00788128 (1.6)
-#endif
-#ifndef DAT_00788130
-#define DAT_00788130 (0.5)
-#endif
-
 
 void graphicsclass::setwindowsize(deviceclass &dev, int param_2, int param_3, int param_4)
 
@@ -49,20 +39,20 @@ void graphicsclass::setwindowsize(deviceclass &dev, int param_2, int param_3, in
   gfx->sx = scale_x;
   double scale_y = (double)((float)param_4 / (float)ref_h);
   gfx->sy = scale_y;
-  if (DAT_00788128 < (double)((float)param_3 / (float)param_4)) {
+  if (1.6 < (double)((float)param_3 / (float)param_4)) {
     gfx->oy = 0.0;
     gfx->sx = scale_y;
-    double v = ((double)param_3 - (double)ref_w * scale_y) * DAT_00788130;
+    double v = ((double)param_3 - (double)ref_w * scale_y) * 0.5;
     double r = v;
-    if (v < DAT_007880b8) r = 0.0;
+    if (v < 5.0) r = 0.0;
     gfx->ox = r;
     return;
   }
   gfx->ox = 0.0;
   gfx->sy = scale_x;
-  double v = ((double)param_4 - (double)ref_h * scale_x) * DAT_00788130;
+  double v = ((double)param_4 - (double)ref_h * scale_x) * 0.5;
   double r = v;
-  if (v < DAT_007880b8) r = 0.0;
+  if (v < 5.0) r = 0.0;
   gfx->oy = r;
 }
 // ===== end graphicsclass_setwindowsize.inl =====
@@ -395,20 +385,18 @@ void graphicsclass::draw3dscene(gameclass &gc) {
 // [3]/[4]/[5] are shades of slot [2] (x0.88 / x0.64 / x0.37), the optional
 // "strong" slots [6]/[7] brighten [2] and [3] (x1.84 / x1.4, clamped), and
 // [8] is the average of [0] and the clamped [1].
-static const double DAT_00788160=1.5,  DAT_00788168=0.88, DAT_00788170=0.64,
-                    DAT_00788178=0.37, DAT_00788180=1.84, DAT_00788188=1.4;
 
 void graphicsclass::autopal(bool param_1)
 {
-    start_r[1] = (int)((double)start_r[0] * DAT_00788160);
-    start_g[1] = (int)((double)start_g[0] * DAT_00788160);
-    start_b[1] = (int)((double)start_b[0] * DAT_00788160);
+    start_r[1] = (int)((double)start_r[0] * 1.5);
+    start_g[1] = (int)((double)start_g[0] * 1.5);
+    start_b[1] = (int)((double)start_b[0] * 1.5);
     if (255 < start_r[1]) start_r[1] = 255;
     if (255 < start_g[1]) start_g[1] = 255;
     if (255 < start_b[1]) start_b[1] = 255;
-    end_r[1] = (int)((double)end_r[0] * DAT_00788160);
-    end_g[1] = (int)((double)end_g[0] * DAT_00788160);
-    end_b[1] = (int)((double)end_b[0] * DAT_00788160);
+    end_r[1] = (int)((double)end_r[0] * 1.5);
+    end_g[1] = (int)((double)end_g[0] * 1.5);
+    end_b[1] = (int)((double)end_b[0] * 1.5);
     if (255 < end_r[1]) end_r[1] = 255;
     if (255 < end_g[1]) end_g[1] = 255;
     if (255 < end_b[1]) end_b[1] = 255;
@@ -419,51 +407,51 @@ void graphicsclass::autopal(bool param_1)
     double er2 = (double)end_r[2];
     double eg2 = (double)end_g[2];
 
-    start_r[3] = (int)(sr2 * DAT_00788168);
-    start_g[3] = (int)(sg2 * DAT_00788168);
-    start_b[3] = (int)(sb2 * DAT_00788168);
+    start_r[3] = (int)(sr2 * 0.88);
+    start_g[3] = (int)(sg2 * 0.88);
+    start_b[3] = (int)(sb2 * 0.88);
     double eb2 = (double)end_b[2];
-    end_r[3] = (int)(er2 * DAT_00788168);
-    end_g[3] = (int)(eg2 * DAT_00788168);
-    end_b[3] = (int)(DAT_00788168 * eb2);
+    end_r[3] = (int)(er2 * 0.88);
+    end_g[3] = (int)(eg2 * 0.88);
+    end_b[3] = (int)(0.88 * eb2);
 
-    start_r[4] = (int)(sr2 * DAT_00788170);
-    start_g[4] = (int)(sg2 * DAT_00788170);
-    start_b[4] = (int)(sb2 * DAT_00788170);
-    end_r[4] = (int)(er2 * DAT_00788170);
-    end_g[4] = (int)(eg2 * DAT_00788170);
-    end_b[4] = (int)(DAT_00788170 * eb2);
+    start_r[4] = (int)(sr2 * 0.64);
+    start_g[4] = (int)(sg2 * 0.64);
+    start_b[4] = (int)(sb2 * 0.64);
+    end_r[4] = (int)(er2 * 0.64);
+    end_g[4] = (int)(eg2 * 0.64);
+    end_b[4] = (int)(0.64 * eb2);
 
-    start_r[5] = (int)(sr2 * DAT_00788178);
-    start_g[5] = (int)(sg2 * DAT_00788178);
-    start_b[5] = (int)(sb2 * DAT_00788178);
-    end_r[5] = (int)(er2 * DAT_00788178);
-    end_g[5] = (int)(eg2 * DAT_00788178);
-    end_b[5] = (int)(DAT_00788178 * eb2);
+    start_r[5] = (int)(sr2 * 0.37);
+    start_g[5] = (int)(sg2 * 0.37);
+    start_b[5] = (int)(sb2 * 0.37);
+    end_r[5] = (int)(er2 * 0.37);
+    end_g[5] = (int)(eg2 * 0.37);
+    end_b[5] = (int)(0.37 * eb2);
 
     if (param_1) {
-        start_r[6] = (int)(sr2 * DAT_00788180);
-        start_g[6] = (int)(sg2 * DAT_00788180);
-        start_b[6] = (int)(sb2 * DAT_00788180);
+        start_r[6] = (int)(sr2 * 1.84);
+        start_g[6] = (int)(sg2 * 1.84);
+        start_b[6] = (int)(sb2 * 1.84);
         if (255 < start_r[6]) start_r[6] = 255;
         if (255 < start_g[6]) start_g[6] = 255;
         if (255 < start_b[6]) start_b[6] = 255;
-        end_r[6] = (int)(er2 * DAT_00788180);
-        end_g[6] = (int)(eg2 * DAT_00788180);
-        end_b[6] = (int)(eb2 * DAT_00788180);
+        end_r[6] = (int)(er2 * 1.84);
+        end_g[6] = (int)(eg2 * 1.84);
+        end_b[6] = (int)(eb2 * 1.84);
         if (255 < end_r[6]) end_r[6] = 255;
         if (255 < end_g[6]) end_g[6] = 255;
         if (255 < end_b[6]) end_b[6] = 255;
 
-        start_r[7] = (int)((double)start_r[3] * DAT_00788188);
-        start_g[7] = (int)((double)start_g[3] * DAT_00788188);
-        start_b[7] = (int)((double)start_b[3] * DAT_00788188);
+        start_r[7] = (int)((double)start_r[3] * 1.4);
+        start_g[7] = (int)((double)start_g[3] * 1.4);
+        start_b[7] = (int)((double)start_b[3] * 1.4);
         if (255 < start_r[7]) start_r[7] = 255;
         if (255 < start_g[7]) start_g[7] = 255;
         if (255 < start_b[7]) start_b[7] = 255;
-        end_r[7] = (int)((double)end_r[3] * DAT_00788188);
-        end_g[7] = (int)((double)end_g[3] * DAT_00788188);
-        end_b[7] = (int)((double)end_b[3] * DAT_00788188);
+        end_r[7] = (int)((double)end_r[3] * 1.4);
+        end_g[7] = (int)((double)end_g[3] * 1.4);
+        end_b[7] = (int)((double)end_b[3] * 1.4);
         if (255 < end_r[7]) end_r[7] = 255;
         if (255 < end_g[7]) end_g[7] = 255;
         if (255 < end_b[7]) end_b[7] = 255;
@@ -1306,7 +1294,6 @@ static void d3se_draw3dquad(char *self, char *g, int a, int b, int c, int d, int
     ((graphicsclass *)(self))->draw3dquad(*(gameclass *)(g), a, b, c, d, e);
 }
 
-
 // Draw the "ending" collapsing shape: the front/back cap quads for the current
 // side count, then one quad per active wall. Vertex indices are fixed slots in
 // the transformed-geometry buffer that draw3dscene() filled.
@@ -1362,19 +1349,6 @@ void graphicsclass::draw3dscene_ending(gameclass &param_1) {
 }
 // ===== end graphicsclass_draw3dscene_ending.inl =====
 // ===== graphicsclass_compose3dframe.inl (merged in place) =====
-#ifndef DAT_007880c8
-#define DAT_007880c8 (360.0)
-#endif
-#ifndef DAT_00788148
-#define DAT_00788148 (20000.0)
-#endif
-#ifndef DAT_00788150
-#define DAT_00788150 (8.0)
-#endif
-#ifndef DAT_00788158
-#define DAT_00788158 (-6.0)
-#endif
-
 
 static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *param_2)
 
@@ -1402,7 +1376,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
   double depth;             // radial distance applied to cos/sin samples
   double ySample;           // scratch coordinate sample (sin/cos lookup or cached y)
   
-  depth = DAT_007880c8;
+  depth = 360.0;
   numSides = gc->start_divisor;
   gc->_pe[0] = 0;
   vertIdx = (int)(depth / ((double)numSides - gc->field_138));
@@ -1444,7 +1418,7 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
     else {
       gc->field_124 = curAngle;
     }
-    depth = DAT_00788148;
+    depth = 20000.0;
     if (0 < numSides) {
       vertIdx = 6;
       do {
@@ -1493,37 +1467,29 @@ static void graphicsclass_compose3dframe_impl(char *self, char *param_1, char *p
     else {
       gc->field_124 = curAngle;
     }
-    if (numSides < 1) goto LAB_0044e9f8;
-    vertIdx = 0x12;
-    do {
-      numSides = gc->field_124;
-      gc->field_120 = numSides;
-      cosTable = *(long *)param_2;
-      sinTable = *(long *)(&help->costable);
-      gc->field_124 = (gc->_p_144[0] + numSides) % 360;
-      curAngle = vertIdx + 1;
-      gc->setpoint(vertIdx,
-                          *(double *)(cosTable + (long)numSides * 8) *
-                          (double)(gc->start_camera + gc->camera_offset),
-                          (double)(gc->start_camera + gc->camera_offset) *
-                          *(double *)(sinTable + (long)numSides * 8),0.0,2);
-      numSides = gc->start_divisor;
-      vertIdx = curAngle;
-    } while (curAngle <= numSides + 0x11);
-    gc->field_5418 = 0x18;
-    if (numSides != 5) goto LAB_0044d9bc;
-LAB_0044e894:
-    gc->setpoint(0x18,gc->geom_x[4],gc->geom_y[4],0.0
-                        ,8);
-    gc->setpoint(gc->field_5418 + 1,gc->geom_x[0],
-                        gc->geom_y[0],0.0,8);
-    gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
-                        gc->geom_y[6],0.0,8);
-    vertIdx = gc->field_5418;
-    depth = gc->geom_x[10];
-    ySample = gc->geom_y[10];
+    if (0 < numSides) {
+      vertIdx = 0x12;
+      do {
+        numSides = gc->field_124;
+        gc->field_120 = numSides;
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + numSides) % 360;
+        curAngle = vertIdx + 1;
+        gc->setpoint(vertIdx,
+                            *(double *)(cosTable + (long)numSides * 8) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
+                            *(double *)(sinTable + (long)numSides * 8),0.0,2);
+        numSides = gc->start_divisor;
+        vertIdx = curAngle;
+      } while (curAngle <= numSides + 0x11);
+    }
   }
   else {
+    // The decompile nested these four rings inside each other, but every guard
+    // is the same `0 < numSides` test and only the ring loops touch numSides,
+    // so the nesting was just the compiler's way of sharing the fallthrough.
     curAngle = gc->scene_rotation;
     gc->field_124 = curAngle;
     if (0 < numSides) {
@@ -1546,72 +1512,80 @@ LAB_0044e894:
       }
       curAngle = gc->scene_rotation;
       gc->field_124 = curAngle;
-      depth = DAT_00788148;
-      if (0 < numSides) {
-        vertIdx = 6;
-        while( true ) {
-          gc->field_120 = curAngle;
-          ySample = *(double *)(*(long *)(&help->costable) + (long)curAngle * 8);
-          cosTable = *(long *)param_2;
-          gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
-          gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
-                              ySample * depth,0.0,1);
-          numSides = gc->start_divisor;
-          if (numSides + 5 < vertIdx + 1) break;
-          curAngle = gc->field_124;
-          vertIdx = vertIdx + 1;
-        }
-        curAngle = gc->scene_rotation;
-        gc->field_124 = curAngle;
-        if (0 < numSides) {
-          vertIdx = 0xc;
-          while( true ) {
-            gc->field_120 = curAngle;
-            depth = (double)((gc->start_camera + gc->camera_offset) -
-                             gc->_p_100[0]);
-            cosTable = *(long *)param_2;
-            sinTable = *(long *)(&help->costable);
-            gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
-            gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
-                                depth * *(double *)(sinTable + (long)curAngle * 8),0.0,2);
-            numSides = gc->start_divisor;
-            if (numSides + 0xb < vertIdx + 1) break;
-            curAngle = gc->field_124;
-            vertIdx = vertIdx + 1;
-          }
-          vertIdx = gc->scene_rotation;
-          gc->field_124 = vertIdx;
-          if (0 < numSides) {
-            curAngle = 0x12;
-            while( true ) {
-              gc->field_120 = vertIdx;
-              cosTable = *(long *)param_2;
-              sinTable = *(long *)(&help->costable);
-              gc->field_124 = (gc->_p_144[0] + vertIdx) % 360;
-              gc->setpoint(curAngle,
-                                  *(double *)(cosTable + (long)vertIdx * 8) *
-                                  (double)(gc->start_camera + gc->camera_offset),
-                                  (double)(gc->start_camera + gc->camera_offset) *
-                                  *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
-              numSides = gc->start_divisor;
-              if (numSides + 0x11 < curAngle + 1) break;
-              vertIdx = gc->field_124;
-              curAngle = curAngle + 1;
-            }
-            gc->field_5418 = 0x18;
-            if (numSides == 5) goto LAB_0044e894;
-            goto LAB_0044d9bc;
-          }
-          goto LAB_0044e9f8;
-        }
+      depth = 20000.0;
+    }
+    if (0 < numSides) {
+      vertIdx = 6;
+      while( true ) {
+        gc->field_120 = curAngle;
+        ySample = *(double *)(*(long *)(&help->costable) + (long)curAngle * 8);
+        cosTable = *(long *)param_2;
+        gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
+        gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
+                            ySample * depth,0.0,1);
+        numSides = gc->start_divisor;
+        if (numSides + 5 < vertIdx + 1) break;
+        curAngle = gc->field_124;
+        vertIdx = vertIdx + 1;
+      }
+      curAngle = gc->scene_rotation;
+      gc->field_124 = curAngle;
+    }
+    if (0 < numSides) {
+      vertIdx = 0xc;
+      while( true ) {
+        gc->field_120 = curAngle;
+        depth = (double)((gc->start_camera + gc->camera_offset) -
+                         gc->_p_100[0]);
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
+        gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
+                            depth * *(double *)(sinTable + (long)curAngle * 8),0.0,2);
+        numSides = gc->start_divisor;
+        if (numSides + 0xb < vertIdx + 1) break;
+        curAngle = gc->field_124;
+        vertIdx = vertIdx + 1;
+      }
+      vertIdx = gc->scene_rotation;
+      gc->field_124 = vertIdx;
+    }
+    if (0 < numSides) {
+      curAngle = 0x12;
+      while( true ) {
+        gc->field_120 = vertIdx;
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + vertIdx) % 360;
+        gc->setpoint(curAngle,
+                            *(double *)(cosTable + (long)vertIdx * 8) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
+                            *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
+        numSides = gc->start_divisor;
+        if (numSides + 0x11 < curAngle + 1) break;
+        vertIdx = gc->field_124;
+        curAngle = curAngle + 1;
       }
     }
-    gc->field_124 = curAngle;
-LAB_0044e9f8:
-    gc->field_5418 = 0x18;
-LAB_0044d9bc:
-    vertIdx = 0x18;
-    if (numSides != 3) goto LAB_0044d9cb;
+  }
+  // Corner cap. Both arms above converge here having written every ring they
+  // were going to write, so the slot counter always restarts at 0x18; only
+  // the triangle (3 sides) and pentagon (5 sides) tunnels get a cap at all.
+  gc->field_5418 = 0x18;
+  vertIdx = 0x18;
+  if (numSides == 5) {
+    gc->setpoint(0x18,gc->geom_x[4],gc->geom_y[4],0.0
+                        ,8);
+    gc->setpoint(gc->field_5418 + 1,gc->geom_x[0],
+                        gc->geom_y[0],0.0,8);
+    gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
+                        gc->geom_y[6],0.0,8);
+    gc->setpoint(gc->field_5418 + 3,gc->geom_x[10],gc->geom_y[10],0.0,8);
+    vertIdx = gc->field_5418 + 4;
+    gc->field_5418 = vertIdx;
+  }
+  else if (numSides == 3) {
     gc->_pe[0] = 4;
     gc->setpoint(0x18,gc->geom_x[2],gc->geom_y[2],0.0
                         ,8);
@@ -1619,15 +1593,11 @@ LAB_0044d9bc:
                         gc->geom_y[0],0.0,8);
     gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
                         gc->geom_y[6],0.0,8);
-    vertIdx = gc->field_5418;
-    depth = gc->geom_x[8];
-    ySample = gc->geom_y[8];
+    gc->setpoint(gc->field_5418 + 3,gc->geom_x[8],gc->geom_y[8],0.0,8);
+    vertIdx = gc->field_5418 + 4;
+    gc->field_5418 = vertIdx;
   }
-  gc->setpoint(vertIdx + 3,depth,ySample,0.0,8);
-  vertIdx = gc->field_5418 + 4;
-  gc->field_5418 = vertIdx;
-LAB_0044d9cb:
-  markerScale = DAT_00788150;
+  markerScale = 8.0;
 #ifdef PLAYAGON_PLAYDATE
   markerScale *= 1.4;   /* bigger player triangle — easier to read on the 400x240 1-bit LCD */
 #endif
@@ -1660,17 +1630,17 @@ LAB_0044d9cb:
                       (double)gc->_p1d2[0] +
                       *(double *)(*(long *)param_2 + (long)gc->field_120 * 8) * markerScale,
                       *(double *)(*(long *)(&help->costable) + (long)gc->field_120 * 8) *
-                      markerScale + (double)gc->_p1d2[1],DAT_00788158,7);
+                      markerScale + (double)gc->_p1d2[1],-6.0,7);
   gc->setpoint(gc->field_5418 + 4,
                       (double)gc->_p1d2[0] +
                       *(double *)(*(long *)param_2 + (long)gc->field_124 * 8) * markerScale,
                       *(double *)(*(long *)(&help->costable) + (long)gc->field_124 * 8) *
-                      markerScale + (double)gc->_p1d2[1],DAT_00788158,7);
+                      markerScale + (double)gc->_p1d2[1],-6.0,7);
   gc->setpoint(gc->field_5418 + 5,
                       (double)gc->_p1d2[0] +
                       markerScale * *(double *)(*(long *)param_2 + (long)gc->_p_128[0] * 8),
                       *(double *)(*(long *)(&help->costable) + (long)gc->_p_128[0] * 8) *
-                      markerScale + (double)gc->_p1d2[1],DAT_00788158,7);
+                      markerScale + (double)gc->_p1d2[1],-6.0,7);
   level = *(unsigned int *)(&gc->start_pulse);
   gc->field_541c = 6;
   vertIdx = 6;
@@ -1845,13 +1815,6 @@ void graphicsclass::compose3dframe(gameclass &param_1, helpclass &param_2) {
 }
 // ===== end graphicsclass_compose3dframe.inl =====
 // ===== graphicsclass_compose3dframe_ending.inl (merged in place) =====
-#ifndef DAT_007880c8
-#define DAT_007880c8 (360.0)
-#endif
-#ifndef DAT_00788148
-#define DAT_00788148 (20000.0)
-#endif
-
 
 static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, char *param_2)
 
@@ -1879,7 +1842,7 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
   double depth;             // radial distance applied to cos/sin samples
   double ySample;           // scratch coordinate sample (sin/cos lookup or cached y)
   
-  depth = DAT_007880c8;
+  depth = 360.0;
   numSides = gc->start_divisor;
   gc->_pe[0] = 0;
   vertIdx = (int)(depth / ((double)numSides - gc->field_138));
@@ -1921,7 +1884,7 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
     else {
       gc->field_124 = curAngle;
     }
-    depth = DAT_00788148;
+    depth = 20000.0;
     if (0 < numSides) {
       vertIdx = 6;
       do {
@@ -1970,37 +1933,28 @@ static void graphicsclass_compose3dframe_ending_impl(char *self, char *param_1, 
     else {
       gc->field_124 = curAngle;
     }
-    if (numSides < 1) goto LAB_0044f621;
-    vertIdx = 0x12;
-    do {
-      numSides = gc->field_124;
-      gc->field_120 = numSides;
-      cosTable = *(long *)param_2;
-      sinTable = *(long *)(&help->costable);
-      gc->field_124 = (gc->_p_144[0] + numSides) % 360;
-      curAngle = vertIdx + 1;
-      gc->setpoint(vertIdx,
-                          *(double *)(cosTable + (long)numSides * 8) *
-                          (double)(gc->start_camera + gc->camera_offset),
-                          (double)(gc->start_camera + gc->camera_offset) *
-                          *(double *)(sinTable + (long)numSides * 8),0.0,2);
-      numSides = gc->start_divisor;
-      vertIdx = curAngle;
-    } while (curAngle <= numSides + 0x11);
-    gc->field_5418 = 0x18;
-    if (numSides != 5) goto LAB_0044ede2;
-LAB_0044f4b2:
-    gc->setpoint(0x18,gc->geom_x[4],gc->geom_y[4],0.0
-                        ,8);
-    gc->setpoint(gc->field_5418 + 1,gc->geom_x[0],
-                        gc->geom_y[0],0.0,8);
-    gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
-                        gc->geom_y[6],0.0,8);
-    vertIdx = gc->field_5418;
-    depth = gc->geom_x[10];
-    ySample = gc->geom_y[10];
+    if (0 < numSides) {
+      vertIdx = 0x12;
+      do {
+        numSides = gc->field_124;
+        gc->field_120 = numSides;
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + numSides) % 360;
+        curAngle = vertIdx + 1;
+        gc->setpoint(vertIdx,
+                            *(double *)(cosTable + (long)numSides * 8) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
+                            *(double *)(sinTable + (long)numSides * 8),0.0,2);
+        numSides = gc->start_divisor;
+        vertIdx = curAngle;
+      } while (curAngle <= numSides + 0x11);
+    }
   }
   else {
+    // Same flattening as graphicsclass_compose3dframe_impl above: one `0 <
+    // numSides` guard per ring instead of the decompiler's nesting.
     curAngle = gc->scene_rotation;
     gc->field_124 = curAngle;
     if (0 < numSides) {
@@ -2023,72 +1977,79 @@ LAB_0044f4b2:
       }
       curAngle = gc->scene_rotation;
       gc->field_124 = curAngle;
-      depth = DAT_00788148;
-      if (0 < numSides) {
-        vertIdx = 6;
-        while( true ) {
-          gc->field_120 = curAngle;
-          ySample = *(double *)(*(long *)(&help->costable) + (long)curAngle * 8);
-          cosTable = *(long *)param_2;
-          gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
-          gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
-                              ySample * depth,0.0,1);
-          numSides = gc->start_divisor;
-          if (numSides + 5 < vertIdx + 1) break;
-          curAngle = gc->field_124;
-          vertIdx = vertIdx + 1;
-        }
-        curAngle = gc->scene_rotation;
-        gc->field_124 = curAngle;
-        if (0 < numSides) {
-          vertIdx = 0xc;
-          while( true ) {
-            gc->field_120 = curAngle;
-            depth = (double)((gc->start_camera + gc->camera_offset) -
-                             gc->_p_100[0]);
-            cosTable = *(long *)param_2;
-            sinTable = *(long *)(&help->costable);
-            gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
-            gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
-                                depth * *(double *)(sinTable + (long)curAngle * 8),0.0,2);
-            numSides = gc->start_divisor;
-            if (numSides + 0xb < vertIdx + 1) break;
-            curAngle = gc->field_124;
-            vertIdx = vertIdx + 1;
-          }
-          vertIdx = gc->scene_rotation;
-          gc->field_124 = vertIdx;
-          if (0 < numSides) {
-            curAngle = 0x12;
-            while( true ) {
-              gc->field_120 = vertIdx;
-              cosTable = *(long *)param_2;
-              sinTable = *(long *)(&help->costable);
-              gc->field_124 = (gc->_p_144[0] + vertIdx) % 360;
-              gc->setpoint(curAngle,
-                                  *(double *)(cosTable + (long)vertIdx * 8) *
-                                  (double)(gc->start_camera + gc->camera_offset),
-                                  (double)(gc->start_camera + gc->camera_offset) *
-                                  *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
-              numSides = gc->start_divisor;
-              if (numSides + 0x11 < curAngle + 1) break;
-              vertIdx = gc->field_124;
-              curAngle = curAngle + 1;
-            }
-            gc->field_5418 = 0x18;
-            if (numSides == 5) goto LAB_0044f4b2;
-            goto LAB_0044ede2;
-          }
-          goto LAB_0044f621;
-        }
+      depth = 20000.0;
+    }
+    if (0 < numSides) {
+      vertIdx = 6;
+      while( true ) {
+        gc->field_120 = curAngle;
+        ySample = *(double *)(*(long *)(&help->costable) + (long)curAngle * 8);
+        cosTable = *(long *)param_2;
+        gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
+        gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
+                            ySample * depth,0.0,1);
+        numSides = gc->start_divisor;
+        if (numSides + 5 < vertIdx + 1) break;
+        curAngle = gc->field_124;
+        vertIdx = vertIdx + 1;
+      }
+      curAngle = gc->scene_rotation;
+      gc->field_124 = curAngle;
+    }
+    if (0 < numSides) {
+      vertIdx = 0xc;
+      while( true ) {
+        gc->field_120 = curAngle;
+        depth = (double)((gc->start_camera + gc->camera_offset) -
+                         gc->_p_100[0]);
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + curAngle) % 360;
+        gc->setpoint(vertIdx,*(double *)(cosTable + (long)curAngle * 8) * depth,
+                            depth * *(double *)(sinTable + (long)curAngle * 8),0.0,2);
+        numSides = gc->start_divisor;
+        if (numSides + 0xb < vertIdx + 1) break;
+        curAngle = gc->field_124;
+        vertIdx = vertIdx + 1;
+      }
+      vertIdx = gc->scene_rotation;
+      gc->field_124 = vertIdx;
+    }
+    if (0 < numSides) {
+      curAngle = 0x12;
+      while( true ) {
+        gc->field_120 = vertIdx;
+        cosTable = *(long *)param_2;
+        sinTable = *(long *)(&help->costable);
+        gc->field_124 = (gc->_p_144[0] + vertIdx) % 360;
+        gc->setpoint(curAngle,
+                            *(double *)(cosTable + (long)vertIdx * 8) *
+                            (double)(gc->start_camera + gc->camera_offset),
+                            (double)(gc->start_camera + gc->camera_offset) *
+                            *(double *)(sinTable + (long)vertIdx * 8),0.0,2);
+        numSides = gc->start_divisor;
+        if (numSides + 0x11 < curAngle + 1) break;
+        vertIdx = gc->field_124;
+        curAngle = curAngle + 1;
       }
     }
-    gc->field_124 = curAngle;
-LAB_0044f621:
-    gc->field_5418 = 0x18;
-LAB_0044ede2:
-    vertIdx = 0x18;
-    if (numSides != 3) goto LAB_0044edf0;
+  }
+  // Corner cap, as in graphicsclass_compose3dframe_impl above.
+  gc->field_5418 = 0x18;
+  vertIdx = 0x18;
+  if (numSides == 5) {
+    gc->setpoint(0x18,gc->geom_x[4],gc->geom_y[4],0.0
+                        ,8);
+    gc->setpoint(gc->field_5418 + 1,gc->geom_x[0],
+                        gc->geom_y[0],0.0,8);
+    gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
+                        gc->geom_y[6],0.0,8);
+    gc->setpoint(gc->field_5418 + 3,gc->geom_x[10],gc->geom_y[10],0.0,8);
+    numSides = gc->start_divisor;
+    vertIdx = gc->field_5418 + 4;
+    gc->field_5418 = vertIdx;
+  }
+  else if (numSides == 3) {
     gc->_pe[0] = 4;
     gc->setpoint(0x18,gc->geom_x[2],gc->geom_y[2],0.0
                         ,8);
@@ -2096,15 +2057,11 @@ LAB_0044ede2:
                         gc->geom_y[0],0.0,8);
     gc->setpoint(gc->field_5418 + 2,gc->geom_x[6],
                         gc->geom_y[6],0.0,8);
-    vertIdx = gc->field_5418;
-    depth = gc->geom_x[8];
-    ySample = gc->geom_y[8];
+    gc->setpoint(gc->field_5418 + 3,gc->geom_x[8],gc->geom_y[8],0.0,8);
+    numSides = gc->start_divisor;
+    vertIdx = gc->field_5418 + 4;
+    gc->field_5418 = vertIdx;
   }
-  gc->setpoint(vertIdx + 3,depth,ySample,0.0,8);
-  numSides = gc->start_divisor;
-  vertIdx = gc->field_5418 + 4;
-  gc->field_5418 = vertIdx;
-LAB_0044edf0:
   gc->field_542c = vertIdx;
   gc->field_541c = 0;
   gc->cursector = gc->start_val_a / (360 / numSides);
@@ -2217,24 +2174,6 @@ void graphicsclass::compose3dframe_ending(gameclass &param_1, helpclass &param_2
 }
 // ===== end graphicsclass_compose3dframe_ending.inl =====
 // ===== graphicsclass_updategraphicsmode.inl (merged in place) =====
-#ifndef DAT_00788190
-#define DAT_00788190 (16.0)
-#endif
-#ifndef DAT_00788198
-#define DAT_00788198 (0.81)
-#endif
-#ifndef DAT_007881a0
-#define DAT_007881a0 (32.0)
-#endif
-#ifndef DAT_007881a8
-#define DAT_007881a8 (48.0)
-#endif
-#ifndef DAT_007881b0
-#define DAT_007881b0 (64.0)
-#endif
-#ifndef DAT_007881b8
-#define DAT_007881b8 (72.0)
-#endif
 
 // Rebuild the font-size table for the current window mode, then reload the
 // fonts and sync the cursor to fullscreen state. In fullscreen (game+0x14)
@@ -2252,13 +2191,13 @@ void graphicsclass::updategraphicsmode(gameclass &game, bool toggle) {
         if (toggle) {
             ofToggleFullscreen();
         }
-        scale = DAT_00788198 * sy;
-        scaledSize = DAT_007881a0 * scale;
-        fontsizes[0] = (int)(DAT_00788190 * scale);
-        size48 = DAT_007881a8 * scale;
+        scale = 0.81 * sy;
+        scaledSize = 32.0 * scale;
+        fontsizes[0] = (int)(16.0 * scale);
+        size48 = 48.0 * scale;
         fontsizes[1] = (int)scaledSize;
-        scaledSize = DAT_007881b0 * scale;
-        scale = scale * DAT_007881b8;
+        scaledSize = 64.0 * scale;
+        scale = scale * 72.0;
         fontsizes[2] = (int)size48;
         fontsizes[3] = (int)scaledSize;
         fontsizes[4] = (int)scale;
@@ -2528,15 +2467,17 @@ void graphicsclass::rbigprint(int x, int y, std::string txt, int r, int g, int b
 // zero stores at 0x12438/0x14820. The batch renderer is heap allocated in
 // the body and never freed — the original leaks it.
 
+// Listed in declaration order — C++ initialises members in the order they are
+// declared, not the order written here, so any other order is a lie (-Wreorder).
 graphicsclass::graphicsclass()
-    : vcount(0),
-      index_count(0),
-      timer_val(-1),
+    : timer_val(-1),
       changepal_flag(0),
       changepal_val(0),
       field_29fc(0),
-      field_2a10(0x3fdeaee8744b05f0LL),   // default aspect (~0.4823, double bits)
       fully_detached(0),
+      field_2a10(0x3fdeaee8744b05f0LL),   // default aspect (~0.4823, double bits)
+      vcount(0),
+      index_count(0),
       batch(new ofxShapeBatchRenderer(SBR_TRIANGLE, 1000, 1)),
       hudint0(-1),
       hudint1(-1),
@@ -2553,169 +2494,6 @@ graphicsclass::~graphicsclass() {
 }
 // ===== end graphicsclass_ctordtor.inl =====
 // ===== graphicsclass_initgfx.inl (merged in place) =====
-#ifndef DAT_007880b8
-#define DAT_007880b8 (5.0)
-#endif
-#ifndef DAT_00788130
-#define DAT_00788130 (0.5)
-#endif
-#ifndef DAT_00788190
-#define DAT_00788190 (16.0)
-#endif
-#ifndef DAT_00788198
-#define DAT_00788198 (0.81)
-#endif
-#ifndef DAT_007881a0
-#define DAT_007881a0 (32.0)
-#endif
-#ifndef DAT_007881a8
-#define DAT_007881a8 (48.0)
-#endif
-#ifndef DAT_007881b0
-#define DAT_007881b0 (64.0)
-#endif
-#ifndef DAT_007881b8
-#define DAT_007881b8 (72.0)
-#endif
-#ifndef DAT_007881c0
-#define DAT_007881c0 (30.0)
-#endif
-#ifndef DAT_007881c8
-#define DAT_007881c8 (80.0)
-#endif
-#ifndef DAT_007881d0
-#define DAT_007881d0 (75.0)
-#endif
-#ifndef DAT_007881d8
-#define DAT_007881d8 (200.0)
-#endif
-#ifndef DAT_007881e0
-#define DAT_007881e0 (150.0)
-#endif
-#ifndef DAT_007881e8
-#define DAT_007881e8 (50.0)
-#endif
-#ifndef DAT_007881f0
-#define DAT_007881f0 (25.0)
-#endif
-#ifndef DAT_007881f8
-#define DAT_007881f8 (180.0)
-#endif
-#ifndef DAT_00788200
-#define DAT_00788200 (400.0)
-#endif
-#ifndef DAT_00788208
-#define DAT_00788208 (129.0)
-#endif
-#ifndef DAT_00788210
-#define DAT_00788210 (234.0)
-#endif
-#ifndef DAT_00788218
-#define DAT_00788218 (334.0)
-#endif
-#ifndef DAT_00788220
-#define DAT_00788220 (101.0)
-#endif
-#ifndef DAT_00788228
-#define DAT_00788228 (211.0)
-#endif
-#ifndef DAT_00788230
-#define DAT_00788230 (311.0)
-#endif
-#ifndef DAT_00788238
-#define DAT_00788238 (133.0)
-#endif
-#ifndef DAT_00788240
-#define DAT_00788240 (55.0)
-#endif
-#ifndef DAT_00788248
-#define DAT_00788248 (18.0)
-#endif
-#ifndef DAT_00788250
-#define DAT_00788250 (35.0)
-#endif
-#ifndef DAT_00788258
-#define DAT_00788258 (351.0)
-#endif
-#ifndef DAT_00788260
-#define DAT_00788260 (374.0)
-#endif
-#ifndef DAT_00788268
-#define DAT_00788268 (270.0)
-#endif
-#ifndef DAT_00788270
-#define DAT_00788270 (45.0)
-#endif
-#ifndef DAT_00788278
-#define DAT_00788278 (320.0)
-#endif
-#ifndef DAT_00788280
-#define DAT_00788280 (162.0)
-#endif
-#ifndef DAT_00788288
-#define DAT_00788288 (300.0)
-#endif
-#ifndef DAT_00788290
-#define DAT_00788290 (252.0)
-#endif
-#ifndef DAT_00788298
-#define DAT_00788298 (242.0)
-#endif
-#ifndef DAT_007882a0
-#define DAT_007882a0 (195.0)
-#endif
-#ifndef DAT_007882a8
-#define DAT_007882a8 (124.0)
-#endif
-#ifndef DAT_007882b0
-#define DAT_007882b0 (210.0)
-#endif
-#ifndef DAT_007882b8
-#define DAT_007882b8 (130.0)
-#endif
-#ifndef DAT_007882c0
-#define DAT_007882c0 (22.0)
-#endif
-#ifndef DAT_007882c8
-#define DAT_007882c8 (70.0)
-#endif
-#ifndef DAT_007882d0
-#define DAT_007882d0 (3.0)
-#endif
-#ifndef DAT_007882d8
-#define DAT_007882d8 (20.0)
-#endif
-#ifndef DAT_007882e0
-#define DAT_007882e0 (140.0)
-#endif
-#ifndef DAT_007882e8
-#define DAT_007882e8 (220.0)
-#endif
-#ifndef DAT_007882f0
-#define DAT_007882f0 (250.0)
-#endif
-#ifndef DAT_007882f8
-#define DAT_007882f8 (230.0)
-#endif
-#ifndef DAT_00788300
-#define DAT_00788300 (110.0)
-#endif
-#ifndef DAT_00788308
-#define DAT_00788308 (60.0)
-#endif
-#ifndef DAT_00788310
-#define DAT_00788310 (128.0)
-#endif
-#ifndef DAT_00788318
-#define DAT_00788318 (768.0)
-#endif
-#ifndef DAT_00788320
-#define DAT_00788320 (480.0)
-#endif
-#ifndef DAT_00788328
-#define DAT_00788328 (90.0)
-#endif
-
 
 /* graphicsclass::initgfx(deviceclass&) */
 // ===== end graphicsclass_initgfx.inl =====
