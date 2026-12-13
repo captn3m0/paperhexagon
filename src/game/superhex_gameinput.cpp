@@ -158,6 +158,7 @@ void superhex::gameinput() {
                     }
                     int wnew = (_gc._p1e[0]);
                     if (wnew >= 0xb) (_gc._p1e[0]) = 10;
+                    else if (wnew <= -0xb) (_gc._p1e[0]) = -10;
                     angle = _gc.start_val_b;
                 }
                 if (angle < 0) _gc.start_val_b = angle + 0x168;
