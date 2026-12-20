@@ -6,8 +6,8 @@ kept here, so a plain `git clone` is enough to build. Provenance:
 | | |
 | --- | --- |
 | upstream | <https://github.com/nlohmann/json> |
-| version | `v3.11.3` |
-| commit | `9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03` |
+| version | `v3.12.0` |
+| commit | `55f93686c01528224f448c19128836e7df245f72` |
 | licence | MIT — see [`LICENSE.MIT`](LICENSE.MIT), reproduced verbatim |
 | vendored | `single_include/` only (rest of the upstream tree omitted) |
 

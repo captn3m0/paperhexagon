@@ -6,8 +6,8 @@ kept here, so a plain `git clone` is enough to build. Provenance:
 | | |
 | --- | --- |
 | upstream | <https://github.com/nemtrif/utfcpp> |
-| version | `v4.0.9` |
-| commit | `63d64de49fd6b829f7c8694df5ab2ee625cb7134` |
+| version | `v5.0.1` |
+| commit | `e8d9f678e249b8553a168c5b3656231745428a33` |
 | licence | Boost Software License 1.0 — see [`LICENSE`](LICENSE), reproduced verbatim |
 | vendored | `source/` only (rest of the upstream tree omitted) |
 

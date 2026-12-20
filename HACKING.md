@@ -475,9 +475,9 @@ clean/
 ├── vendor/                   (external code is git submodules; see .gitmodules)
 │   ├── openFrameworks/       submodule: OF nightly, sparse to libs/openFrameworks +
 │   │                         addons/ofxXmlSettings; patched at build time (see patches/)
-│   ├── json/                 vendored: nlohmann/json  v3.11.3 — single_include/ + LICENCE
-│   ├── utfcpp/               vendored: nemtrif/utfcpp  v3.2.1  — source/ + LICENCE
-│   ├── pugixml/              vendored: zeux/pugixml    v1.13   — src/ + LICENCE
+│   ├── json/                 vendored: nlohmann/json  v3.12.0 — single_include/ + LICENCE
+│   ├── utfcpp/               vendored: nemtrif/utfcpp  v5.0.1  — source/ + LICENCE
+│   ├── pugixml/              vendored: zeux/pugixml    v1.16   — src/ + LICENCE
 │   ├── addons/ofxShapeBatchRenderer/  submodule: danoli3/… @ v1.0, unmodified — COMPILED
 │   ├── of_core/libs/{kiss,tess2}/     kiss_fft + tess2 — OF-patched forks, kept vendored (C)
 │   └── freeimage/            submodule: danoli3/FreeImage @ 3.19.11 — header only, impl mocked
@@ -506,9 +506,9 @@ kissfft/libtess2 with no clean upstream commit to submodule against.
 | dep | source |
 | --- | --- |
 | openFrameworks | submodule `openframeworks/openFrameworks` @ nightly + `patches/openframeworks.patch` |
-| nlohmann/json  | **vendored** @ `v3.11.3` — `single_include/` only, MIT (`LICENSE.MIT`) |
-| nemtrif/utfcpp | **vendored** @ `v3.2.1` — `source/` only, Boost-1.0 (`LICENSE`) |
-| zeux/pugixml   | **vendored** @ `v1.13` — `src/` only, MIT (`LICENSE.md`) |
+| nlohmann/json  | **vendored** @ `v3.12.0` — `single_include/` only, MIT (`LICENSE.MIT`) |
+| nemtrif/utfcpp | **vendored** @ `v5.0.1` — `source/` only, Boost-1.0 (`LICENSE`) |
+| zeux/pugixml   | **vendored** @ `v1.16` — `src/` only, MIT (`LICENSE.md`) |
 | ofxShapeBatchRenderer | submodule `danoli3/…` @ `v1.0` (2011, Zach Gage — the OF-0.7-era revision), compiled unmodified |
 | glm | system (`/usr/include/glm`) |
 | kiss, tess2 | vendored (OF-patched forks); licences in `vendor/of_core` — kiss = BSD-3-Clause, tess2 = SGI-B-2.0 |

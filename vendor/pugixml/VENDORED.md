@@ -6,8 +6,8 @@ kept here, so a plain `git clone` is enough to build. Provenance:
 | | |
 | --- | --- |
 | upstream | <https://github.com/zeux/pugixml> |
-| version | `v1.14` |
-| commit | `db78afc2b7d8f043b4bc6b185635d949ea2ed2a8` |
+| version | `v1.16` |
+| commit | `c8033ce9d039e7f9d134877c363397b3cfe20816` |
 | licence | MIT — see [`LICENSE.md`](LICENSE.md), reproduced verbatim |
 | vendored | `src/` only (rest of the upstream tree omitted) |
 

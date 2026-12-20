@@ -16,12 +16,12 @@ patch, applied to the submodule worktree at build time — see
 
 | path | kind | upstream | version | licence | licence text |
 | --- | --- | --- | --- | --- | --- |
-| `openFrameworks/` | submodule | [openframeworks/openFrameworks](https://github.com/openframeworks/openFrameworks) | nightly `9827f27` | MIT | `LICENSE.md` |
+| `openFrameworks/` | submodule | [openframeworks/openFrameworks](https://github.com/openframeworks/openFrameworks) | nightly `a17d468` | MIT | `LICENSE.md` |
 | `freeimage/` | submodule | [danoli3/FreeImage](https://github.com/danoli3/FreeImage) | `3.19.11` (`625117b`) | FreeImage Public License 1.0 / GPLv2 / GPLv3 | `license-fi.txt`, `license-gplv2.txt`, `license-gplv3.txt` |
-| `addons/ofxShapeBatchRenderer/` | submodule | [danoli3/ofxShapeBatchRenderer](https://github.com/danoli3/ofxShapeBatchRenderer) | `v1.0` (`2baf5e1`, 2011, Zach Gage) | MIT | in the source file headers (upstream ships no separate file) |
-| `json/` | vendored | [nlohmann/json](https://github.com/nlohmann/json) | `v3.11.3` | MIT | `LICENSE.MIT` |
-| `pugixml/` | vendored | [zeux/pugixml](https://github.com/zeux/pugixml) | `v1.13` | MIT | `LICENSE.md` |
-| `utfcpp/` | vendored | [nemtrif/utfcpp](https://github.com/nemtrif/utfcpp) | `v3.2.1` | Boost Software License 1.0 | `LICENSE` |
+| `addons/ofxShapeBatchRenderer/` | submodule | [danoli3/ofxShapeBatchRenderer](https://github.com/danoli3/ofxShapeBatchRenderer) | `71c2144` (master; originally v1.0, 2011, Zach Gage) | MIT | in the source file headers (upstream ships no separate file) |
+| `json/` | vendored | [nlohmann/json](https://github.com/nlohmann/json) | `v3.12.0` | MIT | `LICENSE.MIT` |
+| `pugixml/` | vendored | [zeux/pugixml](https://github.com/zeux/pugixml) | `v1.16` | MIT | `LICENSE.md` |
+| `utfcpp/` | vendored | [nemtrif/utfcpp](https://github.com/nemtrif/utfcpp) | `v5.0.1` | Boost Software License 1.0 | `LICENSE` |
 | `of_core/libs/kiss/` | vendored | KISS FFT (OF-patched fork) | — | BSD-3-Clause | `LICENSE` |
 | `of_core/libs/tess2/` | vendored | [memononen/libtess2](https://github.com/memononen/libtess2) (OF-patched fork) | — | SGI-B-2.0 | `LICENSE` |
 
